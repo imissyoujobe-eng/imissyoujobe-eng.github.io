@@ -72,7 +72,7 @@ nav li button[aria-current=true] span:last-child{color:#dfe6ff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;position:relative}
 .card .d{font-weight:600;padding-right:40px;line-height:1.35}
 .card .sec{font-size:13px;color:var(--mute);margin-top:-6px}
-.fav{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;background:none;color:var(--keyb);font-size:22px;line-height:1;border-radius:8px}
+.fav{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:26px;line-height:1;border-radius:8px}
 .fav[aria-pressed=true]{color:var(--star)}
 .krow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center}
 .krow .pl{font-size:13px;color:var(--mute);font-weight:600}
@@ -106,9 +106,12 @@ header kbd{background:#eef2ff;color:#1240e0;border-color:#c9d3fb;box-shadow:none
 
 /* cheat sheet */
 .sheet{columns:2 360px;column-gap:28px}
-.sheet .row{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:center}
+.sheet .row{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:center}
 .sheet .row .keys{justify-content:flex-end}
-.sheet .row.c{grid-template-columns:minmax(0,1fr)}
+.sheet .row.c{grid-template-columns:minmax(0,1fr) 40px}
+.sheet .pk{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:10px}
+.sheet .pk:first-child{margin-left:0}
+.sheet .fav{position:static;width:40px;height:40px}
 .sheet .row.c code{font-weight:600}
 .sheet .row small{color:var(--mute)}
 
@@ -142,9 +145,18 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  .navtoggle{display:flex;width:100%;justify-content:space-between;align-items:center;border:1px solid var(--line);background:var(--pale);border-radius:12px;min-height:48px;padding:0 14px;font-weight:600}
  nav.closed .navwrap{display:none}
 }
-@media(max-width:600px){header{padding-top:12px}.top{gap:10px}.brand h1{font-size:28px}.brand p{display:none}.sbox input{height:46px}.seg button{min-height:40px;padding:0 12px}.tabs{margin-top:10px}.tabs button{min-height:42px;padding:0 12px}.shead h2{font-size:28px}.shead p{font-size:15px}.shead{padding-bottom:12px;margin-bottom:14px}}
+@media(max-width:600px){.sheet .row{grid-template-columns:minmax(0,1fr) 40px;row-gap:6px}.sheet .row>.keys{grid-column:1/-1;grid-row:2;justify-content:flex-start}.sheet .pk{display:flex;margin-left:0;width:100%}header{padding-top:12px}.top{gap:10px}.brand h1{font-size:28px}.brand p{display:none}.sbox input{height:46px}.seg button{min-height:40px;padding:0 12px}.tabs{margin-top:10px}.tabs{gap:0}.tabs button{min-height:42px;padding:0 7px;font-size:14.5px;flex:1 1 auto;white-space:nowrap}.shead h2{font-size:28px}.shead p{font-size:15px}.shead{padding-bottom:12px;margin-bottom:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{header,nav,.tools,.fav,.copy,footer,.navtoggle,.group button,.more{display:none!important}.wrap{display:block;padding:0}body{background:#fff;color:#000}.sheet{columns:2}kbd{box-shadow:none}}
+/* rainbow rows */
+.card,.sheet .row{--tint:#1240e0}
+.card:nth-child(6n+2),.sheet .row:nth-child(6n+2){--tint:#f0612a}
+.card:nth-child(6n+3),.sheet .row:nth-child(6n+3){--tint:#16a36a}
+.card:nth-child(6n+4),.sheet .row:nth-child(6n+4){--tint:#8b3ff0}
+.card:nth-child(6n+5),.sheet .row:nth-child(6n+5){--tint:#0aa3b8}
+.card:nth-child(6n+6),.sheet .row:nth-child(6n+6){--tint:#e0347a}
+.card{background:color-mix(in srgb,var(--tint) 7%,var(--card));border-left:5px solid var(--tint)}
+.sheet .row{background:color-mix(in srgb,var(--tint) 9%,transparent);border-left:4px solid var(--tint);padding-left:10px;padding-right:4px;border-radius:6px;margin-bottom:6px;border-bottom:0}
+@media print{.card,.sheet .row{background:none!important;border-left:0!important}header,nav,.tools,.fav,.copy,footer,.navtoggle,.group button,.more{display:none!important}.wrap{display:block;padding:0}body{background:#fff;color:#000}.sheet{columns:2}kbd{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -160,7 +172,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
   <button data-v="browse" aria-pressed="true">Browse</button>
   <button data-v="cheat" aria-pressed="false">Cheat sheet</button>
   <button data-v="quiz" aria-pressed="false">Quiz</button>
-  <button data-v="favorites" aria-pressed="false">Favorites<span class="n" id="favn"></span></button>
+  <button data-v="favorites" aria-pressed="false">★ Favorites<span class="n" id="favn"></span></button>
  </div>
 </header>
 <div class="wrap">
@@ -280,19 +292,20 @@ function vFav(){
  const groups={};list.forEach(e=>(groups[e.s]=groups[e.s]||[]).push(e));
  return h+Object.keys(groups).map(id=>'<div class="group"><h3>'+esc(SEC[id].t)+'</h3></div><div class="grid">'+groups[id].map(e=>card(e)).join('')+'</div>').join('');
 }
+function favBtn(e){const f=st.fav.has(e.id);return '<button class="fav" data-fav="'+e.id+'" aria-pressed="'+f+'" aria-label="'+(f?'Remove from':'Add to')+' favorites">'+(f?'★':'☆')+'</button>'}
 function sheetKeys(e){
  if(e.k.a)return keysHTML(e.k.a);
  if(st.plat!=='all')return keysHTML(e.k[st.plat]);
- return ['w','m','l'].filter(p=>e.k[p]).map(p=>'<span class="note">'+PL[p][0]+'</span> '+keysHTML(e.k[p])).join(' &nbsp; ');
+ return ['w','m','l'].filter(p=>e.k[p]).map(p=>'<span class="pk"><span class="note">'+PL[p]+'</span> '+keysHTML(e.k[p])+'</span>').join('');
 }
 function vCheat(){
  const s=SEC[st.sec];const list=secEntries(s.id).filter(lvOk);
  let h=head('Cheat sheet · '+(st.plat==='all'?'all platforms':PL[st.plat]),s.t,'A compact one-page view. Copy it as text to paste anywhere, or print the page (Ctrl+P / Cmd+P) on a computer.',lvChips()+'<button class="btn" data-copysheet>Copy as text</button>');
  if(!list.length)return h+emptyPlat(s);
  return h+'<div class="sheet">'+list.map(e=>{
-  if(e.k)return '<div class="row"><span>'+esc(e.d)+'</span><span class="keys">'+sheetKeys(e)+'</span></div>';
-  if(e.x!=null)return '<div class="row c"><span><code>'+esc(e.x)+'</code><br><small>'+esc(e.d)+'</small></span></div>';
-  return '<div class="row c"><span><b>'+esc(e.d)+'</b><br><small>'+esc(e.body)+'</small></span></div>';
+  if(e.k)return '<div class="row"><span>'+esc(e.d)+'</span><span class="keys">'+sheetKeys(e)+'</span>'+favBtn(e)+'</div>';
+  if(e.x!=null)return '<div class="row c"><span><code>'+esc(e.x)+'</code><br><small>'+esc(e.d)+'</small></span>'+favBtn(e)+'</div>';
+  return '<div class="row c"><span><b>'+esc(e.d)+'</b><br><small>'+esc(e.body)+'</small></span>'+favBtn(e)+'</div>';
  }).join('')+'</div>';
 }
 function sheetText(list){
