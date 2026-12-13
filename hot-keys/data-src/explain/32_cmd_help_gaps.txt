@@ -1,0 +1,21 @@
+// The last three commands from CMD's built-in HELP list.
+
+@@ cmd | cd
++@ cmd | chdir
+
+@@ cmd | cacls
+w: The original Windows tool for showing and changing file permissions (access control lists). Run on a file, it lists each user or group and their access: F full control, C change, R read, W write. Microsoft has deprecated it; icacls replaces it and understands modern permissions and inheritance.
+y: You will mostly meet it in old scripts and guides. To read permissions it still works, but use icacls for any change, because cacls can't handle inherited permissions correctly and may damage them.
+ex: cacls report.docx
+t: The icacls equivalent is icacls report.docx, which shows the same information plus inheritance flags such as (I) and (OI)(CI).
+o:
+C:\Users\sam\report.docx NT AUTHORITY\SYSTEM:F
+                         BUILTIN\Administrators:F
+                         PC01\sam:F
+
+@@ cmd | break
+w: In MS-DOS, BREAK ON made programs check for Ctrl+C more often so you could stop them. On Windows it does nothing at all: CMD accepts it only so that very old batch files don't fail when they include it.
+y: Safe to ignore or delete from old scripts. To stop a running command in CMD, press Ctrl+C (or Ctrl+Break).
+ex: break
+o:
+(no output; on Windows the command has no effect)

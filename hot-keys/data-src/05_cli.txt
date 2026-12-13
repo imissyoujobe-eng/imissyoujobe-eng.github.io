@@ -122,6 +122,9 @@ winget search / install / upgrade --all | Windows Package Manager | winget upgra
 msiexec /i | Install an MSI package | msiexec /i app.msi /qn | 3
 wsl --install | Install Windows Subsystem for Linux | | 2
 cmd /c / cmd /k | Run a command then close / stay open | | 3
+chdir | Same as cd: show or change the current folder | chdir C:\Windows
+cacls | Old permissions tool, replaced by icacls (still in the help list) | cacls report.docx | 3
+break | Does nothing on Windows; kept so old MS-DOS batch files still run | | 3
 
 ## cmdops | Shell operators & redirection | cli | a | c | Symbols that chain commands and send output places. Work in CMD, PowerShell and Bash.
 command > file.txt | Save output to a file (overwrite) | dir > list.txt
