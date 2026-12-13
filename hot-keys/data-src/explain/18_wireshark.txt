@@ -1,0 +1,738 @@
+// Wireshark display filters, capture filters, tshark and tcpdump. "Output" for display filters is what the packet list shows.
+
+@@ wireshark | ip.addr == 192.168.1.10
+w: Shows only packets where either the source or destination IPv4 address is 192.168.1.10. All other packets are hidden, not deleted.
+y: Focusing on one device: a slow PC, a printer that drops off, or a smart gadget you want to see talking.
+ex: ip.addr == 192.168.1.10
+o:
+No.  Time      Source         Destination    Protocol Info
+12   0.84211   192.168.1.10   142.250.80.46  TLSv1.3  Client Hello
+13   0.86002   142.250.80.46  192.168.1.10   TLSv1.3  Server Hello, Change Cipher Spec
+
+@@ wireshark | ip.src == x / ip.dst == x
+w: ip.src matches only packets sent from the address; ip.dst only packets sent to it.
+y: Seeing one direction of traffic, such as everything a device sends out.
+ex: ip.src == 192.168.1.10
+o:
+No.  Time      Source         Destination    Protocol Info
+12   0.84211   192.168.1.10   142.250.80.46  TLSv1.3  Client Hello
+19   1.10233   192.168.1.10   192.168.1.1    DNS      Standard query A example.com
+
+@@ wireshark | ip.addr == 192.168.1.0/24
+w: Matches any address in a subnet using CIDR notation.
+y: Seeing only local network traffic, or everything from one office or VLAN.
+ex: ip.addr == 10.0.0.0/8
+o:
+(only packets with an address from 192.168.1.0 to 192.168.1.255)
+
+@@ wireshark | tcp.port == 443
+w: Shows TCP packets where either the source or destination port is 443 (HTTPS).
+y: Isolating one kind of service: 443 web, 22 SSH, 3389 Remote Desktop, 445 file sharing.
+ex: tcp.port == 3389
+o:
+No.  Source         Destination    Protocol Info
+40   192.168.1.42   93.184.215.14  TCP      51022 → 443 [SYN] Seq=0 Win=64240 Len=0
+41   93.184.215.14  192.168.1.42   TCP      443 → 51022 [SYN, ACK] Seq=0 Ack=1
+
+@@ wireshark | udp.port == 53
+w: Shows UDP packets to or from port 53, the DNS port.
+y: Watching name lookups, or any other UDP service (67/68 DHCP, 123 NTP, 161 SNMP).
+ex: udp.port == 123
+o:
+No.  Source         Destination    Protocol Info
+19   192.168.1.42   192.168.1.1    DNS      Standard query 0x1a2b A example.com
+20   192.168.1.1    192.168.1.42   DNS      Standard query response 0x1a2b A example.com A 93.184.215.14
+
+@@ wireshark | tcp.port in {80 443 8080}
+w: Matches if the port is any value in the set. Ranges work too: tcp.port in {8000..8100}.
+y: Shorter than chaining several "or" conditions.
+ex: tcp.port in {80 443 8000..8100}
+o:
+(only TCP packets on ports 80, 443 or 8080)
+
+@@ wireshark | http / dns / dhcp / arp / icmp / tls
+w: Typing a protocol name shows only packets Wireshark decoded as that protocol.
+y: The quickest filter there is: "show me just the DNS" or "just the pings".
+ex: dns
+o:
+No.  Source         Destination    Protocol Info
+19   192.168.1.42   192.168.1.1    DNS      Standard query A example.com
+20   192.168.1.1    192.168.1.42   DNS      Standard query response A 93.184.215.14
+
+@@ wireshark | ssh / smb2 / ftp / sip / rtp / kerberos
+w: More protocol names: SSH remote shells, SMB2 Windows file sharing, FTP file transfers, SIP and RTP for VoIP calls, Kerberos for Windows domain logins.
+y: Troubleshooting file shares, phone systems and domain sign-ins.
+ex: smb2
+o:
+No.  Source         Destination    Protocol Info
+88   192.168.1.42   192.168.1.20   SMB2     Create Request File: budget.xlsx
+89   192.168.1.20   192.168.1.42   SMB2     Create Response File: budget.xlsx
+
+@@ wireshark | udp && !dns
+w: Combines conditions: && (or "and") requires both, || ("or") either, ! ("not") excludes. Here: UDP traffic that isn't DNS.
+y: Building exactly the view you need by adding and removing protocols.
+ex: tcp && !(tcp.port == 443)
+o:
+(UDP packets such as QUIC, NTP and mDNS, with DNS hidden)
+
+@@ wireshark | !(arp or dns)
+w: Hides everything matching what's in the brackets, here ARP and DNS.
+y: Cutting background noise so the interesting traffic stands out.
+ex: !(arp or dns or mdns or ssdp)
+o:
+(the same capture with ARP and DNS packets hidden)
+
+@@ wireshark | !(ip.addr == 10.0.0.5)
+w: Hides every packet involving 10.0.0.5. The other form, ip.addr != 10.0.0.5, is a trap: it still matches packets between 10.0.0.5 and another host, because the other address is "not equal".
+y: Removing your own machine's traffic, or a chatty server, from view.
+ex: !(ip.addr == 192.168.1.42)
+o:
+(all packets except those to or from 10.0.0.5)
+
+@@ wireshark | http.request
+w: Shows only HTTP requests (GET, POST and so on), not the responses. It works on unencrypted HTTP; HTTPS is encrypted.
+y: A quick list of every page and file a device asked for over plain HTTP.
+ex: http.request
+o:
+No.  Source         Destination    Protocol Info
+55   192.168.1.42   93.184.215.14  HTTP     GET / HTTP/1.1
+61   192.168.1.42   93.184.215.14  HTTP     GET /favicon.ico HTTP/1.1
+
+@@ wireshark | http.request.method == "POST"
+w: Shows only HTTP POST requests, which send data to a server: form submissions, logins and uploads.
+y: Seeing what data a device or app sends over plain HTTP, such as checking whether a login form on your own lab site is unencrypted.
+ex: http.request.method == "POST"
+o:
+No.  Source         Destination    Protocol Info
+72   192.168.1.42   192.168.1.50   HTTP     POST /login HTTP/1.1  (application/x-www-form-urlencoded)
+
+@@ wireshark | http.response.code == 404
+w: Shows HTTP responses with status 404 (Not Found).
+y: Finding broken links, missing images and wrong URLs that a site or app requests.
+ex: http.response.code == 404
+o:
+No.  Source         Destination    Protocol Info
+62   93.184.215.14  192.168.1.42   HTTP     HTTP/1.1 404 Not Found  (text/html)
+
+@@ wireshark | http.response.code >= 400
+w: Shows every HTTP error: 4xx (client errors like 403 Forbidden, 404 Not Found) and 5xx (server errors like 500, 502, 503).
+y: Spotting all failures in a capture at once.
+ex: http.response.code >= 500
+o:
+No.  Protocol Info
+62   HTTP     HTTP/1.1 404 Not Found
+90   HTTP     HTTP/1.1 503 Service Unavailable
+
+@@ wireshark | http.host contains "example"
+w: Matches HTTP requests whose Host header contains the text. contains is case-sensitive; use matches "(?i)text" for case-insensitive.
+y: Finding traffic to one website among many.
+ex: http.host contains "api"
+o:
+No.  Protocol Info
+55   HTTP     GET / HTTP/1.1  (Host: www.example.com)
+
+@@ wireshark | http.user_agent contains "curl"
+w: Matches HTTP requests by the User-Agent header, the text each client sends to identify itself (browser, app, script, bot).
+y: Finding requests from scripts, a specific app or unusual clients on your network.
+ex: http.user_agent contains "python"
+o:
+No.  Protocol Info
+101  HTTP     GET /status HTTP/1.1  (User-Agent: curl/8.5.0)
+
+@@ wireshark | dns.qry.name contains "google"
+w: Shows DNS queries and responses where the looked-up name contains the text.
+y: Seeing which devices look up a domain, and what address they got back.
+ex: dns.qry.name contains "tiktok"
+o:
+No.  Source         Destination    Protocol Info
+19   192.168.1.42   192.168.1.1    DNS      Standard query A www.google.com
+20   192.168.1.1    192.168.1.42   DNS      Standard query response A www.google.com A 142.250.80.36
+
+@@ wireshark | dns.flags.rcode != 0
+w: Shows DNS responses whose result code isn't "no error". Code 3 is NXDOMAIN (name doesn't exist), 2 is SERVFAIL (the server failed).
+y: Finding failed lookups behind "site can't be reached" errors, typos in config, or devices looking up domains that don't exist.
+ex: dns.flags.rcode == 3
+o:
+No.  Protocol Info
+33   DNS      Standard query response 0x4c1d No such name A intranet.lan
+
+@@ wireshark | tls.handshake.type == 1
+w: Shows TLS Client Hello packets, the first message of every HTTPS connection. Each one marks a new secure connection starting.
+y: Counting and listing HTTPS connections; the Client Hello also carries the site name (SNI).
+ex: tls.handshake.type == 1
+o:
+No.  Source         Destination    Protocol Info
+12   192.168.1.42   142.250.80.46  TLSv1.3  Client Hello (SNI=www.google.com)
+
+@@ wireshark | tls.handshake.extensions_server_name contains "bank"
+w: Matches TLS handshakes by the Server Name Indication (SNI), the site name the client sends in plain text before encryption starts.
+y: Seeing which HTTPS sites a device visits even though the content is encrypted. Useful for checking your own devices and apps.
+ex: tls.handshake.extensions_server_name contains "youtube"
+o:
+No.  Protocol Info
+12   TLSv1.3  Client Hello (SNI=www.mybank.com)
+
+@@ wireshark | tcp.flags.syn == 1 && tcp.flags.ack == 0
+w: Shows only the first packet of each new TCP connection attempt (SYN without ACK).
+y: Listing every connection a device tried to make. One source sending SYNs to many ports in a short time is the signature of a port scan, which is useful for spotting scans on your network.
+ex: tcp.flags.syn == 1 && tcp.flags.ack == 0
+o:
+No.  Source         Destination    Protocol Info
+40   192.168.1.42   93.184.215.14  TCP      51022 → 443 [SYN] Seq=0 Win=64240
+77   192.168.1.42   192.168.1.20   TCP      51040 → 445 [SYN] Seq=0 Win=64240
+
+@@ wireshark | tcp.flags.reset == 1
+w: Shows TCP packets with the RST (reset) flag, which abruptly end a connection or refuse one to a closed port.
+y: Finding refused connections (nothing listening, or a firewall rejecting them) and connections being cut off.
+ex: tcp.flags.reset == 1
+o:
+No.  Source         Destination    Protocol Info
+78   192.168.1.20   192.168.1.42   TCP      8080 → 51041 [RST, ACK] Seq=1 Ack=1 Win=0
+
+@@ wireshark | tcp.analysis.flags
+w: Shows every packet Wireshark's TCP analysis flagged: retransmissions, duplicate ACKs, lost segments, zero windows, out-of-order packets.
+y: The fastest way to see whether a slow transfer has network problems.
+ex: tcp.analysis.flags && !tcp.analysis.window_update
+o:
+No.  Protocol Info
+230  TCP      [TCP Retransmission] 443 → 51022 [ACK] Seq=48201 Len=1448
+231  TCP      [TCP Dup ACK 228#1] 51022 → 443 [ACK] Seq=1 Ack=46753
+
+@@ wireshark | tcp.analysis.retransmission
+w: Shows packets that had to be sent again because the first copy was lost or not acknowledged in time.
+y: A few are normal; lots of them mean packet loss on the path, a common cause of slow or laggy connections.
+ex: tcp.analysis.retransmission
+o:
+No.  Protocol Info
+230  TCP      [TCP Retransmission] 443 → 51022 [ACK] Seq=48201 Ack=1 Len=1448
+
+@@ wireshark | tcp.analysis.zero_window
+w: Shows packets where the receiver advertises a window of 0, meaning "my buffer is full, stop sending".
+y: Pinpoints slowness caused by the receiving computer or app, not the network.
+ex: tcp.analysis.zero_window
+o:
+No.  Protocol Info
+512  TCP      [TCP ZeroWindow] 51022 → 443 [ACK] Seq=1 Ack=902114 Win=0
+
+@@ wireshark | tcp.stream eq 5
+w: Every TCP connection gets a stream number. This shows only stream 5, one complete conversation. Follow > TCP Stream sets this filter for you.
+y: Reading a single connection from start to finish without other traffic in the way.
+ex: tcp.stream eq 0
+o:
+No.  Protocol Info
+40   TCP      51022 → 443 [SYN]
+41   TCP      443 → 51022 [SYN, ACK]
+42   TCP      51022 → 443 [ACK]
+
+@@ wireshark | tcp.len > 0
+w: Shows only TCP packets that actually carry data, hiding empty ACKs and handshake packets.
+y: Focusing on the payload of a conversation.
+ex: tcp.stream eq 5 && tcp.len > 0
+o:
+No.  Protocol Info
+43   TLSv1.3  Client Hello
+45   TLSv1.3  Server Hello, Change Cipher Spec, Application Data
+
+@@ wireshark | frame contains "password"
+w: Searches the raw bytes of every packet for a text string. Only finds things in unencrypted traffic.
+y: Checking your own apps and devices for credentials or data sent in plain text, which is how you prove something needs HTTPS.
+ex: frame contains "admin"
+o:
+No.  Protocol Info
+72   HTTP     POST /login HTTP/1.1  (application/x-www-form-urlencoded)
+
+@@ wireshark | frame matches "(?i)login"
+w: Searches packet bytes with a regular expression. (?i) makes it case-insensitive.
+y: Flexible searches when you don't know the exact spelling or case.
+ex: frame matches "(?i)(user|pass)word"
+o:
+(packets containing login, Login or LOGIN)
+
+@@ wireshark | frame.len > 1000
+w: Shows packets bigger than 1000 bytes on the wire. Use < for small ones.
+y: Finding bulk data transfers, or checking packet sizes when tuning MTU.
+ex: frame.len >= 1500
+o:
+No.  Length Protocol Info
+231  1514   TLSv1.3  Application Data
+
+@@ wireshark | frame.number == 100
+w: Shows a single packet by its number in the capture.
+y: Jumping to a packet someone mentioned. Ctrl+G (Go to packet) does the same without filtering.
+ex: frame.number >= 100 && frame.number <= 200
+o:
+No.  Protocol Info
+100  TCP      443 → 51022 [ACK] Seq=12401 Ack=520
+
+@@ wireshark | frame.time_delta > 1
+w: Shows packets that arrived more than 1 second after the previous captured packet.
+y: Finding pauses and delays, such as a server taking seconds to respond.
+ex: frame.time_delta_displayed > 0.5
+o:
+No.  Time       Protocol Info
+88   14.20311   HTTP     HTTP/1.1 200 OK  (arrived 2.3 s after the request)
+
+@@ wireshark | eth.addr == aa:bb:cc:dd:ee:ff
+w: Shows frames to or from a MAC (hardware) address.
+y: Following a device whose IP changes, or identifying traffic by network card.
+ex: eth.addr == 3c:22:fb:44:55:66
+o:
+(only frames from or to that network card)
+
+@@ wireshark | eth.dst == ff:ff:ff:ff:ff:ff
+w: Shows broadcast frames, the ones sent to every device on the local network (ARP requests, DHCP discovery and others).
+y: Checking for broadcast storms or noisy devices slowing the network.
+ex: eth.dst == ff:ff:ff:ff:ff:ff
+o:
+No.  Source         Destination  Protocol Info
+5    TP-Link_11:22  Broadcast    ARP      Who has 192.168.1.42? Tell 192.168.1.1
+
+@@ wireshark | vlan.id == 10
+w: Shows frames carrying an 802.1Q VLAN tag with ID 10. You'll only see tags when capturing on a trunk link or mirror port that keeps them.
+y: Verifying that switch trunks carry the right VLANs.
+ex: vlan.id == 20
+o:
+No.  Protocol Info
+14   ARP      802.1Q Virtual LAN, PRI: 0, DEI: 0, ID: 10 / Who has 10.10.10.1?
+
+@@ wireshark | arp.opcode == 1
+w: Shows ARP requests ("who has this IP?"). opcode 2 shows replies ("it's me, here's my MAC").
+y: Understanding how devices find each other on a LAN, and troubleshooting IP conflicts.
+ex: arp.opcode == 2
+o:
+No.  Source         Destination  Protocol Info
+5    TP-Link_11:22  Broadcast    ARP      Who has 192.168.1.42? Tell 192.168.1.1
+
+@@ wireshark | arp.duplicate-address-detected
+w: Shows ARP packets where Wireshark saw the same IP address claimed by two different MAC addresses.
+y: Detecting IP conflicts and possible ARP spoofing on your network, a sign something may be intercepting traffic.
+ex: arp.duplicate-address-detected
+o:
+No.  Protocol Info
+301  ARP      192.168.1.1 is at 66:77:88:99:aa:bb (duplicate use of 192.168.1.1 detected!)
+
+@@ wireshark | icmp.type == 8
+w: Shows ICMP echo requests (pings sent). Type 0 is echo reply; type 3 is destination unreachable; type 11 is time exceeded (seen in traceroute).
+y: Seeing pings and whether they get answered, or finding "unreachable" messages that explain failures.
+ex: icmp.type == 3
+o:
+No.  Source         Destination  Protocol Info
+50   192.168.1.42   8.8.8.8      ICMP     Echo (ping) request  id=0x0001, seq=1/256, ttl=128
+51   8.8.8.8        192.168.1.42 ICMP     Echo (ping) reply    id=0x0001, seq=1/256, ttl=117
+
+@@ wireshark | dhcp.option.dhcp == 1
+w: Shows DHCP Discover messages, where a device asks for an IP address. The four steps are Discover (1), Offer (2), Request (3), ACK (5): "DORA".
+y: Troubleshooting devices that don't get an address.
+ex: dhcp
+o:
+No.  Source    Destination      Protocol Info
+3    0.0.0.0   255.255.255.255  DHCP     DHCP Discover - Transaction ID 0x3a1b2c4d
+
+@@ wireshark | dhcp.option.hostname
+w: Shows DHCP packets that include a hostname option, where devices announce their name when asking for an address.
+y: Identifying unknown devices on your network by the name they give themselves.
+ex: dhcp.option.hostname contains "iPhone"
+o:
+No.  Protocol Info
+3    DHCP     DHCP Request - Transaction ID 0x3a1b2c4d  (Host Name: Jamess-iPhone)
+
+@@ wireshark | ip.ttl < 10
+w: Shows packets whose time-to-live is low. TTL drops by 1 at each router hop; Windows starts at 128, Linux and Mac at 64.
+y: Spotting traceroute traffic or routing loops, and guessing the sender's OS and distance.
+ex: ip.ttl < 10
+o:
+No.  Protocol Info
+40   ICMP     Time-to-live exceeded (Time to live exceeded in transit)
+
+@@ wireshark | tcp.window_size < 1000
+w: Shows TCP packets advertising a small receive window, meaning the receiver can only accept a little data at a time.
+y: Diagnosing slow transfers caused by the receiving side.
+ex: tcp.window_size < 1000 && tcp.len == 0
+o:
+No.  Protocol Info
+510  TCP      51022 → 443 [ACK] Seq=1 Ack=890114 Win=512
+
+@@ wireshark | wlan.fc.type_subtype == 0x08
+w: Shows Wi-Fi beacon frames, which access points broadcast about 10 times a second to announce their network. Only visible with an adapter in monitor mode.
+y: Surveying nearby networks and channels for your own Wi-Fi planning.
+ex: wlan.fc.type_subtype == 0x04
+o:
+No.  Source           Destination  Protocol Info
+1    TP-Link_11:22:33 Broadcast    802.11   Beacon frame, SN=1204, BI=100, SSID="HomeWifi"
+
+@@ wscapture | host 10.0.0.5
+w: A capture filter (BPF syntax): Wireshark only records packets to or from this host. Everything else is never saved.
+y: Keeps capture files small and focused when you know which device you care about.
+ex: host 192.168.1.10
+o:
+(the capture contains only that host's traffic)
+
+@@ wscapture | net 192.168.1.0/24
+w: Records only packets to or from addresses in a subnet.
+y: Capturing one network segment on a busy link.
+ex: net 10.0.0.0/8
+o:
+(only traffic involving that subnet is recorded)
+
+@@ wscapture | port 53
+w: Records only packets using port 53, TCP or UDP.
+y: Capturing just DNS (or any one service) for a long time without huge files.
+ex: port 443
+o:
+(only DNS traffic is recorded)
+
+@@ wscapture | not port 22
+w: Records everything except port 22 (SSH).
+y: When capturing on a remote machine over SSH, this stops you capturing your own SSH session in an endless loop.
+ex: not port 22 and not port 3389
+o:
+(all traffic except SSH is recorded)
+
+@@ wscapture | src host 10.0.0.5 / dst host 10.0.0.5
+w: Records only packets sent from (src) or sent to (dst) a host.
+y: Capturing one direction, such as only what a device uploads.
+ex: src host 192.168.1.10
+o:
+(only one direction of that host's traffic is recorded)
+
+@@ wscapture | dst port 443
+w: Records only packets heading to port 443, so mostly requests from clients to HTTPS servers.
+y: Logging which HTTPS servers devices connect to, with less data than capturing both directions.
+ex: dst port 443
+o:
+(only outgoing HTTPS packets are recorded)
+
+@@ wscapture | tcp portrange 1-1024
+w: Records TCP packets using any port in the range.
+y: Capturing the well-known service ports at once.
+ex: tcp portrange 8000-8100
+o:
+(only TCP traffic on ports 1 to 1024 is recorded)
+
+@@ wscapture | tcp / udp / icmp / arp
+w: Records only one protocol type.
+y: Capturing just pings while testing connectivity, or just ARP to watch for conflicts.
+ex: icmp
+o:
+(only that protocol is recorded)
+
+@@ wscapture | host 10.0.0.5 and port 80
+w: Combines conditions with and, or and not; brackets group them.
+y: Precise captures: one host, one service.
+ex: host 192.168.1.10 and (port 80 or port 443)
+o:
+(only web traffic for that host is recorded)
+
+@@ wscapture | host 10.0.0.5 and not port 443
+w: Records a host's traffic except its HTTPS.
+y: Encrypted web traffic is often the bulk of a capture and unreadable anyway. Excluding it leaves the interesting traffic.
+ex: host 192.168.1.10 and not port 443
+o:
+(everything from that host except HTTPS)
+
+@@ wscapture | ether host aa:bb:cc:dd:ee:ff
+w: Records frames to or from a MAC address.
+y: Capturing a device by its hardware address, which stays the same even if its IP changes.
+ex: ether host 3c:22:fb:44:55:66
+o:
+(only that network card's frames are recorded)
+
+@@ wscapture | not broadcast and not multicast
+w: Skips broadcast and multicast packets (ARP, mDNS, SSDP and similar).
+y: Removing background chatter so you capture only real conversations.
+ex: not broadcast and not multicast
+o:
+(a quieter capture of unicast traffic only)
+
+@@ wscapture | vlan 10
+w: Records only frames tagged with VLAN 10 (on a trunk or mirror port that keeps tags). Add further filters after it, such as vlan 10 and host x.
+y: Capturing one VLAN on a trunk.
+ex: vlan 10 and host 10.10.10.5
+o:
+(only VLAN 10 frames are recorded)
+
+@@ wscapture | tcp[tcpflags] & (tcp-syn) != 0
+w: Looks at the TCP flags byte and records only packets with SYN set: connection starts and their replies.
+y: Logging every connection attempt with very little data, handy for monitoring your network for scans.
+ex: tcp[tcpflags] & (tcp-syn|tcp-fin) != 0
+o:
+(only SYN and SYN-ACK packets are recorded)
+
+@@ wscapture | greater 1000 / less 64
+w: Records only packets bigger than or equal to (greater) or smaller than or equal to (less) a size in bytes.
+y: Capturing just bulk data, or just tiny control packets.
+ex: greater 1400
+o:
+(only packets of that size are recorded)
+
+@@ tshark | tshark -D
+w: Lists the network interfaces tshark can capture on, numbered.
+y: Finding the interface number or name to use with -i.
+ex: tshark -D
+o:
+1. \Device\NPF_{4F1C...} (Wi-Fi)
+2. \Device\NPF_{9B2D...} (Ethernet)
+3. \Device\NPF_Loopback (Adapter for loopback traffic capture)
+
+@@ tshark | tshark -i 1
+w: Starts capturing on interface 1 (or a name like eth0) and prints a one-line summary per packet until you press Ctrl+C.
+y: Watching traffic live in a terminal, for example on a server without a desktop.
+ex: tshark -i eth0
+o:
+Capturing on 'Wi-Fi'
+    1 0.000000 192.168.1.42 → 192.168.1.1  DNS 74 Standard query 0x1a2b A example.com
+    2 0.012400 192.168.1.1 → 192.168.1.42  DNS 90 Standard query response 0x1a2b A example.com A 93.184.215.14
+
+@@ tshark | tshark -i 1 -c 100
+w: Captures and stops automatically after 100 packets.
+y: Quick samples without having to stop the capture yourself.
+ex: tshark -i 1 -c 20
+o:
+...
+  100 3.402114 192.168.1.42 → 142.250.80.46 TCP 54 51022 → 443 [ACK]
+100 packets captured
+
+@@ tshark | tshark -i 1 -w capture.pcapng
+w: Saves packets to a file instead of printing them. Open the file later in Wireshark.
+y: Recording traffic on a remote machine to analyze on your PC.
+ex: tshark -i eth0 -w /tmp/web.pcapng
+o:
+Capturing on 'Wi-Fi'
+1532
+
+@@ tshark | tshark -i 1 -f "port 53"
+w: Captures with a capture filter (BPF syntax, the same as Wireshark's capture filter box), so only matching packets are recorded.
+y: Capturing one kind of traffic efficiently.
+ex: tshark -i 1 -f "host 192.168.1.10 and port 443" -w host10.pcapng
+o:
+Capturing on 'Wi-Fi'
+    1 0.000000 192.168.1.42 → 192.168.1.1  DNS 74 Standard query A example.com
+
+@@ tshark | tshark -r capture.pcapng
+w: Reads a saved capture file and prints its packets as one-line summaries.
+y: Looking through captures on a machine without Wireshark, or in scripts.
+ex: tshark -r capture.pcapng | head
+o:
+    1 0.000000 192.168.1.42 → 192.168.1.1  DNS 74 Standard query A example.com
+    2 0.012400 192.168.1.1 → 192.168.1.42  DNS 90 Standard query response A 93.184.215.14
+
+@@ tshark | tshark -r capture.pcapng -Y "http.request"
+w: -Y applies a display filter (the same language as Wireshark's green filter bar) when reading a file.
+y: Pulling just the interesting packets out of a big capture.
+ex: tshark -r capture.pcapng -Y "dns.flags.rcode != 0"
+o:
+   55 2.120001 192.168.1.42 → 93.184.215.14 HTTP 412 GET / HTTP/1.1
+   61 2.402311 192.168.1.42 → 93.184.215.14 HTTP 389 GET /favicon.ico HTTP/1.1
+
+@@ tshark | tshark -r file -T fields -e ip.src -e ip.dst -e tcp.dstport
+w: Prints only the fields you name (-e), tab-separated, one line per packet. -E header=y adds a header; -E separator=, makes CSV.
+y: Turning captures into data for spreadsheets, scripts or reports.
+ex: tshark -r capture.pcapng -T fields -E header=y -E separator=, -e frame.time -e ip.src -e ip.dst > out.csv
+o:
+192.168.1.42	93.184.215.14	443
+192.168.1.42	192.168.1.20	445
+
+@@ tshark | tshark -r file -T fields -e dns.qry.name -Y dns.flags.response==0
+w: Lists the domain name in every DNS query (not responses) in a capture.
+y: A quick list of every site a device looked up. Pipe to sort | uniq -c | sort -rn for the most common.
+ex: tshark -r capture.pcapng -T fields -e dns.qry.name -Y "dns.flags.response==0" | sort | uniq -c | sort -rn
+o:
+www.google.com
+example.com
+time.windows.com
+
+@@ tshark | tshark -r file -q -z io,phs
+w: -q hides the packet list and -z io,phs prints a protocol hierarchy: how much of the capture is each protocol.
+y: A fast overview of what's in a capture file.
+ex: tshark -r capture.pcapng -q -z io,phs
+o:
+Protocol Hierarchy Statistics
+eth                                      frames:1532 bytes:1204118
+  ip                                     frames:1490 bytes:1198114
+    tcp                                  frames:1201 bytes:1102330
+      tls                                frames:640 bytes:980112
+    udp                                  frames:289 bytes:95784
+      dns                                frames:88 bytes:9120
+
+@@ tshark | tshark -r file -q -z conv,tcp
+w: Prints a table of every TCP conversation: the two endpoints and how many frames and bytes went each way.
+y: Finding who is using the bandwidth, or which connection was busiest.
+ex: tshark -r capture.pcapng -q -z conv,ip
+o:
+                                               |       <-      | |       ->      | |     Total     |
+192.168.1.42:51022 <-> 93.184.215.14:443          412    902114     298     41220     710    943334
+
+@@ tshark | tshark -r file -q -z endpoints,ip
+w: Lists every IP address seen, with packets and bytes sent and received.
+y: Seeing every device involved in a capture at a glance.
+ex: tshark -r capture.pcapng -q -z endpoints,ip
+o:
+IPv4 Endpoints
+Address            Packets  Bytes    Tx Packets  Tx Bytes  Rx Packets  Rx Bytes
+192.168.1.42       1490     1198114  720         102118    770         1095996
+93.184.215.14      710      943334   412         902114    298         41220
+
+@@ tshark | tshark -r file -q -z http,tree
+w: Prints statistics on HTTP requests and response codes in the capture.
+y: Seeing at a glance how many requests failed and with which codes.
+ex: tshark -r capture.pcapng -q -z http,tree
+o:
+HTTP/Packet Counter:
+ Total HTTP Packets        42
+  HTTP Request Packets     21
+   GET                     19
+   POST                     2
+  HTTP Response Packets    21
+   2xx: Success            18
+   4xx: Client Error        3
+
+@@ tshark | tshark -r file -q -z follow,tcp,ascii,0
+w: Prints the whole of TCP stream 0 as text, like Wireshark's Follow TCP Stream, alternating client and server data.
+y: Reading an unencrypted conversation (HTTP, SMTP, FTP) end to end in a terminal.
+ex: tshark -r capture.pcapng -q -z follow,tcp,ascii,3
+o:
+===================================================================
+Follow: tcp,ascii
+Node 0: 192.168.1.42:51080
+Node 1: 93.184.215.14:80
+GET / HTTP/1.1
+Host: example.com
+
+HTTP/1.1 200 OK
+Content-Type: text/html
+
+@@ tshark | tshark -i 1 -a duration:60 -w out.pcapng
+w: -a sets an autostop condition: here stop after 60 seconds. filesize:KB and files:N also work.
+y: Timed captures from scripts or scheduled tasks.
+ex: tshark -i eth0 -a duration:300 -w five-minutes.pcapng
+o:
+Capturing on 'Wi-Fi'
+4210
+
+@@ tshark | tshark -i 1 -b filesize:100000 -b files:5 -w ring.pcapng
+w: Ring buffer: writes to a new file every 100 MB (filesize is in KB) and keeps only the newest 5, deleting the oldest.
+y: Leaving a capture running for days to catch a rare problem, without filling the disk.
+ex: tshark -i eth0 -b duration:3600 -b files:24 -w hourly.pcapng
+o:
+Capturing on 'Wi-Fi'
+(files ring_00001_20261213100000.pcapng, ring_00002_... appear; only the last 5 are kept)
+
+@@ tshark | tshark -r file -V
+w: Prints the full decoded detail of every packet, every layer and field, like Wireshark's middle pane.
+y: Deep inspection of specific packets in a terminal. Combine with -Y to limit it.
+ex: tshark -r capture.pcapng -V -Y "frame.number == 12"
+o:
+Frame 12: 583 bytes on wire (4664 bits), 583 bytes captured
+Ethernet II, Src: 3c:22:fb:44:55:66, Dst: a4:2b:b0:11:22:33
+Internet Protocol Version 4, Src: 192.168.1.42, Dst: 142.250.80.46
+Transmission Control Protocol, Src Port: 51022, Dst Port: 443
+
+@@ tshark | tshark -r file -x
+w: Adds a hex and ASCII dump of each packet's bytes, like Wireshark's bottom pane.
+y: Looking at raw bytes when decoding is wrong or for unusual protocols.
+ex: tshark -r capture.pcapng -x -c 1
+o:
+0000  a4 2b b0 11 22 33 3c 22 fb 44 55 66 08 00 45 00   .+.."3<".DUf..E.
+0010  00 3c 1c 46 40 00 80 06 00 00 c0 a8 01 2a 5d b8   .<.F@........*].
+
+@@ tshark | tshark -r file -O http
+w: Prints full detail only for the protocols you name and a one-line summary for the other layers.
+y: Readable detail for just the protocol you care about.
+ex: tshark -r capture.pcapng -O dns -Y dns
+o:
+Hypertext Transfer Protocol
+    GET / HTTP/1.1\r\n
+    Host: example.com\r\n
+    User-Agent: curl/8.5.0\r\n
+
+@@ tshark | dumpcap -i 1 -w out.pcapng
+w: Wireshark's lightweight capture engine. It only saves packets, without decoding them, so it uses far less memory than Wireshark or tshark.
+y: Long or high-traffic captures that would make Wireshark run out of memory.
+ex: dumpcap -i eth0 -b filesize:500000 -b files:10 -w long.pcapng
+o:
+Capturing on 'Wi-Fi'
+File: out.pcapng
+Packets: 18302
+
+@@ tshark | capinfos capture.pcapng
+w: Prints a summary of a capture file: format, number of packets, size, start and end time, duration and average data rate.
+y: Checking a capture before opening it, especially big ones.
+ex: capinfos -c -u capture.pcapng
+o:
+File name:           capture.pcapng
+File type:           Wireshark/... - pcapng
+Number of packets:   1532
+File size:           1271 kB
+Capture duration:    62.412311 seconds
+Data byte rate:      19 kBps
+
+@@ tshark | editcap -c 10000 big.pcapng small.pcapng
+w: Splits a capture into several files of 10,000 packets each (named small_00000_..., small_00001_...).
+y: Making huge captures small enough to open comfortably in Wireshark.
+ex: editcap -i 60 big.pcapng minute.pcapng
+o:
+(no output; small_00000_20261213100000.pcapng and following files appear)
+
+@@ tshark | editcap -A "2026-01-01 10:00:00" -B "2026-01-01 10:05:00" in out
+w: Keeps only packets captured after -A and before -B, writing them to a new file.
+y: Cutting out just the minutes around a reported problem.
+ex: editcap -A "2026-12-13 09:58:00" -B "2026-12-13 10:02:00" all.pcapng incident.pcapng
+o:
+(no output; the new file holds only that time window)
+
+@@ tshark | mergecap -w all.pcapng a.pcapng b.pcapng
+w: Combines several capture files into one, ordered by timestamp. -a appends them in order instead.
+y: Joining captures from ring buffers or from two capture points into one timeline.
+ex: mergecap -w day.pcapng ring_*.pcapng
+o:
+(no output; all.pcapng contains both captures)
+
+@@ tcpdump | tcpdump -i eth0
+w: Captures packets on an interface and prints a summary line for each. tcpdump -D lists interfaces; -i any captures on all of them. Needs sudo.
+y: Quick live look at traffic on Linux and Mac servers without installing anything.
+ex: sudo tcpdump -i any -c 20
+o:
+10:15:01.123456 IP 192.168.1.42.51022 > 93.184.215.14.443: Flags [S], seq 1830001, win 64240, length 0
+10:15:01.137211 IP 93.184.215.14.443 > 192.168.1.42.51022: Flags [S.], seq 4021113, ack 1830002, win 65535, length 0
+
+@@ tcpdump | tcpdump -n host 10.0.0.5
+w: Captures only packets to or from one host, and -n shows raw addresses and port numbers instead of looking up names (faster, and avoids extra DNS traffic).
+y: Focusing on one device.
+ex: sudo tcpdump -n host 192.168.1.10 and port 443
+o:
+10:15:04.000112 IP 10.0.0.5.22 > 10.0.0.42.51110: Flags [P.], seq 1:37, ack 1, win 502, length 36
+
+@@ tcpdump | tcpdump port 53
+w: Captures DNS traffic (port 53) and decodes the queries and answers.
+y: Watching name lookups to troubleshoot DNS or see what a device is contacting.
+ex: sudo tcpdump -n -i any port 53
+o:
+10:15:06.201 IP 192.168.1.42.40112 > 192.168.1.1.53: 4123+ A? example.com. (29)
+10:15:06.213 IP 192.168.1.1.53 > 192.168.1.42.40112: 4123 1/0/0 A 93.184.215.14 (45)
+
+@@ tcpdump | tcpdump -w capture.pcap
+w: Saves raw packets to a file instead of printing them. Open the file in Wireshark for full analysis.
+y: The standard way to capture on a server and analyze on your PC.
+ex: sudo tcpdump -i eth0 -w /tmp/web.pcap port 443
+o:
+tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+^C1532 packets captured
+1532 packets received by filter
+
+@@ tcpdump | tcpdump -r capture.pcap
+w: Reads a saved capture file and prints it like a live capture. Filters work here too.
+y: Quick checks of a capture without copying it to a machine with Wireshark.
+ex: tcpdump -n -r capture.pcap port 53
+o:
+reading from file capture.pcap, link-type EN10MB (Ethernet)
+10:15:01.123456 IP 192.168.1.42.51022 > 93.184.215.14.443: Flags [S], seq 1830001, length 0
+
+@@ tcpdump | tcpdump -c 100 -A
+w: -c stops after 100 packets; -A prints each packet's contents as ASCII text (-X shows hex and ASCII).
+y: Reading unencrypted protocols like HTTP right in the terminal.
+ex: sudo tcpdump -A -c 20 port 80
+o:
+10:15:09.401 IP 192.168.1.42.51080 > 93.184.215.14.80: Flags [P.], length 77
+GET / HTTP/1.1
+Host: example.com
+User-Agent: curl/8.5.0

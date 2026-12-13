@@ -332,10 +332,10 @@ function explain(e){
  const x=e.xp,s=SEC[e.s];
  let h='<div class="crumb">'+esc(s.t)+'</div><h3 id="xph">'+esc(e.d)+'</h3><code class="xc">'+esc(e.x)+'</code>';
  if(x.w)h+='<h4>What it does</h4><p>'+esc(x.w)+'</p>';
+ if(x.o)h+='<h4>What you\'ll see</h4><pre>'+esc(x.o)+'</pre>';
  if(x.y)h+='<h4>When and why to use it</h4><p>'+esc(x.y)+'</p>';
  const ex=x.ex||e.ex;
- if(ex)h+='<h4>Example</h4><div class="cmd"><code>'+esc(ex)+'</code><button class="copy" data-copyx="'+esc(ex)+'">Copy</button></div>';
- if(x.o)h+='<h4>What you\'ll see</h4><pre>'+esc(x.o)+'</pre>';
+ if(ex)h+='<h4>'+(ex===e.x?'Try it':'Example')+'</h4><div class="cmd"><code>'+esc(ex)+'</code><button class="copy" data-copyx="'+esc(ex)+'">Copy</button></div>';
  if(x.t)h+='<div class="xtip"><b>Tip:</b> '+esc(x.t)+'</div>';
  $('#xpbody').innerHTML=h;
  try{$('#xp').showModal()}catch(err){$('#xp').setAttribute('open','')}
