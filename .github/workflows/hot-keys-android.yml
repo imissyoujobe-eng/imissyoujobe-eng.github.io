@@ -23,9 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android platform 36
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      # The runner already has the Android SDK; Gradle fetches any missing platform itself.
       - name: Build
         run: |
           chmod +x gradlew
