@@ -1,5 +1,5 @@
 import re, json, glob, hashlib, sys, os
-CATS=[("sys","System"),("office","Office & apps"),("web","Browsers & web"),("dev","Developer & coding"),("media","Design, video & audio"),("mobile","iPhone & iPad"),("automation","Automation tools"),("cli","Command line"),("net","Networking & security"),("tricks","Tricks & hidden features")]
+CATS=[("sys","System"),("office","Office & apps"),("web","Browsers & web"),("dev","Developer & coding"),("media","Design, video & audio"),("mobile","Phones & tablets"),("automation","Automation tools"),("cli","Command line"),("net","Networking & security"),("defense","Defense & monitoring"),("itadmin","IT admin & cloud"),("tricks","Tricks & hidden features")]
 secs=[];ents=[];errs=[]
 def split(line):
     parts=re.split(r' \|(?= |$)',line)

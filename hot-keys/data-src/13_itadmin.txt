@@ -1,0 +1,184 @@
+## adconcepts | Active Directory explained | itadmin | a | i | The ideas behind Windows domains, in plain words.
+Domain | A group of computers and users managed together, with one shared sign-in. Named like company.local or ad.company.com. | 1
+Domain controller (DC) | A server that holds the directory and checks passwords. Most networks have at least two. | 1
+OU (organizational unit) | A folder inside AD for users and computers. Group Policy is usually linked to OUs. | 1
+Users, groups and computers | Objects in the directory. Give permissions to groups, then put users in groups. | 1
+Forest and trusts | A forest is the top-level container that can hold several domains; trusts let users of one domain use resources in another. | 3
+FSMO roles | Five special jobs only one DC does at a time (such as the PDC Emulator, which handles time and password changes). | 3
+DNS | AD depends on DNS. Many "can't join the domain" problems are a PC using the wrong DNS server. | 2
+Kerberos | The main sign-in protocol in a domain. Clocks must be within 5 minutes of each other or sign-in fails. | 2
+## ad | Active Directory commands | itadmin | w | c | PowerShell ActiveDirectory module (install RSAT on a PC, already on DCs) plus classic CMD tools.
+dsa.msc | Active Directory Users and Computers | | 1
+Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0 | Install the AD tools (RSAT) on Windows 10/11 | | 2
+Import-Module ActiveDirectory | Load the AD PowerShell commands | | 1
+Get-ADUser jdoe -Properties * | Everything about one user | | 1
+Get-ADUser -Filter 'Name -like "Jane*"' | Find users by name | | 1
+Search-ADAccount -LockedOut | List locked-out accounts | | 1
+Unlock-ADAccount jdoe | Unlock an account | | 1
+Set-ADAccountPassword jdoe -Reset -NewPassword (Read-Host -AsSecureString "New password") | Reset a password | | 1
+Set-ADUser jdoe -ChangePasswordAtLogon $true | Make the user pick a new password at next sign-in | | 1
+New-ADUser -Name "Jane Doe" -SamAccountName jdoe -AccountPassword (Read-Host -AsSecureString "Password") -Enabled $true | Create a user | | 2
+Disable-ADAccount jdoe | Disable an account (Enable-ADAccount turns it back on) | | 1
+Get-ADGroupMember "Domain Admins" | Who is in a group | | 1
+Add-ADGroupMember "Sales" -Members jdoe | Add a user to a group | | 1
+Remove-ADGroupMember "Sales" -Members jdoe | Remove a user from a group | | 2
+Get-ADPrincipalGroupMembership jdoe | Which groups a user is in | | 2
+Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly | Users who haven't signed in for 90 days | | 2
+Get-ADComputer -Filter * | List computers in the domain | | 2
+Get-ADDomainController -Filter * | List domain controllers | | 2
+net user jdoe /domain | CMD: details about a domain user, including lockout and password dates | | 1
+net group "Domain Admins" /domain | CMD: members of a domain group | | 2
+whoami /groups | CMD: groups of the person signed in | | 1
+nltest /dsgetdc:company.local | CMD: which DC this PC is using | | 3
+Test-ComputerSecureChannel -Repair | Fix a PC's broken trust with the domain (run as a domain admin on that PC) | | 3
+## gpo | Group Policy | itadmin | w | c | Push settings to many PCs at once. Policies apply in the order Local, Site, Domain, OU (LSDOU); the last one wins unless a policy is Enforced.
+gpupdate /force | Apply Group Policy now | | 1
+gpresult /r | Show which policies applied to this user and PC | | 1
+gpresult /h report.html | Full policy report as a web page | | 2
+gpresult /scope computer /v | Detailed computer-side results | | 2
+rsop.msc | Resultant Set of Policy: the settings that actually won | | 2
+gpedit.msc | Local Group Policy Editor (Pro, Enterprise, Education) | | 1
+gpmc.msc | Group Policy Management Console for domain policies | | 1
+Get-GPO -All | List all GPOs in the domain | | 2
+Get-GPOReport -Name "Workstations" -ReportType Html -Path gpo.html | Export one GPO's settings | | 2
+Backup-GPO -All -Path C:\GPOBackup | Back up every GPO | | 2
+Invoke-GPUpdate -Computer PC01 -Force | Refresh policy on a remote PC | | 3
+Refresh timing | PCs refresh policy about every 90 minutes (plus up to 30 random), DCs every 5 minutes. Some settings, like software install, only apply at restart or sign-in. | | 2
+Computer vs User Configuration | Computer settings follow the PC; user settings follow the person. Loopback processing makes user settings depend on the PC instead (for kiosks and labs). | | 3
+Security filtering | By default a GPO applies to Authenticated Users in the OU; narrow it to a group on the GPO's Scope tab. | | 3
+## rdpkeys | Remote Desktop keys | itadmin | w | k | Keys inside a Remote Desktop (mstsc) window, where the normal combos go to your own PC.
+Ctrl+Alt+Del inside the remote PC | Ctrl+Alt+End | 1
+Switch between full screen and window | Ctrl+Alt+Break | 1
+Switch programs (like Alt+Tab) | Alt+Page Up / Alt+Page Down | 2
+Cycle programs in the order they opened | Alt+Insert | 3
+Open the remote Start menu | Alt+Home | 2
+Copy the remote active window to the clipboard | Ctrl+Alt+Minus (number pad) | 3
+Copy the whole remote screen to the clipboard | Ctrl+Alt+Plus (number pad) | 3
+## rdp | Remote Desktop commands | itadmin | w | c | Connect to and manage Remote Desktop sessions. RDP uses TCP port 3389. On a Mac, use Microsoft's Windows App.
+mstsc | Open Remote Desktop Connection | | 1
+mstsc /v:PC01 | Connect straight to a computer | mstsc /v:192.168.1.20 | 1
+mstsc /v:PC01 /f | Connect in full screen | | 2
+mstsc /multimon | Use all your monitors | | 2
+mstsc /admin | Connect to a server's admin session | | 3
+Turn on Remote Desktop | Settings > System > Remote Desktop (Windows Pro or higher can host) | | 1
+query user | Who is signed in to this PC or server (qwinsta lists sessions too) | | 2
+logoff 2 | Sign out session ID 2 | | 2
+tsdiscon | Disconnect your session but leave programs running | | 2
+cmdkey /generic:TERMSRV/PC01 /user:jdoe /pass | Save credentials for one RDP server (asks for the password) | | 3
+## sshadv | SSH, SCP & PuTTY | itadmin | a | c | Beyond the basic ssh user@host. Windows 10/11 have OpenSSH built in, so these work in PowerShell too.
+ssh -p 2222 user@host | Connect on a different port | | 1
+ssh -i ~/.ssh/mykey user@host | Use a specific private key | | 1
+ssh -v user@host | Verbose output to debug a failing login | | 2
+ssh -J jumpuser@jumphost user@internal | Hop through a jump host | | 3
+ssh -L 8080:localhost:80 user@host | Local port forward: open localhost:8080 to reach the server's port 80 | | 3
+ssh -R 9000:localhost:3000 user@host | Remote port forward: the server's port 9000 reaches your port 3000 | | 3
+ssh -D 1080 user@host | SOCKS proxy through the server | | 3
+scp file.txt user@host:/home/user/ | Copy a file to a server | | 1
+scp user@host:/var/log/syslog . | Copy a file from a server | | 1
+scp -r folder user@host:~ | Copy a folder | | 2
+sftp user@host | Interactive file transfer (put, get, ls, cd) | | 2
+rsync -avz folder/ user@host:/backup/ | Sync a folder, sending only changes | | 2
+ssh-add ~/.ssh/mykey | Add a key to the agent so you type its passphrase once | | 2
+ssh-keygen -R host | Remove an old host key after a server was rebuilt | | 2
+chmod 600 ~/.ssh/mykey | Fix "permissions are too open" on a key | | 2
+~. | Kill a frozen SSH session (type Enter, then ~ then .) | | 2
+~/.ssh/config | Save shortcuts: Host web / HostName 10.0.0.5 / User admin / Port 2222, then just ssh web | | 2
+PuTTY: save a session | Type the host, name it under Saved Sessions and click Save; double-click it next time | | 1
+PuTTY: copy and paste | Selecting text copies it; right-click pastes | | 1
+PuTTYgen | Make keys or convert between PuTTY .ppk and OpenSSH formats (Conversions menu) | | 2
+Pageant | PuTTY's key agent: load a .ppk once and PuTTY, WinSCP and plink use it | | 3
+pscp file.txt user@host:/tmp/ | PuTTY's scp for Windows | | 2
+plink user@host "uptime" | Run one command over SSH from a Windows script | | 3
+## vmkeys | VirtualBox & VMware keys | itadmin | wml | k | VirtualBox's Host key is Right Ctrl on Windows and Linux and Left Cmd on Mac. VMware keys are for Workstation on Windows/Linux and Fusion on Mac.
+VirtualBox: full screen | Host+F | Host+F | Host+F | 1
+VirtualBox: seamless mode | Host+L | Host+L | Host+L | 2
+VirtualBox: scaled mode | Host+C | Host+C | Host+C | 2
+VirtualBox: send Ctrl+Alt+Del | Host+Del | Host+Del | Host+Del | 1
+VirtualBox: take a snapshot | Host+T | Host+T | Host+T | 2
+VirtualBox: screenshot of the VM | Host+E | Host+E | Host+E | 2
+VirtualBox: pause | Host+P | Host+P | Host+P | 2
+VirtualBox: reset (hard reboot) | Host+R | Host+R | Host+R | 2
+VirtualBox: ACPI shutdown (like pressing power) | Host+H | Host+H | Host+H | 2
+VirtualBox: close the VM | Host+Q | Host+Q | Host+Q | 2
+VMware: release mouse and keyboard | Ctrl+Alt | Ctrl+Cmd | Ctrl+Alt | 1
+VMware: grab input | Ctrl+G | - | Ctrl+G | 2
+VMware: full screen | Ctrl+Alt+Enter | Ctrl+Cmd+F | Ctrl+Alt+Enter | 1
+VMware: send Ctrl+Alt+Del | Ctrl+Alt+Insert | - | Ctrl+Alt+Insert | 1
+## vmcli | VirtualBox & VMware commands | itadmin | a | c | Control virtual machines from a terminal. On Windows, VBoxManage is in C:\Program Files\Oracle\VirtualBox.
+VBoxManage list vms | List all VMs | | 1
+VBoxManage list runningvms | List running VMs | | 1
+VBoxManage startvm "Ubuntu" --type headless | Start a VM with no window | | 2
+VBoxManage controlvm "Ubuntu" acpipowerbutton | Shut down cleanly | | 2
+VBoxManage controlvm "Ubuntu" poweroff | Pull the plug | | 2
+VBoxManage controlvm "Ubuntu" savestate | Save state and stop | | 2
+VBoxManage snapshot "Ubuntu" take before-update | Take a snapshot | | 2
+VBoxManage snapshot "Ubuntu" restore before-update | Roll back to a snapshot (VM must be off) | | 2
+VBoxManage modifyvm "Ubuntu" --memory 4096 --cpus 2 | Change RAM and CPUs (VM off) | | 2
+VBoxManage clonevm "Ubuntu" --name "Ubuntu2" --register | Clone a VM | | 3
+vmrun list | VMware: list running VMs | | 2
+vmrun start "C:\VMs\Win11\Win11.vmx" nogui | VMware: start a VM with no window | | 3
+vmrun stop "C:\VMs\Win11\Win11.vmx" soft | VMware: shut down cleanly | | 3
+vmrun snapshot "C:\VMs\Win11\Win11.vmx" clean | VMware: take a snapshot | | 3
+Tip: snapshots before changes | Take a snapshot before updates or experiments; revert if something breaks. | | 1
+Tip: networking modes | NAT = VM reaches the internet through your PC; Bridged = VM gets its own address on your network; Host-only = VM talks only to your PC (good for labs). | | 2
+## docker | Docker | itadmin | a | c | Run apps in containers. Works on Windows and Mac through Docker Desktop and natively on Linux.
+docker ps | Running containers | | 1
+docker ps -a | All containers, including stopped ones | | 1
+docker images | Downloaded images | | 1
+docker pull nginx | Download an image | | 1
+docker run -it --rm ubuntu bash | Start a throwaway container with a shell | | 1
+docker run -d -p 8080:80 --name web nginx | Run in the background, publishing port 80 as 8080 | | 1
+docker exec -it web sh | Open a shell in a running container | | 1
+docker logs -f web | Follow a container's output | | 1
+docker stop web | Stop a container (docker start web starts it again) | | 1
+docker rm web | Delete a stopped container | | 1
+docker rmi nginx | Delete an image | | 2
+docker build -t myapp . | Build an image from the Dockerfile here | | 2
+docker run -v $(pwd):/app myapp | Mount the current folder into the container | | 2
+docker cp web:/etc/nginx/nginx.conf . | Copy a file out of a container | | 2
+docker inspect web | Full details (IP, mounts, settings) | | 2
+docker stats | Live CPU and memory use | | 2
+docker volume ls | List volumes | | 2
+docker network ls | List networks | | 2
+docker system df | Disk space used by Docker | | 2
+docker system prune | Remove stopped containers, unused networks and dangling images | | 2
+docker compose up -d | Start everything in compose.yaml in the background | | 1
+docker compose down | Stop and remove the compose stack | | 1
+docker compose logs -f | Follow logs for all services | | 2
+docker compose ps | Status of compose services | | 2
+docker tag myapp user/myapp:1.0 | Tag an image for a registry | | 3
+docker push user/myapp:1.0 | Upload an image (after docker login) | | 3
+## awscli | AWS CLI | itadmin | a | c | Amazon Web Services from the terminal. Add --profile NAME, --region us-east-1 or --output table to most commands.
+aws configure | Set access keys, default region and output format | | 1
+aws configure sso | Set up sign-in through IAM Identity Center (SSO) | | 2
+aws sso login | Sign in with SSO | | 2
+aws sts get-caller-identity | Which account and user you are | | 1
+aws s3 ls | List buckets | | 1
+aws s3 ls s3://my-bucket/ | List files in a bucket | | 1
+aws s3 cp report.pdf s3://my-bucket/ | Upload a file | | 1
+aws s3 sync ./site s3://my-bucket/ | Sync a folder, uploading only changes | | 2
+aws s3 rm s3://my-bucket/old/ --recursive | Delete everything under a path | | 2
+aws s3 mb s3://my-new-bucket | Make a bucket | | 2
+aws ec2 describe-instances --output table | List EC2 instances | | 1
+aws ec2 describe-instances --query "Reservations[].Instances[].[InstanceId,State.Name]" | Just IDs and states (--query uses JMESPath) | | 3
+aws ec2 start-instances --instance-ids i-0123456789abcdef0 | Start an instance (stop-instances to stop) | | 2
+aws iam list-users | List IAM users | | 2
+aws lambda list-functions | List Lambda functions | | 2
+aws logs tail /aws/lambda/my-func --follow | Follow CloudWatch logs | | 2
+aws help | Built-in help (aws s3 help, aws ec2 help and so on) | | 1
+## azcli | Azure CLI | itadmin | a | c | Microsoft Azure from the terminal. Add -o table for readable output and -g for the resource group.
+az login | Sign in (opens a browser) | | 1
+az account show | Current subscription | | 1
+az account list -o table | All your subscriptions | | 1
+az account set --subscription "My Sub" | Switch subscription | | 1
+az group list -o table | List resource groups | | 1
+az group create -n my-rg -l eastus | Create a resource group | | 2
+az vm list -o table | List VMs | | 1
+az vm start -g my-rg -n my-vm | Start a VM | | 1
+az vm deallocate -g my-rg -n my-vm | Stop a VM and stop paying for compute (az vm stop keeps billing) | | 2
+az storage account list -o table | List storage accounts | | 2
+az webapp list -o table | List App Service web apps | | 2
+az aks get-credentials -g my-rg -n my-cluster | Connect kubectl to an AKS cluster | | 3
+az find "create vm" | Search for the right command with examples | | 1
+az interactive | Interactive mode with autocomplete | | 2
+az upgrade | Update the Azure CLI | | 1

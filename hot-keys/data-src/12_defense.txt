@@ -1,0 +1,103 @@
+## eventids | Windows Event Viewer: key event IDs | defense | w | i | The event IDs defenders and help desks look for most. Logon events are in Windows Logs > Security (needs auditing turned on); service and shutdown events are in Windows Logs > System.
+4624 Successful logon | Someone signed in. The Logon Type field says how: 2 = at the keyboard, 3 = over the network (shared folder), 10 = Remote Desktop. | 1
+4625 Failed logon | Wrong password or unknown user. Many in a row from one source can mean password guessing. | 1
+4634 / 4647 Logoff | 4634 = a logon session ended; 4647 = the user chose to sign out. | 2
+4648 Logon with explicit credentials | A program used typed-in credentials (for example Run as different user). | 3
+4672 Special privileges assigned | An admin-level account signed in. | 2
+4688 New process created | A program started. Turn on "Include command line in process creation events" in Group Policy to see the full command. | 2
+4720 / 4726 User created / deleted | A local or domain account was made or removed. | 1
+4722 / 4725 Account enabled / disabled | An account was switched on or off. | 2
+4723 / 4724 Password change / reset | 4723 = the user changed their own password; 4724 = an admin reset it. | 2
+4728 / 4732 / 4756 Added to a group | Member added to a global, local or universal security group. Watch for additions to admin groups. | 2
+4740 Account locked out | Too many bad passwords. On a domain controller this shows which computer caused it. | 1
+4767 Account unlocked | An admin unlocked an account. | 2
+4768 / 4769 / 4771 Kerberos | 4768 = sign-in ticket (TGT) requested, 4769 = service ticket requested, 4771 = Kerberos pre-authentication failed (often a bad password). On domain controllers. | 3
+4776 NTLM credential check | A domain controller or PC checked a password with NTLM. | 3
+4719 Audit policy changed | Someone changed what Windows logs. | 3
+1102 Security log cleared | The Security log was wiped. Always worth a look. | 1
+7045 New service installed | In the System log. A service you don't recognise deserves a check. | 2
+6005 / 6006 Event log started / stopped | System log. Effectively "the PC booted" and "the PC shut down cleanly". | 1
+6008 Unexpected shutdown | System log. The previous shutdown wasn't clean. | 1
+41 Kernel-Power | System log. The PC rebooted without shutting down cleanly (power loss, crash, hard reset). | 1
+1074 Shutdown or restart requested | System log. Shows which user or program restarted the PC and why. | 1
+## eventviewer | Event Viewer & log commands | defense | w | c | Open, filter and export Windows logs from the GUI, CMD or PowerShell. Reading the Security log needs an admin prompt.
+eventvwr.msc | Open Event Viewer | | 1
+Filter Current Log | Right-click a log (or use the Actions pane) and type event IDs such as 4625,4740 to show only those | | 1
+Create Custom View | Save a filter across several logs so you can open it again with one click | | 2
+Attach Task To This Event | Right-click an event to run a program or script every time it happens again | | 3
+Save All Events As | Export a log to an .evtx file you can open on another PC | | 2
+wevtutil el | List every event log on the PC | | 2
+wevtutil qe System /c:10 /rd:true /f:text | Show the 10 newest System events as text | | 2
+wevtutil epl Security C:\logs\sec.evtx | Export the Security log to a file | | 3
+Get-WinEvent -LogName System -MaxEvents 20 | PowerShell: newest 20 System events | | 1
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} | PowerShell: all failed logons | | 2
+Get-WinEvent -FilterHashtable @{LogName='System';Id=41,6008} | PowerShell: unexpected shutdowns and crashes | | 2
+Get-WinEvent -ListLog * | PowerShell: list logs with their sizes and record counts | | 3
+Get-WinEvent -Path C:\logs\sec.evtx | PowerShell: read a saved .evtx file | | 3
+## sysinternals | Sysinternals tools | defense | w | c | Free Microsoft tools for seeing what Windows is really doing. Download the Suite from learn.microsoft.com/sysinternals or run any tool straight from \\live.sysinternals.com\tools.
+procexp | Process Explorer: Task Manager on steroids. Shows the process tree, DLLs, handles and a VirusTotal check | | 1
+procmon | Process Monitor: live log of every file, registry and process action. Use filters or it floods | | 2
+autoruns | Autoruns: everything that starts automatically (startup, services, scheduled tasks, drivers). Great for finding unwanted programs | | 1
+tcpview | TCPView: live list of every network connection and the program that owns it | | 1
+sigcheck -u -e C:\Windows\System32 | Sigcheck: list unsigned executables in a folder | | 3
+psexec \\PC01 cmd | PsExec: open a command prompt on another PC you administer | | 2
+pslist -t | PsList: show processes as a tree | | 2
+pskill notepad | PsKill: end a process by name or ID (works remotely too) | | 2
+psloggedon \\PC01 | PsLoggedOn: who is signed in on a PC | | 2
+psinfo | PsInfo: quick system summary (uptime, Windows version, hardware) | | 2
+handle file.txt | Handle: which process has a file locked | | 2
+strings program.exe | Strings: pull readable text out of a file | | 3
+sysmon -accepteula -i config.xml | Sysmon: install the detailed system-activity logger with a config (logs appear in Event Viewer under Applications and Services Logs > Microsoft > Windows > Sysmon) | | 3
+sysmon -c | Sysmon: show the current configuration | | 3
+rammap | RAMMap: see exactly how memory is being used | | 3
+bginfo | BgInfo: print PC name, IP and other info on the desktop wallpaper | | 2
+zoomit | ZoomIt: zoom and draw on screen for demos (Ctrl+1 zoom, Ctrl+2 draw, Ctrl+3 break timer) | | 1
+## splunk | Splunk search (SPL) | defense | a | c | Splunk's search language. Commands are chained with pipes, left to right. Field names such as user or src_ip depend on your data and add-ons.
+index=main error | Search one index for a word | | 1
+index=* earliest=-24h | Everything from the last 24 hours (the time picker does the same) | | 1
+index=main sourcetype=access_combined status=404 | Filter by source type and a field value | | 1
+error OR fail* NOT debug | Boolean search: OR and NOT must be in capitals; AND is implied; * is a wildcard | | 1
+\| stats count by host | Count events per host | index=main \| stats count by host | 1
+\| top limit=10 src_ip | Most common values of a field, with percentages | | 1
+\| rare user | Least common values (good for spotting oddities) | | 2
+\| table _time host user action | Show only these fields as a table | | 1
+\| sort -count | Sort, highest first (minus = descending) | | 1
+\| head 20 | Keep the first 20 results | | 1
+\| dedup user | Keep one event per user | | 2
+\| where count > 5 | Filter results by a calculation | \| stats count by user \| where count > 5 | 2
+\| timechart span=1h count | Events per hour as a chart | | 2
+\| eval mb=bytes/1024/1024 | Make a new field from a calculation | | 2
+\| rex field=_raw "user=(?<user>\w+)" | Extract a field with a regular expression | | 3
+\| rename src_ip AS "Source IP" | Rename a field for display | | 2
+\| fields host user | Keep (or with -, drop) fields | | 2
+\| stats count, dc(user) AS users by src_ip | Count plus distinct count | | 2
+\| transaction user maxspan=10m | Group related events into one | | 3
+\| tstats count where index=* by index | Very fast counts from indexed fields | | 3
+index=_internal log_level=ERROR | Splunk's own error logs | | 3
+Tip: search early | Put index, sourcetype and time range first; filtering before the first pipe is much faster. | | 1
+## snort | Snort IDS | defense | lm | c | Open-source intrusion detection. Snort 3 uses snort.lua; Snort 2 uses snort.conf. Paths below are common defaults and vary by install.
+snort -V | Show the Snort version | | 1
+snort -c /usr/local/etc/snort/snort.lua -T | Snort 3: test the configuration | | 1
+sudo snort -c /usr/local/etc/snort/snort.lua -i eth0 -A alert_fast | Snort 3: watch an interface and print alerts | | 2
+snort -c /usr/local/etc/snort/snort.lua -r capture.pcap -A alert_fast | Snort 3: run the rules over a saved capture | | 2
+snort -T -c /etc/snort/snort.conf | Snort 2: test the configuration | | 2
+sudo snort -A console -q -c /etc/snort/snort.conf -i eth0 | Snort 2: show alerts on screen | | 2
+alert tcp any any -> $HOME_NET 22 (msg:"SSH connection"; sid:1000001; rev:1;) | Rule anatomy: action, protocol, source, direction, destination, then options in brackets | | 2
+## suricata | Suricata IDS/IPS | defense | lm | c | Open-source IDS/IPS. Writes alerts to fast.log and everything to eve.json (usually in /var/log/suricata/).
+suricata -T -c /etc/suricata/suricata.yaml | Test the configuration | | 1
+sudo suricata -c /etc/suricata/suricata.yaml -i eth0 | Run on an interface | | 2
+suricata -r capture.pcap -l ./logs | Run over a saved capture and write logs to ./logs | | 2
+sudo suricata-update | Download and update the rule sets | | 1
+sudo systemctl status suricata | Check the Suricata service | | 1
+tail -f /var/log/suricata/fast.log | Watch alerts live, one line each | | 1
+jq 'select(.event_type=="alert")' /var/log/suricata/eve.json | Show only alerts from the JSON log | | 3
+## idsrules | IDS rule keywords (Snort & Suricata) | defense | a | i | Snort and Suricata rules share most of their syntax.
+Actions | alert = log an alert; pass = ignore matching traffic; drop = block and log (inline/IPS mode); reject = block and send a reset. | 1
+Header | alert tcp $EXTERNAL_NET any -> $HOME_NET 80 means TCP traffic from outside, any port, to your network on port 80. Use <> for both directions. | 1
+msg | The text shown in the alert. | 1
+sid and rev | sid is the rule's unique ID (use 1000000 and up for your own rules); rev is its version number. | 1
+content | Bytes or text to match in the packet, for example content:"admin"; Add nocase; to ignore case. | 2
+flow | Which side of a connection to inspect, for example flow:established,to_server; | 2
+classtype and priority | Group a rule into a category and set how serious it is. | 3
+threshold / detection_filter | Only alert after a number of hits in a time window, so noisy rules don't flood you. | 3
+Test new rules | Add them to a local rules file, test the config, then replay a pcap you made in a lab to check the rule fires. | 2

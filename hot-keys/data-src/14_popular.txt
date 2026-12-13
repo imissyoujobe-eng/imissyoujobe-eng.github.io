@@ -1,0 +1,69 @@
+## gdrive | Google Drive tips & search | office | a | i | Find files faster and use Drive like a pro. Press Ctrl+/ (Cmd+/ on Mac) in Drive to see its keyboard shortcuts.
+Search by type | type:pdf, type:document, type:spreadsheet, type:presentation, type:image, type:video or type:folder in the search box. | 1
+Search by owner | owner:me shows only your files; owner:name@example.com shows someone else's. | 1
+Search by date | before:2025-01-01 and after:2024-06-01 narrow by date modified. | 2
+Search by title | title:budget finds files with "budget" in the name only. | 2
+Starred and shared | is:starred shows starred files; the Shared with me page lists files others shared. | 1
+Make a new file instantly | Type docs.new, sheets.new, slides.new or forms.new in the address bar. | 1
+Upload by dragging | Drag files or whole folders from your computer into the Drive window. | 1
+Select several files | Ctrl+click (Cmd+click) to pick several; Shift+click to pick a range. | 1
+Version history | Right-click a file > File information > Manage versions (uploads) or File > Version history (Google Docs, Sheets, Slides) to go back to an older version. | 2
+Share safely | Share > General access controls who can open a link. "Restricted" means only people you add. | 1
+See what uses your space | Storage (in the left menu) lists files by size so you can delete the biggest. | 1
+Work offline | Settings > Offline lets you open and edit Docs, Sheets and Slides without internet (Chrome or Edge). | 2
+Drive for desktop | The Google Drive app puts Drive in File Explorer or Finder so files sync like a normal folder. | 2
+Trash | Deleted files stay in Trash for 30 days, then are gone for good. | 1
+## discordtips | Discord tricks for gamers | office | a | i | Settings and tricks that make Discord better while gaming. Settings are under the gear icon (User Settings) next to your name.
+Push to talk | Voice & Video > Input Mode > Push to Talk, then set a key. No more broadcasting your keyboard. | 1
+Noise suppression | Voice & Video > turn on Noise Suppression to cut fans, keyboards and background noise. | 1
+In-game overlay | Game Overlay settings show who is talking over your game; the overlay toggle key defaults to Shift+` on Windows. | 2
+Go Live | Share your game screen to a voice channel with the Go Live / screen share button. | 1
+Mark everything read | Right-click a server icon > Mark As Read, or press Shift+Esc to mark the whole server read. | 2
+Edit your last message | Press Up arrow in an empty message box. | 1
+Text formatting | **bold**, *italic*, __underline__, ~~strikethrough~~, `code`, ```code block```, > quote and # heading. | 1
+Spoilers | Wrap text in double bars: \|\|spoiler\|\| . It stays hidden until clicked. | 1
+Silent messages | Start a message with @silent to send it without notifying people. | 2
+Live timestamps | <t:1700000000:R> shows a time like "in 2 hours" in each reader's own time zone (replace the number with a Unix time). | 3
+Server folders | Drag one server icon onto another to make a folder. | 1
+Mute a noisy server | Right-click it > Mute Server, or change Notification Settings to Only @mentions. | 1
+Developer Mode | Settings > Advanced > Developer Mode adds Copy ID to right-click menus (useful for bots and reports). | 3
+## android | Android gestures & tricks | mobile | a | i | For recent Android phones with gesture navigation. Exact menus differ by maker (Samsung, Pixel, Motorola and others).
+Screenshot | Press Power + Volume Down together. | 1
+Go home | Swipe up from the bottom edge. | 1
+Recent apps | Swipe up from the bottom and hold, then let go. | 1
+Back | Swipe in from the left or right edge. | 1
+Switch to the last app | Swipe sideways along the bottom bar. | 2
+Quick Settings | Swipe down from the top twice (or once with two fingers). | 1
+Quick camera | Double-press the power button (most Pixel and Samsung phones). | 1
+Circle to Search | Long-press the bottom handle (or home button), then circle anything on screen to search it. Pixel, Samsung and other newer phones. | 2
+App shortcuts | Long-press an app icon for its shortcuts, such as a new message or a specific contact. | 1
+Split screen | Open Recents, tap the app's icon at the top of its card and choose split screen. | 2
+Pin a screen | Settings > Security > App pinning, then pin an app from Recents so a borrowed phone stays in one app. | 2
+Move the cursor | On Gboard and Samsung Keyboard, slide your finger along the space bar. | 1
+Clipboard history | Tap the clipboard icon on Gboard's toolbar. | 2
+Developer options | Settings > About phone > tap Build number 7 times. | 3
+Safe mode | Hold the power button, then long-press Power off and choose Safe mode. Third-party apps are paused so you can find a misbehaving one. | 3
+Find a lost phone | Use Google's Find Hub (formerly Find My Device) at google.com/android/find to ring, lock or erase it. | 1
+Share Wi-Fi | Settings > Network > Wi-Fi > tap your network > Share shows a QR code. | 1
+## chatgptkeys | ChatGPT shortcuts | office | wm | k | Keys on chatgpt.com and the desktop app. Press Ctrl+/ (Cmd+/) to see the current list.
+Show all shortcuts | Ctrl+/ | Cmd+/ | 1
+New chat | Ctrl+Shift+O | Cmd+Shift+O | 1
+Focus the message box | Shift+Esc | Shift+Esc | 2
+Copy the last response | Ctrl+Shift+C | Cmd+Shift+C | 1
+Copy the last code block | Ctrl+Shift+; | Cmd+Shift+; | 2
+Toggle the sidebar | Ctrl+Shift+S | Cmd+Shift+S | 2
+Delete the chat | Ctrl+Shift+Backspace | Cmd+Shift+Backspace | 3
+New line without sending | Shift+Enter | Shift+Enter | 1
+## aitips | ChatGPT & Claude tips | office | a | i | Get better answers from AI assistants like ChatGPT and Claude.
+Give context | Say who you are, what it's for and who will read it. "Explain VLANs to a new help desk tech" beats "Explain VLANs". | 1
+Say the format | Ask for a table, bullet list, a 100-word summary, a step-by-step guide or code only. | 1
+Show an example | Paste a sample of the style or output you want. | 1
+New line without sending | Shift+Enter adds a line break in both ChatGPT and Claude. | 1
+Edit instead of re-asking | Edit your earlier message to fix the question; the answer below is replaced. | 1
+Ask it to ask you | "Ask me any questions you need before you start" gets better results on big tasks. | 2
+Upload files | Attach PDFs, screenshots, spreadsheets or code and ask about them directly. | 1
+Projects | Both ChatGPT and Claude have Projects: keep files and instructions together so you don't repeat them every chat. | 2
+Custom instructions and memory | Set your preferences once in settings (for example "I'm a network tech, keep answers short") so every chat uses them. | 2
+Break big jobs up | Do one step at a time and check each before moving on. | 2
+Check the facts | AI can be confidently wrong. Ask for sources and check anything important, especially commands you'll run. | 1
+Don't paste secrets | Leave passwords, API keys and private customer data out of chats. | 1
