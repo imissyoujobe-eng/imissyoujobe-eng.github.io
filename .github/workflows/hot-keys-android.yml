@@ -1,5 +1,5 @@
 # Builds the Hot Keys Android app whenever anything in hot-keys/ changes.
-# Download the results from the run's Artifacts:
+# Download the results from the Releases page (or the run's Artifacts):
 #   hot-keys-aab  -> app-release.aab (unsigned; sign it with your upload key, then upload to Play)
 #   hot-keys-apk  -> app-debug.apk   ("Hot Keys test", installs next to the Play version for testing)
 name: Hot Keys Android build
@@ -10,6 +10,9 @@ on:
       - 'hot-keys/**'
       - '.github/workflows/hot-keys-android.yml'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -28,6 +31,23 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease assembleDebug
+      - name: Name the files
+        run: |
+          cp app/build/outputs/bundle/release/app-release.aab HotKeys-${{ github.run_number }}-unsigned.aab
+          cp app/build/outputs/apk/debug/app-debug.apk HotKeys-test-${{ github.run_number }}.apk
+      - name: Publish them as downloads (Releases page)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: hot-keys-${{ github.run_number }}
+          name: Hot Keys build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          body: |
+            HotKeys-test-N.apk: install on your phone to try it ("Hot Keys test", sits next to the Play version).
+            HotKeys-N-unsigned.aab: sign with your upload key, then upload to Google Play.
+          files: |
+            hot-keys/android/HotKeys-*.aab
+            hot-keys/android/HotKeys-test-*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: hot-keys-aab
