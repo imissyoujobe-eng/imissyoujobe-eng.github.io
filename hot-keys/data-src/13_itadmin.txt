@@ -31,6 +31,29 @@ net group "Domain Admins" /domain | CMD: members of a domain group | | 2
 whoami /groups | CMD: groups of the person signed in | | 1
 nltest /dsgetdc:company.local | CMD: which DC this PC is using | | 3
 Test-ComputerSecureChannel -Repair | Fix a PC's broken trust with the domain (run as a domain admin on that PC) | | 3
+dsquery user -name "Sam*" | CMD: find AD users by name with the classic DS tools | dsquery user -inactive 4 | 2
+dsget user "CN=Sam Lee,OU=Staff,DC=contoso,DC=com" -memberof | CMD: show which groups a user belongs to | | 3
+dsadd user "CN=Ann Lee,OU=Staff,DC=contoso,DC=com" -pwd * | CMD: create an AD user (asks for the password) | | 3
+dsmod user "CN=Ann Lee,OU=Staff,DC=contoso,DC=com" -disabled yes | CMD: change an AD object, here disable a user | | 3
+dsmove "CN=Ann Lee,OU=Staff,DC=contoso,DC=com" -newparent "OU=Leavers,DC=contoso,DC=com" | CMD: move or rename an AD object | | 3
+dsrm "CN=Ann Lee,OU=Leavers,DC=contoso,DC=com" | CMD: delete an AD object (asks to confirm) | | 3
+dsacls "OU=Staff,DC=contoso,DC=com" | CMD: show who has which permissions on an AD object | | 3
+netdom query fsmo | CMD: which domain controllers hold the five FSMO roles | | 3
+netdom join PC01 /domain:contoso.com /userd:contoso\admin /passwordd:* | CMD: join a PC to the domain | | 3
+ntdsutil | Domain controller maintenance: FSMO roles, metadata cleanup, install-from-media | | 3
+setspn -L svc_sql | CMD: list the service principal names (SPNs) on an account | setspn -X | 3
+djoin /provision /domain contoso.com /machine PC05 /savefile PC05.txt | Offline domain join: prepare a computer account to join without a DC connection | | 3
+dsregcmd /status | Is this PC joined to Entra ID (Azure AD), the domain, or both? | | 2
+Get-ADGroup | Find AD groups and their details |  | 2
+New-ADGroup | Create an AD group |  | 3
+Get-ADObject | Find any kind of AD object, including deleted ones |  | 3
+Get-ADOrganizationalUnit | List OUs |  | 2
+Enable-ADAccount | Re-enable a disabled AD account |  | 2
+Remove-ADUser | Delete an AD user |  | 3
+Move-ADObject | Move a user, computer or group to another OU |  | 2
+Get-ADDomain | Domain details: names, functional level, FSMO holders |  | 2
+Get-ADDefaultDomainPasswordPolicy | The domain's password and lockout rules |  | 2
+Get-LapsADPassword | Read a PC's Windows LAPS local admin password |  | 3
 ## gpo | Group Policy | itadmin | w | c | Push settings to many PCs at once. Policies apply in the order Local, Site, Domain, OU (LSDOU); the last one wins unless a policy is Enforced.
 gpupdate /force | Apply Group Policy now | | 1
 gpresult /r | Show which policies applied to this user and PC | | 1
@@ -46,6 +69,8 @@ Invoke-GPUpdate -Computer PC01 -Force | Refresh policy on a remote PC | | 3
 Refresh timing | PCs refresh policy about every 90 minutes (plus up to 30 random), DCs every 5 minutes. Some settings, like software install, only apply at restart or sign-in. | | 2
 Computer vs User Configuration | Computer settings follow the PC; user settings follow the person. Loopback processing makes user settings depend on the PC instead (for kiosks and labs). | | 3
 Security filtering | By default a GPO applies to Authenticated Users in the OU; narrow it to a group on the GPO's Scope tab. | | 3
+New-GPO | Create a Group Policy Object |  | 3
+Get-GPResultantSetOfPolicy | Report which policies actually apply to a user and PC |  | 3
 ## rdpkeys | Remote Desktop keys | itadmin | w | k | Keys inside a Remote Desktop (mstsc) window, where the normal combos go to your own PC.
 Ctrl+Alt+Del inside the remote PC | Ctrl+Alt+End | 1
 Switch between full screen and window | Ctrl+Alt+Break | 1

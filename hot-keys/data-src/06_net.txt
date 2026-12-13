@@ -172,6 +172,22 @@ Expand or collapse the selected item and its subtrees | Shift+Right / Shift+Left
 Move between the packet list, details and bytes panes | Tab / Shift+Tab | Tab / Shift+Tab | Tab / Shift+Tab
 Full screen | F11 | F11 | F11
 Preferences | Ctrl+Shift+P | Cmd+, | Ctrl+Shift+P | 2
+Next or previous packet in the list | Down / Up | Down / Up | Down / Up
+Next or previous packet (alternative keys) | F8 / F7 | F8 / F7 | F8 / F7 | 3
+Expand or collapse the selected detail item | Right / Left | Right / Left | Right / Left | 2
+Jump to the parent item in the details tree | Backspace | Backspace | Backspace | 3
+Show the packet bytes in a new window | Ctrl+Shift+O | Cmd+Shift+O | Ctrl+Shift+O | 3
+Reload as File Format/Capture (see how the file itself is built) | Ctrl+Shift+F | Cmd+Shift+F | Ctrl+Shift+F | 3
+Ignore all displayed packets | Ctrl+Shift+D | Cmd+Shift+D | Ctrl+Shift+D | 3
+Clear all time references | Ctrl+Alt+T | Cmd+Option+T | Ctrl+Alt+T | 3
+Next or previous time reference | Ctrl+Alt+N / Ctrl+Alt+B | Cmd+Option+N / Cmd+Option+B | Ctrl+Alt+N / Ctrl+Alt+B | 3
+Copy the selected field as a display filter | Ctrl+Shift+C | Cmd+Shift+C | Ctrl+Shift+C | 2
+Copy the field's description | Ctrl+Shift+Alt+D | Cmd+Shift+Option+D | Ctrl+Shift+Alt+D | 3
+Copy the field name | Ctrl+Shift+Alt+F | Cmd+Shift+Option+F | Ctrl+Shift+Alt+F | 3
+Copy the field value | Ctrl+Shift+Alt+V | Cmd+Shift+Option+V | Ctrl+Shift+Alt+V | 3
+Copy all visible packet details as text | Ctrl+Shift+Alt+A | Cmd+Shift+Option+A | Ctrl+Shift+Alt+A | 3
+Decode As (treat a port as another protocol) | Ctrl+Shift+U | Cmd+Shift+U | Ctrl+Shift+U | 3
+Quick filter: start typing anywhere in the main window to fill the display filter bar | Just start typing | Just start typing | Just start typing | 2
 
 ## wireshark | Wireshark display filters | net | a | c | Type these into the green filter bar at the top of Wireshark. The bar turns green when a filter is valid and red when it isn't.
 ip.addr == 192.168.1.10 | Traffic to or from one IP | | 1

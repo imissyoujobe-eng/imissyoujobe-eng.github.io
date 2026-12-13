@@ -1,0 +1,861 @@
+// PowerShell cmdlets added after checking James's Get-Command list (1,731 commands) and the PDQ reference.
+
+@@ psscript | Add-Member
+w: Adds a new property (NoteProperty), calculated property (ScriptProperty) or method to an existing object, so it travels down the pipeline with the extra data.
+y: Enrich objects before exporting them, such as adding a Department column to user objects before Export-Csv.
+ex: $p = Get-Process -Id $PID; $p | Add-Member -NotePropertyName Owner -NotePropertyValue "sam"; $p.Owner
+o:
+sam
+
+@@ psscript | Add-Type
+w: Compiles C# code you pass as text, or loads a .NET assembly, so its classes can be used from PowerShell. -AssemblyName loads built-in ones such as System.Windows.Forms.
+y: Reach .NET features that have no cmdlet, such as message boxes, speech or Windows API calls.
+ex: Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak("Backup finished")
+o:
+(your PC says "Backup finished" out loud)
+
+@@ psscript | Clear-Host
+w: Wipes the visible text in the PowerShell window and puts the prompt back at the top. Your history and variables are untouched.
+y: Tidy up before a demo or a new task. Ctrl+L does the same in PSReadLine.
+ex: Clear-Host
+o:
+(the window is cleared)
+PS C:\>
+
+@@ psscript | Get-Variable
+w: Shows variables in the current session with their values. Give a name (wildcards work) to see specific ones. Automatic variables such as $PSVersionTable and $HOME are included.
+y: See what a script has defined, or find a variable whose exact name you forgot.
+ex: Get-Variable -Name PS*
+o:
+Name                           Value
+----                           -----
+PSCulture                      en-US
+PSEdition                      Desktop
+PSHOME                         C:\Windows\System32\WindowsPowerShell\v1.0
+
+@@ psscript | New-Variable
+w: Creates a variable with options that plain $x = 5 can't set: -Option ReadOnly or Constant, a -Description, or a -Scope such as Global.
+y: Protect values that must not change by accident in a long script.
+ex: New-Variable -Name MaxRetries -Value 3 -Option ReadOnly; $MaxRetries = 5
+o:
+Cannot overwrite variable MaxRetries because it is read-only or constant.
+
+@@ psscript | Set-Variable
+w: Assigns a value to a variable whose name you have as text, and can change its options or scope. $name = value is the everyday way; Set-Variable helps when the name itself is in a variable.
+y: Scripts that build variable names dynamically, or set a global variable from inside a function.
+ex: Set-Variable -Name Today -Value (Get-Date -Format yyyy-MM-dd) -Scope Global; $Today
+o:
+2026-12-13
+
+@@ psscript | Remove-Variable
+w: Removes a variable from the session completely (Clear-Variable keeps it but empties the value).
+y: Free memory used by a big variable, or make sure an old value isn't reused by mistake.
+ex: Remove-Variable -Name bigList; $bigList -eq $null
+o:
+True
+
+@@ psscript | Clear-Variable
+w: Sets a variable's value to $null without deleting the variable itself.
+y: Reset a value between loop runs or tests.
+ex: $count = 10; Clear-Variable count; "[$count]"
+o:
+[]
+
+@@ psscript | New-Object
+w: Creates an object from a .NET class (with -ArgumentList for its constructor) or a COM object (-ComObject). [pscustomobject]@{...} is the modern way to build simple objects of your own.
+y: Use .NET classes such as System.Net.WebClient, or automate Office and Windows through COM.
+ex: $shell = New-Object -ComObject WScript.Shell; $shell.SpecialFolders("Desktop")
+o:
+C:\Users\sam\Desktop
+
+@@ psscript | Invoke-Expression
+w: Takes a string and runs it as PowerShell code.
+y: Rarely needed: there is almost always a safer way (calling the command directly, or using & with a script block). Running text that came from users, files or the internet can run anything, which is why security tools flag it.
+ex: $cmd = "Get-Date"; Invoke-Expression $cmd
+t: Prefer & $scriptblock or calling cmdlets with splatting (@params) instead.
+o:
+Saturday, December 13, 2026 10:41:02 AM
+
+@@ psscript | Out-Null
+w: Discards whatever is piped into it, so nothing is printed.
+y: Hide noisy output from commands like New-Item or mkdir in scripts. Assigning to $null ($null = New-Item ...) is the faster equivalent.
+ex: New-Item -ItemType Directory C:\Temp\Logs | Out-Null
+o:
+(nothing is printed; the folder is created)
+
+@@ psscript | Out-String
+w: Converts objects into the same text you'd see on screen, as one string (or one per line with -Stream).
+y: Put command output into an email body, a log line or a text box, or search formatted output with -match.
+ex: $text = Get-Service Spooler | Out-String; $text.Length
+o:
+235
+
+@@ psscript | Out-Host
+w: Writes output to the screen. -Paging shows it one page at a time (space for next page, q to quit), like more.
+y: Read long output without it scrolling away.
+ex: Get-Command | Out-Host -Paging
+o:
+CommandType     Name                Version    Source
+-----------     ----                -------    ------
+Alias           Add-AppPackage      2.0.1.0    Appx
+...
+<SPACE> next page; <CR> next line; Q quit
+
+@@ psscript | Tee-Object
+w: Like a T-junction: writes the pipeline's objects to a file (or a variable) and also passes them to the next command or the screen.
+y: Log what a command found while still seeing it or processing it further.
+ex: Get-Process | Sort-Object CPU -Descending | Select-Object -First 3 | Tee-Object -FilePath top3.txt
+o:
+Handles  NPM(K)    PM(K)      WS(K)     CPU(s)     Id ProcessName
+-------  ------    -----      -----     ------     -- -----------
+   2105     112   412340     301420     812.44   8820 chrome
+(the same table is saved in top3.txt)
+
+@@ psscript | Format-Wide
+w: Displays just one property of each object, spread across columns, like dir /w.
+y: A compact list of names, such as every service or file name, that fits on one screen.
+ex: Get-ChildItem C:\Windows -Directory | Format-Wide -Column 4
+o:
+    Directory: C:\Windows
+
+addins           appcompat        apppatch         AppReadiness
+assembly         bcastdvr         Boot             Branding
+
+@@ psscript | Get-Unique
+w: Drops neighbouring duplicates, so sort first. Sort-Object -Unique does both steps in one.
+y: Unique values from a list, such as distinct event sources or user names.
+ex: 1,3,1,2,3 | Sort-Object | Get-Unique
+o:
+1
+2
+3
+
+@@ psscript | New-TimeSpan
+w: Creates a TimeSpan: the difference between -Start and -End (default now), or a length you specify with -Days, -Hours and so on. It has properties like Days and TotalHours.
+y: Days until a deadline, how long a script ran, or how old a file is.
+ex: (New-TimeSpan -End "2026-12-25").Days
+o:
+11
+
+@@ psscript | Write-Verbose
+w: Writes a message that only appears when the script or function is run with -Verbose (or $VerbosePreference = "Continue"). Requires [CmdletBinding()] in functions.
+y: Keep scripts quiet normally but able to explain each step when you troubleshoot.
+ex: function Test-It { [CmdletBinding()] param() Write-Verbose "Checking the disk..."; "done" }; Test-It -Verbose
+o:
+VERBOSE: Checking the disk...
+done
+
+@@ psscript | Write-Error
+w: Writes a non-terminating error to the error stream (red text, and added to $Error). The script carries on unless -ErrorAction Stop is in effect; use throw to stop immediately.
+y: Report a problem with one item, such as one PC that is offline, while continuing with the rest.
+ex: Write-Error "PC07 is offline"
+o:
+Write-Error "PC07 is offline" : PC07 is offline
+    + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
+
+@@ psscript | Start-Job / Receive-Job
+w: Start-Job runs a script block in a separate background process and returns straight away. Get-Job shows each job's state, Wait-Job waits for it, Receive-Job collects its output, Stop-Job and Remove-Job clean up.
+y: Run long tasks without blocking your console, or several at once. In PowerShell 7, Start-ThreadJob and ForEach-Object -Parallel are faster.
+ex: $j = Start-Job { Get-ChildItem C:\ -Recurse -Filter *.log -ErrorAction SilentlyContinue | Measure-Object }; Wait-Job $j | Receive-Job
+o:
+Count    : 1842
+Average  :
+Sum      :
+Property :
+
+@@ psscript | Get-Job
+w: Shows background jobs in this session: ID, name, state (Running, Completed, Failed), whether they have data to collect, and the command.
+y: Check on jobs started with Start-Job, Invoke-Command -AsJob and similar.
+ex: Get-Job
+o:
+Id     Name   PSJobTypeName   State       HasMoreData  Location   Command
+--     ----   -------------   -----       -----------  --------   -------
+1      Job1   BackgroundJob   Completed   True         localhost  Get-ChildItem C:\ -Rec...
+
+@@ psscript | Wait-Job
+w: Pauses until the jobs you name are done (or -Timeout seconds pass), then returns them, ready to pipe to Receive-Job.
+y: Start several jobs in parallel, then wait for all of them before carrying on.
+ex: Get-Job | Wait-Job -Timeout 300 | Receive-Job
+o:
+(the output of every job once they have all finished)
+
+@@ psscript | Stop-Job / Remove-Job
+w: Stop-Job ends a running background job. Remove-Job deletes jobs (and their stored output) from the session; -Force removes running ones too.
+y: Clean up after background work so old jobs don't pile up and hold memory.
+ex: Get-Job | Remove-Job -Force
+o:
+(no output; Get-Job now returns nothing)
+
+@@ psscript | Push-Location / Pop-Location
+w: Push-Location (alias pushd) saves where you are and moves to a new location; Pop-Location (popd) returns to the saved one. Works with any drive, including HKLM: and Cert:.
+y: Scripts that need to work in another folder briefly and then come back where they started.
+ex: Push-Location C:\Windows\Temp; Get-Location; Pop-Location; Get-Location
+o:
+Path
+----
+C:\Windows\Temp
+
+Path
+----
+C:\Users\sam
+
+@@ psscript | Set-Alias
+w: Makes an alias, a nickname for a cmdlet, function or program. Aliases last for the session; add the line to your $PROFILE to keep them.
+y: Shortcuts for commands you type all the time, such as np for notepad.
+ex: Set-Alias np notepad; np todo.txt
+o:
+(Notepad opens todo.txt)
+
+@@ psscript | Export-Clixml / Import-Clixml
+w: Export-Clixml saves objects with all their properties and types to an XML file; Import-Clixml reads them back as objects. Credentials saved this way are encrypted so only your user on this PC can read them.
+y: Keep results between runs (for comparing later), or store a credential for a scheduled script without writing the password in plain text.
+ex: Get-Credential | Export-Clixml C:\secure\cred.xml; $c = Import-Clixml C:\secure\cred.xml; $c.UserName
+o:
+contoso\svc_backup
+
+@@ psscript | ConvertTo-Csv / ConvertFrom-Csv
+w: ConvertTo-Csv makes CSV lines from objects; ConvertFrom-Csv turns CSV text into objects. Export-Csv and Import-Csv do the same with files.
+y: Copy data to the clipboard for Excel, or parse CSV that came from a web request or another command.
+ex: Get-Process | Select-Object -First 2 Name, Id | ConvertTo-Csv -NoTypeInformation
+o:
+"Name","Id"
+"ApplicationFrameHost","10248"
+"audiodg","5520"
+
+@@ psscript | ConvertTo-SecureString / ConvertFrom-SecureString
+w: A SecureString keeps text encrypted in memory. ConvertFrom-SecureString turns one into an encrypted string you can save (readable only by your user on this PC); ConvertTo-SecureString turns it back.
+y: Store a password for a script without plain text. Read-Host -AsSecureString collects one from a person.
+ex: $s = Read-Host "Password" -AsSecureString; $s | ConvertFrom-SecureString | Set-Content pw.txt
+t: Avoid ConvertTo-SecureString "text" -AsPlainText in scripts: the password then sits in the script file in plain text.
+o:
+Password: ********
+(pw.txt now holds a long encrypted string such as 01000000d08c9ddf0115d1118c7a00c04fc297eb...)
+
+@@ psscript | Get-Culture
+w: Returns the current culture (such as en-US): how dates, numbers and currency are formatted for this user. Get-UICulture shows the display language.
+y: Explain why a script that parses dates behaves differently on another PC, or format output for a region.
+ex: Get-Culture
+o:
+LCID             Name             DisplayName
+----             ----             -----------
+1033             en-US            English (United States)
+
+@@ psscript | Get-Host
+w: Describes the program hosting PowerShell (console, ISE, VS Code) and its version. $Host is the same object.
+y: Check which host a script runs in. For the PowerShell version itself, $PSVersionTable is more reliable.
+ex: $PSVersionTable.PSVersion; (Get-Host).Name
+o:
+Major  Minor  Build  Revision
+-----  -----  -----  --------
+5      1      26100  2605
+ConsoleHost
+
+@@ psscript | Set-PSReadLineOption
+w: Changes how the PowerShell command line behaves: prediction from history (-PredictionSource History), the edit mode (Windows, Emacs, Vi), colors, and history settings. Put it in your $PROFILE to keep it.
+y: Get grey "ghost" suggestions from your history as you type, or switch to Vi-style editing.
+ex: Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView
+o:
+PS C:\> get-ch
+> Get-ChildItem -Recurse -Filter *.log     [History]
+
+@@ psnet | Enable-PSRemoting
+w: Turns on WinRM, creates the listener and firewall rule, and registers the PowerShell endpoints so others can connect with Enter-PSSession and Invoke-Command. Needs an admin window.
+y: Prepare a PC or server for remote management. On networks set to Public, add -SkipNetworkProfileCheck (local subnet only).
+ex: Enable-PSRemoting -Force
+o:
+WinRM has been updated to receive requests.
+WinRM service started.
+WinRM has been updated for remote management.
+
+@@ psnet | Disable-PSRemoting
+w: Blocks remote access to the PowerShell endpoints. It doesn't stop the WinRM service or remove the listener; do that separately if you want WinRM fully off.
+y: Harden a PC that doesn't need remote management.
+ex: Disable-PSRemoting -Force
+o:
+WARNING: Disabling the session configurations does not undo all the changes made by the Enable-PSRemoting or Enable-PSSessionConfiguration cmdlet...
+
+@@ psnet | Test-WSMan
+w: Sends a test request to the WinRM service on a computer and shows its version information if it responds.
+y: First step when Enter-PSSession or Invoke-Command fails: is WinRM even reachable?
+ex: Test-WSMan PC01
+o:
+wsmid           : http://schemas.dmtf.org/wbem/wsman/identity/1/wsmanidentity.xsd
+ProtocolVersion : http://schemas.dmtf.org/wbem/wsman/1/wsman.xsd
+ProductVendor   : Microsoft Corporation
+ProductVersion  : OS: 0.0.0 SP: 0.0 Stack: 3.0
+
+@@ psnet | New-PSSession
+w: Creates a persistent connection to one or more computers. You can run many commands in it with Invoke-Command -Session (variables persist between them), or step into it with Enter-PSSession.
+y: Faster and stateful when you send several commands to the same PCs, rather than reconnecting each time.
+ex: $s = New-PSSession -ComputerName PC01,PC02; Invoke-Command -Session $s { $env:COMPUTERNAME }
+o:
+PC01
+PC02
+
+@@ psnet | Get-PSSession
+w: Shows the PSSessions you have open, with their computer, state (Opened, Disconnected, Broken) and availability.
+y: Find sessions to reuse or clean up.
+ex: Get-PSSession
+o:
+ Id Name      ComputerName  ComputerType  State   ConfigurationName     Availability
+ -- ----      ------------  ------------  -----   -----------------     ------------
+  1 Runspace1 PC01          RemoteMachine Opened  Microsoft.PowerShell     Available
+
+@@ psnet | Remove-PSSession
+w: Closes PSSessions and frees the resources they use on both computers.
+y: Always clean up at the end of a script; the remote PC limits how many sessions one user may keep open.
+ex: Get-PSSession | Remove-PSSession
+o:
+(no output; the sessions are closed)
+
+@@ psnet | Exit-PSSession
+w: Ends an Enter-PSSession and returns you to your own computer. Typing exit does the same.
+y: Finish working on the remote machine.
+ex: Exit-PSSession
+o:
+[PC01]: PS C:\Users\sam\Documents> Exit-PSSession
+PS C:\>
+
+@@ psnet | Connect-PSSession
+w: Reconnects to a session that was disconnected (on purpose with Disconnect-PSSession, or by a network drop), even from another computer, with its running commands and results still there.
+y: Start a long job on a server, disconnect, go home, and collect the results later.
+ex: Get-PSSession -ComputerName SRV01 | Connect-PSSession
+o:
+ Id Name      ComputerName  State   ConfigurationName     Availability
+ -- ----      ------------  -----   -----------------     ------------
+  3 LongJob   SRV01         Opened  Microsoft.PowerShell     Available
+
+@@ psfiles | Clear-Content
+w: Deletes the contents of a file, leaving an empty file with the same name, permissions and creation date.
+y: Reset a log file that a program keeps open by name, without deleting and recreating it.
+ex: Clear-Content C:\Logs\app.log; (Get-Item C:\Logs\app.log).Length
+o:
+0
+
+@@ psfiles | Set-Acl
+w: Writes an access control list (permissions) to a file, folder or registry key. The usual pattern: read the current ACL with Get-Acl, change it, then save it back with Set-Acl. You can also copy permissions from one item to another.
+y: Scripted permission changes. For simple grants, icacls is often quicker.
+ex: Get-Acl C:\Shares\Template | Set-Acl C:\Shares\NewTeam
+t: Test on a copy first: a wrong ACL can lock everyone, including you, out of a folder.
+o:
+(no output; NewTeam now has the same permissions as Template)
+
+@@ psfiles | Get-AuthenticodeSignature
+w: Shows whether a script, program or installer is digitally signed, who signed it, and whether the signature is valid (Valid, NotSigned, HashMismatch).
+y: Check a download or a script before running it. HashMismatch means the file was changed after it was signed.
+ex: Get-AuthenticodeSignature C:\Downloads\setup.exe
+o:
+    Directory: C:\Downloads
+
+SignerCertificate                         Status   Path
+-----------------                         ------   ----
+A1B2C3D4E5F6...                           Valid    setup.exe
+
+@@ pssys | New-Service
+w: Registers a program as a Windows service with a name, display name, startup type and account. The program must be written to run as a service. Needs an admin window.
+y: Install your own background tools or agents as services. sc.exe delete removes one (Remove-Service in PowerShell 7).
+ex: New-Service -Name MyAgent -BinaryPathName "C:\Agent\agent.exe" -DisplayName "My Agent" -StartupType Automatic
+o:
+Status   Name               DisplayName
+------   ----               -----------
+Stopped  MyAgent            My Agent
+
+@@ pssys | Suspend-Service / Resume-Service
+w: Pauses a running service without stopping it, then resumes it. Only services that support pausing can do this (CanPauseAndContinue is True); others give an error.
+y: Briefly hold a service during maintenance without losing its state.
+ex: Get-Service | Where-Object CanPauseAndContinue | Select-Object Name
+o:
+Name
+----
+LanmanServer
+LanmanWorkstation
+Winmgmt
+
+@@ pssys | Wait-Process
+w: Pauses until the named process (or ID) exits, or -Timeout seconds pass.
+y: Scripts that start an installer and must wait for it to finish before the next step.
+ex: Start-Process notepad; Wait-Process notepad; "Notepad closed"
+o:
+Notepad closed
+
+@@ pssys | Get-WmiObject
+w: Reads Windows Management Instrumentation classes, like Get-CimInstance. It exists only in Windows PowerShell 5.1 and was removed from PowerShell 7.
+y: You'll see it in older scripts. Swap it for Get-CimInstance, which takes the same class names.
+ex: Get-WmiObject Win32_BIOS
+o:
+SMBIOSBIOSVersion : 1.24.0
+Manufacturer      : Dell Inc.
+Name              : 1.24.0
+SerialNumber      : 7XK2PQ3
+Version           : DELL   - 1072009
+
+@@ pssys | Invoke-CimMethod
+w: Calls a method on a CIM class or object, such as creating a process, rebooting, or changing a setting, locally or on remote PCs with -ComputerName.
+y: Management actions that have no dedicated cmdlet. ReturnValue 0 means success.
+ex: Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine="notepad.exe"}
+o:
+ProcessId ReturnValue PSComputerName
+--------- ----------- --------------
+     9340           0
+
+@@ pssys | Set-Date
+w: Sets the computer's clock to a date you give, or adjusts it with -Adjust. Needs an admin window; on domain PCs the time service will soon correct it again.
+y: Test date-dependent scripts on a lab PC. Normally let Windows Time (w32tm) keep the clock right.
+ex: Set-Date -Adjust -0:05:00
+o:
+Saturday, December 13, 2026 10:36:02 AM
+
+@@ pssys | Restore-Computer
+w: Restarts the PC and restores system files, drivers and settings to a restore point. Your documents are not changed. Get-ComputerRestorePoint lists the points and their sequence numbers.
+y: Undo a bad driver or update. Make one first with Checkpoint-Computer.
+ex: Get-ComputerRestorePoint
+o:
+CreationTime           Description                    SequenceNumber    EventType
+------------           -----------                    --------------    ---------
+12/12/2026 9:14:02 AM  Before driver update           41                BEGIN_SYSTEM_CHANGE
+(then Restore-Computer -RestorePoint 41)
+
+@@ pssys | Get-WindowsFeature / Install-WindowsFeature
+w: On Windows Server (not Windows 10/11), lists roles and features with [X] for installed ones, and installs them by name. -IncludeManagementTools adds the admin consoles. On client Windows use Get-WindowsOptionalFeature.
+y: Install DNS, DHCP, IIS, AD DS, RSAT tools and more from a script.
+ex: Install-WindowsFeature DHCP -IncludeManagementTools
+o:
+Success Restart Needed Exit Code      Feature Result
+------- -------------- ---------      --------------
+True    No             Success        {DHCP Server, DHCP Server Tools}
+
+@@ pssys | Send-MailMessage
+w: Sends an email through an SMTP server. Microsoft marks it obsolete because it can't guarantee secure connections, and many mail services no longer accept basic sign-in.
+y: You'll meet it in old alert scripts. For new work use your mail provider's API (for Microsoft 365, Microsoft Graph) or a maintained module.
+ex: Send-MailMessage -To admin@contoso.com -From alerts@contoso.com -Subject "Disk low" -Body "C: below 10%" -SmtpServer smtp.contoso.com
+o:
+WARNING: The command 'Send-MailMessage' is obsolete. This cmdlet does not guarantee secure connections to SMTP servers...
+
+@@ pssys | Get-InstalledModule / Update-Module
+w: Get-InstalledModule lists modules you installed with Install-Module, with their versions. Update-Module installs newer versions of them (old versions stay unless you remove them).
+y: Keep modules like Az, Microsoft.Graph or PSWindowsUpdate current.
+ex: Get-InstalledModule
+o:
+Version    Name                Repository   Description
+-------    ----                ----------   -----------
+2.2.6      PSWindowsUpdate     PSGallery    This module contain cmdlets to manage Windows Update Client.
+12.4.0     Az                  PSGallery    Microsoft Azure PowerShell
+
+@@ pssys | Uninstall-Module
+w: Uninstalls a module that was installed with Install-Module. -AllVersions removes every version.
+y: Clean up modules you no longer use, or remove old versions after updating.
+ex: Uninstall-Module PSWindowsUpdate -AllVersions
+o:
+(no output when it succeeds)
+
+@@ pssys | Remove-Module
+w: Removes a loaded module from the current session; it stays installed. Import-Module -Force loads a fresh copy.
+y: Reload a module you're developing after changing it.
+ex: Remove-Module MyTools; Import-Module .\MyTools.psm1
+o:
+(no output; the new version of MyTools is loaded)
+
+@@ pssys | Save-Module
+w: Downloads a module (and its dependencies) from the PowerShell Gallery into a folder, so you can inspect it or copy it to offline machines.
+y: Review third-party code before trusting it, or install modules on servers with no internet.
+ex: Save-Module PSWindowsUpdate -Path C:\Modules
+o:
+(the module folder appears in C:\Modules)
+
+@@ pssys | Get-PSRepository / Set-PSRepository
+w: Lists the places Install-Module downloads from (PSGallery by default) and their trust setting. Set-PSRepository -InstallationPolicy Trusted stops the "untrusted repository" prompt.
+y: Add or trust your company's internal module feed. Only trust sources you control or have reviewed.
+ex: Get-PSRepository
+o:
+Name        InstallationPolicy   SourceLocation
+----        ------------------   --------------
+PSGallery   Untrusted            https://www.powershellgallery.com/api/v2
+
+@@ psnet | Get-DnsClientServerAddress
+w: Lists the DNS server addresses configured on each network adapter, for IPv4 and IPv6.
+y: First check when names don't resolve: is the PC asking the right DNS server? Change them with Set-DnsClientServerAddress.
+ex: Get-DnsClientServerAddress -AddressFamily IPv4
+o:
+InterfaceAlias               Interface Address ServerAddresses
+                             Index     Family
+--------------               --------- ------- ---------------
+Ethernet                            12 IPv4    {192.168.1.1}
+Wi-Fi                               18 IPv4    {1.1.1.1, 8.8.8.8}
+
+@@ psnet | Get-NetIPInterface
+w: Shows each network interface's IP-level settings: whether DHCP is on, the interface metric (lower is preferred), MTU and connection state.
+y: Work out why traffic goes out the wrong adapter (compare metrics), or confirm DHCP is enabled.
+ex: Get-NetIPInterface -AddressFamily IPv4 | Sort-Object InterfaceMetric
+o:
+ifIndex InterfaceAlias  AddressFamily NlMtu(Bytes) InterfaceMetric Dhcp     ConnectionState
+------- --------------  ------------- ------------ --------------- ----     ---------------
+12      Ethernet        IPv4                  1500              25 Enabled  Connected
+18      Wi-Fi           IPv4                  1500              35 Enabled  Connected
+
+@@ psnet | Get-NetAdapterAdvancedProperty
+w: Lists the advanced driver settings of network adapters, the same ones on the adapter's Advanced tab in Device Manager: speed and duplex, jumbo packets, energy saving, wake on LAN and so on. Set-NetAdapterAdvancedProperty changes them.
+y: Turn off power saving that drops connections, or enable wake on LAN, across many PCs.
+ex: Get-NetAdapterAdvancedProperty -Name Ethernet
+o:
+Name      DisplayName              DisplayValue        RegistryKeyword  RegistryValue
+----      -----------              ------------        ---------------  -------------
+Ethernet  Energy Efficient Ethernet On                  *EEE             {1}
+Ethernet  Jumbo Packet             Disabled            *JumboPacket     {1514}
+Ethernet  Speed & Duplex           Auto Negotiation    *SpeedDuplex     {0}
+Ethernet  Wake on Magic Packet     Enabled             *WakeOnMagicPacket {1}
+
+@@ psnet | Get-NetAdapterStatistics
+w: Shows counters for each network adapter: bytes and unicast packets received and sent since it started, plus discarded and error packets.
+y: Check whether an adapter is actually passing traffic, or spot errors that point to a bad cable or port.
+ex: Get-NetAdapterStatistics
+o:
+Name       ReceivedBytes ReceivedUnicastPackets SentBytes SentUnicastPackets
+----       ------------- ---------------------- --------- ------------------
+Ethernet   8412093312    6120443                1203993104 2934021
+
+@@ psnet | Get-NetNeighbor
+w: Lists the neighbour cache, the PowerShell version of arp -a: IP addresses on the local network and the MAC (hardware) address each belongs to, with their state.
+y: Find a device's MAC address, or spot two IPs claiming the same MAC.
+ex: Get-NetNeighbor -AddressFamily IPv4 -State Reachable
+o:
+ifIndex IPAddress       LinkLayerAddress   State       PolicyStore
+------- ---------       ----------------   -----       -----------
+12      192.168.1.1     A4-2B-B0-11-22-33  Reachable   ActiveStore
+12      192.168.1.50    3C-52-82-44-55-66  Reachable   ActiveStore
+
+@@ psnet | Get-NetUDPEndpoint
+w: Lists UDP endpoints (UDP has no connections, just listening ports) with the owning process ID.
+y: See what is listening for DNS, DHCP, streaming or game traffic. Pair with Get-Process -Id to name the program.
+ex: Get-NetUDPEndpoint -LocalPort 53,123 | Select-Object LocalAddress,LocalPort,OwningProcess
+o:
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+0.0.0.0            123          1932
+
+@@ psnet | Find-NetRoute
+w: Works out how Windows would reach an address: the outgoing interface, source IP and the route (gateway) it would use.
+y: Troubleshoot PCs with several adapters or a VPN: is traffic to that server really going through the VPN?
+ex: Find-NetRoute -RemoteIPAddress 10.20.0.5 | Select-Object InterfaceAlias,IPAddress,NextHop -First 2
+o:
+InterfaceAlias IPAddress     NextHop
+-------------- ---------     -------
+Work VPN       10.8.0.14
+Work VPN                     0.0.0.0
+
+@@ psnet | Get-SmbSession
+w: On the computer sharing the folders, lists the SMB sessions: which users from which computers are connected, and how many files they have open.
+y: See who is using a file server before restarting it.
+ex: Get-SmbSession
+o:
+SessionId     ClientComputerName ClientUserName  NumOpens
+---------     ------------------ --------------  --------
+8813272891421 192.168.1.50       CONTOSO\sam     3
+
+@@ psnet | Get-SmbOpenFile / Close-SmbOpenFile
+w: On a file server, Get-SmbOpenFile lists files opened by network users (path, user, computer). Close-SmbOpenFile forcibly closes one, releasing the lock.
+y: Fix "the file is locked by another user" on a share. Closing a file someone is editing can lose their unsaved changes, so ask first.
+ex: Get-SmbOpenFile | Where-Object Path -like "*budget.xlsx"
+o:
+FileId       SessionId     Path                          ShareRelativePath  ClientComputerName ClientUserName
+------       ---------     ----                          -----------------  ------------------ --------------
+446676598785 8813272891421 D:\Shares\Finance\budget.xlsx  budget.xlsx        192.168.1.50       CONTOSO\sam
+
+@@ psnet | Add-VpnConnection / Get-VpnConnection
+w: Add-VpnConnection creates a VPN profile in Windows (server, tunnel type, authentication); Get-VpnConnection lists them and their connection status. Connect with rasdial or the network menu.
+y: Roll out the same company VPN settings to many PCs with a script.
+ex: Get-VpnConnection
+o:
+Name                  : Work VPN
+ServerAddress         : vpn.contoso.com
+TunnelType            : Ikev2
+AuthenticationMethod  : {Eap}
+ConnectionStatus      : Disconnected
+
+@@ ad | Get-ADGroup
+w: Gets groups from Active Directory by name, or many with -Filter. -Properties adds extra details such as Members, Description and ManagedBy.
+y: Check a group's scope and type, or list groups matching a pattern.
+ex: Get-ADGroup -Filter "Name -like 'VPN*'" | Select-Object Name,GroupScope,GroupCategory
+o:
+Name        GroupScope GroupCategory
+----        ---------- -------------
+VPN Users   Global     Security
+VPN Admins  Global     Security
+
+@@ ad | New-ADGroup
+w: Creates a group in Active Directory. -GroupScope is DomainLocal, Global or Universal; -GroupCategory is Security (for permissions) or Distribution (email only); -Path sets the OU.
+y: Set up a group for a new team or for access to a share.
+ex: New-ADGroup -Name "Finance Share RW" -GroupScope DomainLocal -GroupCategory Security -Path "OU=Groups,DC=contoso,DC=com"
+o:
+(no output when it succeeds; Get-ADGroup "Finance Share RW" now finds it)
+
+@@ ad | Get-ADObject
+w: A general search for any AD object (contacts, OUs, GPO containers, deleted items) with -Filter or -LDAPFilter. -IncludeDeletedObjects searches the Recycle Bin.
+y: Find things the specific cmdlets don't cover, or locate a deleted user to restore with Restore-ADObject.
+ex: Get-ADObject -Filter "samAccountName -eq 'alee'" -IncludeDeletedObjects
+o:
+Deleted           : True
+DistinguishedName : CN=Ann Lee\0ADEL:5b1e...,CN=Deleted Objects,DC=contoso,DC=com
+Name              : Ann Lee
+ObjectClass       : user
+
+@@ ad | Get-ADOrganizationalUnit
+w: Gets organizational units, the folders that hold users, groups and computers in AD and that Group Policy links to.
+y: See the AD structure, or find an OU's exact distinguished name to use in -Path and -SearchBase.
+ex: Get-ADOrganizationalUnit -Filter * | Select-Object Name,DistinguishedName
+o:
+Name       DistinguishedName
+----       -----------------
+Staff      OU=Staff,DC=contoso,DC=com
+Leavers    OU=Leavers,DC=contoso,DC=com
+Groups     OU=Groups,DC=contoso,DC=com
+
+@@ ad | Enable-ADAccount
+w: Turns a disabled user or computer account back on so it can sign in again.
+y: Someone returns from leave, or an account was disabled by mistake.
+ex: Enable-ADAccount -Identity alee
+o:
+(no output when it succeeds)
+
+@@ ad | Remove-ADUser
+w: Deletes a user account. It asks to confirm unless you add -Confirm:$false. With the AD Recycle Bin enabled it can be restored for a while; without it, it's gone.
+y: Final clean-up of leavers, usually weeks after disabling them.
+ex: Remove-ADUser -Identity alee
+o:
+Confirm
+Are you sure you want to perform this action?
+Performing the operation "Remove" on target "CN=Ann Lee,OU=Leavers,DC=contoso,DC=com".
+[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"):
+
+@@ ad | Move-ADObject
+w: Moves an AD object to a different OU (-TargetPath). It keeps its SID and memberships but picks up the Group Policy of its new OU.
+y: Move leavers to a disabled OU, or new computers into the right OU so they get the right policies.
+ex: Get-ADUser alee | Move-ADObject -TargetPath "OU=Leavers,DC=contoso,DC=com"
+o:
+(no output when it succeeds)
+
+@@ ad | Get-ADDomain
+w: Shows information about the domain: DNS and NetBIOS names, functional level, the default OUs for new users and computers, and which DCs hold the domain-level FSMO roles.
+y: Quick facts for documentation and troubleshooting.
+ex: Get-ADDomain | Select-Object DNSRoot,NetBIOSName,DomainMode,PDCEmulator
+o:
+DNSRoot      NetBIOSName DomainMode        PDCEmulator
+-------      ----------- ----------        -----------
+contoso.com  CONTOSO     Windows2016Domain DC01.contoso.com
+
+@@ ad | Get-ADDefaultDomainPasswordPolicy
+w: Shows the default domain password policy: minimum length, complexity, maximum age, history, and the account lockout threshold and duration.
+y: Answer "how long must passwords be?" and "after how many wrong tries does an account lock?" for users and auditors.
+ex: Get-ADDefaultDomainPasswordPolicy
+o:
+ComplexityEnabled           : True
+LockoutDuration             : 00:15:00
+LockoutThreshold            : 10
+MaxPasswordAge              : 90.00:00:00
+MinPasswordLength           : 12
+PasswordHistoryCount        : 24
+
+@@ ad | Get-LapsADPassword
+w: Windows LAPS gives every PC its own random local administrator password, stored in AD (or Entra ID) and rotated automatically. This cmdlet reads it for a computer, if you have been granted permission.
+y: Help-desk access to a PC's local admin account without everyone sharing one password. Reset-LapsPassword (run on the PC) forces a new one.
+ex: Get-LapsADPassword -Identity PC01 -AsPlainText
+o:
+ComputerName        : PC01
+DistinguishedName   : CN=PC01,OU=Workstations,DC=contoso,DC=com
+Account             : Administrator
+Password            : k7#Qm2vR9pXz!4Lw
+PasswordUpdateTime  : 12/10/2026 3:12:44 AM
+ExpirationTimestamp : 1/9/2027 3:12:44 AM
+
+@@ gpo | New-GPO
+w: Creates a new, empty GPO in the domain. It does nothing until you configure settings and link it to an OU (New-GPLink).
+y: Script the creation of standard policies, such as a new baseline for a test OU.
+ex: New-GPO -Name "Workstation Baseline" | New-GPLink -Target "OU=Workstations,DC=contoso,DC=com"
+o:
+GpoId       : 3f1a6c22-...
+DisplayName : Workstation Baseline
+Enabled     : True
+Enforced    : False
+Target      : OU=Workstations,DC=contoso,DC=com
+Order       : 2
+
+@@ gpo | Get-GPResultantSetOfPolicy
+w: Produces a Resultant Set of Policy report, like gpresult /h, showing every GPO that applies to a computer and user and which setting wins.
+y: Troubleshoot "my policy isn't applying" from an admin workstation, for any user on any PC.
+ex: Get-GPResultantSetOfPolicy -Computer PC01 -User contoso\sam -ReportType Html -Path C:\Reports\rsop.html
+o:
+RsopMode        : Logging
+Namespace       : \\PC01\Root\Rsop\NS...
+LoggingComputer : PC01
+LoggingUser     : contoso\sam
+(the HTML report is saved to C:\Reports\rsop.html)
+
+@@ psadmin | Get-MpPreference
+w: Shows Microsoft Defender Antivirus settings: real-time protection, scan schedule, cloud protection, and exclusions (folders, file types and processes that are not scanned).
+y: Audit a PC's antivirus configuration, especially exclusions, which should be few and well justified.
+ex: Get-MpPreference | Select-Object DisableRealtimeMonitoring,MAPSReporting,ExclusionPath
+o:
+DisableRealtimeMonitoring MAPSReporting ExclusionPath
+------------------------- ------------- -------------
+                    False             2 {C:\BuildCache}
+
+@@ psadmin | Set-MpPreference
+w: Changes Defender settings, such as the scheduled scan day and time, cloud-delivered protection, or PUA (potentially unwanted app) blocking. Needs an admin window; Tamper Protection or Group Policy may block some changes.
+y: Turn on extra protection like PUA blocking on all PCs from a script.
+ex: Set-MpPreference -PUAProtection Enabled
+o:
+(no output when it succeeds)
+
+@@ psadmin | Add-MpPreference
+w: Adds to Defender's list settings, most often an exclusion: -ExclusionPath, -ExclusionExtension or -ExclusionProcess. Remove-MpPreference takes them away.
+y: Exclude a build or database folder that a vendor says causes slowness. Every exclusion is a place malware can hide, so keep them narrow and documented.
+ex: Add-MpPreference -ExclusionPath "D:\SQLData"
+o:
+(no output; Get-MpPreference now lists D:\SQLData under ExclusionPath)
+
+@@ psadmin | Get-MpThreatDetection / Remove-MpThreat
+w: Get-MpThreatDetection lists threats Defender detected on this PC, with the time, file and action taken. Get-MpThreat names them. Remove-MpThreat removes active threats.
+y: Check a PC after a scan or an alert.
+ex: Get-MpThreatDetection | Select-Object InitialDetectionTime,ThreatID,Resources -First 1
+o:
+InitialDetectionTime   ThreatID   Resources
+--------------------   --------   ---------
+12/13/2026 9:58:12 AM  2147519003 {file:_C:\Users\sam\Downloads\eicar.com}
+
+@@ psadmin | Update-MpSignature
+w: Updates Microsoft Defender's threat definitions straight away instead of waiting for the next automatic update.
+y: Run before a manual scan, or on a PC that was offline for a while.
+ex: Update-MpSignature; (Get-MpComputerStatus).AntivirusSignatureVersion
+o:
+1.421.1204.0
+
+@@ psadmin | Get-BitLockerVolume
+w: Shows each drive's BitLocker status: protection on or off, percentage encrypted, encryption method and key protectors (TPM, recovery password).
+y: Confirm laptops are encrypted. Needs an admin window.
+ex: Get-BitLockerVolume
+o:
+VolumeType      Mount CapacityGB VolumeStatus           Encryption KeyProtector              AutoUnlock Protection
+                Point                                  Percentage                                    Enabled    Status
+----------      ----- ---------- ------------           ---------- ------------              ---------- ----------
+OperatingSystem C:        475.62 FullyEncrypted         100        {Tpm, RecoveryPassword}               On
+
+@@ psadmin | Enable-BitLocker
+w: Starts encrypting a drive. For the system drive, -TpmProtector uses the PC's TPM chip; also add a recovery password with Add-BitLockerKeyProtector -RecoveryPasswordProtector and back it up (to AD, Entra ID or somewhere safe) first.
+y: Encrypt PCs by script. Without the recovery key, a hardware change or BIOS update can lock you out of your own data.
+ex: Enable-BitLocker -MountPoint C: -EncryptionMethod XtsAes256 -UsedSpaceOnly -TpmProtector
+o:
+VolumeType      Mount CapacityGB VolumeStatus         Encryption KeyProtector Protection
+                Point                                Percentage              Status
+----------      ----- ---------- ------------         ---------- ------------ ----------
+OperatingSystem C:        475.62 EncryptionInProgress 2          {Tpm}        Off
+
+@@ psadmin | Suspend-BitLocker
+w: Temporarily suspends BitLocker protection (the data stays encrypted, but the key is left accessible) for a number of restarts, then it resumes by itself. -RebootCount 1 is typical.
+y: Before a BIOS or firmware update, which otherwise can trigger a BitLocker recovery prompt at the next boot.
+ex: Suspend-BitLocker -MountPoint C: -RebootCount 1
+o:
+VolumeType      Mount CapacityGB VolumeStatus   Encryption KeyProtector              Protection
+                Point                          Percentage                           Status
+----------      ----- ---------- ------------   ---------- ------------              ----------
+OperatingSystem C:        475.62 FullyEncrypted 100        {Tpm, RecoveryPassword}   Off
+
+@@ psadmin | Get-Tpm
+w: Shows the status of the Trusted Platform Module: present, ready, enabled, activated and owned. Windows 11, BitLocker and Windows Hello rely on it.
+y: Check Windows 11 readiness or why BitLocker won't use the TPM. Needs an admin window.
+ex: Get-Tpm
+o:
+TpmPresent                : True
+TpmReady                  : True
+TpmEnabled                : True
+TpmActivated              : True
+TpmOwned                  : True
+ManufacturerVersion       : 7.2.3.1
+
+@@ psadmin | Get-WindowsCapability / Add-WindowsCapability
+w: Lists Windows "capabilities", optional extras installed on demand (OpenSSH client and server, RSAT tools, fonts, language packs), and installs them by name. -Online means the running PC.
+y: Install RSAT or the OpenSSH server without clicking through Settings > Optional features.
+ex: Get-WindowsCapability -Online -Name OpenSSH* | Select-Object Name,State
+o:
+Name                         State
+----                         -----
+OpenSSH.Client~~~~0.0.1.0    Installed
+OpenSSH.Server~~~~0.0.1.0    NotPresent
+(then: Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0)
+
+@@ psadmin | Repair-WindowsImage
+w: The PowerShell version of DISM /RestoreHealth: checks the Windows component store for corruption (-ScanHealth, -CheckHealth) and repairs it (-RestoreHealth), downloading good copies from Windows Update. Run sfc /scannow afterwards.
+y: Fix failing updates and corrupted system files. Needs an admin window and can take a while.
+ex: Repair-WindowsImage -Online -RestoreHealth
+o:
+Path          :
+Online        : True
+ImageHealthState : Healthy
+RestartNeeded : False
+
+@@ psadmin | Get-AppxProvisionedPackage
+w: Lists apps "provisioned" in the Windows image: they are installed automatically for every new user who signs in. Remove-AppxProvisionedPackage stops that for future users (Remove-AppxPackage removes it for existing ones).
+y: Clean up which built-in apps new users get on company PCs.
+ex: Get-AppxProvisionedPackage -Online | Select-Object DisplayName -First 4
+o:
+DisplayName
+-----------
+Clipchamp.Clipchamp
+Microsoft.BingNews
+Microsoft.BingWeather
+Microsoft.GetHelp
+
+@@ psadmin | Get-PrintJob / Remove-PrintJob
+w: Get-PrintJob lists jobs waiting in a printer's queue; Remove-PrintJob deletes them. Pipe one into the other to clear the queue.
+y: Fix a printer that is stuck on a job. If jobs won't delete, restart the spooler: Restart-Service Spooler.
+ex: Get-PrintJob -PrinterName "Office Printer" | Remove-PrintJob
+o:
+(no output; the queue is now empty)
+
+@@ psadmin | Add-Printer / Get-PrinterDriver
+w: Add-Printer adds a printer: a shared printer by -ConnectionName, or a local one with -DriverName and -PortName. Get-PrinterDriver lists installed drivers so you can use the exact name.
+y: Set up printers on many PCs from a script.
+ex: Add-Printer -ConnectionName "\\PRINTSRV\Office-2F"
+o:
+(no output; Get-Printer now lists \\PRINTSRV\Office-2F)
+
+@@ psadmin | Get-WinUserLanguageList / Set-WinUserLanguageList
+w: Shows the languages and keyboard layouts set for your account, in order. Set-WinUserLanguageList replaces the list, which adds or removes keyboard layouts.
+y: Add a second keyboard layout, or remove one you keep switching to by accident with Win+Space.
+ex: $l = Get-WinUserLanguageList; $l.Add("es-ES"); Set-WinUserLanguageList $l -Force
+o:
+(no output; Spanish is now in the language list and keyboard switcher)
+
+@@ psadmin | Set-WinSystemLocale
+w: Sets the system locale, which older non-Unicode programs use to show text. Needs admin rights and a restart.
+y: Fix older programs that show garbled characters (question marks or boxes) instead of another language's letters.
+ex: Set-WinSystemLocale ja-JP
+o:
+(no output; restart the PC to apply)
+
+@@ psadmin | New-SelfSignedCertificate
+w: Creates a certificate and its private key in a certificate store such as Cert:\LocalMachine\My. Self-signed means no authority vouches for it, so other PCs won't trust it unless you import it.
+y: Test HTTPS, sign your own scripts in a lab, or secure WinRM between your own machines.
+ex: New-SelfSignedCertificate -DnsName "lab01.contoso.local" -CertStoreLocation Cert:\LocalMachine\My
+o:
+   PSParentPath: Microsoft.PowerShell.Security\Certificate::LocalMachine\My
+
+Thumbprint                                Subject
+----------                                -------
+9F2A1C7B3E6D5F4A8B0C1D2E3F4A5B6C7D8E9F01  CN=lab01.contoso.local
+
+@@ psadmin | Get-BitsTransfer
+w: Lists Background Intelligent Transfer Service jobs: their name, state and bytes transferred. -AllUsers (admin) shows everyone's. Start-BitsTransfer starts a resumable download of your own.
+y: See what's downloading in the background, or clear stuck transfers with Remove-BitsTransfer. Unexpected BITS jobs are also worth a look from a security point of view.
+ex: Get-BitsTransfer -AllUsers
+o:
+JobId                                DisplayName         TransferType JobState     OwnerAccount
+-----                                -----------         ------------ --------     ------------
+6c1c2b8a-...                         Push Notification   Download     Transferred  NT AUTHORITY\SYSTEM
+
+@@ psadmin | Disable-ScheduledTask / Unregister-ScheduledTask
+w: Disable-ScheduledTask stops a task from running but keeps it (Enable-ScheduledTask turns it back on). Unregister-ScheduledTask deletes it.
+y: Silence a noisy updater or a task you're troubleshooting; delete tasks you created and no longer need.
+ex: Disable-ScheduledTask -TaskName "Backup"
+o:
+TaskPath   TaskName   State
+--------   --------   -----
+\          Backup     Disabled

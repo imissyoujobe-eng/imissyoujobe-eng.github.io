@@ -32,6 +32,9 @@ Import-Csv data.csv \| Where-Object Country -eq "US" | Read a CSV and filter row
 Get-Process \| Export-Csv procs.csv -NoTypeInformation | Save any output as CSV |  | 2
 Get-Content data.json \| ConvertFrom-Json | Read JSON into objects |  | 2
 Invoke-Item . | Open the current folder in File Explorer (alias: ii) |  | 1
+Clear-Content | Empty a file but keep it |  | 2
+Set-Acl | Apply permissions to a file or folder |  | 3
+Get-AuthenticodeSignature | Check a file's digital signature |  | 2
 ## pssys | PowerShell: system, processes & services | cli | w | c | Look at and control Windows itself. Run PowerShell as administrator for changes.
 Get-CimInstance Win32_OperatingSystem \| Select-Object Caption, Version, LastBootUpTime | Windows version and last boot time |  | 1
 Get-CimInstance Win32_BIOS | BIOS version and the PC's serial number |  | 1
@@ -69,6 +72,20 @@ Get-MpThreatDetection | Threats Defender has found |  | 3
 Get-WindowsUpdateLog | Build a readable Windows Update log on the desktop |  | 3
 Get-EventLog -LogName System -EntryType Error -Newest 20 | Recent system errors (Windows PowerShell 5.1) |  | 2
 Get-Counter "\Processor(_Total)\% Processor Time" -Continuous | Live CPU usage |  | 3
+New-Service | Create a Windows service |  | 3
+Suspend-Service / Resume-Service | Pause and resume a service |  | 3
+Wait-Process | Wait until a program closes |  | 2
+Get-WmiObject | Query WMI (older; use Get-CimInstance) |  | 2
+Invoke-CimMethod | Run a WMI/CIM method |  | 3
+Set-Date | Change the system date and time |  | 3
+Restore-Computer | Roll back to a System Restore point |  | 3
+Get-WindowsFeature / Install-WindowsFeature | Windows Server: list and add roles and features |  | 3
+Send-MailMessage | Send an email (obsolete; still in many scripts) |  | 3
+Get-InstalledModule / Update-Module | Modules installed from the Gallery, and updating them |  | 2
+Uninstall-Module | Remove a module installed from the Gallery |  | 2
+Remove-Module | Unload a module from this session |  | 3
+Save-Module | Download a module without installing it |  | 3
+Get-PSRepository / Set-PSRepository | Module sources and whether they are trusted |  | 3
 ## psdisk | PowerShell: disks & storage | cli | w | c | Storage cmdlets. Commands that format or clear a disk erase it, so check the disk number first.
 Get-Disk | List disks with number, size and partition style |  | 1
 Get-Partition | List partitions |  | 2
@@ -135,6 +152,24 @@ Start-BitsTransfer -Source https://example.com/big.iso -Destination C:\Downloads
 Get-SmbShare | Shared folders on this PC |  | 2
 New-SmbShare -Name Docs -Path C:\Docs -ReadAccess Everyone | Share a folder |  | 3
 Get-SmbConnection | Shares this PC is connected to |  | 3
+Enable-PSRemoting | Allow this PC to be managed with PowerShell remoting |  | 3
+Disable-PSRemoting | Stop PowerShell remoting connections to this PC |  | 3
+Test-WSMan | Check that remoting (WinRM) answers on a PC |  | 2
+New-PSSession | Open a lasting remote session |  | 3
+Get-PSSession | List open remote sessions |  | 3
+Remove-PSSession | Close remote sessions |  | 3
+Exit-PSSession | Leave an interactive remote session |  | 2
+Connect-PSSession | Reconnect to a disconnected remote session |  | 3
+Get-DnsClientServerAddress | Which DNS servers each adapter uses |  | 1
+Get-NetIPInterface | IP settings per adapter: DHCP, metric, MTU |  | 3
+Get-NetAdapterAdvancedProperty | Driver settings of a network adapter |  | 3
+Get-NetAdapterStatistics | Bytes and packets sent and received per adapter |  | 2
+Get-NetNeighbor | The ARP cache: IP addresses and their MAC addresses |  | 2
+Get-NetUDPEndpoint | Open UDP ports and the programs using them |  | 3
+Find-NetRoute | Which route and source address Windows will use for a destination |  | 3
+Get-SmbSession | Who is connected to this PC's shared folders |  | 3
+Get-SmbOpenFile / Close-SmbOpenFile | Files open over the network, and closing them |  | 3
+Add-VpnConnection / Get-VpnConnection | Create and list Windows built-in VPN connections |  | 3
 ## psscript | PowerShell: scripting basics | cli | w | c | The language itself: variables, loops, conditions and functions. Save scripts as .ps1.
 $name = "Sam" | Make a variable |  | 1
 "Hello $name" | Put a variable in text (double quotes only) |  | 1
@@ -182,3 +217,54 @@ Get-Service \| ConvertTo-Html \| Out-File services.html | Make an HTML report | 
 Write-Progress -Activity "Copying" -PercentComplete 50 | Show a progress bar |  | 3
 Get-Random -Minimum 1 -Maximum 101 | Random number from 1 to 100 |  | 1
 Set-StrictMode -Version Latest | Catch typos and undefined variables |  | 3
+Add-Member | Add a property or method to an object |  | 3
+Add-Type | Load .NET code or assemblies into the session |  | 3
+Clear-Host | Clear the console screen (aliases cls, clear) |  | 1
+Get-Variable | List variables, or show one |  | 2
+New-Variable | Create a variable, optionally read-only or constant |  | 3
+Set-Variable | Set a variable by name |  | 3
+Remove-Variable | Delete a variable |  | 2
+Clear-Variable | Empty a variable but keep it |  | 3
+New-Object | Create a .NET or COM object |  | 3
+Invoke-Expression | Run text as a command (use with great care) |  | 3
+Out-Null | Throw output away |  | 2
+Out-String | Turn objects into plain text |  | 2
+Out-Host | Send output straight to the console, page by page |  | 2
+Tee-Object | Save output to a file and keep passing it on |  | 2
+Format-Wide | Show one property in several columns |  | 2
+Get-Unique | Remove duplicates from a sorted list |  | 2
+New-TimeSpan | Work out the time between two dates |  | 2
+Write-Verbose | Optional detail messages for scripts |  | 3
+Write-Error | Report an error without stopping the script |  | 3
+Start-Job / Receive-Job | Run a command in the background, then collect the results |  | 3
+Get-Job | List background jobs and their state |  | 3
+Wait-Job | Wait until jobs finish |  | 3
+Stop-Job / Remove-Job | Stop running jobs, delete finished ones |  | 3
+Push-Location / Pop-Location | Remember the current folder, then jump back to it |  | 2
+Set-Alias | Create a short name for a command |  | 2
+Export-Clixml / Import-Clixml | Save objects to a file and load them back exactly |  | 3
+ConvertTo-Csv / ConvertFrom-Csv | Turn objects into CSV text and back, without files |  | 2
+ConvertTo-SecureString / ConvertFrom-SecureString | Handle passwords as encrypted strings |  | 3
+Get-Culture | Show the language and number/date formats in use |  | 2
+Get-Host | Show PowerShell host and version information |  | 2
+Set-PSReadLineOption | Customize editing, history and colors in the console |  | 3
+## psadmin | PowerShell: security, updates & devices | cli | w | c | Defender, BitLocker, TPM, Windows features, apps, printers, languages and certificates. Most need an administrator window.
+Get-MpPreference | Microsoft Defender settings |  | 2
+Set-MpPreference | Change Microsoft Defender settings |  | 3
+Add-MpPreference | Add a Defender exclusion |  | 3
+Get-MpThreatDetection / Remove-MpThreat | What Defender found, and cleaning it up |  | 2
+Update-MpSignature | Download the latest Defender definitions |  | 1
+Get-BitLockerVolume | BitLocker encryption status for each drive |  | 2
+Enable-BitLocker | Turn on BitLocker for a drive |  | 3
+Suspend-BitLocker | Pause BitLocker for a BIOS update or reboot |  | 3
+Get-Tpm | Is the TPM security chip present and ready? |  | 2
+Get-WindowsCapability / Add-WindowsCapability | Optional extras like OpenSSH, RSAT and language features |  | 3
+Repair-WindowsImage | Repair Windows system files (PowerShell DISM) |  | 3
+Get-AppxProvisionedPackage | Store apps pre-installed for every new user |  | 3
+Get-PrintJob / Remove-PrintJob | See and clear stuck print jobs |  | 2
+Add-Printer / Get-PrinterDriver | Add a printer and check installed drivers |  | 3
+Get-WinUserLanguageList / Set-WinUserLanguageList | Keyboard and display languages for your account |  | 2
+Set-WinSystemLocale | Language for non-Unicode programs |  | 3
+New-SelfSignedCertificate | Make a self-signed certificate for testing |  | 3
+Get-BitsTransfer | Background (BITS) downloads in progress |  | 3
+Disable-ScheduledTask / Unregister-ScheduledTask | Turn off or delete a scheduled task |  | 2

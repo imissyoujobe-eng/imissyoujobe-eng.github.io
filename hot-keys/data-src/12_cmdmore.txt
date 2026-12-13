@@ -127,6 +127,30 @@ auditpol /get /category:* | Show the audit policy (what Windows logs) |  | 3
 winsat formal | Re-run the Windows performance assessment |  | 3
 wmic bios get serialnumber | PC serial number (wmic is being removed; PowerShell alternative: Get-CimInstance Win32_BIOS) |  | 2
 setx PATH "%PATH%;C:\tools" | Add a folder to your PATH permanently (watch the 1024-character limit) |  | 3
+bcdboot C:\Windows | Rebuild the boot files from a Windows folder (repairs startup) | bcdboot C:\Windows /s S: /f UEFI | 3
+bootrec /rebuildbcd | Repair startup from Windows Recovery's Command Prompt (also /fixmbr, /fixboot, /scanos) | | 3
+bitsadmin /list /allusers | List Background Intelligent Transfer (BITS) download jobs (old tool; PowerShell Get-BitsTransfer replaces it) | | 3
+certreq -new request.inf request.csr | Create a certificate request to send to a certificate authority | | 3
+change logon /query | Remote Desktop host: are new sign-ins allowed? (also change user /install for installing apps) | | 3
+diskshadow | Windows Server: script and manage Volume Shadow Copy snapshots | | 3
+explorer . | Open File Explorer in the current folder | explorer /select,C:\Windows\notepad.exe | 1
+fltmc | List file system filter drivers (antivirus, backup, encryption) | fltmc instances | 3
+fondue /enable-feature:NetFx3 | Install an optional Windows feature on demand (here .NET Framework 3.5) | | 3
+iexpress | Wizard that builds a simple self-extracting installer | | 3
+lodctr /r | Rebuild broken performance counters | | 3
+logman query | List performance and trace data collectors | | 3
+makecab notes.txt | Compress a file into a .cab archive (expand unpacks it) | | 3
+pktmon start --capture | Built-in packet capture, no install needed (pktmon stop to finish) | pktmon etl2pcap PktMon.etl -o capture.pcapng | 3
+printbrm -b -f C:\backup\printers.printerExport | Back up printers, drivers and ports (lives in C:\Windows\System32\spool\tools) | | 3
+rasdial "Work VPN" | Connect a saved VPN connection from the command line | rasdial "Work VPN" /disconnect | 2
+regsvr32 file.dll | Register a COM DLL so programs can find it (/u unregisters) | | 3
+rundll32 sysdm.cpl,EditEnvironmentVariables | Run a function inside a DLL; this one opens Environment Variables directly | | 3
+slmgr /xpr | Is Windows activated, and permanently? | slmgr /dli | 2
+tskill notepad | End a process by name or ID (simpler, older taskkill) | | 2
+waitfor MySignal /t 60 | Wait for a signal from another script or PC (waitfor /si MySignal sends it) | | 3
+wecutil es | Event collector: list event-forwarding subscriptions | | 3
+winrm quickconfig | Turn on WinRM so the PC accepts PowerShell remoting | | 3
+winrs -r:PC01 ipconfig | Run a command on another PC over WinRM | | 3
 ## cmdusers | CMD: users, shares & permissions | cli | w | c | Local accounts, groups and network shares with the net command. Run as administrator.
 net user | List local accounts |  | 1
 net user jdoe * | Set a user's password (asks for it, hidden) |  | 2
