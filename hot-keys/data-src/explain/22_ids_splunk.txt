@@ -1,0 +1,341 @@
+// Snort, Suricata (intrusion detection on your own network) and Splunk searches.
+
+@@ snort | snort -V
+w: Prints the installed Snort version and the libraries it was built with (DAQ, PCAP, PCRE and so on), then exits.
+y: Check whether you have Snort 2 or Snort 3 before following a guide: the config files, options and rule features differ a lot between them.
+ex: snort -V
+o:
+   ,,_     -*> Snort++ <*-
+  o"  )~   Version 3.1.82.0
+   ''''    By Martin Roesch & The Snort Team
+           Using DAQ version 3.0.15
+           Using libpcap version 1.10.4
+
+@@ snort | snort -c /usr/local/etc/snort/snort.lua -T
+w: Snort 3. Loads the configuration file (-c, a Lua file in Snort 3) and all the rules it points to, checks them for mistakes (-T is test mode), then exits without inspecting any traffic.
+y: Always run this after editing the config or adding rules. A typo in one rule can stop Snort starting, and this shows the exact file and line.
+ex: snort -c /usr/local/etc/snort/snort.lua -T
+o:
+--------------------------------------------------
+o")~   Snort++ 3.1.82.0
+--------------------------------------------------
+Loading /usr/local/etc/snort/snort.lua:
+...
+rule counts
+       total rules loaded: 4211
+               text rules: 4211
+--------------------------------------------------
+Snort successfully validated the configuration (with 0 warnings).
+o")~   Snort exiting
+
+@@ snort | sudo snort -c /usr/local/etc/snort/snort.lua -i eth0 -A alert_fast
+w: Snort 3. Starts inspecting live traffic on interface eth0 (-i) using your config and rules, and prints each alert as a single line on screen (-A alert_fast). sudo is needed to capture packets.
+y: Watching your own network or lab for traffic that matches your rules, and checking that a new rule fires when it should. Press Ctrl+C to stop; Snort then prints a summary.
+ex: sudo snort -c /usr/local/etc/snort/snort.lua -i eth0 -A alert_fast
+t: Only monitor networks you own or are allowed to monitor.
+o:
+12/13-10:41:02.118422 [**] [1:1000001:1] "SSH connection" [**] [Priority: 0] {TCP} 192.168.1.50:51522 -> 192.168.1.10:22
+12/13-10:41:09.552013 [**] [1:384:8] "PROTOCOL-ICMP PING" [**] [Classification: Misc activity] [Priority: 3] {ICMP} 192.168.1.50 -> 192.168.1.10
+
+@@ snort | snort -c /usr/local/etc/snort/snort.lua -r capture.pcap -A alert_fast
+w: Snort 3. Reads packets from a saved capture file (-r) instead of a live interface, runs every rule over them and prints any alerts. No sudo needed, because nothing is captured.
+y: Test new rules safely and repeatably against a known capture, or check an old capture for things your rules now catch. Captures can come from Wireshark or tcpdump.
+ex: snort -c /usr/local/etc/snort/snort.lua -r capture.pcap -A alert_fast
+o:
+12/13-09:12:40.004120 [**] [1:1000001:1] "SSH connection" [**] [Priority: 0] {TCP} 10.0.0.5:49812 -> 10.0.0.2:22
+--------------------------------------------------
+Packet Statistics
+--------------------------------------------------
+daq
+                    pcaps: 1
+                 received: 1842
+                 analyzed: 1842
+
+@@ snort | snort -T -c /etc/snort/snort.conf
+w: Snort 2. Test mode (-T): loads /etc/snort/snort.conf and every rule file it includes, reports errors and exits.
+y: Check the config after changes on an older Snort 2 install, before restarting the service.
+ex: snort -T -c /etc/snort/snort.conf
+o:
+        --== Initialization Complete ==--
+
+   ,,_     -*> Snort! <*-
+  o"  )~   Version 2.9.20 GRE (Build 82)
+   ''''
+
+Snort successfully validated the configuration!
+Snort exiting
+
+@@ snort | sudo snort -A console -q -c /etc/snort/snort.conf -i eth0
+w: Snort 2. Watches eth0 using your config and prints alerts to the terminal (-A console). -q (quiet) hides the startup banner and statistics so you only see alerts.
+y: Quick live testing of Snort 2 rules in a lab: trigger the traffic and watch the alert appear.
+ex: sudo snort -A console -q -c /etc/snort/snort.conf -i eth0
+o:
+12/13-10:41:02.118422  [**] [1:1000001:1] SSH connection [**] [Priority: 0] {TCP} 192.168.1.50:51522 -> 192.168.1.10:22
+
+@@ snort | alert tcp any any -> $HOME_NET 22 (msg:"SSH connection"; sid:1000001; rev:1;)
+w: A Snort rule. Read it left to right: alert (the action), tcp (the protocol), any any (from any address and any port), -> (direction), $HOME_NET 22 (to your own network on port 22, SSH). Inside the brackets: msg is the text shown in the alert, sid is the rule's unique ID (use 1000000 and up for your own rules) and rev is its revision number.
+y: Learning to read rules lets you understand why an alert fired and write your own simple detections, such as flagging any SSH connection to a server that should never get one.
+ex: alert tcp any any -> $HOME_NET 22 (msg:"SSH connection"; flags:S; sid:1000001; rev:1;)
+t: flags:S matches only the first packet of a connection, so you get one alert per connection rather than one per packet. Put your rules in local.rules and run the config test afterwards. Suricata understands the same format.
+o:
+12/13-10:41:02.118422 [**] [1:1000001:1] "SSH connection" [**] [Priority: 0] {TCP} 192.168.1.50:51522 -> 192.168.1.10:22
+(1:1000001:1 is generator 1, sid 1000001, rev 1)
+
+@@ suricata | suricata -T -c /etc/suricata/suricata.yaml
+w: Test mode (-T): loads suricata.yaml and the rule files it lists, reports any errors, and exits without inspecting traffic.
+y: Run after every change to the config or rules, before restarting the service, so a bad rule doesn't leave you with no monitoring.
+ex: sudo suricata -T -c /etc/suricata/suricata.yaml -v
+t: -v adds more detail, including how many rules loaded and which failed.
+o:
+Notice: suricata: This is Suricata version 7.0.7 RELEASE running in SYSTEM mode
+Info: detect: 1 rule files processed. 43712 rules successfully loaded, 0 rules failed
+Notice: suricata: Configuration provided was successfully loaded. Exiting.
+
+@@ suricata | sudo suricata -c /etc/suricata/suricata.yaml -i eth0
+w: Runs Suricata in the foreground on interface eth0 with your config. Alerts go to fast.log and full details to eve.json in the log folder (usually /var/log/suricata).
+y: Testing in a lab or troubleshooting, where you want to see startup messages. Day to day it runs as a service instead (systemctl start suricata).
+ex: sudo suricata -c /etc/suricata/suricata.yaml -i eth0
+o:
+i: suricata: This is Suricata version 7.0.7 RELEASE running in SYSTEM mode
+i: threads: Threads created -> W: 4 FM: 1 FR: 1   Engine started.
+
+@@ suricata | suricata -r capture.pcap -l ./logs
+w: Reads packets from a saved capture (-r) instead of a live interface and writes the logs (fast.log, eve.json, stats.log) into ./logs (-l). The folder must exist first.
+y: Check a capture for known-bad traffic, or test new rules against a capture where you know what should alert.
+ex: suricata -r capture.pcap -l ./logs && cat ./logs/fast.log
+o:
+i: suricata: This is Suricata version 7.0.7 RELEASE running in USER mode
+i: pcap: read 1 file, 1842 packets, 1203311 bytes
+12/13/2026-09:12:40.004120  [**] [1:2001219:20] ET SCAN Potential SSH Scan [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 10.0.0.5:49812 -> 10.0.0.2:22
+
+@@ suricata | sudo suricata-update
+w: Downloads the latest rule sets (Emerging Threats Open by default, plus any sources you enabled), merges them into one suricata.rules file and tests it.
+y: Detection is only as good as its rules, and new threats appear daily. Run it on a schedule, then reload Suricata (sudo systemctl reload suricata, or kill -USR2) so it picks up the changes.
+ex: sudo suricata-update
+t: suricata-update list-sources shows other rule sets you can enable with suricata-update enable-source.
+o:
+12/13/2026 -- 10:02:11 - <Info> -- Fetching https://rules.emergingthreats.net/open/suricata-7.0.7/emerging.rules.tar.gz.
+12/13/2026 -- 10:02:14 - <Info> -- Loaded 61204 rules.
+12/13/2026 -- 10:02:16 - <Info> -- Writing rules to /var/lib/suricata/rules/suricata.rules: total: 61204; enabled: 43712; added: 112; removed: 9; modified: 640
+12/13/2026 -- 10:02:17 - <Info> -- Testing with suricata -T.
+12/13/2026 -- 10:02:31 - <Info> -- Done.
+
+@@ suricata | sudo systemctl status suricata
+w: Shows whether the Suricata service is running, since when, its process ID and the last few lines of its log.
+y: First check when alerts stop appearing: is Suricata actually running, and did it fail at startup?
+ex: sudo systemctl status suricata
+t: journalctl -u suricata shows the full service log.
+o:
+● suricata.service - Suricata IDS/IDP daemon
+     Loaded: loaded (/lib/systemd/system/suricata.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-12-13 08:01:22 UTC; 2h 41min ago
+   Main PID: 912 (Suricata-Main)
+
+@@ suricata | tail -f /var/log/suricata/fast.log
+w: Prints the end of fast.log and keeps following it (-f), so each new alert appears on screen as it happens, one line per alert.
+y: Watch alerts live while you test a rule or investigate something on your network. Ctrl+C stops following.
+ex: tail -f /var/log/suricata/fast.log
+o:
+12/13/2026-10:41:09.552013  [**] [1:2100366:8] GPL ICMP_INFO PING *NIX [**] [Classification: Misc activity] [Priority: 3] {ICMP} 192.168.1.50:8 -> 192.168.1.10:0
+
+@@ suricata | jq 'select(.event_type=="alert")' /var/log/suricata/eve.json
+w: eve.json holds one JSON object per line for every event Suricata logs (alerts, DNS, HTTP, TLS, flows and more). jq filters it, keeping only objects whose event_type is alert and printing them nicely formatted.
+y: eve.json has far more detail than fast.log (full addresses, rule metadata, the HTTP host and so on), and jq lets you dig into it. It's the same data a SIEM such as Splunk or Elastic would read.
+ex: jq -c 'select(.event_type=="alert") | [.timestamp, .src_ip, .dest_ip, .alert.signature]' /var/log/suricata/eve.json
+o:
+["2026-12-13T10:41:09.552013+0000","192.168.1.50","192.168.1.10","GPL ICMP_INFO PING *NIX"]
+["2026-12-13T10:44:30.118204+0000","192.168.1.77","93.184.215.14","ET POLICY curl User-Agent Outbound"]
+
+@@ splunk | index=main error
+w: Searches the index called main for events that contain the word error anywhere (not case sensitive). An index is where Splunk stores a set of data.
+y: The simplest search, and where most investigations start. Then narrow it with more words, fields and a time range.
+ex: index=main error
+t: Set the time picker first. Searching All time over a big index is slow.
+o:
+12/13/26 10:41:02.118 AM  2026-12-13 10:41:02 ERROR [web01] Database connection timeout after 30s
+                          host = web01   source = /var/log/app.log   sourcetype = app_log
+12/13/26 10:38:55.004 AM  2026-12-13 10:38:55 ERROR [web02] Payment API returned 503
+
+@@ splunk | index=* earliest=-24h
+w: Searches every index you can access (index=*) for events from the last 24 hours. earliest sets the start of the time range; -24h means 24 hours ago. latest sets the end (default now).
+y: Get a feel for what data exists, or put a time range right in the search so it is saved with it. Other examples: earliest=-7d@d (7 days ago, from midnight), earliest=-15m.
+ex: index=* earliest=-24h | stats count by index
+o:
+index      count
+_internal  1204411
+main         88120
+security     40312
+windows     220934
+
+@@ splunk | index=main sourcetype=access_combined status=404
+w: Searches web server access logs (sourcetype access_combined is the standard Apache and Nginx log format) in main for requests where the status field is 404 (page not found).
+y: Find broken links, missing files or someone probing for pages that don't exist on your site. field=value searches are faster and more precise than plain words.
+ex: index=main sourcetype=access_combined status=404 | top limit=5 uri
+o:
+uri                 count  percent
+/favicon.ico         412   38.1
+/wp-login.php        201   18.6
+/old-page.html        98    9.1
+
+@@ splunk | error OR fail* NOT debug
+w: Boolean search: events containing error or any word starting with fail (failed, failure), but not containing debug. AND is assumed between words, OR and NOT must be in capitals, and * is a wildcard.
+y: Cast a wide net for problems while removing noise. Use brackets to group, for example (error OR fail*) host=web01.
+ex: index=main (error OR fail*) NOT debug
+o:
+12/13/26 10:41:02 AM  ERROR [web01] Database connection timeout after 30s
+12/13/26 10:39:47 AM  Login failed for user sam from 192.168.1.50
+
+@@ splunk | | stats count by host
+w: The pipe | sends the search results into a command. stats count by host counts the events and groups the counts by the host field, giving one row per host.
+y: Summaries are the heart of Splunk: which server logs the most errors, which user has the most failed logins. Swap count for sum(), avg(), max() or dc() (distinct count).
+ex: index=main error | stats count by host
+o:
+host   count
+web01    412
+web02     37
+db01       5
+
+@@ splunk | | top limit=10 src_ip
+w: Shows the 10 most common values of the src_ip field, with how many events had each value and what percentage of the total that is.
+y: Quickly find the busiest or noisiest sources, such as the IP addresses with the most failed logins.
+ex: index=security action=failure | top limit=10 src_ip
+o:
+src_ip          count  percent
+192.168.1.50      840   61.2
+10.0.0.23         201   14.6
+192.168.1.77       96    7.0
+
+@@ splunk | | rare user
+w: The opposite of top: shows the least common values of the user field.
+y: Rare things are often interesting in security: a user who signs in once a year, a process seen on only one PC.
+ex: index=security | rare user
+o:
+user         count  percent
+svc_backup2      1    0.01
+temp_admin       2    0.02
+
+@@ splunk | | table _time host user action
+w: Shows only these fields, as a table with one row per event, in the order you list them. _time is the event's timestamp.
+y: Turn messy raw events into a clean, readable table for review or a report.
+ex: index=security action=failure | table _time host user action
+o:
+_time                 host   user  action
+2026-12-13 10:41:02   dc01   sam   failure
+2026-12-13 10:40:58   dc01   sam   failure
+
+@@ splunk | | sort -count
+w: Sorts results by the count field. A minus sign means descending (biggest first), a plus or nothing means ascending.
+y: Put the top offenders first after a stats command.
+ex: index=main error | stats count by host | sort -count
+o:
+host   count
+web01    412
+web02     37
+db01       5
+
+@@ splunk | | head 20
+w: Keeps only the first 20 results and drops the rest. tail does the opposite.
+y: Limit long output while you build a search, or show a top 20 list after sort.
+ex: index=main error | head 20
+o:
+(the 20 newest matching events; Splunk returns events newest first)
+
+@@ splunk | | dedup user
+w: Removes duplicates, keeping only the first event (normally the newest) for each value of user.
+y: Get a list of distinct users, or each user's most recent activity, instead of thousands of repeated events.
+ex: index=security action=success | dedup user | table _time user host
+o:
+_time                 user   host
+2026-12-13 10:42:11   sam    pc01
+2026-12-13 10:30:04   alex   pc07
+
+@@ splunk | | where count > 5
+w: Keeps only results where the expression is true. Unlike a search term, where can compare numbers and fields and use functions.
+y: Set a threshold after stats, for example only IP addresses with more than 5 failed logins, which is the basis of many alerts.
+ex: index=security action=failure | stats count by src_ip | where count > 5
+o:
+src_ip         count
+192.168.1.50     840
+10.0.0.23        201
+
+@@ splunk | | timechart span=1h count
+w: Counts events in one-hour buckets (span=1h) over the time range, giving a table with a _time column that Splunk can draw as a line or column chart.
+y: See trends and spikes: when did errors start, is traffic unusually high tonight? Add "by host" to get one line per host.
+ex: index=main error | timechart span=1h count by host
+o:
+_time              web01  web02
+2026-12-13 08:00      12      3
+2026-12-13 09:00      15      2
+2026-12-13 10:00     385     32
+
+@@ splunk | | eval mb=bytes/1024/1024
+w: Creates a new field, mb, by calculating it from the bytes field on every event. eval supports maths, text functions, if() and case().
+y: Convert units, build labels, or combine fields before stats or table.
+ex: index=main sourcetype=access_combined | eval mb=round(bytes/1024/1024,2) | table uri mb
+o:
+uri              mb
+/video/intro.mp4 48.21
+/img/logo.png     0.04
+
+@@ splunk | | rex field=_raw "user=(?<user>\w+)"
+w: Uses a regular expression to pull a new field out of text. Here it reads the raw event (_raw), finds user= followed by word characters, and stores what matched inside (?<user>...) as a field called user.
+y: When Splunk hasn't extracted a field you need, rex makes it on the fly so you can use it in stats, table and so on.
+ex: index=main "login" | rex field=_raw "user=(?<user>\w+)" | stats count by user
+o:
+user   count
+sam       31
+alex      12
+
+@@ splunk | | rename src_ip AS "Source IP"
+w: Renames a field. Quotes are needed when the new name has spaces.
+y: Make tables and dashboards readable for people who don't know the field names.
+ex: index=security | stats count by src_ip | rename src_ip AS "Source IP", count AS "Events"
+o:
+Source IP       Events
+192.168.1.50       840
+10.0.0.23          201
+
+@@ splunk | | fields host user
+w: Keeps only the listed fields in the results (fields - host user would remove them instead).
+y: Faster searches and cleaner results, especially early in a long search. Unlike table, it doesn't change how events are displayed.
+ex: index=security | fields host user action | stats count by user action
+o:
+user   action   count
+sam    failure    12
+sam    success    40
+
+@@ splunk | | stats count, dc(user) AS users by src_ip
+w: For each source IP, counts the events and also counts how many different users (dc = distinct count) appear, naming that column users.
+y: Spot one address trying many different accounts, a classic sign of password spraying against your systems.
+ex: index=security action=failure | stats count, dc(user) AS users by src_ip | where users > 10
+o:
+src_ip         count  users
+10.0.0.23        201     57
+
+@@ splunk | | transaction user maxspan=10m
+w: Groups events with the same user that happen within 10 minutes of each other into one combined event, and adds duration (seconds from first to last) and eventcount fields.
+y: Follow a whole session or sequence, such as several failed logins followed by a success. It's slow on large data, so use stats when you can.
+ex: index=security | transaction user maxspan=10m | table user duration eventcount
+o:
+user   duration  eventcount
+sam         184           7
+alex         12           2
+
+@@ splunk | | tstats count where index=* by index
+w: tstats counts using only the indexed fields (index, sourcetype, host, source, _time) without reading the raw events, so it is extremely fast. It must start the search, after a leading pipe.
+y: Quick health checks over huge amounts of data: is every index still receiving data, which hosts went quiet?
+ex: | tstats count where index=* by index
+o:
+index      count
+main         88120
+security     40312
+windows     220934
+
+@@ splunk | index=_internal log_level=ERROR
+w: _internal is the index where Splunk stores its own logs. This shows Splunk's own errors: failed inputs, license problems, forwarders that can't connect, and so on.
+y: When data is missing or a search behaves strangely, check whether Splunk itself is reporting a problem.
+ex: index=_internal log_level=ERROR | stats count by component
+o:
+component            count
+TcpOutputFd             14
+ExecProcessor            3
