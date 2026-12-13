@@ -42,17 +42,22 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)
         line=raw.rstrip('\n')
         if line.startswith('@@ '):
             sid,x=line[3:].split(' | ',1); blk=XP.setdefault((sid.strip(),x.strip()),{}); fld=None; continue
+        if line.startswith('+@ ') and blk is not None:  # same explanation for another section's entry
+            sid,x=line[3:].split(' | ',1); XP[(sid.strip(),x.strip())]=blk; continue
         if blk is None or (fld!='o' and (not line.strip() or line.startswith('//'))): continue
         m=re.match(r'(w|y|ex|o|t): ?(.*)$',line)
         if m and fld!='o':
             fld=m.group(1); blk[fld]=m.group(2); continue
         if fld=='o': blk['o']=(blk['o']+'\n'+line) if blk.get('o') else line
         elif fld: blk[fld]+=' '+line.strip()
-used=set()
+used=set(); BYX={}
+SP={x['id']:x['p'] for x in secs}
+for k,v in XP.items(): BYX.setdefault((SP.get(k[0]),k[1]),v)
 for e in ents:
-    k=(e['s'],e.get('x'))
-    if k in XP:
-        e['xp']={a:b.strip('\n') for a,b in XP[k].items() if b.strip()}; used.add(k)
+    k=(e['s'],e.get('x')); v=XP.get(k)
+    if v is not None: used.add(k)
+    elif 'x' in e: v=BYX.get((SP[e['s']],e['x']))  # same command, another section for the same platforms
+    if v: e['xp']={a:b.strip('\n') for a,b in v.items() if b.strip()}
 for k in XP:
     if k not in used: errs.append(('explain: no such command',k))
 for x in errs: print('ERR',x)
