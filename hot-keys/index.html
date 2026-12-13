@@ -51,7 +51,7 @@ dialog textarea{width:100%;border-radius:10px;border:1px solid var(--line);backg
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .fbbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .fbrow{margin:0 0 14px}
-.tabs{max-width:1320px;margin:14px auto 0;display:grid;grid-template-columns:repeat(4,max-content);gap:8px;padding-bottom:14px}
+.tabs{max-width:1320px;margin:14px auto 0;display:grid;grid-template-columns:repeat(5,max-content);gap:8px;padding-bottom:14px}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;min-height:48px;padding:6px 16px;font-weight:700;border-radius:12px;line-height:1.2;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .tabs button .ic{font-size:1.15em;line-height:1}
 .tabs button:active{transform:translateY(1px)}
@@ -130,6 +130,26 @@ header kbd{background:#eef2ff;color:#1240e0;border-color:#c9d3fb;box-shadow:none
 .sheet .row.c code{font-weight:600}
 .sheet .row small{color:var(--mute)}
 
+/* courses */
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.course{display:flex;flex-direction:column;gap:8px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px;min-height:120px}
+.course b{font-family:"Space Grotesk",sans-serif;font-size:18px;line-height:1.2}
+.course small{color:var(--mute)}
+.course .go{margin-top:auto;align-self:flex-start;background:var(--cob);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.course.done .go{background:var(--good)}
+.pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.lesson{border:1.5px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--card);overflow:hidden}
+.lesson>button.lh{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:12px 14px;min-height:64px}
+.lesson .num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--pale);color:var(--acc)}
+.lesson.done .num{background:var(--good);color:#fff}
+.lesson .lt b{display:block;font-size:16px}
+.lesson .lt small{color:var(--mute)}
+.lesson .chev{color:var(--mute);font-size:18px}
+.lesson .lb{padding:0 14px 16px}
+.lesson .lacts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.btn.good{background:var(--good);color:#fff}
+.cintro{background:var(--pale);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:grid;gap:8px}
 /* quiz */
 .quiz{max-width:760px}
 .qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
@@ -163,8 +183,9 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  .navtoggle .nt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
  .navtoggle .ntb{background:var(--cob);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;white-space:nowrap}
  nav.closed .navwrap{display:none}
+ nav{display:none}
 }
-@media(max-width:600px){header{padding-top:12px}.top{gap:10px}.brand h1{font-size:28px}.brand p{display:none}.sbox input{height:46px}.seg button{min-height:40px;padding:0 12px}.tabs{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tabs button{padding:6px 8px;font-size:15px}.shead h2{font-size:28px}.shead p{font-size:15px}.shead{padding-bottom:12px;margin-bottom:14px}}
+@media(max-width:600px){header{padding-top:12px}.top{gap:10px}.brand h1{font-size:28px}.brand p{display:none}.sbox input{height:46px}.seg button{min-height:40px;padding:0 12px}.tabs{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tabs button:last-child{grid-column:1/-1}.tabs button{padding:6px 8px;font-size:15px}.shead h2{font-size:28px}.shead p{font-size:15px}.shead{padding-bottom:12px;margin-bottom:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .sheet .row{grid-template-columns:minmax(0,1fr) 40px;row-gap:6px}.sheet .row>.keys{grid-column:1/-1;grid-row:2;justify-content:flex-start;flex-wrap:wrap}.sheet .pk{display:flex;margin-left:0;width:100%}
@@ -225,6 +246,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  </div>
  <div class="tabs" role="group" aria-label="View" id="tabs">
   <button data-v="browse" aria-pressed="true"><span class="ic" aria-hidden="true">📖</span>Browse</button>
+  <button data-v="learn" aria-pressed="false"><span class="ic" aria-hidden="true">🎓</span>Courses</button>
   <button data-v="cheat" aria-pressed="false"><span class="ic" aria-hidden="true">📄</span>Cheat sheet</button>
   <button data-v="quiz" aria-pressed="false"><span class="ic" aria-hidden="true">🎯</span>Quiz</button>
   <button data-v="favorites" aria-pressed="false"><span class="ic" aria-hidden="true">★</span>Favorites<span class="n" id="favn"></span></button>
@@ -252,7 +274,7 @@ const PL={w:'Windows',m:'Mac',l:'Linux',a:''};
 const LV=['','Beginner','Intermediate','Pro'];
 const store={get(k,d){try{const v=localStorage.getItem('hk.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hk.'+k,JSON.stringify(v))}catch(e){}}};
 let D,SEC={},CAT={},byId={};
-const st={plat:store.get('plat','all'),view:'browse',sec:'compare',lv:0,q:'',limit:120,fav:new Set(store.get('fav',[])),quiz:{scope:'sec',n:0,right:0,streak:0,best:store.get('best',0),cur:null,done:false}};
+const st={course:null,open:null,done:store.get('done',{}),plat:store.get('plat','all'),view:'browse',sec:'compare',lv:0,q:'',limit:120,fav:new Set(store.get('fav',[])),quiz:{scope:'sec',n:0,right:0,streak:0,best:store.get('best',0),cur:null,done:false}};
 
 /* ---------- key rendering ---------- */
 const MAP={Win:'⊞ Win',Cmd:'⌘ Cmd',Option:'⌥ Option',Left:'←',Right:'→',Up:'↑',Down:'↓',Plus:'+',Minus:'−',Enter:'Enter ↵',Return:'Return ↵',Backspace:'⌫ Backspace',Tab:'Tab ⇥'};
@@ -306,7 +328,7 @@ function card(e,showSec){
 
 /* ---------- nav ---------- */
 function renderNav(){
- const cur=st.view==='favorites'?null:st.sec;
+ const cur=st.view==='favorites'||(st.view==='learn'&&!st.course)?null:st.sec;
  $('#navlist').innerHTML=D.cats.map(c=>{
   const secs=D.secs.filter(s=>s.c===c.id).map(s=>[s,secEntries(s.id).length]).filter(x=>x[1]);
   if(!secs.length)return '';
@@ -385,6 +407,41 @@ function sheetText(list){
  }).join('\n');
 }
 
+
+/* ---------- courses ---------- */
+function lessonsOf(id){
+ const list=secEntries(id).slice().sort((a,b)=>a.lv-b.lv);
+ const n=Math.ceil(list.length/6);const out=[];
+ for(let i=0;i<n;i++)out.push(list.slice(Math.round(i*list.length/n),Math.round((i+1)*list.length/n)));
+ return out;
+}
+const courseOk=s=>s.ty!=='i'&&secEntries(s.id).length>=6;
+function prog(id){const L=lessonsOf(id).length,d=(st.done[id]||[]).filter(i=>i<L).length;return [d,L]}
+function pbar(d,L){return '<div class="pbar" role="progressbar" aria-valuenow="'+d+'" aria-valuemax="'+L+'"><i style="width:'+(L?Math.round(d/L*100):0)+'%"></i></div>'}
+function courseCard(s){
+ const [d,L]=prog(s.id);const lab=d===0?'Start':d>=L?'Review ✓':'Continue';
+ return '<button class="course'+(d>=L?' done':'')+'" data-course="'+s.id+'"><b>'+esc(s.t)+'</b><small>'+L+' lesson'+(L>1?'s':'')+' · '+(d>=L?'finished':d+' done')+'</small>'+pbar(d,L)+'<span class="go">'+lab+'</span></button>';
+}
+function vLearn(){
+ if(st.course&&SEC[st.course])return vCourse(SEC[st.course]);
+ let h=head('Courses','Learn step by step','Each course splits an app into short lessons of about six shortcuts, from beginner to pro. Study a lesson, practice it with a quick quiz, then mark it learned. Your progress is saved on this device.');
+ const started=D.secs.filter(s=>courseOk(s)&&(st.done[s.id]||[]).length&&prog(s.id)[0]<prog(s.id)[1]);
+ if(started.length)h+='<div class="group"><h3>Continue where you left off</h3></div><div class="clist">'+started.map(courseCard).join('')+'</div>';
+ h+=D.cats.map(c=>{const ss=D.secs.filter(s=>s.c===c.id&&courseOk(s));if(!ss.length)return '';
+  return '<div class="group"><h3>'+esc(c.t)+'</h3></div><div class="clist">'+ss.map(courseCard).join('')+'</div>'}).join('');
+ return h;
+}
+function vCourse(s){
+ const Ls=lessonsOf(s.id);const done=new Set(st.done[s.id]||[]);
+ let open=st.open;if(open==null||open>=Ls.length){open=Ls.findIndex((_,i)=>!done.has(i));if(open<0)open=0;st.open=open}
+ let h=head('Course · '+CAT[s.c],s.t,s.b,'<button class="btn ghost" data-allcourses>← All courses</button>');
+ h+='<div class="cintro"><b>'+done.size+' of '+Ls.length+' lessons learned</b>'+pbar(done.size,Ls.length)+'<small class="note">Tip: change the platform at the top to learn only Windows, Mac or Linux keys.</small></div>';
+ h+=Ls.map((L,i)=>{const isO=i===open,dn=done.has(i);const lv=LV[L[0].lv]+(L[L.length-1].lv!==L[0].lv?' to '+LV[L[L.length-1].lv]:'');
+  return '<section class="lesson'+(dn?' done':'')+'"><button class="lh" data-lesson="'+i+'" aria-expanded="'+isO+'"><span class="num">'+(dn?'✓':i+1)+'</span><span class="lt"><b>Lesson '+(i+1)+(dn?' · learned':'')+'</b><small>'+lv+' · '+L.length+' items</small></span><span class="chev">'+(isO?'▴':'▾')+'</span></button>'+
+  (isO?'<div class="lb"><div class="lacts"><button class="btn" data-practice="'+i+'">🎯 Practice this lesson</button>'+(dn?'<button class="btn ghost" data-unlearn="'+i+'">Mark as not learned</button>':'<button class="btn good" data-learned="'+i+'">✓ Mark as learned</button>')+'</div><div class="grid">'+L.map(e=>card(e)).join('')+'</div></div>':'')+'</section>'}).join('');
+ return h;
+}
+function markLearned(id,i,on){const a=new Set(st.done[id]||[]);on?a.add(i):a.delete(i);st.done[id]=[...a];store.set('done',st.done)}
 /* ---------- quiz ---------- */
 function ans(e){
  if(e.x!=null)return e.x;
@@ -398,6 +455,7 @@ function qPool(){
  if(st.quiz.scope==='sec')pool=pool.filter(e=>e.s===s.id);
  else if(st.quiz.scope==='cat')pool=pool.filter(e=>SEC[e.s].c===s.c);
  else if(st.quiz.scope==='fav')pool=pool.filter(e=>st.fav.has(e.id));
+ else if(st.quiz.scope==='lesson')pool=pool.filter(e=>st.quiz.ids&&st.quiz.ids.includes(e.id));
  return pool;
 }
 function newQ(){
@@ -416,8 +474,8 @@ function optHTML(o,e){return SEC[e.s].ty==='k'?'<span class="keys">'+keysHTML(o)
 function vQuiz(){
  const q=st.quiz;const s=SEC[st.sec];
  if(!q.cur)newQ();
- const scopes=[['sec','This section: '+s.t],['cat','This category: '+CAT[s.c]],['all','Everything'],['fav','My favorites']];
- let h=head('Quiz · '+(st.plat==='all'?'Windows keys first':PL[st.plat]),'Test yourself','Pick the right keys or command. Press 1 to 4 to answer and Enter for the next question. Change the platform above to quiz Mac or Linux keys.',lvChips());
+ const scopes=[...(st.quiz.ids?[['lesson','This lesson ('+s.t+')']]:[]),['sec','This section: '+s.t],['cat','This category: '+CAT[s.c]],['all','Everything'],['fav','My favorites']];
+ let h=head('Quiz · '+(st.plat==='all'?'Windows keys first':PL[st.plat]),'Test yourself','Pick the right keys or command. Press 1 to 4 to answer and Enter for the next question. Change the platform above to quiz Mac or Linux keys.',(q.scope==='lesson'?'<button class="btn ghost" data-backcourse>← Back to the lesson</button>':lvChips()));
  h+='<div class="quiz"><div class="qbar"><label for="scope" class="note">Questions from</label><select id="scope">'+scopes.map(([v,t])=>'<option value="'+v+'"'+(q.scope===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select><select id="qsec" aria-label="Section">'+D.secs.filter(x=>x.ty!=='i').map(x=>'<option value="'+x.id+'"'+(x.id===s.id?' selected':'')+'>'+esc(x.t)+'</option>').join('')+'</select></div>';
  if(!q.cur)return h+'<div class="empty"><h3>Not enough questions here</h3><p>This mix needs at least four different answers. Pick a bigger scope, another level, or switch the platform to All.</p></div></div>';
  const c=q.cur,e=c.e,a=ans(e);
@@ -439,23 +497,26 @@ function render(){
  let h;
  if(st.q)h=vSearch();
  else if(st.view==='favorites')h=vFav();
+ else if(st.view==='learn')h=vLearn();
  else if(st.view==='cheat')h=vCheat();
  else if(st.view==='quiz')h=vQuiz();
  else h=vBrowse();
  $('#main').innerHTML=h;
 }
 function setHash(){
- const h=st.view==='browse'?st.sec:st.view==='favorites'?'favorites':st.view+'-'+st.sec;
+ const h=st.view==='browse'?st.sec:st.view==='favorites'?'favorites':st.view==='learn'?(st.course?'learn-'+st.course:'learn'):st.view+'-'+st.sec;
  if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
 }
 function fromHash(){
  const h=location.hash.slice(1);if(!h)return;
  if(h==='favorites'){st.view='favorites';return}
+ if(h==='learn'){st.view='learn';st.course=null;return}
+ const lm=h.match(/^learn-(.+)$/);if(lm&&SEC[lm[1]]){st.view='learn';st.course=lm[1];st.sec=lm[1];return}
  const m=h.match(/^(cheat|quiz)-(.+)$/);
  if(m&&SEC[m[2]]){st.view=m[1];st.sec=m[2];return}
  if(SEC[h]){st.view='browse';st.sec=h}
 }
-function go(v,sec){if(sec){st.sec=sec;st.quiz.cur=null}st.view=v;st.q='';$('#q').value='';st.limit=120;setHash();render();window.scrollTo({top:0})}
+function go(v,sec){if(sec){st.sec=sec;st.quiz.cur=null}if(v==='learn'){if(sec&&courseOk(SEC[sec])){st.course=sec;st.open=null}else if(sec)v='browse';else st.course=null}if(v!=='quiz'&&st.quiz.scope==='lesson'){st.quiz.scope='sec';st.quiz.ids=null;st.quiz.cur=null}st.view=v;st.q='';$('#q').value='';st.limit=120;setHash();render();window.scrollTo({top:0})}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
 function copy(text){
  const done=()=>toast('Copied');
@@ -464,7 +525,7 @@ function copy(text){
 function fallback(text){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Select and copy by hand')}ta.remove()}
 function answer(i){
  const q=st.quiz,c=q.cur;if(!c||c.pick!=null)return;
- c.pick=i;q.n++;if(c.opts[i]===ans(c.e)){q.right++;q.streak++;if(q.streak>q.best){q.best=q.streak;store.set('best',q.best)}}else q.streak=0;
+ c.pick=i;q.n++;if(c.opts[i]===ans(c.e)){q.right++;if(q.scope==='lesson'&&q.from&&q.right===q.ids.length){markLearned(q.from[0],q.from[1],true);setTimeout(()=>toast('Nice! Lesson marked as learned ✓'),50)}q.streak++;if(q.streak>q.best){q.best=q.streak;store.set('best',q.best)}}else q.streak=0;
  render();
 }
 
@@ -491,6 +552,13 @@ document.addEventListener('click',ev=>{
  if(d.more!=null){st.limit+=200;const y=scrollY;render();scrollTo(0,y);return}
  if(d.opt!=null){answer(+d.opt);return}
  if(d.next!=null){newQ();render();return}
+ if(d.course){go('learn',d.course);return}
+ if(d.allcourses!=null){go('learn');return}
+ if(d.lesson!=null){st.open=st.open===+d.lesson?-1:+d.lesson;render();return}
+ if(d.learned!=null){markLearned(st.course,+d.learned,true);toast('Lesson learned ✓');const L=lessonsOf(st.course).length;st.open=null;render();if(prog(st.course)[0]>=L)toast('Course finished! 🎉');return}
+ if(d.unlearn!=null){markLearned(st.course,+d.unlearn,false);render();return}
+ if(d.practice!=null){const L=lessonsOf(st.course)[+d.practice];const c=st.course,i=+d.practice;go('quiz',c);st.quiz.scope='lesson';st.quiz.ids=L.map(e=>e.id);st.quiz.from=[c,i];Object.assign(st.quiz,{n:0,right:0,streak:0,cur:null});render();return}
+ if(d.backcourse!=null){const [c,i]=st.quiz.from||[];go('learn',c);st.open=i;render();return}
  if(d.reset!=null){Object.assign(st.quiz,{n:0,right:0,streak:0});render();return}
  if(b.id==='fbopen'){try{$('#fb').showModal()}catch(e){$('#fb').setAttribute('open','')}return}
  if(b.id==='fbclose'){$('#fb').close();return}
@@ -519,6 +587,8 @@ addEventListener('hashchange',()=>{fromHash();render()});
 window.hkBack=()=>{
  if(st.q){$('#q').value='';st.q='';render();return true}
  if(innerWidth<=900&&!$('#nav').classList.contains('closed')){$('#nav').classList.add('closed');return true}
+ if(st.view==='quiz'&&st.quiz.scope==='lesson'&&st.quiz.from){const [c,i]=st.quiz.from;go('learn',c);st.open=i;render();return true}
+ if(st.view==='learn'&&st.course){go('learn');return true}
  if(st.view!=='browse'){go('browse');return true}
  if(st.sec!=='compare'){go('browse','compare');return true}
  return false;

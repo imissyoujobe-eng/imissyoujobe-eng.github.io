@@ -469,7 +469,7 @@ Assign to me | Tab then M | Tab then M | 2
 Set the due date | Tab then D | Tab then D | 2
 Comment | Tab then C | Tab then C | 2
 
-## steam | Steam & Steam Deck | media | a | k | Steam on PC, Mac and Linux, plus Steam Deck button combos.
+## steam | Steam & Steam Deck | games | a | k | Steam on PC, Mac and Linux, plus Steam Deck button combos.
 Open the in-game overlay | Shift+Tab
 Take a screenshot | F12
 Steam Deck: on-screen keyboard | Steam+X
@@ -479,7 +479,7 @@ Steam Deck: right click / left click | Steam+R2 / Steam+L2 | 2
 Steam Deck: force quit a game | Hold Steam+B | 2
 Steam Deck: switch to desktop mode | Hold Power then Switch to Desktop | 2
 
-## jetbrains | JetBrains IDEs (IntelliJ, PyCharm, WebStorm) | dev | wm>l | k | Default keymaps. On Linux the keys match Windows.
+## jetbrains | JetBrains IDEs (IntelliJ, PyCharm, PhpStorm, CLion, RubyMine, WebStorm) | dev | wm>l | k | Default keymaps, shared by every JetBrains IDE (also GoLand, Rider and Android Studio). On Linux the keys match Windows.
 Search everywhere | Shift Shift | Shift Shift
 Find any action | Ctrl+Shift+A | Cmd+Shift+A
 Go to class | Ctrl+N | Cmd+O | 2

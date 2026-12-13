@@ -154,3 +154,65 @@ Automations | In the Automation tab, run shortcuts on a trigger: a time of day, 
 Share sheet shortcuts | Turn on Show in Share Sheet so a shortcut can receive a link, photo or text from any app. | 2
 Starter ideas | Text "On my way" with your ETA; resize photos; turn on Do Not Disturb plus a playlist for focus time; save the clipboard to a note in Drafts or Obsidian; add a task to Things from a shared link. | 1
 Gallery | The Gallery tab has ready-made shortcuts to copy and change. | 1
+## mstodo | Microsoft To Do | office | a | i | Microsoft's free to-do app for Windows, Mac, iPhone, Android and the web. Tasks sync with Outlook.
+Add a task fast | Ctrl+N (Windows) jumps to the add-a-task box. | 1
+New list | Ctrl+L (Windows) makes a new list. | 2
+Search | Ctrl+F (Windows) searches every list. | 1
+My Day | A fresh daily list. Add tasks to it each morning from Suggestions (the light bulb); it clears itself overnight. | 1
+Important and Planned | Star a task to put it in Important; give it a due date and it shows up in Planned. | 1
+Steps | Open a task and add steps to break it into smaller pieces. | 1
+Reminders and repeats | Open a task to set a reminder time or make it repeat daily, weekly or on custom days. | 1
+Flagged email | Turn on the Flagged email list in settings and flagged Outlook emails become tasks. | 2
+Share a list | Share a list by link so family or coworkers can add and tick off tasks. | 2
+Groups | Right-click a list (or use the new group button) to group related lists together. | 3
+## aoe2 | Age of Empires II: DE tips | games | a | i | Default hotkeys and habits that make a big difference. Settings > Hotkeys lets you change any key or switch to the grid layout.
+Find your Town Center | H selects your Town Center; press it again to cycle through all of them. | 1
+Find idle villagers | . (period) jumps to the next idle villager. Idle villagers are the most common beginner mistake. | 1
+Find idle army | , (comma) jumps to the next idle military unit. | 2
+Control groups | Select units and press Ctrl+1 to Ctrl+9 to save a group; press the number to select it, twice to jump the camera to it. | 1
+Add to a selection | Shift+click adds or removes units from what you have selected. | 1
+Queue commands | Hold Shift while giving orders to queue them, such as several buildings in a row or a patrol route. | 2
+Pause | F3 pauses the game (single player, or when the lobby allows it). | 1
+Never stop making villagers | Keep your Town Center producing villagers non-stop in the early game. It's the single biggest habit that separates new and good players. | 1
+Scout early | Send your scout to find sheep, boar, berries and your opponent's base in the first minutes. | 1
+Learn a build order | Practice one opening (for example a "scouts" or "archers" build) against the AI until it's automatic. | 2
+Use the grid layout | The grid hotkey layout puts every building and unit on the same keys in the same place, so you never look away from the action. | 3
+## devsnippets | Developer text snippets | dev | a | c | Small things developers type all the time. Pair them with a text expander (Alfred, Raycast, AutoHotkey or your IDE's live templates).
+console.log() | JavaScript: print to the browser console | console.log('value', x) | 1
+print(f"{x=}") | Python 3.8+: print a variable with its name | | 2
+if __name__ == "__main__": | Python: run code only when the file is run directly | | 2
+<!DOCTYPE html> | First line of every HTML5 page | | 1
+<meta name="viewport" content="width=device-width, initial-scale=1"> | Makes a web page fit phone screens | | 2
+#!/usr/bin/env bash | Shebang: first line of a Bash script | | 2
+#!/usr/bin/env python3 | Shebang: first line of a Python script | | 2
+set -euo pipefail | Bash: stop on errors, unset variables and failed pipes | | 3
+.gitignore: node_modules/ .env __pycache__/ | Folders and secret files to keep out of Git | | 1
+git commit -m "fix: short summary" | Conventional commit message style (feat:, fix:, docs:, chore:) | | 2
+SELECT * FROM table WHERE id = ?; | SQL with a placeholder: always pass values as parameters | | 2
+{"key": "value"} | JSON: double quotes only, no trailing commas, no comments | | 1
+TODO: / FIXME: | Comment tags most IDEs list for you (TODO tool window in JetBrains) | | 1
+lorem ipsum | Placeholder text; in VS Code type lorem and press Tab (Emmet) | | 1
+! then Tab | VS Code Emmet: full HTML page skeleton in an .html file | | 1
+ul>li*5 then Tab | Emmet: a list with five items | | 2
+YYYY-MM-DD | ISO date format: sorts correctly and isn't ambiguous | | 1
+## todoist | Todoist | office | a | i | Popular to-do app for every platform. Press ? in the web or desktop app to see the full shortcut list.
+Quick add from anywhere | Q opens Quick Add. Type naturally, such as "Pay rent every 1st #Home p1", and Todoist sets the date, project and priority. | 1
+Dates in plain words | tomorrow, next Friday, every weekday at 9am, every 2 weeks: Todoist understands them as you type. | 1
+Projects and labels | # picks a project and @ adds a label while you type a task. | 1
+Priorities | p1 to p4 sets priority (p1 = most urgent, shown in red). | 1
+Filters | Build views such as "today & #Work" or "overdue" under Filters & Labels. | 2
+Sections and subtasks | Split a project into sections, and drag a task to the right to make it a subtask. | 2
+Templates | Start a project from Todoist's templates or save your own to reuse. | 3
+## gkeep | Google Keep | office | a | i | Google's quick notes app. On the web, press ? (Shift+/) to see its keyboard shortcuts.
+New note | Press c on keep.google.com to start a new note. | 1
+Search | Press / to jump to the search box. | 1
+Move between notes | j and k go to the next and previous note. | 2
+Checklists | Use the checkbox button for a tick-off list; ticked items drop to the bottom. | 1
+Reminders | The bell icon adds a time reminder (or a place reminder on your phone). | 1
+Labels and colors | Color-code notes and add labels to find them faster. | 1
+Copy to Google Docs | The three-dot menu sends a note straight into a Google Doc. | 2
+Grab text from images | Add a photo, then choose Grab image text from the menu to copy the words out of it. | 2
+## linear | Linear | office | wm | k | Issue tracker for software teams. Press Ctrl+/ (Cmd+/) in Linear for every shortcut.
+Command menu (do anything) | Ctrl+K | Cmd+K | 1
+Create a new issue | C | C | 1
+Show all shortcuts | Ctrl+/ | Cmd+/ | 1
