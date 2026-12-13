@@ -1,0 +1,292 @@
+// SQL. Examples use a small users table (id, name, email, city, age, active) and an orders table (id, user_id, total).
+
+@@ sql | SELECT * FROM users;
+w: Reads every column (*) of every row in the users table. SELECT is how you ask a database for data; FROM says which table.
+y: A quick look at a small table. On big tables add LIMIT, because * on millions of rows is slow, and in real code name the columns you need.
+ex: SELECT * FROM users LIMIT 3;
+o:
+ id | name | email           | city    | age | active
+----+------+-----------------+---------+-----+-------
+  1 | Ann  | ann@example.com | Boston  |  34 |      1
+  2 | Bo   | bo@example.com  | Denver  |  19 |      1
+  3 | Cid  | NULL            | Boston  |  45 |      0
+
+@@ sql | SELECT name, email FROM users;
+w: Returns only the name and email columns, for every row, in the order you list them.
+y: Faster and clearer than *, and your code won't break when someone adds a column. Rename columns in the results with AS, such as email AS contact.
+ex: SELECT name, email FROM users;
+o:
+ name | email
+------+-----------------
+ Ann  | ann@example.com
+ Bo   | bo@example.com
+ Cid  | NULL
+
+@@ sql | SELECT * FROM users WHERE age > 21;
+w: WHERE filters rows: only rows where the condition is true are returned. Comparison operators are =, <> (or !=), <, >, <= and >=.
+y: Almost every real query filters. Text values go in single quotes: WHERE city = 'Boston'.
+ex: SELECT name, age FROM users WHERE age > 21;
+o:
+ name | age
+------+-----
+ Ann  |  34
+ Cid  |  45
+
+@@ sql | WHERE city = 'Boston' AND active = 1
+w: Combines conditions. AND needs both to be true, OR needs either, NOT reverses one. AND is worked out before OR, so use brackets when mixing them.
+y: Precise filters, such as active users in one city. WHERE (city = 'Boston' OR city = 'Denver') AND active = 1 behaves very differently without the brackets.
+ex: SELECT name FROM users WHERE city = 'Boston' AND active = 1;
+o:
+ name
+------
+ Ann
+
+@@ sql | WHERE name LIKE 'J%'
+w: LIKE matches text against a pattern: % means any number of characters (including none), _ means exactly one character. 'J%' finds names starting with J, '%son' names ending in son, '%an%' names containing an.
+y: Simple searches by prefix or part of a word. Whether LIKE ignores case depends on the database (PostgreSQL has ILIKE for that).
+ex: SELECT name FROM users WHERE email LIKE '%@example.com';
+t: A pattern that starts with % can't use an index, so it's slow on very big tables.
+o:
+ name
+------
+ Ann
+ Bo
+
+@@ sql | WHERE id IN (1, 2, 3)
+w: True when the value matches any value in the list. NOT IN is the opposite. The list can also be a subquery, such as IN (SELECT user_id FROM orders).
+y: Shorter and clearer than id = 1 OR id = 2 OR id = 3.
+ex: SELECT id, name FROM users WHERE id IN (1, 3);
+t: NOT IN with a list that contains NULL returns no rows at all; use NOT EXISTS when NULLs are possible.
+o:
+ id | name
+----+------
+  1 | Ann
+  3 | Cid
+
+@@ sql | WHERE price BETWEEN 10 AND 20
+w: True when the value is from 10 to 20, including both 10 and 20. Works for numbers, dates and text.
+y: Price ranges, date ranges and age bands. For timestamps, prefer >= start AND < next day, so you don't miss times late on the last day.
+ex: SELECT name, age FROM users WHERE age BETWEEN 18 AND 35;
+o:
+ name | age
+------+-----
+ Ann  |  34
+ Bo   |  19
+
+@@ sql | WHERE email IS NULL
+w: NULL means "no value". You can't test it with = NULL (that never matches); use IS NULL or IS NOT NULL.
+y: Find missing data, such as users with no email, or rows that a LEFT JOIN didn't match.
+ex: SELECT id, name FROM users WHERE email IS NULL;
+o:
+ id | name
+----+------
+  3 | Cid
+
+@@ sql | ORDER BY created DESC
+w: Sorts the results by a column. ASC (the default) is smallest or earliest first; DESC is largest or newest first. List several columns to break ties.
+y: Without ORDER BY, the database may return rows in any order, even a different order each time. Always sort when order matters.
+ex: SELECT name, age FROM users ORDER BY age DESC;
+o:
+ name | age
+------+-----
+ Cid  |  45
+ Ann  |  34
+ Bo   |  19
+
+@@ sql | LIMIT 10
+w: Returns only the first 10 rows of the result (after sorting). OFFSET skips rows, for paging: LIMIT 10 OFFSET 20 gives rows 21 to 30. SQL Server uses SELECT TOP 10 instead; Oracle and the SQL standard use FETCH FIRST 10 ROWS ONLY.
+y: Top-N lists, previews of big tables, and pages of results.
+ex: SELECT name, age FROM users ORDER BY age DESC LIMIT 1;
+o:
+ name | age
+------+-----
+ Cid  |  45
+
+@@ sql | SELECT DISTINCT city FROM users;
+w: Removes duplicate rows from the result, so each city appears once. With several columns, each combination appears once.
+y: See which values exist in a column. To count them, use COUNT(DISTINCT city).
+ex: SELECT DISTINCT city FROM users;
+o:
+ city
+--------
+ Boston
+ Denver
+
+@@ sql | SELECT COUNT(*) FROM users;
+w: Counts rows. COUNT(*) counts every row; COUNT(email) counts only rows where email isn't NULL; COUNT(DISTINCT city) counts different values.
+y: How many users, how many orders today, how many errors: the most common question asked of a database.
+ex: SELECT COUNT(*), COUNT(email) FROM users;
+o:
+ count | count
+-------+-------
+     3 |     2
+
+@@ sql | SUM(), AVG(), MIN(), MAX()
+w: Aggregate functions that turn many rows into one value: SUM adds up, AVG averages, MIN and MAX find the smallest and largest. They skip NULLs.
+y: Totals and statistics. Combine with GROUP BY to get one per group.
+ex: SELECT MIN(age), MAX(age), AVG(age) FROM users;
+o:
+ min | max | avg
+-----+-----+-------
+  19 |  45 | 32.67
+
+@@ sql | GROUP BY city
+w: Puts rows with the same city into one group, so aggregate functions give one result per group. Every column in SELECT must be either in GROUP BY or inside an aggregate.
+y: Reports: users per city, sales per month, errors per server.
+ex: SELECT city, COUNT(*) FROM users GROUP BY city;
+o:
+ city   | count
+--------+-------
+ Boston |     2
+ Denver |     1
+
+@@ sql | HAVING COUNT(*) > 5
+w: Filters groups after GROUP BY, using aggregate values. WHERE filters individual rows before grouping; HAVING filters the grouped results.
+y: Show only groups that matter, such as cities with more than one user or customers with over $1,000 of orders.
+ex: SELECT city, COUNT(*) FROM users GROUP BY city HAVING COUNT(*) > 1;
+o:
+ city   | count
+--------+-------
+ Boston |     2
+
+@@ sql | INNER JOIN orders ON orders.user_id = users.id
+w: Combines rows from two tables where the ON condition matches: each order is joined to the user who placed it. Users with no orders, and orders with no matching user, are left out. JOIN on its own means INNER JOIN.
+y: Data is split across tables to avoid repeating it; joins put it back together for a query.
+ex: SELECT users.name, orders.total FROM users INNER JOIN orders ON orders.user_id = users.id;
+o:
+ name | total
+------+-------
+ Ann  | 25.00
+ Ann  | 12.50
+ Bo   | 40.00
+
+@@ sql | LEFT JOIN
+w: Keeps every row from the left (first) table, and adds the matching rows from the right table. Where there's no match, the right table's columns are NULL.
+y: "All users, with their orders if any", or find rows with no match at all by adding WHERE orders.id IS NULL.
+ex: SELECT users.name, orders.total FROM users LEFT JOIN orders ON orders.user_id = users.id;
+o:
+ name | total
+------+-------
+ Ann  | 25.00
+ Ann  | 12.50
+ Bo   | 40.00
+ Cid  | NULL
+
+@@ sql | INSERT INTO users (name, email) VALUES ('Ann', 'ann@example.com');
+w: Adds a new row. List the columns, then the values in the same order. Columns you leave out get their default (often NULL or an auto-numbered id).
+y: Saving new data. Several rows at once: VALUES ('Ann', 'a@x.com'), ('Bo', 'b@x.com').
+ex: INSERT INTO users (name, email) VALUES ('Dee', 'dee@example.com');
+t: In application code, never paste user input into the SQL text. Use parameters (? or $1) so the database treats it as data.
+o:
+INSERT 0 1
+(1 row affected)
+
+@@ sql | UPDATE users SET active = 0 WHERE id = 7;
+w: Changes the value of columns in the rows that match WHERE. Several columns: SET active = 0, city = 'Austin'.
+y: Edit existing data. Without WHERE every row in the table is changed, so run the same WHERE as a SELECT first to see which rows you will hit.
+ex: UPDATE users SET active = 0 WHERE id = 2;
+o:
+UPDATE 1
+(1 row affected)
+
+@@ sql | DELETE FROM users WHERE id = 7;
+w: Removes the rows that match WHERE. Without WHERE it deletes every row in the table.
+y: Remove data you no longer need. Many teams "soft delete" instead (set a deleted flag) so data can be recovered.
+ex: DELETE FROM users WHERE id = 7;
+t: Check with SELECT * FROM users WHERE id = 7 first, or run it inside a transaction so you can ROLLBACK.
+o:
+DELETE 1
+(1 row affected)
+
+@@ sql | CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100));
+w: Creates a new table with the columns and types you list. PRIMARY KEY marks the column that uniquely identifies each row. VARCHAR(100) is text up to 100 characters. Other common types: INT, DECIMAL(10,2), DATE, TIMESTAMP, BOOLEAN.
+y: Designing a database. Add NOT NULL, UNIQUE, DEFAULT and REFERENCES (foreign keys) so the database itself rejects bad data.
+ex: CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100) NOT NULL, email VARCHAR(255) UNIQUE);
+o:
+CREATE TABLE
+
+@@ sql | ALTER TABLE users ADD phone VARCHAR(20);
+w: Changes an existing table's structure. ADD adds a column (existing rows get NULL or the DEFAULT). ALTER can also rename or drop columns and add constraints, with slightly different wording per database.
+y: Evolve a database as the app grows, without recreating tables.
+ex: ALTER TABLE users ADD phone VARCHAR(20);
+o:
+ALTER TABLE
+
+@@ sql | DROP TABLE users;
+w: Deletes the whole table: its structure and every row. There is no undo unless you have a backup (or are inside a transaction in a database that allows it, such as PostgreSQL).
+y: Remove tables you truly no longer need. DROP TABLE IF EXISTS avoids an error when it isn't there. To empty a table but keep it, use TRUNCATE or DELETE.
+ex: DROP TABLE IF EXISTS old_users;
+o:
+DROP TABLE
+
+@@ sql | CREATE INDEX idx_email ON users(email);
+w: Builds an index on the email column, a sorted lookup structure like the index at the back of a book. Searches, joins and sorts on that column become much faster.
+y: When a query that filters on a column gets slow as the table grows. Indexes make writes slightly slower and use space, so add them where they help.
+ex: CREATE INDEX idx_email ON users(email);
+t: EXPLAIN before a query shows whether the database uses the index.
+o:
+CREATE INDEX
+
+@@ sql | BEGIN; ... COMMIT; / ROLLBACK;
+w: A transaction groups statements so they all succeed together or none do. BEGIN starts it, COMMIT saves everything, ROLLBACK undoes everything since BEGIN. Other users don't see your changes until COMMIT.
+y: Anything that must not half-happen, like moving money (subtract from one account, add to another). Also a safety net when running risky updates by hand.
+ex: BEGIN;
+UPDATE accounts SET balance = balance - 50 WHERE id = 1;
+UPDATE accounts SET balance = balance + 50 WHERE id = 2;
+COMMIT;
+t: SQL Server writes BEGIN TRANSACTION. MySQL also accepts START TRANSACTION.
+o:
+BEGIN
+UPDATE 1
+UPDATE 1
+COMMIT
+
+@@ sql | UNION
+w: Stacks the results of two SELECTs into one list. Both must return the same number of columns with compatible types. UNION removes duplicate rows; UNION ALL keeps them and is faster.
+y: Combine similar data from different tables, such as customers and suppliers into one contact list.
+ex: SELECT name FROM customers UNION SELECT name FROM suppliers;
+o:
+ name
+-------
+ Ann
+ Acme Ltd
+ Bo
+
+@@ sql | SHOW DATABASES; / SHOW TABLES;
+w: MySQL and MariaDB. SHOW DATABASES lists every database you can see; after USE dbname; SHOW TABLES lists that database's tables. DESCRIBE users; shows a table's columns.
+y: Find your way around a MySQL server you haven't seen before.
+ex: SHOW TABLES;
+o:
++---------------+
+| Tables_in_app |
++---------------+
+| orders        |
+| users         |
++---------------+
+2 rows in set (0.00 sec)
+
+@@ sql | \l / \dt
+w: PostgreSQL's psql shell. \l lists databases, \c name connects to one, \dt lists tables, \d users shows a table's columns and indexes. \? lists all the backslash commands and \q quits.
+y: Explore a PostgreSQL database quickly. These are psql commands, not SQL, so they don't need a semicolon.
+ex: \dt
+o:
+         List of relations
+ Schema |  Name  | Type  | Owner
+--------+--------+-------+-------
+ public | orders | table | app
+ public | users  | table | app
+(2 rows)
+
+@@ sql | .tables / .schema
+w: SQLite's command-line shell (sqlite3 app.db). .tables lists the tables, .schema shows the CREATE statements that define them (add a table name for just one), .headers on and .mode column make query output readable, .quit exits.
+y: Look inside an SQLite file, such as one from a phone app, a browser profile or a Python project.
+ex: .schema users
+o:
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE);
+
+@@ devsnippets | SELECT * FROM table WHERE id = ?;
+w: A parameterised query. The ? is a placeholder; your code passes the actual value separately, and the database driver sends it as data that can never become part of the SQL command. Some libraries use $1, :id or %s instead.
+y: This is the standard defence against SQL injection: even input like 1 OR 1=1 is just treated as a strange value. Use it for every value that comes from users, files or other systems.
+ex: cur.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+o:
+[(7, 'Ann', 'ann@example.com')]

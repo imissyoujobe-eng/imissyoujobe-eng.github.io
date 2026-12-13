@@ -1,0 +1,535 @@
+// Regular expressions, common ports, developer snippets.
+
+@@ regex | .
+w: A dot matches any one character (letter, digit, space, symbol) except a line break. To match a real dot, write \.
+y: A placeholder for "some character here", often combined with * or + (.* means "anything").
+ex: a.c
+o:
+Text:    abc  a1c  a-c  ac  abbc
+Matches: abc  a1c  a-c
+(ac has nothing between a and c; abbc has two characters)
+
+@@ regex | \d \w \s
+w: Shorthand character classes: \d is one digit (0-9), \w is one word character (letter, digit or underscore), \s is one whitespace character (space, tab, line break).
+y: The building blocks of most patterns: \d+ for numbers, \w+ for words, \s+ for gaps of any size.
+ex: \d\d
+o:
+Text:    Room 42, floor 7, ext 1234
+Matches: 42  12  34
+
+@@ regex | \D \W \S
+w: The capital letters mean the opposite: \D is any character that is not a digit, \W anything that is not a word character, \S anything that is not whitespace.
+y: Strip things out: replace \D with nothing to keep only the digits of a phone number.
+ex: \D
+o:
+Text:    (555) 123-4567
+Replace \D with nothing:  5551234567
+
+@@ regex | [abc]
+w: Square brackets make a character set: it matches exactly one character that is any of those listed.
+y: Allow small variations, such as spelling differences or either separator.
+ex: gr[ae]y
+o:
+Text:    gray grey groy
+Matches: gray  grey
+
+@@ regex | [^abc]
+w: A ^ right after the opening bracket negates the set: it matches any one character except the ones listed.
+y: Match "everything up to a certain character", such as [^"]* for the contents of quotes, or [^,]+ for one CSV field.
+ex: "[^"]*"
+o:
+Text:    name="Ann" city="Boston"
+Matches: "Ann"  "Boston"
+
+@@ regex | [a-z0-9]
+w: A hyphen inside brackets makes a range: [a-z] is any lowercase letter, [0-9] any digit, [A-Fa-f0-9] any hex digit. You can combine ranges and single characters.
+y: Describe allowed characters, such as usernames or hex colour codes.
+ex: #[A-Fa-f0-9]{6}
+o:
+Text:    color: #1a2B3c; background: #fff;
+Matches: #1a2B3c
+(#fff has only 3 hex digits)
+
+@@ regex | * + ?
+w: Quantifiers apply to the thing just before them: * means 0 or more times, + means 1 or more, ? means 0 or 1 (optional).
+y: Handle repeats and optional parts, like optional letters, any amount of spaces (\s*), or a number of any length (\d+).
+ex: colou?r
+o:
+Text:    color colour colouur
+Matches: color  colour
+
+@@ regex | {3} {2,5} {2,}
+w: Curly braces give exact counts: {3} exactly 3 times, {2,5} from 2 to 5 times, {2,} 2 or more times.
+y: Fixed-length things: ZIP codes (\d{5}), years (\d{4}), PINs.
+ex: \b\d{3}\b
+o:
+Text:    12 123 1234
+Matches: 123
+(\b stops it matching part of 1234)
+
+@@ regex | ^ $
+w: Anchors. ^ matches at the start of the line and $ at the end. They match a position, not a character. (In many tools, multi-line mode makes them work per line rather than per whole text.)
+y: Match whole lines, or things that must be at the start or end, such as lines starting with Error.
+ex: ^Error
+o:
+Text:    Error: disk full
+         Warning: Error count 3
+Matches: Error (line 1 only)
+
+@@ regex | \b
+w: A word boundary: the position between a word character and a non-word character (or the start or end of the text). It matches no characters itself.
+y: Match whole words only, so cat doesn't also match concatenate or category.
+ex: \bcat\b
+o:
+Text:    cat concat cats the cat.
+Matches: cat (1st)  cat (last)
+
+@@ regex | a|b
+w: The pipe means OR: match what's on the left or what's on the right. It has the lowest priority, so wrap it in brackets to limit it: gr(a|e)y.
+y: Search for several words at once, such as error|fail|timeout in a log.
+ex: cat|dog
+o:
+Text:    I have a cat and a dog.
+Matches: cat  dog
+
+@@ regex | ( )
+w: Brackets group part of a pattern, so a quantifier can apply to the whole group, and they capture what matched so you can use it later (as $1 or \1 in a replacement, or a group in code).
+y: Pull out pieces of text, such as the two numbers in a range, or reorder parts in find and replace.
+ex: (\d+)-(\d+)
+o:
+Text:    pages 10-25
+Match:   10-25    Group 1: 10    Group 2: 25
+
+@@ regex | $1 or \1
+w: In a replacement, $1 (or \1, depending on the tool) inserts whatever the first capture group matched, $2 the second, and so on.
+y: Reformat text in one go: swap names, change date formats, wrap words in tags.
+ex: Find (\d{4})-(\d{2})-(\d{2})  Replace $3/$2/$1
+o:
+Before:  2026-12-13
+After:   13/12/2026
+
+@@ regex | (?:...)
+w: A non-capturing group: it groups like ( ) so you can apply a quantifier or | to it, but it doesn't create a numbered capture.
+y: Keep your $1, $2 numbering simple when you only need grouping, and it's slightly faster.
+ex: (?:https?://)?(www\.\w+\.com)
+o:
+Text:    https://www.example.com
+Match:   https://www.example.com    Group 1: www.example.com
+
+@@ regex | .*?
+w: Adding ? after * or + makes it lazy: it matches as little as possible instead of as much as possible (greedy).
+y: Stop at the first closing character. <.*> on "<b>hi</b>" grabs the whole thing; <.*?> grabs each tag separately.
+ex: <.*?>
+o:
+Text:    <b>hi</b>
+Greedy <.*>   matches: <b>hi</b>
+Lazy   <.*?>  matches: <b>  </b>
+
+@@ regex | (?=...) (?!...)
+w: Lookaheads check what comes next without including it in the match. (?=...) means "followed by", (?!...) means "not followed by".
+y: Match a number only if followed by px, or a word only if not followed by something. Also used in password rules like ^(?=.*\d) (must contain a digit).
+ex: \d+(?=px)
+o:
+Text:    width: 300px; margin: 2em; height: 150px
+Matches: 300  150
+
+@@ regex | \. \* \(
+w: A backslash before a special character (. * + ? ( ) [ ] { } ^ $ | \) makes it match that literal character.
+y: Match file extensions, prices, brackets or IP addresses, where dots and brackets mean themselves.
+ex: \.txt$
+o:
+Text:    notes.txt  notes_txt  notes.txt.bak
+Matches: notes.txt (only the first, because $ requires it at the end)
+
+@@ regex | (?i)
+w: Turns on case-insensitive matching from that point on (supported in Python, PCRE, .NET, Java and most tools; JavaScript uses the i flag instead: /error/i).
+y: Match Error, ERROR and error with one pattern.
+ex: (?i)error
+o:
+Text:    Error ERROR error eRRor
+Matches: all four
+
+@@ regex | ^\s*$
+w: Matches a line that contains nothing or only whitespace: start of line, any amount of spaces or tabs, end of line. Needs multi-line mode in most tools (editors usually work line by line already).
+y: Find and delete blank lines in an editor: Find ^\s*$\n and replace with nothing.
+ex: ^\s*$\n
+o:
+Before:          After:
+line one         line one
+                 line two
+line two
+
+@@ regex | [\w.+-]+@[\w-]+\.[\w.]+
+w: A rough email pattern: one or more letters, digits, dots, plus or minus signs, then @, then a domain name, a dot, and the rest of the domain.
+y: Pull email addresses out of text or a log. It's good for finding, not for strict validation; real addresses can be stranger, so send a confirmation email to validate.
+ex: [\w.+-]+@[\w-]+\.[\w.]+
+o:
+Text:    Contact ann.lee+news@example.co.uk or bo@test.org today
+Matches: ann.lee+news@example.co.uk  bo@test.org
+
+@@ regex | \b(?:\d{1,3}\.){3}\d{1,3}\b
+w: A rough IPv4 pattern: 1 to 3 digits and a dot, three times, then 1 to 3 more digits, as a whole word.
+y: Pull IP addresses out of logs and firewall output. It also accepts impossible values like 999.1.1.1, so check the numbers afterwards if it matters.
+ex: grep -oE "\b([0-9]{1,3}\.){3}[0-9]{1,3}\b" /var/log/auth.log | sort | uniq -c
+o:
+     12 192.168.1.50
+      3 203.0.113.45
+
+@@ ports | 20, 21
+w: FTP (File Transfer Protocol). The client sends commands on port 21; files travel on port 20 (active mode) or on a high port the server chooses (passive mode). Usernames, passwords and files all travel unencrypted.
+y: Recognise FTP in firewall rules and scans. Prefer SFTP (port 22) or FTPS. An open port 21 on a server that doesn't need it is a finding to fix.
+ex: Test-NetConnection ftp.example.com -Port 21
+o:
+ComputerName     : ftp.example.com
+RemotePort       : 21
+TcpTestSucceeded : True
+
+@@ ports | 22
+w: SSH, the encrypted remote shell. SCP and SFTP (file copy and transfer) use it too.
+y: How you manage Linux servers and network gear. Protect it with key-based sign-in, no root login, and a firewall that only allows your addresses.
+ex: ss -tlnp | grep :22
+o:
+LISTEN 0  128  0.0.0.0:22  0.0.0.0:*  users:(("sshd",pid=905,fd=3))
+
+@@ ports | 23
+w: Telnet: a remote command line with no encryption, so anyone on the path can read passwords. The telnet program is also handy for testing whether a TCP port is open.
+y: Should be disabled on network devices and servers; replace with SSH. Seeing 23 open in a scan is a common audit finding.
+ex: nmap -p 23 192.168.1.0/24 --open
+o:
+Nmap scan report for 192.168.1.2
+PORT   STATE SERVICE
+23/tcp open  telnet
+
+@@ ports | 25
+w: SMTP, how mail servers send email to each other. Many home and cloud networks block outgoing 25 to stop spam.
+y: Mail server setup and troubleshooting. Email programs normally send through 587 or 465 instead.
+ex: Test-NetConnection mail.example.com -Port 25
+o:
+ComputerName     : mail.example.com
+RemotePort       : 25
+TcpTestSucceeded : True
+
+@@ ports | 53
+w: DNS, which turns names into IP addresses. Normal lookups use UDP 53; large answers and zone transfers use TCP 53.
+y: If DNS is blocked nothing seems to work, even though the network is up. Only your DNS servers should answer queries from outside.
+ex: nslookup example.com 8.8.8.8
+o:
+Server:  dns.google
+Address:  8.8.8.8
+
+Non-authoritative answer:
+Name:    example.com
+Address:  93.184.215.14
+
+@@ ports | 67, 68
+w: DHCP: the server listens on UDP 67 and the client on UDP 68. Devices use it to get their IP address, gateway and DNS settings automatically.
+y: A device with a 169.254.x.x address couldn't reach a DHCP server. Rogue DHCP servers on a network cause strange outages; DHCP snooping on switches prevents them.
+ex: ipconfig /all | findstr /i "DHCP"
+o:
+   DHCP Enabled. . . . . . . . . . . : Yes
+   DHCP Server . . . . . . . . . . . : 192.168.1.1
+
+@@ ports | 69
+w: TFTP, a very simple file transfer over UDP with no sign-in and no encryption.
+y: Used to back up and load configs and firmware on routers, switches and IP phones, and for network booting (PXE). Keep it on trusted networks only.
+ex: copy running-config tftp://192.168.1.5/router1.cfg
+o:
+Address or name of remote host [192.168.1.5]?
+Destination filename [router1.cfg]?
+!!
+1452 bytes copied in 0.084 secs
+
+@@ ports | 80
+w: HTTP, unencrypted web traffic. Today most sites only use 80 to redirect visitors to HTTPS on 443.
+y: Web servers, and many devices' admin pages. Anything sensitive over 80 can be read on the network.
+ex: curl -I http://example.com
+o:
+HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 1256
+
+@@ ports | 110
+w: POP3: downloads email from the server to one device, usually removing it from the server. Unencrypted; 995 is the encrypted version.
+y: Older email setups. IMAP is better when you read mail on several devices.
+ex: Test-NetConnection mail.example.com -Port 110
+o:
+TcpTestSucceeded : True
+
+@@ ports | 123
+w: NTP, which keeps clocks in sync (UDP 123).
+y: Correct time matters more than it seems: sign-ins (Kerberos), certificates and log timelines all break when clocks drift.
+ex: w32tm /query /status
+o:
+Leap Indicator: 0(no warning)
+Stratum: 3 (secondary reference - syncd by (S)NTP)
+Last Successful Sync Time: 12/13/2026 10:02:11 AM
+Source: time.windows.com,0x8
+
+@@ ports | 137-139
+w: NetBIOS name service (UDP 137), datagram (UDP 138) and session (TCP 139): an old Windows naming and file-sharing system that modern Windows replaced with DNS and SMB over 445.
+y: Still seen on networks; it leaks computer and user names. Should never be reachable from the internet.
+ex: nbtstat -A 192.168.1.20
+o:
+           NetBIOS Remote Machine Name Table
+       Name               Type         Status
+    ---------------------------------------------
+    PC20           <00>  UNIQUE      Registered
+    WORKGROUP      <00>  GROUP       Registered
+
+@@ ports | 143
+w: IMAP: reads email while leaving it on the server, so all your devices stay in sync. Unencrypted; 993 is the encrypted version.
+y: Email client setup and troubleshooting.
+ex: Test-NetConnection mail.example.com -Port 143
+o:
+TcpTestSucceeded : True
+
+@@ ports | 161, 162
+w: SNMP: monitoring systems query devices on UDP 161 (CPU, traffic, interface status), and devices send alerts (traps) to the monitoring server on UDP 162.
+y: Network monitoring tools rely on it. Versions 1 and 2c use a plain-text "community string" as a password, so use SNMPv3 and never leave "public" as the community.
+ex: snmpwalk -v2c -c public 192.168.1.1 sysDescr
+o:
+SNMPv2-MIB::sysDescr.0 = STRING: Cisco IOS Software, C2960 Software, Version 15.2(7)E8
+
+@@ ports | 389
+w: LDAP, the directory protocol: Active Directory and other directories answer queries about users, groups and computers on TCP 389.
+y: Apps that look up users or sign people in against AD use it. Plain LDAP can send passwords in clear text; prefer LDAPS (636) or signing.
+ex: Test-NetConnection dc01 -Port 389
+o:
+ComputerName     : dc01
+RemotePort       : 389
+TcpTestSucceeded : True
+
+@@ ports | 443
+w: HTTPS: web traffic encrypted with TLS. Also used by many VPNs and APIs because it's almost never blocked.
+y: The default for every website today. If 443 is blocked or a certificate is wrong, browsers show errors.
+ex: curl -sI https://example.com | head -1
+o:
+HTTP/2 200
+
+@@ ports | 445
+w: SMB, Windows file and printer sharing (\\server\share) directly over TCP.
+y: Essential inside a network, dangerous from the internet: major worms such as WannaCry spread over 445. Block it at the edge and keep systems patched.
+ex: Get-SmbConnection
+o:
+ServerName ShareName UserName      Credential    Dialect NumOpens
+---------- --------- --------      ----------    ------- --------
+fs01       Shared    CONTOSO\sam   CONTOSO\sam   3.1.1   2
+
+@@ ports | 465, 587
+w: Encrypted email submission: email programs send mail to their server on 587 (starts plain, then upgrades with STARTTLS) or 465 (TLS from the start). Both require signing in.
+y: Use one of these in mail app settings, not 25. If sending fails but receiving works, check this port and the sign-in.
+ex: Test-NetConnection smtp.gmail.com -Port 587
+o:
+ComputerName     : smtp.gmail.com
+RemotePort       : 587
+TcpTestSucceeded : True
+
+@@ ports | 514
+w: Syslog: devices send their log messages to a central log server on UDP 514 (TCP 514 or TLS on 6514 for reliable delivery).
+y: Collect logs from firewalls, switches and Linux servers in one place, or into a SIEM like Splunk.
+ex: logger -n 192.168.1.5 -P 514 "test message from server1"
+o:
+(on the log server)
+Dec 13 10:41:02 server1 sam: test message from server1
+
+@@ ports | 636
+w: LDAPS, LDAP wrapped in TLS encryption.
+y: The secure way for apps to query and authenticate against Active Directory. Needs a valid certificate on the domain controllers.
+ex: Test-NetConnection dc01 -Port 636
+o:
+TcpTestSucceeded : True
+
+@@ ports | 993
+w: IMAPS, IMAP over TLS: encrypted email reading.
+y: The standard setting for reading mail in a mail app today.
+ex: openssl s_client -connect imap.gmail.com:993 -quiet
+o:
+* OK Gimap ready for requests from 203.0.113.10
+
+@@ ports | 995
+w: POP3S, POP3 over TLS: encrypted email download.
+y: Use it instead of 110 if you use POP3 at all.
+ex: Test-NetConnection pop.gmail.com -Port 995
+o:
+TcpTestSucceeded : True
+
+@@ ports | 1433
+w: Microsoft SQL Server's default TCP port (UDP 1434 is the browser service that helps clients find named instances).
+y: Firewall rules for apps that use SQL Server. Databases should never be reachable from the internet.
+ex: Test-NetConnection sql01 -Port 1433
+o:
+TcpTestSucceeded : True
+
+@@ ports | 3306
+w: MySQL and MariaDB default port.
+y: Web apps and their databases. Bind the database to localhost or the private network only.
+ex: ss -tlnp | grep 3306
+o:
+LISTEN 0  151  127.0.0.1:3306  0.0.0.0:*  users:(("mysqld",pid=1204,fd=21))
+(127.0.0.1 means only this machine can connect, which is good)
+
+@@ ports | 3389
+w: RDP, Windows Remote Desktop.
+y: Remote admin of Windows machines. Exposed RDP is one of the most attacked services online, so put it behind a VPN or gateway and use strong passwords with account lockout.
+ex: Test-NetConnection PC01 -Port 3389
+o:
+ComputerName     : PC01
+RemotePort       : 3389
+TcpTestSucceeded : True
+
+@@ ports | 5432
+w: PostgreSQL's default port.
+y: Firewall rules and connection strings for PostgreSQL. Like any database, keep it off the internet.
+ex: psql -h db01 -p 5432 -U app -d appdb
+o:
+Password for user app:
+psql (16.4)
+appdb=>
+
+@@ ports | 5900
+w: VNC remote desktop (display :0; :1 is 5901 and so on). Many VNC setups have weak or no encryption.
+y: Remote desktop for Linux and Mac (Screen Sharing). Tunnel it over SSH or a VPN rather than exposing it.
+ex: ssh -L 5901:localhost:5900 sam@server
+o:
+(then point your VNC viewer at localhost:5901; traffic goes through the encrypted SSH tunnel)
+
+@@ ports | 8080
+w: A common alternative HTTP port, used by development servers, proxies, Tomcat and device admin pages. Not a standard, just a convention.
+y: Running a second web server, or a web service that shouldn't need admin rights (ports below 1024 need root on Linux).
+ex: curl -I http://localhost:8080
+o:
+HTTP/1.1 200 OK
+Server: Apache-Coyote/1.1
+
+@@ devsnippets | console.log()
+w: JavaScript. Prints values to the browser's developer console (F12 > Console) or the terminal in Node.js. console.table shows arrays of objects as a table; console.error prints in red.
+y: The quickest way to see what your code is doing. Remove debug logs before shipping.
+ex: console.log('value', x)
+o:
+value 42
+
+@@ devsnippets | print(f"{x=}")
+w: Python 3.8 and later. Adding = inside an f-string's braces prints the expression's text and its value.
+y: Fast debugging output that labels itself, so you don't have to type the name twice. Works with expressions too: f"{len(items)=}".
+ex: x = 42; print(f"{x=}", f"{x*2=}")
+o:
+x=42 x*2=84
+
+@@ devsnippets | <!DOCTYPE html>
+w: The first line of an HTML5 page. It tells the browser to use modern standards mode instead of "quirks mode", which imitates old browser bugs.
+y: Without it, layouts can render differently between browsers. Always put it first.
+ex: <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My page</title>
+</head>
+<body>Hello</body>
+</html>
+o:
+(the browser shows a page titled My page that says Hello)
+
+@@ devsnippets | <meta name="viewport" content="width=device-width, initial-scale=1">
+w: Tells phone browsers to make the page as wide as the screen at normal zoom. Without it, phones pretend to be about 980 pixels wide and shrink the page to fit.
+y: Needed for any page that should look right on phones, and for responsive CSS media queries to work.
+ex: <meta name="viewport" content="width=device-width, initial-scale=1">
+o:
+(without it: tiny zoomed-out text on phones; with it: text at readable size and layouts that fit the screen)
+
+@@ devsnippets | #!/usr/bin/env bash
+w: The shebang line. When a script file is run directly (./script.sh), the system reads this first line to find which program should run it; /usr/bin/env finds bash wherever it is installed.
+y: Make scripts runnable as commands. Also make the file executable with chmod +x script.sh.
+ex: printf '#!/usr/bin/env bash\necho "Hello from $0"\n' > hi.sh && chmod +x hi.sh && ./hi.sh
+o:
+Hello from ./hi.sh
+
+@@ devsnippets | #!/usr/bin/env python3
+w: A shebang for Python: run the file with whichever python3 is first on the PATH, which also respects an active virtual environment.
+y: Lets you run a Python script as ./script.py on Mac and Linux after chmod +x. Windows ignores the line, though the py launcher reads it.
+ex: chmod +x tool.py && ./tool.py
+o:
+(the script runs with python3, the same as python3 tool.py)
+
+@@ devsnippets | set -euo pipefail
+w: Bash "strict mode": -e exits when a command fails, -u treats unset variables as errors, -o pipefail makes a pipeline fail if any command in it fails (not only the last).
+y: Put it near the top of scripts so they stop at the first problem instead of carrying on and doing damage, such as rm -rf "$DIR/" with an empty $DIR.
+ex: set -euo pipefail; echo "start"; cp missing.txt /tmp/; echo "never printed"
+o:
+start
+cp: cannot stat 'missing.txt': No such file or directory
+
+@@ devsnippets | .gitignore: node_modules/ .env __pycache__/
+w: A .gitignore file lists files and folders Git should never track: one pattern per line. node_modules/ (JavaScript packages), .env (secrets and settings) and __pycache__/ (Python's compiled files) are classic entries.
+y: Keep repositories small and keep passwords and API keys out of Git history, where they are very hard to remove later.
+ex: printf 'node_modules/\n.env\n__pycache__/\n' > .gitignore && git status --short
+o:
+?? .gitignore
+?? app.py
+(.env and node_modules no longer appear)
+
+@@ devsnippets | git commit -m "fix: short summary"
+w: Commits with a message in the Conventional Commits style: a type, a colon, then a short summary. Common types: feat (new feature), fix (bug fix), docs, refactor, test, chore.
+y: Readable history, and tools can generate changelogs and version numbers from it. Keep the summary under about 70 characters.
+ex: git commit -m "fix: stop crash when the cart is empty"
+o:
+[main 3f2a1b9] fix: stop crash when the cart is empty
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+@@ devsnippets | {"key": "value"}
+w: JSON syntax: keys and text values in double quotes, values can be strings, numbers, true, false, null, arrays [ ] or objects { }. No trailing commas, no comments, no single quotes.
+y: Most "invalid JSON" errors come from a trailing comma or single quotes. python -m json.tool or jq shows exactly where the problem is.
+ex: {"name": "Ann", "age": 30, "tags": ["admin", "dev"], "active": true}
+o:
+(valid JSON; a trailing comma such as ["admin", "dev",] would give an error like: Expecting value: line 1 column 46)
+
+@@ devsnippets | TODO: / FIXME:
+w: Comment markers for unfinished work: TODO for something still to do, FIXME for a known problem. VS Code extensions and JetBrains' TODO window collect them across the whole project.
+y: Leave reminders in the code where they matter, then review the list before a release. git grep -n "TODO" finds them from the terminal.
+ex: git grep -n -E "TODO|FIXME"
+o:
+app.py:42:# TODO: handle empty cart
+cart.js:17:// FIXME: rounding error on discounts
+
+@@ devsnippets | lorem ipsum
+w: Lorem ipsum is scrambled Latin used as placeholder text in designs. In VS Code, typing lorem and pressing Tab (an Emmet abbreviation) inserts a paragraph; lorem10 gives exactly 10 words.
+y: Fill a layout with realistic-looking text before the real content exists.
+ex: lorem10
+o:
+Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, voluptates.
+
+@@ devsnippets | ! then Tab
+w: In an .html file in VS Code, typing ! and pressing Tab expands (via Emmet) into a complete HTML5 page skeleton with doctype, charset, viewport and title.
+y: Start a new web page in one keystroke.
+ex: ! then Tab
+o:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+</body>
+</html>
+
+@@ devsnippets | ul>li*5 then Tab
+w: An Emmet abbreviation: > means "inside", *5 means "repeat 5 times". So ul>li*5 becomes a list with five items. Add .class, #id, and {text} too, as in ul.menu>li.item*3{Item $}.
+y: Type HTML structure much faster in VS Code and most code editors.
+ex: ul>li*5 then Tab
+o:
+<ul>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+</ul>
+
+@@ devsnippets | YYYY-MM-DD
+w: The ISO 8601 date format: year, month, day, such as 2026-12-13. Add time as 2026-12-13T10:41:02.
+y: It sorts correctly as plain text (great for file names) and can't be confused between US and European formats (is 03/04 March 4 or April 3?).
+ex: date +%F
+o:
+2026-12-13
