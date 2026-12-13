@@ -27,6 +27,19 @@ jobs:
           distribution: temurin
           java-version: '17'
       # The runner already has the Android SDK; Gradle fetches any missing platform itself.
+      # Fixed test signing key: if the HOTKEYS_TEST_KEYSTORE secret is set, every test APK is
+      # signed with the same key, so new test builds install over old ones. (Test only, not the Play key.)
+      - name: Use the fixed test key
+        env:
+          KS: ${{ secrets.HOTKEYS_TEST_KEYSTORE }}
+        run: |
+          if [ -n "$KS" ]; then
+            mkdir -p ~/.android
+            echo "$KS" | base64 -d > ~/.android/debug.keystore
+            echo "Signing the test APK with the fixed test key"
+          else
+            echo "HOTKEYS_TEST_KEYSTORE not set: the test APK gets a new random key"
+          fi
       - name: Build
         run: |
           chmod +x gradlew

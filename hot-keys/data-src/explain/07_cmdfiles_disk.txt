@@ -1,0 +1,418 @@
+// CMD: files & folders (complete) and disks & drives.
+
+@@ cmd | dir
++@ cmdfiles2 | dir /a
++@ cmdfiles2 | dir /o:-d
+@@ cmd | copy
++@ cmdfiles2 | copy /y src dest
+@@ cmd | xcopy /e /i
++@ cmdfiles2 | xcopy src dest /e /i /h /y
+@@ cmd | robocopy
++@ cmdfiles2 | robocopy src dest /mir
+@@ cmd | del / erase
++@ cmdfiles2 | del /s /q *.tmp
+@@ cmd | rd / rmdir /s /q
++@ cmdfiles2 | rd /s /q folder
+@@ cmd | fc
++@ cmdfiles2 | fc /b file1 file2
+@@ cmd | comp
++@ cmdfiles2 | comp file1 file2
+@@ cmd | find "text"
++@ cmdfiles2 | find /c /i "error" log.txt
+@@ cmd | findstr
++@ cmdfiles2 | findstr /s /i /n "password" *.config
+@@ cmd | sort
++@ cmdfiles2 | sort /r names.txt
+@@ cmd | where
++@ cmdfiles2 | where /r C:\ notepad.exe
+@@ cmd | mklink
++@ cmdfiles2 | mklink /d link target
++@ cmdfiles2 | mklink /j link target
++@ cmdfiles2 | mklink /h link target
+@@ cmd | pushd / popd
++@ cmdfiles2 | pushd \\server\share
+@@ cmd | attrib
++@ cmdfiles2 | attrib +h +s file
++@ cmdfiles2 | attrib -r /s /d *
+@@ cmd | icacls
++@ cmdfiles2 | icacls folder /grant jdoe:(OI)(CI)M
+@@ cmd | takeown /f*
++@ cmdfiles2 | takeown /f folder /r /d y
+@@ cmd | compact
++@ cmdfiles2 | compact /c /s:folder
+@@ cmd | cipher /w:C
++@ cmdfiles2 | cipher /w:C:\
+@@ cmd | echo
++@ cmdfiles2 | echo text >> file.txt
+@@ cmd | diskpart*
++@ cmddisk | diskpart
++@ cmddisk | list disk
+@@ cmd | chkdsk*
++@ cmddisk | chkdsk C: /f
+@@ cmd | label
++@ cmddisk | label D: Backup
+@@ cmd | vol
++@ cmddisk | vol C:
+@@ cmd | subst
++@ cmddisk | subst X: C:\long\path
+@@ cmd | format*
++@ cmddisk | format E: /fs:exfat /q
+@@ cmd | convert*
++@ cmddisk | convert E: /fs:ntfs
+@@ cmd | chkntfs
++@ cmddisk | chkntfs C:
+
+@@ cmdfiles2 | dir /q
+w: Adds an owner column to the file list, showing which account owns each file.
+y: Finding out who created files in a shared folder, or which files belong to an old account.
+ex: dir /q D:\Shared
+o:
+12/12/2026  06:02 PM            24,576 OFFICE\alex          budget.xlsx
+12/13/2026  08:40 AM             1,204 OFFICE\james         notes.txt
+
+@@ cmdfiles2 | dir /t:c
+w: Shows a different date in the list: /t:c is when each file was created, /t:a when it was last opened, /t:w (the default) when it was last changed.
+y: Finding files by when they first appeared, for example after copying from a camera or investigating when something was installed.
+ex: dir /t:c /o:d
+o:
+11/02/2026  08:11 PM     2,147,483,648 holiday.mp4
+12/01/2026  09:14 AM    <DIR>          Projects
+
+@@ cmdfiles2 | copy a.txt + b.txt all.txt
+w: Joins files end to end into one new file. Works best with text files; add /b for binary files.
+y: Combining log files, CSV parts or notes into one file.
+ex: copy /b part1.csv + part2.csv combined.csv
+o:
+a.txt
+b.txt
+        1 file(s) copied.
+
+@@ cmdfiles2 | robocopy src dest /e /z /mt:16 /log:copy.log
+w: Copies a folder tree with all subfolders (/e), in restartable mode so a dropped network connection resumes mid-file (/z), using 16 copy threads at once (/mt:16), and writes the report to a log instead of the screen.
+y: Moving lots of data to a NAS or new server quickly and reliably, then checking the log for failures.
+ex: robocopy D:\Projects \\nas\backup\Projects /e /z /mt:16 /log:C:\Logs\copy.log
+o:
+ Log File : C:\Logs\copy.log
+(the summary table with Total, Copied, Skipped and FAILED counts is at the end of the log)
+
+@@ cmdfiles2 | robocopy src dest /e /xd node_modules .git
+w: Copies a folder tree but skips any subfolders with those names (/xd = exclude directories). /xf skips files by name or pattern.
+y: Backing up code projects without huge, rebuildable folders like node_modules, or skipping caches and temp folders.
+ex: robocopy C:\Code D:\Backup\Code /e /xd node_modules .git bin obj /xf *.tmp
+o:
+               Total    Copied   Skipped  Mismatch    FAILED    Extras
+    Dirs :       120       120         0         0         0         0
+   Files :      2410      2410         0         0         0         0
+
+@@ cmdfiles2 | del /f /a:h file
+w: /f deletes read-only files, and /a:h targets hidden files, which del normally skips.
+y: Removing stubborn leftover files such as hidden desktop.ini or Thumbs.db files.
+ex: del /f /a:h /s Thumbs.db
+o:
+Deleted file - C:\Users\James\Pictures\Thumbs.db
+
+@@ cmdfiles2 | forfiles /p C:\logs /s /m *.log /d -30 /c "cmd /c del @path"
+w: forfiles finds files by folder (/p), name pattern (/m), subfolders (/s) and date (/d -30 means last changed 30 or more days ago), then runs a command for each. @path is the file's full path.
+y: Automatic cleanup of old logs, backups or downloads. Put it in a scheduled task and the folder never fills the disk.
+ex: forfiles /p C:\logs /s /m *.log /d -30 /c "cmd /c echo @path"
+t: Run it with echo instead of del first, to see what would be deleted.
+o:
+"C:\logs\app-2026-10-01.log"
+"C:\logs\app-2026-10-02.log"
+
+@@ cmdfiles2 | forfiles /p . /m *.jpg /c "cmd /c echo @file @fdate"
+w: Runs a command for each matching file, with variables for its details: @file (name), @fname (name without extension), @ext, @path, @fdate, @ftime and @fsize.
+y: Batch jobs on files using their names or dates, like renaming photos by date or listing file sizes.
+ex: forfiles /m *.jpg /c "cmd /c echo @file @fsize"
+o:
+"IMG_0001.jpg" 12/10/2026
+"IMG_0002.jpg" 12/11/2026
+
+@@ cmdfiles2 | expand file.cab -F:* C:\out
+w: Extracts files from a Microsoft .cab archive. -F:* extracts everything; you can name a single file instead.
+y: Getting drivers or update files out of .cab packages.
+ex: expand driver.cab -F:* C:\Drivers\Extracted
+o:
+Microsoft (R) File Expansion Utility
+Adding C:\Drivers\Extracted\netrtwlane.inf to Extraction Queue
+Expanding Files Complete ...
+3 files total.
+
+@@ cmdfiles2 | tar -xf archive.zip
+w: Windows 10 and 11 include the tar tool, which can extract .zip, .tar, .tar.gz and .tgz archives. -C folder extracts somewhere else.
+y: Unzipping from scripts or the command line without installing 7-Zip.
+ex: tar -xf release.tar.gz -C C:\Tools
+o:
+(no output when it works; add -v to list each file)
+
+@@ cmdfiles2 | tar -a -cf out.zip folder
+w: Creates an archive. -c creates, -f names the file, and -a picks the format from the extension (.zip, .tar.gz).
+y: Zipping a folder from a script, for backups or sending logs.
+ex: tar -a -cf logs-2026-12-13.zip C:\Logs
+o:
+(no output; out.zip appears)
+
+@@ cmdfiles2 | findstr /r "^[0-9][0-9]*$" file.txt
+w: /r treats the search as a regular expression. findstr's regex is basic: ^ start of line, $ end, . any character, * repeat, [0-9] a range. It has no + or {n}.
+y: Finding lines that match a shape, such as lines that are only numbers, or that start with a date.
+ex: findstr /r "^2026-12-1[0-3]" app.log
+o:
+42
+1007
+2026
+
+@@ cmdfiles2 | more +20 file.txt
+w: Shows a file starting at the given line number, one screen at a time.
+y: Jumping past headers in long files or logs.
+ex: more +100 app.log
+o:
+(the file from line 20, with -- More -- at the bottom of each screen)
+
+@@ cmdfiles2 | icacls folder /reset /t
+w: Removes custom permissions from a folder and everything in it (/t) and puts back the permissions inherited from the parent.
+y: Fixing a mess of broken permissions, often after copying files from another PC or drive.
+ex: icacls D:\Shared /reset /t /c
+o:
+processed file: D:\Shared\budget.xlsx
+processed file: D:\Shared\notes.txt
+Successfully processed 214 files; Failed processing 0 files
+
+@@ cmdfiles2 | icacls folder /save perms.txt /t
+w: Saves the permissions of a folder tree to a text file. icacls parent /restore perms.txt puts them back.
+y: Backing up permissions before a big change, so you can undo it.
+ex: icacls D:\Shared /save C:\Backup\shared-perms.txt /t
+o:
+processed file: D:\Shared
+processed file: D:\Shared\budget.xlsx
+Successfully processed 214 files; Failed processing 0 files
+
+@@ cmdfiles2 | certutil -hashfile file SHA256
+w: Calculates a file's hash (fingerprint). MD5, SHA1, SHA256 and SHA512 all work. Any change to the file gives a completely different hash.
+y: Checking a download against the hash published by the vendor, so you know it isn't corrupted or tampered with.
+ex: certutil -hashfile ubuntu-24.04.iso SHA256
+o:
+SHA256 hash of ubuntu-24.04.iso:
+e240e4b801f7bb68c20d1356b60968ad0c33a41d00d828e74ceb3364a0317be9
+CertUtil: -hashfile command completed successfully.
+
+@@ cmdfiles2 | type nul > empty.txt
+w: Creates an empty file (or empties an existing one). nul is Windows' "nothing" device, and > writes that nothing into the file.
+y: Making placeholder or marker files from scripts, or clearing a log file without deleting it.
+ex: type nul > done.flag
+o:
+(no output; the empty file appears)
+
+@@ cmddisk | select disk 1
+w: In diskpart, picks which disk the next commands act on. An asterisk next to it in list disk shows it's selected.
+y: Every diskpart change applies to the selected disk, so this is the step to get right.
+ex: select disk 1
+t: Always check the size in list disk first. Selecting the wrong disk and running clean erases it.
+o:
+Disk 1 is now the selected disk.
+
+@@ cmddisk | list partition
+w: In diskpart, lists the partitions on the selected disk with their type, size and offset.
+y: Seeing the layout before deleting, creating or extending a partition.
+ex: list partition
+o:
+  Partition ###  Type              Size     Offset
+  -------------  ----------------  -------  -------
+  Partition 1    System             100 MB  1024 KB
+  Partition 2    Reserved            16 MB   101 MB
+  Partition 3    Primary            475 GB   117 MB
+  Partition 4    Recovery           750 MB   475 GB
+
+@@ cmddisk | list volume
+w: In diskpart, lists every volume on every disk with its letter, label, file system, size and status.
+y: Finding the volume number to select before assigning a letter, formatting or extending.
+ex: list volume
+o:
+  Volume ###  Ltr  Label        Fs     Type        Size     Status
+  ----------  ---  -----------  -----  ----------  -------  ---------
+  Volume 0     C   Windows      NTFS   Partition    475 GB  Healthy
+  Volume 1     E   USB          FAT32  Removable     29 GB  Healthy
+
+@@ cmddisk | clean
+w: In diskpart, wipes the partition table of the selected disk, so all partitions and data on it disappear instantly. "clean all" also overwrites every sector (very slow).
+y: Resetting a USB stick or drive that has odd partitions, a wrong size or won't format normally.
+ex: clean
+t: There is no undo. Run list disk and check the selected disk has the * and the right size.
+o:
+DiskPart succeeded in cleaning the disk.
+
+@@ cmddisk | create partition primary
+w: In diskpart, creates a new partition on the selected disk using all free space, or size=N (in MB) for a set size.
+y: The step after clean when preparing a disk, followed by format and assign.
+ex: create partition primary size=102400
+o:
+DiskPart succeeded in creating the specified partition.
+
+@@ cmddisk | format fs=ntfs quick label=Data
+w: In diskpart, formats the selected partition or volume with a file system (ntfs, exfat, fat32), quickly, with a label.
+y: Finishing a new partition so Windows can use it.
+ex: format fs=exfat quick label=USB
+o:
+  100 percent completed
+DiskPart successfully formatted the volume.
+
+@@ cmddisk | assign letter=E
+w: In diskpart, gives the selected volume a drive letter so it appears in File Explorer. "remove" takes the letter away.
+y: A partition without a letter is invisible in File Explorer. This makes it show up.
+ex: assign letter=E
+o:
+DiskPart successfully assigned the drive letter or mount point.
+
+@@ cmddisk | convert gpt
+w: In diskpart, converts the selected disk to GPT partitioning (or MBR with convert mbr). The disk must be empty, so run clean first.
+y: GPT is needed for UEFI boot and disks over 2 TB. MBR is for old BIOS systems.
+ex: convert gpt
+t: For the Windows system disk, use mbr2gpt instead, which converts without erasing.
+o:
+DiskPart successfully converted the selected disk to GPT format.
+
+@@ cmddisk | extend
+w: In diskpart, grows the selected volume into unallocated space directly after it on the same disk.
+y: Using space freed up after deleting a partition or enlarging a virtual disk.
+ex: extend size=10240
+o:
+DiskPart successfully extended the volume.
+
+@@ cmddisk | chkdsk D: /r
+w: Does everything /f does, and also reads every sector to find bad ones, moving readable data off them. It can take hours on a big drive.
+y: When a drive has read errors, clicking sounds or files that won't open. Back up first: a failing drive can get worse.
+ex: chkdsk D: /r
+o:
+Stage 4: Looking for bad clusters in user file data ...
+Stage 5: Looking for bad, free clusters ...
+Windows has scanned the file system and found no problems.
+     0 KB in bad sectors.
+
+@@ cmddisk | chkdsk C: /scan
+w: Scans an NTFS drive while it stays in use, and queues any fixes for later (chkdsk /spotfix applies them quickly). No restart needed for the scan.
+y: A quick health check of the system drive without interrupting work.
+ex: chkdsk C: /scan
+o:
+Stage 1: Examining basic file system structure ...
+Windows has scanned the file system and found no problems.
+No further action is required.
+
+@@ cmddisk | defrag C: /o
+w: Runs the right optimization for the drive type: TRIM for SSDs, defragmentation for hard drives. Needs admin.
+y: Keeping hard drives fast and letting SSDs reclaim deleted space. Windows does this weekly by default; this runs it now.
+ex: defrag C: /o
+o:
+Invoking retrim on Windows (C:)...
+        Retrim:  100% complete.
+The operation completed successfully.
+
+@@ cmddisk | defrag /c /u /v
+w: Optimizes every drive (/c), shows progress (/u) and prints detailed statistics (/v).
+y: Optimizing all drives in one go, with a report of fragmentation before and after.
+ex: defrag /c /o /u /v
+o:
+Invoking optimization on Data (D:)...
+        Defragmentation:  100% complete.
+Post Defragmentation Report:
+        Total fragmented space   = 0%
+
+@@ cmddisk | fsutil fsinfo drives
+w: Lists every drive letter on the system, including ones without media.
+y: A quick list for scripts, or to see which letters are free.
+ex: fsutil fsinfo drives
+o:
+Drives: C:\ D:\ E:\
+
+@@ cmddisk | fsutil volume diskfree C:
+w: Shows the free, total and available space on a drive in exact bytes and readable units.
+y: Checking space from scripts or on servers without a desktop.
+ex: fsutil volume diskfree D:
+o:
+Total free bytes                :  195,883,192,320 (182.4 GB)
+Total bytes                     :  510,764,421,120 (475.7 GB)
+Total quota free bytes          :  195,883,192,320 (182.4 GB)
+
+@@ cmddisk | fsutil fsinfo ntfsinfo C:
+w: Prints technical details of an NTFS volume: version, bytes per cluster (allocation unit size), MFT size and more.
+y: Checking the cluster size before setting up a drive for big media files or databases.
+ex: fsutil fsinfo ntfsinfo C:
+o:
+NTFS Volume Serial Number :        0x6c2a91f0...
+NTFS Version   :                   3.1
+Bytes Per Sector  :                512
+Bytes Per Cluster :                4096
+
+@@ cmddisk | fsutil behavior query DisableDeleteNotify
+w: Shows whether Windows sends TRIM commands to SSDs. 0 means TRIM is on (good); 1 means it's off.
+y: Making sure your SSD stays fast and wears evenly.
+ex: fsutil behavior query DisableDeleteNotify
+o:
+NTFS DisableDeleteNotify = 0  (Allows TRIM operations to be sent to the storage device)
+ReFS DisableDeleteNotify = 0  (Allows TRIM operations to be sent to the storage device)
+
+@@ cmddisk | fsutil file createnew test.bin 1073741824
+w: Creates a file of exactly that many bytes (1073741824 = 1 GB), filled with zeros, instantly.
+y: Testing copy speed, upload limits or disk quotas with a file of a known size.
+ex: fsutil file createnew test-100mb.bin 104857600
+o:
+File C:\Users\James\test.bin is created
+
+@@ cmddisk | fsutil dirty query C:
+w: Shows whether a volume is marked "dirty", meaning Windows will run chkdsk on it at the next startup.
+y: Understanding why a disk check keeps running at boot.
+ex: fsutil dirty query D:
+o:
+Volume - C: is NOT Dirty
+
+@@ cmddisk | mountvol
+w: Lists every volume's GUID path and where it's mounted (letter or folder). It can also mount a volume in an empty NTFS folder instead of a letter.
+y: Finding hidden volumes and managing folder mount points.
+ex: mountvol
+o:
+    \\?\Volume{3f2a...}\
+        C:\
+    \\?\Volume{9b1c...}\
+        *** NO MOUNT POINTS ***
+
+@@ cmddisk | vssadmin list shadows
+w: Lists Volume Shadow Copies, the snapshots behind System Restore points, "Previous Versions" and many backup tools. Needs admin.
+y: Checking that restore points and backups actually exist before you need them.
+ex: vssadmin list shadows /for=C:
+o:
+Contents of shadow copy set ID: {a1b2...}
+   Contained 1 shadow copies at creation time: 12/10/2026 3:00:12 AM
+      Shadow Copy Volume: \\?\GLOBALROOT\Device\HarddiskVolumeShadowCopy4
+      Originating Machine: DESKTOP-7Q2LM4K
+
+@@ cmddisk | vssadmin list shadowstorage
+w: Shows how much disk space shadow copies are using and the maximum they're allowed. vssadmin resize shadowstorage changes the limit.
+y: Getting disk space back when restore points are using a lot, or making room for more of them.
+ex: vssadmin list shadowstorage
+o:
+Shadow Copy Storage association
+   For volume: (C:)\\?\Volume{3f2a...}\
+   Used Shadow Copy Storage space: 4.12 GB (0%)
+   Maximum Shadow Copy Storage space: 23.8 GB (5%)
+
+@@ cmddisk | wbadmin get versions
+w: Lists the backups made by Windows Server Backup or the built-in system image tool, with their dates and version identifiers.
+y: Finding the version ID you need to restore from a backup.
+ex: wbadmin get versions
+o:
+Backup time: 12/12/2026 11:00 PM
+Backup target: 1394/USB Disk labeled Backup(E:)
+Version identifier: 12/13/2026-07:00
+Can recover: Volume(s), File(s), Application(s), Bare Metal Recovery, System State
+
+@@ cmddisk | manage-bde -status
+w: Shows BitLocker encryption status for every drive: whether it's encrypted, the percentage done, the method and the protectors (TPM, PIN, recovery password). Needs admin.
+y: Confirming a laptop is encrypted before it leaves the office, or checking progress while it encrypts.
+ex: manage-bde -status C:
+o:
+Volume C: [Windows]
+    Conversion Status:    Fully Encrypted
+    Percentage Encrypted: 100.0%
+    Encryption Method:    XTS-AES 128
+    Protection Status:    Protection On
+    Key Protectors:
+        TPM
+        Numerical Password
