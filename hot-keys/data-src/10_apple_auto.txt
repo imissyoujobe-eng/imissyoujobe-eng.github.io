@@ -1,0 +1,115 @@
+## iphone | iPhone gestures & buttons | mobile | a | i | For iPhones with Face ID (iPhone X and later). Most also work on iPad.
+Go home | Swipe up from the bottom edge. | 1
+Open the app switcher | Swipe up from the bottom and pause in the middle of the screen. Swipe an app up to close it. | 1
+Flip between recent apps | Swipe left or right along the very bottom edge. | 1
+Control Center | Swipe down from the top-right corner. | 1
+Notifications | Swipe down from the top-left or the middle of the top edge. | 1
+Search | Swipe down from the middle of the Home Screen. | 1
+Go back | Swipe right from the left edge of the screen in most apps. | 1
+Scroll to the top | Tap the status bar (the clock area) at the very top. | 1
+Reachability (pull the top of the screen down) | Turn on in Settings > Accessibility > Touch, then swipe down on the bottom edge. | 2
+Screenshot | Press the side button and volume up together. | 1
+Screen recording | Add Screen Recording to Control Center, then tap it. | 1
+Force restart a frozen iPhone | Press volume up, press volume down, then hold the side button until the Apple logo appears. | 2
+Emergency SOS or power off | Hold the side button and either volume button. | 1
+Apple Pay / Wallet | Double-click the side button. | 1
+Accessibility Shortcut | Triple-click the side button (set it in Settings > Accessibility). | 2
+Quick actions on an app | Touch and hold an app icon. | 1
+Edit the Home Screen | Touch and hold an empty spot until the icons jiggle. | 1
+Back Tap | Settings > Accessibility > Touch > Back Tap. Double- or triple-tap the back of the phone to take a screenshot, open Control Center or run a shortcut. | 2
+
+## iostext | iPhone & iPad typing tricks | mobile | a | i | Faster typing and editing on the touch keyboard.
+Trackpad mode | Touch and hold the space bar, then slide your finger to move the cursor precisely. | 1
+Undo and redo | Swipe left with three fingers to undo, right to redo. Or shake the iPhone to undo. | 2
+Copy, cut and paste with gestures | Pinch in with three fingers to copy (twice to cut), pinch out with three fingers to paste. | 2
+Caps Lock | Double-tap the Shift key. | 1
+Accents and symbols | Touch and hold a letter (e, n, $) to pick a variant. | 1
+Quick period | Double-tap the space bar to type a period and a space. | 1
+Select a word, sentence or paragraph | Double-tap for a word, triple-tap for a sentence, quadruple-tap for a paragraph. | 2
+Text replacement | Settings > General > Keyboard > Text Replacement. Type a short code like omw and it expands. Syncs with your Mac. | 2
+Dictation | Tap the microphone on the keyboard and talk. Say "period" or "new line" for punctuation. | 1
+Copy text from a photo or camera (Live Text) | Touch and hold text in a photo, or tap the Live Text button in the Camera. | 2
+Lift a subject out of a photo | Touch and hold the person or object in a photo, then drag it into another app or tap Copy. | 2
+Spotlight is a calculator | Swipe down on the Home Screen and type a sum or a conversion like 20 usd in eur. | 1
+
+## ipadkeys | iPad keyboard shortcuts | mobile | a | k | For a hardware keyboard (Magic Keyboard or Bluetooth). Hold Cmd in any app to see that app's shortcuts. Globe is the 🌐 / Fn key.
+Show an app's shortcuts | Hold Cmd
+Go home | Globe+H / Cmd+H
+Search (Spotlight) | Cmd+Space
+Switch apps | Cmd+Tab
+App switcher | Globe+Up | 2
+Show the Dock | Globe+A | 2
+Control Center | Globe+C | 2
+Notification Center | Globe+N | 2
+Quick Note | Globe+Q | 2
+Emoji keyboard | Globe+E | 2
+Previous or next app | Globe+Left / Globe+Right | 2
+Screenshot | Cmd+Shift+3
+Screenshot and mark it up | Cmd+Shift+4 | 2
+Change the keyboard language | Ctrl+Space | 2
+Copy, cut, paste, undo | Cmd+C / Cmd+X / Cmd+V / Cmd+Z
+Find on page | Cmd+F
+New tab or note (in most apps) | Cmd+T / Cmd+N
+
+## ipadgest | iPad multitasking gestures | mobile | a | i | Gestures that make an iPad feel like a computer.
+Go home with fingers | Pinch with four or five fingers. | 2
+Switch apps with fingers | Swipe left or right with four fingers. | 2
+Multitasking menu | Tap the three dots at the top of an app to pick Full Screen, Split View, Slide Over or Stage Manager (options depend on your iPadOS version). | 2
+Quick Note | Swipe up from the bottom-right corner with your finger or Apple Pencil. | 2
+Screenshot with Apple Pencil | Swipe up from a bottom corner with the Pencil. | 2
+Trackpad cursor tricks | Two-finger tap for right-click; swipe up with three fingers to go home. | 2
+
+## apple | Apple ecosystem tricks | mobile | a | i | Things that work across iPhone, iPad and Mac.
+Universal Clipboard | Copy on one device and paste on another nearby (same Apple Account, Bluetooth and Wi-Fi on). | 2
+AirDrop | Share > AirDrop to send files between Apple devices nearby. Set who can find you in Control Center. | 1
+Handoff | Start an email or web page on one device and continue it on another: look for the app icon in the Mac Dock or the iPhone app switcher. | 2
+iPhone Mirroring | On macOS 15 and iOS 18 or later, open iPhone Mirroring on the Mac to use your iPhone from the Mac screen. | 2
+Continuity Camera | Use the iPhone as the Mac's webcam, or right-click in a Mac document > Insert from iPhone > Take Photo or Scan Documents. | 2
+Sidecar | Use an iPad as a second Mac display from Control Center > Screen Mirroring. | 2
+Find My | Locate, ring or lock a lost iPhone, iPad, Mac or AirPods from any device or icloud.com/find. | 1
+Share Wi-Fi passwords | Bring your unlocked iPhone near a friend's Apple device trying to join your Wi-Fi and tap Share Password. Saved passwords are in the Passwords app. | 1
+
+## kmaestro | Keyboard Maestro | automation | m | i | Paid Mac automation app. Build "macros": a trigger plus a list of actions.
+What it does | Automates anything on a Mac: type text, click menus, move windows, open apps and files, rename files, and run scripts. | 1
+Triggers | A macro can start from a hot key, a typed string, an app launching or quitting, a time of day, a USB device, Wi-Fi network, the clipboard changing and more. | 2
+Common actions | Type a Keystroke, Insert Text, Select Menu Item, Open a File or App, Pause, If Then Else, Execute Shell Script, Execute AppleScript. | 2
+Recording | Click Record to capture your clicks and keys as a starting macro, then clean it up. | 2
+Clipboard history | Keyboard Maestro keeps a clipboard history you can open with a hot key (set it in Preferences). | 2
+Starter ideas | Open your morning set of apps with one key, expand ;sig into your email signature, rename every file in a folder, or resize the front window to a preset size. | 1
+
+## raycast | Raycast | automation | m | k | Free Mac launcher (a powered-up Spotlight). Many users set its hot key to Option+Space or Cmd+Space during setup.
+Open Raycast | Your chosen hot key (often Option+Space)
+Open the action panel for the selected item | Cmd+K
+Run the secondary action | Cmd+Return | 2
+Go back | Esc
+Settings | Cmd+,
+Clipboard history | Search Clipboard History, then assign it a hot key | 2
+Window management | Search Left Half, Maximize and so on, and give each a hot key | 2
+Calculator and conversions | Type 15% of 80 or 3 km in miles
+Snippets (text expansion) | Search Create Snippet | 2
+Install extensions | Search Store | 2
+
+## btt | BetterTouchTool | automation | m | i | Paid Mac app for custom trackpad gestures, mouse buttons, keyboard shortcuts and window snapping.
+What it does | Adds custom gestures (for example a three-finger tap to close a tab), remaps mouse buttons, adds Windows-style window snapping, and builds menu bar or Touch Bar buttons. | 1
+How to add a trigger | Pick an app (or All Apps) on the left, add a trigger such as a trackpad gesture or keyboard shortcut, then choose the action it performs. | 2
+Window snapping | Turn on Window Snapping & Moving to drag windows to screen edges like Windows. | 1
+Popular setups | Three-finger click to open links in a new tab, four-finger swipe to switch tabs, a hot key to center a window, or a key sequence to type text. | 2
+
+## powerautomate | Power Automate (Windows) | automation | w | i | Microsoft's automation tools. Power Automate for desktop is free on Windows 10 and 11.
+Power Automate for desktop | Automates things on your PC: open apps, click buttons, fill forms, move files, copy data between Excel and websites. Find it in the Start menu or install it from the Microsoft Store. | 1
+Recorder | Click Record to capture your clicks and typing as steps, then edit them. | 2
+Flows | A flow is a list of actions with variables, loops and conditions. Run it on demand or from a schedule. | 2
+Cloud flows | Power Automate on the web connects online services (Outlook, Teams, SharePoint, OneDrive): for example, save every email attachment to OneDrive. Some connectors need a paid plan. | 2
+Starter ideas | Rename and sort downloads every evening, export a report from a website into Excel, or post a Teams message when a file is added to a folder. | 1
+
+## taskscheduler | Windows Task Scheduler | automation | w | c | Run programs or scripts automatically on a schedule or event. Open it with taskschd.msc, or script it with schtasks.
+taskschd.msc | Open Task Scheduler (Create Basic Task walks you through it) | | 1
+schtasks /create /tn "Backup" /tr "C:\Scripts\backup.bat" /sc daily /st 02:00 | Run a script every day at 2 AM | | 2
+schtasks /create /tn "Hello" /tr notepad.exe /sc onlogon | Run something when you sign in | | 2
+schtasks /create /tn "Weekly" /tr app.exe /sc weekly /d MON /st 09:00 | Every Monday at 9 AM | | 3
+schtasks /query /fo list /v | List every task in detail | | 2
+schtasks /run /tn "Backup" | Run a task now | | 2
+schtasks /end /tn "Backup" | Stop a running task | | 3
+schtasks /delete /tn "Backup" /f | Delete a task | | 2
+Register-ScheduledTask | PowerShell way to create tasks | | 3
+shell:startup | Simpler option: drop a shortcut in this folder to run it at sign-in | | 1

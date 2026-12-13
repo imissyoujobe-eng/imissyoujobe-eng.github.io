@@ -1,0 +1,351 @@
+## word | Microsoft Word | office | wm | k | Word for Windows and Mac. A dash means there is no standard Mac shortcut.
+Bold | Ctrl+B | Cmd+B
+Italic | Ctrl+I | Cmd+I
+Underline | Ctrl+U | Cmd+U
+Double underline | Ctrl+Shift+D | Cmd+Shift+D | 2
+Open the Font dialog | Ctrl+D | Cmd+D | 2
+Subscript | Ctrl+= | Cmd+= | 2
+Superscript | Ctrl+Shift+Plus | Cmd+Shift+Plus | 2
+Make text bigger | Ctrl+Shift+> / Ctrl+] | Cmd+Shift+>
+Make text smaller | Ctrl+Shift+< / Ctrl+[ | Cmd+Shift+<
+Change case (UPPER, lower, Title) | Shift+F3 | Fn+Shift+F3 | 2
+ALL CAPS | Ctrl+Shift+A | Cmd+Shift+A | 2
+Small caps | Ctrl+Shift+K | Cmd+Shift+K | 3
+Clear character formatting | Ctrl+Space | Ctrl+Space | 2
+Clear paragraph formatting | Ctrl+Q | Cmd+Option+Q | 3
+Copy formatting | Ctrl+Shift+C | Cmd+Shift+C | 2
+Paste formatting | Ctrl+Shift+V | Cmd+Shift+V | 2
+Center text | Ctrl+E | Cmd+E
+Align left | Ctrl+L | Cmd+L
+Align right | Ctrl+R | Cmd+R
+Justify | Ctrl+J | Cmd+J
+Single line spacing | Ctrl+1 | Cmd+1 | 2
+Double line spacing | Ctrl+2 | Cmd+2 | 2
+1.5 line spacing | Ctrl+5 | Cmd+5 | 2
+Indent the paragraph | Ctrl+M | Ctrl+Shift+M | 2
+Hanging indent | Ctrl+T | Cmd+T | 3
+Heading 1 | Ctrl+Alt+1 | Cmd+Option+1 | 2
+Heading 2 | Ctrl+Alt+2 | Cmd+Option+2 | 2
+Heading 3 | Ctrl+Alt+3 | Cmd+Option+3 | 2
+Normal style | Ctrl+Shift+N | Cmd+Shift+N | 2
+Apply a bulleted list | Ctrl+Shift+L | Cmd+Shift+L | 2
+Promote or demote a list item | Tab / Shift+Tab | Tab / Shift+Tab
+Page break | Ctrl+Enter | Cmd+Return
+Line break (new line, same paragraph) | Shift+Enter | Shift+Return | 2
+Column break | Ctrl+Shift+Enter | Cmd+Shift+Return | 3
+Insert a hyperlink | Ctrl+K | Cmd+K
+Insert a comment | Ctrl+Alt+M | Cmd+Option+A | 2
+Turn Track Changes on or off | Ctrl+Shift+E | Cmd+Shift+E | 2
+Find | Ctrl+F | Cmd+F
+Find and replace | Ctrl+H | Ctrl+H
+Go to a page, line or section | Ctrl+G / F5 | Cmd+Option+G | 2
+Return to your last edit | Shift+F5 | Fn+Shift+F5 | 3
+Show or hide formatting marks (¶) | Ctrl+Shift+8 | Cmd+8 | 2
+Spelling and grammar check | F7 | Cmd+Option+L | 2
+Thesaurus | Shift+F7 | Fn+Shift+F7 | 2
+Word count | Ctrl+Shift+G | Cmd+Shift+G | 2
+Insert today's date field | Alt+Shift+D | Ctrl+Shift+D | 3
+Insert current time field | Alt+Shift+T | Ctrl+Shift+T | 3
+Update selected fields (table of contents, dates) | F9 | Fn+F9 | 3
+Insert a footnote | Ctrl+Alt+F | Cmd+Option+F | 3
+Insert an endnote | Ctrl+Alt+D | Cmd+Option+E | 3
+Copyright symbol © | Ctrl+Alt+C | Option+G | 2
+Registered symbol ® | Ctrl+Alt+R | Option+R | 3
+Trademark symbol ™ | Ctrl+Alt+T | Option+2 | 3
+Em dash — | Ctrl+Alt+Minus (number pad) | Option+Shift+Minus | 3
+Move the paragraph up or down | Alt+Shift+Up / Alt+Shift+Down | Ctrl+Shift+Up / Ctrl+Shift+Down | 3
+Jump to the previous or next paragraph | Ctrl+Up / Ctrl+Down | Cmd+Up / Cmd+Down | 2
+Select a sentence | Ctrl+Click | Cmd+Click | 2
+Select a vertical block of text | Alt+Drag | Option+Drag | 3
+Extend the selection (press repeatedly) | F8 | Fn+F8 | 3
+Print preview | Ctrl+F2 / Ctrl+P | Cmd+P
+Split the window | Ctrl+Alt+S | Cmd+Option+S | 3
+Repeat the last action | F4 / Ctrl+Y | Cmd+Y | 2
+Show ribbon key tips | Alt | - | 2
+Use Tell Me / Search box | Alt+Q | - | 2
+
+## excel | Microsoft Excel | office | wm | k | Excel for Windows and Mac. These are the ones that save hours.
+Edit the active cell | F2 | Ctrl+U / F2
+New line inside a cell | Alt+Enter | Option+Return | 2
+Fill the selection with what you typed | Ctrl+Enter | Ctrl+Return | 2
+Fill down from the cell above | Ctrl+D | Cmd+D | 2
+Fill right | Ctrl+R | Cmd+R | 2
+Copy the formula from the cell above | Ctrl+' | Ctrl+' | 3
+Insert today's date | Ctrl+; | Ctrl+;
+Insert the current time | Ctrl+Shift+; | Cmd+;
+AutoSum | Alt+= | Cmd+Shift+T
+Toggle absolute and relative references ($A$1) | F4 | Cmd+T / F4 | 2
+Insert a function | Shift+F3 | Fn+Shift+F3 | 2
+Show formulas instead of results | Ctrl+` | Ctrl+` | 2
+Recalculate all workbooks | F9 | Fn+F9 | 3
+Enter an array formula (legacy) | Ctrl+Shift+Enter | Ctrl+Shift+Return | 3
+Expand or collapse the formula bar | Ctrl+Shift+U | Ctrl+Shift+U | 3
+Open Format Cells | Ctrl+1 | Cmd+1
+Currency format | Ctrl+Shift+$ | Ctrl+Shift+$ | 2
+Percent format | Ctrl+Shift+% | Ctrl+Shift+% | 2
+Date format | Ctrl+Shift+# | Ctrl+Shift+# | 2
+Time format | Ctrl+Shift+@ | Ctrl+Shift+@ | 3
+Number format with commas | Ctrl+Shift+! | Ctrl+Shift+! | 2
+General format | Ctrl+Shift+~ | Ctrl+Shift+~ | 3
+Add an outline border | Ctrl+Shift+& | Cmd+Option+0 | 3
+Remove borders | Ctrl+Shift+_ | Cmd+Option+Minus | 3
+Strikethrough | Ctrl+5 | Cmd+Shift+X | 2
+Jump to the edge of the data | Ctrl+Arrow | Cmd+Arrow
+Select to the edge of the data | Ctrl+Shift+Arrow | Cmd+Shift+Arrow
+Go to cell A1 | Ctrl+Home | Ctrl+Home / Fn+Ctrl+Left
+Go to the last used cell | Ctrl+End | Ctrl+End / Fn+Ctrl+Right | 2
+Next worksheet | Ctrl+PgDn | Option+Right / Ctrl+PgDn
+Previous worksheet | Ctrl+PgUp | Option+Left / Ctrl+PgUp
+Go To (jump to any cell or name) | Ctrl+G / F5 | Ctrl+G | 2
+Select the whole column | Ctrl+Space | Ctrl+Space
+Select the whole row | Shift+Space | Shift+Space
+Select the current data region | Ctrl+A (inside data) | Cmd+A
+Select visible cells only | Alt+; | Cmd+Shift+Z | 3
+Insert rows or columns | Ctrl+Shift+Plus | Cmd+Shift+Plus | 2
+Delete rows or columns | Ctrl+Minus | Cmd+Minus | 2
+Hide the selected rows | Ctrl+9 | Ctrl+9 | 2
+Hide the selected columns | Ctrl+0 | Ctrl+0 | 2
+Unhide rows | Ctrl+Shift+9 | Ctrl+Shift+9 | 3
+Create a table | Ctrl+T / Ctrl+L | Ctrl+T | 2
+Turn filters on or off | Ctrl+Shift+L | Cmd+Shift+F | 2
+Open a filter or dropdown list | Alt+Down | Option+Down | 2
+Flash Fill (fill a pattern automatically) | Ctrl+E | - | 2
+Insert a chart of the data | Alt+F1 | Fn+Option+F1 | 2
+Chart on its own sheet | F11 | Fn+F11 | 3
+Insert a hyperlink | Ctrl+K | Cmd+K
+New note or comment | Shift+F2 | Fn+Shift+F2 | 2
+Name Manager | Ctrl+F3 | Fn+Cmd+F3 | 3
+Paste Special | Ctrl+Alt+V | Ctrl+Cmd+V | 2
+Paste values only | Ctrl+Alt+V then V then Enter | Ctrl+Cmd+V then pick Values | 2
+Repeat the last action | F4 / Ctrl+Y | Cmd+Y | 2
+Insert a new worksheet | Shift+F11 | Fn+Shift+F11 | 2
+Autofit column width | Alt then H then O then I | - | 3
+Group rows or columns | Alt+Shift+Right | Cmd+Shift+K | 3
+Ungroup rows or columns | Alt+Shift+Left | Cmd+Shift+J | 3
+Spell check | F7 | Fn+F7 | 2
+Find and replace | Ctrl+H | Ctrl+H
+Cancel an entry | Esc | Esc
+Complete entry and move right | Tab | Tab
+Complete entry and move up | Shift+Enter | Shift+Return
+
+## excelfx | Excel formulas & tricks | office | a | c | Formulas every Excel user should know. Type them into a cell.
+=SUM(A1:A10) | Add up a range | =SUM(B2:B50)
+=AVERAGE(A1:A10) | Average of a range
+=COUNT(A:A) | Count cells that contain numbers
+=COUNTA(A:A) | Count cells that are not empty
+=COUNTIF(A:A,"Yes") | Count cells that match a condition | =COUNTIF(C:C,">100") | 2
+=SUMIF(A:A,"East",B:B) | Add up values where another column matches | =SUMIF(Region,"West",Sales) | 2
+=SUMIFS(C:C,A:A,"East",B:B,">100") | Sum with several conditions | | 3
+=IF(A1>50,"Pass","Fail") | Return one thing or another based on a test | | 2
+=IFERROR(formula,"") | Hide an error and show something else | =IFERROR(A1/B1,0) | 2
+=XLOOKUP(value,lookup_range,return_range) | Find a value and return a match (modern VLOOKUP) | =XLOOKUP(E2,A:A,C:C) | 2
+=VLOOKUP(value,table,col,FALSE) | Classic lookup in the first column of a table | =VLOOKUP(E2,A:D,3,FALSE) | 2
+=INDEX(range,MATCH(value,lookup,0)) | Lookup that works left or right | | 3
+=TEXTJOIN(", ",TRUE,A1:A5) | Join text with a separator, skipping blanks | | 2
+=CONCAT(A1," ",B1) | Join text together (or use A1&" "&B1) | | 1
+=LEFT(A1,3) / =RIGHT(A1,3) / =MID(A1,2,4) | Pull characters from text | | 2
+=LEN(A1) | Count characters in a cell
+=TRIM(A1) | Remove extra spaces | | 1
+=UPPER(A1) / =LOWER(A1) / =PROPER(A1) | Change the case of text
+=TODAY() / =NOW() | Today's date / date and time that update
+=DATEDIF(A1,B1,"y") | Years between two dates (also "m" and "d") | | 3
+=NETWORKDAYS(start,end) | Working days between two dates | | 3
+=UNIQUE(A2:A100) | List each value once | | 2
+=SORT(A2:C100,2,-1) | Sorted copy of a range (by column 2, descending) | | 2
+=FILTER(A2:C100,C2:C100>100) | Rows that meet a condition | | 3
+=ROUND(A1,2) | Round to 2 decimal places
+=RAND() / =RANDBETWEEN(1,100) | Random numbers | | 2
+=SUBTOTAL(9,A2:A100) | Sum that ignores hidden or filtered rows | | 3
+=TEXT(A1,"mm/dd/yyyy") | Format a number or date as text | | 2
+=LET(x,A1*2,x+1) | Name parts of a formula to reuse them | | 3
+
+## ppt | Microsoft PowerPoint | office | wm | k | Building slides and presenting them.
+New slide | Ctrl+M | Cmd+Shift+N
+Duplicate the selected object or slide | Ctrl+D | Cmd+D
+Group objects | Ctrl+G | Cmd+Option+G | 2
+Ungroup objects | Ctrl+Shift+G | Cmd+Option+Shift+G | 2
+Start the show from the beginning | F5 | Cmd+Shift+Return
+Start the show from the current slide | Shift+F5 | Cmd+Return
+Presenter view | Alt+F5 | Option+Return | 2
+End the slide show | Esc | Esc
+Go to slide number N during a show | Number then Enter | Number then Return | 2
+Black screen during a show | B / . | B | 2
+White screen during a show | W / , | W | 2
+Turn the pointer into a pen | Ctrl+P | Cmd+P | 3
+Laser pointer | Ctrl+L | Cmd+L | 3
+Erase ink on the slide | E | E | 3
+Hide the pointer | Ctrl+H | Cmd+H | 3
+Next slide | N / Space / Right | N / Space / Right
+Previous slide | P / Backspace / Left | P / Delete / Left
+Copy formatting | Ctrl+Shift+C | Cmd+Shift+C | 2
+Paste formatting | Ctrl+Shift+V | Cmd+Shift+V | 2
+Bigger font | Ctrl+] / Ctrl+Shift+> | Cmd+Shift+>
+Smaller font | Ctrl+[ / Ctrl+Shift+< | Cmd+Shift+<
+Nudge an object | Arrow keys | Arrow keys
+Nudge in tiny steps | Ctrl+Arrow | Option+Arrow | 2
+Draw a perfect square or circle, or keep proportions | Shift+Drag | Shift+Drag | 2
+Copy an object while dragging | Ctrl+Drag | Option+Drag | 2
+Bring to front | Ctrl+Shift+] | Cmd+Shift+F | 2
+Send to back | Ctrl+Shift+[ | Cmd+Shift+B | 2
+Move between placeholders on a slide | Ctrl+Enter | - | 3
+Normal view | - | Cmd+1 | 2
+Slide sorter view | - | Cmd+2 | 2
+Insert a hyperlink | Ctrl+K | Cmd+K
+
+## outlook | Microsoft Outlook | office | w | k | Outlook for Windows (classic and new). Most also work in Outlook on the web.
+New email | Ctrl+Shift+M / Ctrl+N
+Reply | Ctrl+R
+Reply all | Ctrl+Shift+R
+Forward | Ctrl+F
+Send | Ctrl+Enter / Alt+S
+Go to Mail | Ctrl+1
+Go to Calendar | Ctrl+2
+Go to Contacts (People) | Ctrl+3
+Go to Tasks | Ctrl+4 | 2
+New appointment | Ctrl+Shift+A | 2
+New meeting request | Ctrl+Shift+Q | 2
+Mark as read | Ctrl+Q
+Mark as unread | Ctrl+U
+Search | Ctrl+E / F3
+Move to a folder | Ctrl+Shift+V | 2
+Flag the message | Insert | 2
+Delete | Delete / Ctrl+D
+Archive | Backspace | 2
+Check names in To/Cc | Ctrl+K | 3
+Open the address book | Ctrl+Shift+B | 3
+Send and receive all | F9 | 2
+Attach a file | Alt+N then A then F | 3
+Next or previous message | Ctrl+. / Ctrl+, | 2
+
+## outlookmac | Outlook for Mac | office | m | k | Outlook on a Mac.
+New email | Cmd+N
+Reply | Cmd+R
+Reply all | Cmd+Shift+R
+Forward | Cmd+J
+Send | Cmd+Return
+Go to Mail | Cmd+1
+Go to Calendar | Cmd+2
+Go to People | Cmd+3
+Search | Cmd+Option+F
+Mark as read | Cmd+T | 2
+Delete | Delete
+
+## teams | Microsoft Teams | office | wm | k | Teams desktop app. Press Ctrl+. (Cmd+. on Mac) inside Teams to see them all.
+Show all keyboard shortcuts | Ctrl+. | Cmd+.
+Search | Ctrl+E | Cmd+E
+Start a new chat | Ctrl+N | Cmd+N
+Go to a channel or person | Ctrl+G | Cmd+G | 2
+Mute or unmute | Ctrl+Shift+M | Cmd+Shift+M
+Turn camera on or off | Ctrl+Shift+O | Cmd+Shift+O
+Raise or lower your hand | Ctrl+Shift+K | Cmd+Shift+K
+Share your screen | Ctrl+Shift+E | Cmd+Shift+E | 2
+Blur your background | Ctrl+Shift+P | Cmd+Shift+P | 2
+Leave the meeting or call | Ctrl+Shift+H | Cmd+Shift+H
+Accept a video call | Ctrl+Shift+A | Cmd+Shift+A | 2
+Accept an audio call | Ctrl+Shift+S | Cmd+Shift+S | 2
+Decline a call | Ctrl+Shift+D | Cmd+Shift+D | 2
+Push to talk while muted (hold) | Ctrl+Space | Option+Space | 2
+Expand the message box | Ctrl+Shift+X | Cmd+Shift+X | 2
+Start a new line in a message | Shift+Enter | Shift+Return
+Attach a file | Ctrl+O | Cmd+O | 2
+
+## zoom | Zoom | office | wm>l | k | Zoom Workplace desktop app.
+Mute or unmute | Alt+A | Cmd+Shift+A
+Start or stop video | Alt+V | Cmd+Shift+V
+Start or stop screen share | Alt+S | Cmd+Shift+S
+Raise or lower hand | Alt+Y | Option+Y
+Push to talk while muted (hold) | Space | Space
+Start or stop recording | Alt+R | Cmd+Shift+R | 2
+Pause or resume recording | Alt+P | Cmd+Shift+P | 2
+Show or hide chat | Alt+H | Cmd+Shift+H
+Show or hide participants | Alt+U | Cmd+U
+Full screen | Alt+F | Cmd+Shift+F
+Switch to the next camera | Alt+N | Cmd+Shift+N | 2
+Mute everyone except the host | Alt+M | Cmd+Ctrl+M | 3
+End or leave the meeting | Alt+Q | Cmd+W
+Speaker view | Alt+F1 | Cmd+Shift+W | 2
+Gallery view | Alt+F2 | Cmd+Shift+W | 2
+
+## slack | Slack | office | wm>l | k | Slack desktop app (most also work in the browser).
+Jump to a conversation | Ctrl+K | Cmd+K
+Search | Ctrl+G | Cmd+G
+All unreads | Ctrl+Shift+A | Cmd+Shift+A
+Browse direct messages | Ctrl+Shift+K | Cmd+Shift+K | 2
+Previous or next channel | Alt+Up / Alt+Down | Option+Up / Option+Down | 2
+Previous or next unread channel | Alt+Shift+Up / Alt+Shift+Down | Option+Shift+Up / Option+Shift+Down | 2
+Edit your last message | Up (in an empty box) | Up (in an empty box) | 2
+React to the last message | Ctrl+Shift+\ | Cmd+Shift+\ | 3
+Mark the channel as read | Esc | Esc
+Mark everything as read | Shift+Esc | Shift+Esc | 2
+New message | Ctrl+N | Cmd+N
+Set your status | Ctrl+Shift+Y | Cmd+Shift+Y | 2
+Show or hide the side panel | Ctrl+. | Cmd+. | 2
+Bold, italic, strikethrough | Ctrl+B / Ctrl+I / Ctrl+Shift+X | Cmd+B / Cmd+I / Cmd+Shift+X
+Format as code | Ctrl+Shift+C | Cmd+Shift+C | 2
+Show all shortcuts | Ctrl+/ | Cmd+/
+New line without sending | Shift+Enter | Shift+Return
+
+## discord | Discord | office | wm>l | k | Discord desktop app. Press Ctrl+/ (Cmd+/) inside Discord for the full list.
+Quick switcher (find any server, channel or DM) | Ctrl+K | Cmd+K
+Show all shortcuts | Ctrl+/ | Cmd+/
+Toggle mute | Ctrl+Shift+M | Cmd+Shift+M
+Toggle deafen | Ctrl+Shift+D | Cmd+Shift+D
+Previous or next channel | Alt+Up / Alt+Down | Option+Up / Option+Down | 2
+Previous or next server | Ctrl+Alt+Up / Ctrl+Alt+Down | Cmd+Option+Up / Cmd+Option+Down | 2
+Mark channel as read | Esc | Esc
+Mark server as read | Shift+Esc | Shift+Esc | 2
+Upload a file | Ctrl+Shift+U | Cmd+Shift+U | 2
+Emoji picker | Ctrl+E | Cmd+E
+Open your inbox | Ctrl+I | Cmd+I | 2
+Pinned messages | Ctrl+P | Cmd+P | 2
+Member list | Ctrl+U | Cmd+U | 2
+Answer an incoming call | Ctrl+Enter | Cmd+Return
+Edit your last message | Up | Up | 2
+
+## gdocs | Google Docs | office | wm>l | k | Google Docs in any browser (Linux uses the Windows keys). Press Ctrl+/ (Cmd+/) in Docs for the full list.
+Show all shortcuts | Ctrl+/ | Cmd+/
+Search the menus | Alt+/ | Option+/ | 2
+Paste without formatting | Ctrl+Shift+V | Cmd+Shift+V
+Clear formatting | Ctrl+\ | Cmd+\
+Strikethrough | Alt+Shift+5 | Cmd+Shift+X
+Heading 1 to 6 | Ctrl+Alt+1-6 | Cmd+Option+1-6 | 2
+Normal text | Ctrl+Alt+0 | Cmd+Option+0 | 2
+Numbered list | Ctrl+Shift+7 | Cmd+Shift+7
+Bulleted list | Ctrl+Shift+8 | Cmd+Shift+8
+Insert a link | Ctrl+K | Cmd+K
+Insert a comment | Ctrl+Alt+M | Cmd+Option+M
+Word count | Ctrl+Shift+C | Cmd+Shift+C
+Voice typing | Ctrl+Shift+S | Cmd+Shift+S | 2
+Version history | Ctrl+Alt+Shift+H | Cmd+Option+Shift+H | 2
+Center align | Ctrl+Shift+E | Cmd+Shift+E
+Superscript | Ctrl+. | Cmd+. | 2
+Subscript | Ctrl+, | Cmd+, | 2
+Copy formatting | Ctrl+Alt+C | Cmd+Option+C | 2
+Paste formatting | Ctrl+Alt+V | Cmd+Option+V | 2
+
+## gsheets | Google Sheets | office | wm>l | k | Google Sheets in any browser.
+Show all shortcuts | Ctrl+/ | Cmd+/
+Paste values only | Ctrl+Shift+V | Cmd+Shift+V
+Insert today's date | Ctrl+; | Cmd+;
+Insert the current time | Ctrl+Shift+; | Cmd+Shift+;
+Select the column | Ctrl+Space | Ctrl+Space
+Select the row | Shift+Space | Shift+Space
+Fill down | Ctrl+D | Cmd+D
+Fill right | Ctrl+R | Cmd+R
+Show formulas | Ctrl+` | Ctrl+` | 2
+Toggle absolute references | F4 | F4 | 2
+Insert a comment | Ctrl+Alt+M | Cmd+Option+M
+New line inside a cell | Alt+Enter / Ctrl+Enter | Option+Return / Cmd+Return | 2
+Format as currency | Ctrl+Shift+4 | Cmd+Shift+4 | 2
+Format as percent | Ctrl+Shift+5 | Cmd+Shift+5 | 2
+Strikethrough | Alt+Shift+5 | Cmd+Shift+X
+Jump to the edge of the data | Ctrl+Arrow | Cmd+Arrow
+Next or previous sheet | Ctrl+Shift+PgDn / Ctrl+Shift+PgUp | Cmd+Shift+Fn+Down / Cmd+Shift+Fn+Up | 2
+
+## onenote | OneNote | office | wm | k | OneNote for Windows and Mac.
+New page | Ctrl+N | Cmd+N
+Insert a to-do checkbox | Ctrl+1 | Cmd+1
+Highlight text | Ctrl+Alt+H | Cmd+Ctrl+H | 2
+Insert today's date | Alt+Shift+D | Cmd+D | 2
+Search all notebooks | Ctrl+E | Cmd+Option+F
+Insert a link | Ctrl+K | Cmd+K

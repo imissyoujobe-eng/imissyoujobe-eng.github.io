@@ -1,0 +1,162 @@
+## browser | Every web browser | web | wml | k | Chrome, Edge, Firefox, Brave and Opera share almost all of these. Mac keys also work in Safari unless noted.
+New tab | Ctrl+T | Cmd+T | Ctrl+T
+Close the tab | Ctrl+W | Cmd+W | Ctrl+W
+Reopen the last closed tab | Ctrl+Shift+T | Cmd+Shift+T | Ctrl+Shift+T
+New window | Ctrl+N | Cmd+N | Ctrl+N
+New private or incognito window | Ctrl+Shift+N (Firefox: Ctrl+Shift+P) | Cmd+Shift+N (Firefox: Cmd+Shift+P) | Ctrl+Shift+N (Firefox: Ctrl+Shift+P)
+Next tab | Ctrl+Tab / Ctrl+PgDn | Ctrl+Tab / Cmd+Option+Right | Ctrl+Tab / Ctrl+PgDn
+Previous tab | Ctrl+Shift+Tab / Ctrl+PgUp | Ctrl+Shift+Tab / Cmd+Option+Left | Ctrl+Shift+Tab / Ctrl+PgUp
+Jump to tab 1 to 8 | Ctrl+1-8 | Cmd+1-8 | Alt+1-8 (Chrome: Ctrl+1-8) | 2
+Jump to the last tab | Ctrl+9 | Cmd+9 | Ctrl+9 | 2
+Go to the address bar | Ctrl+L / Alt+D / F6 | Cmd+L | Ctrl+L / Alt+D
+Add www. and .com to what you typed | Ctrl+Enter | Cmd+Return (Chrome) | Ctrl+Enter | 2
+Open address in a new tab | Alt+Enter | Option+Return (Chrome) | Alt+Enter | 2
+Back | Alt+Left / Backspace (some) | Cmd+[ / Cmd+Left | Alt+Left
+Forward | Alt+Right | Cmd+] / Cmd+Right | Alt+Right
+Reload | F5 / Ctrl+R | Cmd+R | F5 / Ctrl+R
+Hard reload (ignore the cache) | Ctrl+F5 / Ctrl+Shift+R | Cmd+Shift+R (Safari: Cmd+Option+R) | Ctrl+Shift+R | 2
+Stop loading | Esc | Esc | Esc
+Bookmark this page | Ctrl+D | Cmd+D | Ctrl+D
+Bookmark all open tabs | Ctrl+Shift+D | Cmd+Shift+D | Ctrl+Shift+D | 2
+Show or hide the bookmarks bar | Ctrl+Shift+B | Cmd+Shift+B | Ctrl+Shift+B
+History | Ctrl+H | Cmd+Y | Ctrl+H
+Downloads | Ctrl+J | Cmd+Shift+J (Safari: Cmd+Option+L) | Ctrl+J (Firefox: Ctrl+Shift+Y)
+Clear browsing data | Ctrl+Shift+Delete | Cmd+Shift+Delete | Ctrl+Shift+Delete | 2
+Find on page | Ctrl+F | Cmd+F | Ctrl+F
+Next match | Ctrl+G / F3 | Cmd+G | Ctrl+G / F3
+Previous match | Ctrl+Shift+G / Shift+F3 | Cmd+Shift+G | Ctrl+Shift+G | 2
+Developer tools | F12 / Ctrl+Shift+I | Cmd+Option+I | F12 / Ctrl+Shift+I | 2
+JavaScript console | Ctrl+Shift+J (Firefox: Ctrl+Shift+K) | Cmd+Option+J (Firefox: Cmd+Option+K) | Ctrl+Shift+J | 3
+Inspect an element | Ctrl+Shift+C | Cmd+Shift+C | Ctrl+Shift+C | 3
+View page source | Ctrl+U | Cmd+Option+U | Ctrl+U | 2
+Save the page | Ctrl+S | Cmd+S | Ctrl+S
+Print | Ctrl+P | Cmd+P | Ctrl+P
+Full screen | F11 | Ctrl+Cmd+F | F11
+Zoom in, out, reset | Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Cmd+Plus / Cmd+Minus / Cmd+0 | Ctrl+Plus / Ctrl+Minus / Ctrl+0
+Scroll down a screen | Space / PgDn | Space | Space / PgDn
+Scroll up a screen | Shift+Space / PgUp | Shift+Space | Shift+Space / PgUp
+Top or bottom of the page | Home / End | Cmd+Up / Cmd+Down | Home / End
+Open a link in a background tab | Ctrl+Click / Middle-click | Cmd+Click | Ctrl+Click / Middle-click
+Open a link in a new tab and switch to it | Ctrl+Shift+Click | Cmd+Shift+Click | Ctrl+Shift+Click | 2
+Open a link in a new window | Shift+Click | Shift+Click | Shift+Click | 2
+Caret browsing (select text with the keyboard) | F7 | F7 | F7 | 3
+Home page | Alt+Home | Cmd+Shift+H | Alt+Home | 2
+Move focus to the next clickable item | Tab | Tab (turn on keyboard navigation) | Tab
+Close the window | Ctrl+Shift+W | Cmd+Shift+W | Ctrl+Shift+W
+
+## chrome | Google Chrome extras | web | wml | k | Chrome-only extras.
+Search your open tabs | Ctrl+Shift+A | Cmd+Shift+A | Ctrl+Shift+A | 2
+Bookmark manager | Ctrl+Shift+O | Cmd+Option+B | Ctrl+Shift+O | 2
+Chrome Task Manager (find a heavy tab) | Shift+Esc | - | Shift+Esc | 3
+Switch Chrome profile | Ctrl+Shift+M | Cmd+Shift+M | Ctrl+Shift+M | 2
+Open the Chrome menu | Alt+F / Alt+E | - | Alt+F / Alt+E | 2
+Search from the address bar | Ctrl+K / Ctrl+E | Cmd+Option+F | Ctrl+K / Ctrl+E | 2
+Move a tab left or right | Ctrl+Shift+PgUp / Ctrl+Shift+PgDn | - | Ctrl+Shift+PgUp / Ctrl+Shift+PgDn | 3
+Type chrome://settings in the address bar | chrome://settings | chrome://settings | chrome://settings | 2
+Pages for flags, memory, history | chrome://flags / chrome://history | chrome://flags / chrome://history | chrome://flags / chrome://history | 3
+
+## edge | Microsoft Edge extras | web | wm | k | Edge-only extras on top of the common browser keys.
+Turn vertical tabs on or off | Ctrl+Shift+, | Cmd+Shift+, | 2
+Immersive Reader | F9 | F9 | 2
+Read aloud | Ctrl+Shift+U | Cmd+Shift+U | 2
+Screenshot part of a page (screenshot tool) | Ctrl+Shift+S | Cmd+Shift+S | 2
+Open the sidebar Copilot | Ctrl+Shift+. | Cmd+Shift+. | 3
+Favorites manager | Ctrl+Shift+O | Cmd+Shift+O | 2
+Collections | Ctrl+Shift+Y | Cmd+Shift+Y | 3
+
+## firefox | Firefox extras | web | wml | k | Firefox-only extras.
+Private window | Ctrl+Shift+P | Cmd+Shift+P | Ctrl+Shift+P
+Reader view | F9 / Ctrl+Alt+R | Cmd+Option+R | Ctrl+Alt+R | 2
+Library (bookmarks and history) | Ctrl+Shift+O / Ctrl+Shift+H | Cmd+Shift+O / Cmd+Shift+H | Ctrl+Shift+O / Ctrl+Shift+H | 2
+Add-ons manager | Ctrl+Shift+A | Cmd+Shift+A | Ctrl+Shift+A | 2
+Quick find in links only | ' | ' | ' | 3
+Quick find in page text | / | / | / | 3
+Take a screenshot | Ctrl+Shift+S | Cmd+Shift+S | Ctrl+Shift+S | 2
+Picture-in-picture for a video | Ctrl+Shift+] | Cmd+Option+Shift+] | Ctrl+Shift+] | 3
+Downloads | Ctrl+J | Cmd+Shift+J | Ctrl+Shift+Y
+
+## safari | Safari | web | m | k | Safari on the Mac.
+Reader view | Cmd+Shift+R | 2
+Show all tabs overview | Cmd+Shift+\ | 2
+Show or hide the sidebar | Cmd+Shift+L | 2
+Downloads | Cmd+Option+L
+History | Cmd+Y
+Edit bookmarks | Cmd+Option+B | 2
+Add to Reading List | Cmd+Shift+D | 2
+Private window | Cmd+Shift+N
+Hard reload (empty cache) | Cmd+Option+R | 3
+Web Inspector (turn on Develop menu first) | Cmd+Option+I | 3
+
+## search | Google search operators | web | a | c | Type these into Google to get exactly what you want.
+"exact phrase" | Only results with these exact words in this order | "keyboard shortcuts for excel"
+-word | Leave out results that contain a word | jaguar -car
+site:example.com | Search inside one website | site:microsoft.com powershell | 2
+filetype:pdf | Only a certain file type (pdf, docx, xlsx, ppt) | cisco vlan cheat sheet filetype:pdf | 2
+intitle:word | The word must be in the page title | intitle:nmap tutorial | 2
+allintitle:words | All the words must be in the title | allintitle:linux commands | 3
+inurl:word | The word must be in the address | inurl:admin | 3
+intext:word | The word must be in the page text | intext:"ipconfig /all" | 3
+OR | Either term (in capitals) | ccna OR ccent | 2
+* | Wildcard for a missing word | "the * of the rings" | 2
+before:2024-01-01 / after:2023-06-01 | Results before or after a date | windows 11 tips after:2025-01-01 | 2
+define:word | Dictionary definition | define:subnet
+12 usd to eur | Currency or unit conversion | 5 miles in km
+timer 10 minutes | Built-in timer | stopwatch
+weather city | Weather forecast | weather chicago
+
+## youtube | YouTube | web | a | k | Click the video player first.
+Play or pause | K / Space
+Back 10 seconds | J
+Forward 10 seconds | L
+Back or forward 5 seconds | Left / Right
+Jump to 0% to 90% of the video | 0-9 | 2
+Jump to the start or end | Home / End | 2
+Previous or next frame (paused) | , / . | 3
+Slower or faster playback | Shift+< / Shift+> | 2
+Full screen | F
+Theater mode | T | 2
+Miniplayer | I | 2
+Mute | M
+Captions on or off | C
+Volume up or down | Up / Down
+Next video in a playlist | Shift+N | 2
+Previous video in a playlist | Shift+P | 2
+Search | /
+Show all shortcuts | Shift+?
+
+## gmail | Gmail | web | a | k | Turn on keyboard shortcuts in Gmail settings first (except Ctrl+Enter).
+Compose | C
+Reply | R
+Reply all | A
+Forward | F
+Send | Ctrl+Enter / Cmd+Return
+Archive | E
+Delete | #
+Search mail | /
+Newer or older conversation | K / J
+Open a conversation | O / Enter
+Back to the list | U
+Select the conversation | X | 2
+Star | S
+Mark as read | Shift+I | 2
+Mark as unread | Shift+U | 2
+Mark as important | + / = | 3
+Label | L | 2
+Move to | V | 2
+Mute the conversation | M | 3
+Report spam | ! | 2
+Undo | Z
+Go to inbox | G then I
+Go to starred | G then S | 2
+Go to sent | G then T | 2
+Go to drafts | G then D | 2
+Show all shortcuts | ?
+
+## netflix | Video players (Netflix, Prime, most players) | web | a | k | Common keys in browser video players.
+Play or pause | Space / Enter
+Full screen | F
+Exit full screen | Esc
+Skip back or forward 10 seconds | Left / Right
+Volume | Up / Down
+Mute | M
+Skip intro (Netflix) | S | 2

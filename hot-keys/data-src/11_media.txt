@@ -1,0 +1,539 @@
+## angryip | Angry IP Scanner | net | a | i | Free, open-source network scanner for Windows, Mac and Linux. Quick and point-and-click where nmap is deep. Only scan networks you own or have permission to scan.
+What it does | Pings a range of IP addresses and shows which devices are alive, with their hostnames, open ports, MAC addresses and more. Great for "what is on my network?" | 1
+Scan your home network | Pick IP Range, enter the start and end (for example 192.168.1.1 to 192.168.1.254; the IP button fills in your own network), then click Start. | 1
+Other target types | The dropdown on the right switches between IP Range, Random (random addresses) and IP List File (addresses from a text file). | 2
+Colors in the results | Blue = alive with open ports, green = alive (responding), red = dead (no response). | 1
+Fetchers (columns) | Tools > Fetchers adds columns like Ping, Hostname, Ports, MAC Address, MAC Vendor, NetBIOS Info, Web detect and TTL. | 2
+Which ports it scans | Tools > Preferences > Ports. Enter a list such as 21-23,80,443,3389. Fewer ports scan faster. | 2
+Show only live hosts | Tools > Preferences > Display, then choose Alive hosts or Hosts with open ports only. | 2
+Speed it up | Preferences > Scanning: raise the maximum number of threads and lower the ping timeout on a fast local network. | 3
+Openers (right-click a host) | Right-click a result to open it in a web browser, start SSH or Telnet, ping it, run traceroute, or open a shared folder. Edit the list in Commands > Openers. | 2
+Export results | Scan > Export all (or Export selection) to TXT, CSV, XML or an IP:Port list. | 1
+Favorites | Favorites > Add current to save a range you scan often. | 2
+Command line | ipscan -f:range 192.168.1.1 192.168.1.254 -o results.txt -q runs a scan without the window. Run ipscan --help for all options. | 3
+Angry IP Scanner vs nmap | Use Angry IP Scanner for a fast visual sweep; use nmap for service versions, OS detection, scripts and stealth scans. | 1
+
+## pstools | Photoshop: tools | media | wm | k | Photoshop. Single letters pick tools; press Shift with the letter to cycle tools in the same group.
+Move tool | V | V
+Marquee (rectangle select) | M | M
+Lasso | L | L
+Quick Selection or Magic Wand | W | W
+Crop | C | C
+Eyedropper | I | I
+Healing brush | J | J | 2
+Brush | B | B
+Clone Stamp | S | S | 2
+History Brush | Y | Y | 3
+Eraser | E | E
+Gradient or Paint Bucket | G | G
+Dodge, Burn or Sponge | O | O | 3
+Text | T | T
+Pen | P | P | 2
+Path or Direct Selection | A | A | 3
+Shape tools | U | U | 2
+Hand (pan) | H / hold Space | H / hold Space
+Rotate the canvas view | R | R | 2
+Zoom | Z | Z
+Cycle tools in a group | Shift+tool letter | Shift+tool letter | 2
+Swap foreground and background colors | X | X
+Default black and white colors | D | D
+Quick Mask mode | Q | Q | 3
+
+## photoshop | Photoshop: layers & selections | media | wm | k | Working with layers, masks and selections in Photoshop.
+New layer | Ctrl+Shift+N | Cmd+Shift+N
+Duplicate layer or selection | Ctrl+J | Cmd+J
+New layer from cut selection | Ctrl+Shift+J | Cmd+Shift+J | 2
+Merge layers down | Ctrl+E | Cmd+E | 2
+Merge visible layers to a new layer | Ctrl+Shift+Alt+E | Cmd+Shift+Option+E | 3
+Group layers | Ctrl+G | Cmd+G | 2
+Ungroup layers | Ctrl+Shift+G | Cmd+Shift+G | 2
+Clipping mask | Ctrl+Alt+G | Cmd+Option+G | 3
+Move layer up or down | Ctrl+] / Ctrl+[ | Cmd+] / Cmd+[ | 2
+Move layer to top or bottom | Ctrl+Shift+] / Ctrl+Shift+[ | Cmd+Shift+] / Cmd+Shift+[ | 3
+Select the layer above or below | Alt+] / Alt+[ | Option+] / Option+[ | 3
+Show only this layer | Alt+Click the eye icon | Option+Click the eye icon | 2
+Load a layer as a selection | Ctrl+Click the layer thumbnail | Cmd+Click the layer thumbnail | 2
+Layer opacity 10% to 100% (Move tool active) | 1-0 | 1-0 | 3
+Select all | Ctrl+A | Cmd+A
+Deselect | Ctrl+D | Cmd+D
+Reselect | Ctrl+Shift+D | Cmd+Shift+D | 2
+Invert the selection | Ctrl+Shift+I | Cmd+Shift+I | 2
+Feather the selection | Shift+F6 | Shift+F6 | 3
+Select and Mask | Ctrl+Alt+R | Cmd+Option+R | 3
+Add to a selection | Shift+Drag | Shift+Drag | 2
+Subtract from a selection | Alt+Drag | Option+Drag | 2
+Free Transform | Ctrl+T | Cmd+T
+Transform again | Ctrl+Shift+T | Cmd+Shift+T | 3
+Fill with foreground color | Alt+Backspace | Option+Delete | 2
+Fill with background color | Ctrl+Backspace | Cmd+Delete | 2
+Fill dialog (Content-Aware) | Shift+Backspace / Shift+F5 | Shift+Delete / Shift+F5 | 3
+
+## psedit | Photoshop: adjustments & editing | media | wm | k | Color, tone and image changes in Photoshop.
+Levels | Ctrl+L | Cmd+L | 2
+Curves | Ctrl+M | Cmd+M | 2
+Hue/Saturation | Ctrl+U | Cmd+U | 2
+Color Balance | Ctrl+B | Cmd+B | 2
+Black & White | Ctrl+Alt+Shift+B | Cmd+Option+Shift+B | 3
+Invert colors | Ctrl+I | Cmd+I | 2
+Desaturate | Ctrl+Shift+U | Cmd+Shift+U | 2
+Auto Tone | Ctrl+Shift+L | Cmd+Shift+L | 2
+Auto Contrast | Ctrl+Alt+Shift+L | Cmd+Option+Shift+L | 3
+Auto Color | Ctrl+Shift+B | Cmd+Shift+B | 3
+Image Size | Ctrl+Alt+I | Cmd+Option+I | 2
+Canvas Size | Ctrl+Alt+C | Cmd+Option+C | 2
+Camera Raw filter | Ctrl+Shift+A | Cmd+Shift+A | 3
+Liquify | Ctrl+Shift+X | Cmd+Shift+X | 3
+Undo (press again for more steps) | Ctrl+Z | Cmd+Z
+Redo | Ctrl+Shift+Z | Cmd+Shift+Z
+
+## psview | Photoshop: view, brushes & export | media | wm | k | Getting around, brush control and saving in Photoshop.
+Fit on screen | Ctrl+0 | Cmd+0
+Actual pixels (100%) | Ctrl+1 | Cmd+1 | 2
+Zoom in or out | Ctrl+Plus / Ctrl+Minus | Cmd+Plus / Cmd+Minus
+Show or hide rulers | Ctrl+R | Cmd+R | 2
+Show or hide the grid | Ctrl+' | Cmd+' | 2
+Show or hide guides | Ctrl+; | Cmd+; | 2
+Hide all panels | Tab | Tab | 2
+Hide the side panels only | Shift+Tab | Shift+Tab | 3
+Cycle screen modes | F | F | 2
+Brush size smaller or bigger | [ / ] | [ / ]
+Brush softer or harder | Shift+[ / Shift+] | Shift+[ / Shift+] | 2
+Resize the brush by dragging | Alt+Right-drag | Ctrl+Option+Drag | 3
+Brush opacity 10% to 100% | 1-0 | 1-0 | 2
+Precise crosshair cursor | Caps Lock | Caps Lock | 3
+Brush settings panel | F5 | F5 | 3
+Layers panel | F7 | F7 | 2
+Save | Ctrl+S | Cmd+S
+Save as | Ctrl+Shift+S | Cmd+Shift+S
+Export As | Ctrl+Shift+Alt+W | Cmd+Shift+Option+W | 2
+Save for Web (legacy) | Ctrl+Shift+Alt+S | Cmd+Shift+Option+S | 3
+Preferences | Ctrl+K | Cmd+K | 2
+Keyboard shortcuts editor | Ctrl+Alt+Shift+K | Cmd+Option+Shift+K | 3
+
+## aitools | Illustrator: tools | media | wm | k | Adobe Illustrator tool keys (same on Windows and Mac).
+Selection | V | V
+Direct Selection (points and handles) | A | A
+Magic Wand | Y | Y | 2
+Lasso | Q | Q | 2
+Pen | P | P
+Add anchor point | Plus | Plus | 2
+Delete anchor point | Minus | Minus | 2
+Anchor Point (convert) | Shift+C | Shift+C | 3
+Curvature | Shift+~ | Shift+~ | 3
+Type | T | T
+Line Segment | \ | \
+Rectangle | M | M
+Ellipse | L | L
+Paintbrush | B | B
+Blob Brush | Shift+B | Shift+B | 2
+Pencil | N | N | 2
+Eraser | Shift+E | Shift+E | 2
+Scissors | C | C | 2
+Rotate | R | R
+Reflect | O | O | 2
+Scale | S | S
+Width | Shift+W | Shift+W | 3
+Warp | Shift+R | Shift+R | 3
+Free Transform | E | E | 2
+Shape Builder | Shift+M | Shift+M | 2
+Live Paint Bucket | K | K | 3
+Eyedropper | I | I
+Gradient | G | G | 2
+Mesh | U | U | 3
+Artboard | Shift+O | Shift+O | 2
+Hand | H / hold Space | H / hold Space
+Zoom | Z | Z
+Default fill and stroke | D | D
+Swap fill and stroke | Shift+X | Shift+X
+Switch focus between fill and stroke | X | X | 2
+None (no color) | / | / | 2
+
+## aiobjects | Illustrator: objects & arranging | media | wm | k | Grouping, locking, stacking and combining in Illustrator.
+Group | Ctrl+G | Cmd+G
+Ungroup | Ctrl+Shift+G | Cmd+Shift+G
+Lock the selection | Ctrl+2 | Cmd+2 | 2
+Unlock all | Ctrl+Alt+2 | Cmd+Option+2 | 2
+Hide the selection | Ctrl+3 | Cmd+3 | 2
+Show all | Ctrl+Alt+3 | Cmd+Option+3 | 2
+Bring forward or send backward | Ctrl+] / Ctrl+[ | Cmd+] / Cmd+[ | 2
+Bring to front or send to back | Ctrl+Shift+] / Ctrl+Shift+[ | Cmd+Shift+] / Cmd+Shift+[ | 2
+Paste in front | Ctrl+F | Cmd+F | 2
+Paste in back | Ctrl+B | Cmd+B | 2
+Paste in place | Ctrl+Shift+V | Cmd+Shift+V | 2
+Paste on all artboards | Ctrl+Alt+Shift+V | Cmd+Option+Shift+V | 3
+Duplicate while dragging | Alt+Drag | Option+Drag
+Keep straight or proportional | Shift+Drag | Shift+Drag
+Transform again (repeat a move or rotate) | Ctrl+D | Cmd+D | 2
+Join paths | Ctrl+J | Cmd+J | 2
+Average points | Ctrl+Alt+J | Cmd+Option+J | 3
+Make clipping mask | Ctrl+7 | Cmd+7 | 2
+Release clipping mask | Ctrl+Alt+7 | Cmd+Option+7 | 3
+Make compound path | Ctrl+8 | Cmd+8 | 3
+Make blend | Ctrl+Alt+B | Cmd+Option+B | 3
+Create outlines (text or strokes to shapes) | Ctrl+Shift+O | Cmd+Shift+O | 2
+
+## aitype | Illustrator: type | media | wm | k | Text controls in Illustrator. Select text with the Type tool first.
+Character panel | Ctrl+T | Cmd+T | 2
+Paragraph panel | Ctrl+Alt+T | Cmd+Option+T | 2
+Bigger or smaller text | Ctrl+Shift+> / Ctrl+Shift+< | Cmd+Shift+> / Cmd+Shift+< | 2
+Kerning or tracking tighter or looser | Alt+Left / Alt+Right | Option+Left / Option+Right | 3
+Leading (line spacing) | Alt+Up / Alt+Down | Option+Up / Option+Down | 3
+Align left, center or right | Ctrl+Shift+L / Ctrl+Shift+C / Ctrl+Shift+R | Cmd+Shift+L / Cmd+Shift+C / Cmd+Shift+R | 2
+Turn text into shapes (outlines) | Ctrl+Shift+O | Cmd+Shift+O | 2
+
+## aiview | Illustrator: view & export | media | wm | k | Getting around the canvas and saving in Illustrator.
+Fit the artboard in the window | Ctrl+0 | Cmd+0
+Fit all artboards | Ctrl+Alt+0 | Cmd+Option+0 | 2
+Actual size | Ctrl+1 | Cmd+1 | 2
+Outline mode (see the paths) | Ctrl+Y | Cmd+Y | 2
+Show or hide rulers | Ctrl+R | Cmd+R | 2
+Show or hide guides | Ctrl+; | Cmd+; | 2
+Show or hide the grid | Ctrl+' | Cmd+' | 3
+Smart guides | Ctrl+U | Cmd+U | 2
+Hide all panels | Tab | Tab | 2
+Change screen mode | F | F | 2
+Save as | Ctrl+Shift+S | Cmd+Shift+S
+Save a copy | Ctrl+Alt+S | Cmd+Option+S | 2
+Export for Screens | Ctrl+Alt+E | Cmd+Option+E | 2
+Save for Web (legacy) | Ctrl+Alt+Shift+S | Cmd+Option+Shift+S | 3
+Preferences | Ctrl+K | Cmd+K | 2
+
+## canva | Canva: shortcuts | media | wm>l | k | Canva in the browser or desktop app. Press Ctrl+/ (Cmd+/) inside Canva to see the full list.
+Show all shortcuts | Ctrl+/ | Cmd+/
+Add a text box | T | T
+Add a rectangle | R | R
+Add a circle | C | C
+Add a line | L | L
+Duplicate | Ctrl+D | Cmd+D
+Group | Ctrl+G | Cmd+G
+Ungroup | Ctrl+Shift+G | Cmd+Shift+G
+Bring forward or send backward | Ctrl+] / Ctrl+[ | Cmd+] / Cmd+[ | 2
+Bring to front or send to back | Ctrl+Alt+] / Ctrl+Alt+[ | Cmd+Option+] / Cmd+Option+[ | 2
+Copy style | Ctrl+Alt+C | Cmd+Option+C | 2
+Paste style | Ctrl+Alt+V | Cmd+Option+V | 2
+Nudge | Arrow keys | Arrow keys
+Nudge further | Shift+Arrow | Shift+Arrow
+Undo or redo | Ctrl+Z / Ctrl+Shift+Z | Cmd+Z / Cmd+Shift+Z
+Bold, italic, underline | Ctrl+B / Ctrl+I / Ctrl+U | Cmd+B / Cmd+I / Cmd+U
+Uppercase text | Ctrl+Shift+K | Cmd+Shift+K | 2
+Align text left, center, right | Ctrl+Shift+L / Ctrl+Shift+C / Ctrl+Shift+R | Cmd+Shift+L / Cmd+Shift+C / Cmd+Shift+R | 2
+Bulleted or numbered list | Ctrl+Shift+8 / Ctrl+Shift+7 | Cmd+Shift+8 / Cmd+Shift+7 | 2
+Add a link | Ctrl+K | Cmd+K | 2
+Find and replace text | Ctrl+F | Cmd+F | 2
+Show rulers and guides | Shift+R | Shift+R | 2
+Zoom in or out | Ctrl+Plus / Ctrl+Minus | Cmd+Plus / Cmd+Minus
+Actual size | Ctrl+0 | Cmd+0
+Add a new page | Ctrl+Enter | Cmd+Return
+Present full screen | Ctrl+Alt+P | Cmd+Option+P | 2
+Deselect | Esc | Esc
+
+## canvafeat | Canva: features & workflow | media | a | i | Where Canva's best features are and how to use them.
+Start from a template | Search the home page for what you are making (Instagram post, resume, flyer) and pick a template. Everything in it can be changed. | 1
+Elements | The Elements tab has shapes, lines, graphics, photos, videos, charts, tables and frames. Type a word in its search to find anything. | 1
+Frames and grids | Drop a frame or grid, then drag a photo into it to crop it to that shape. | 2
+Background Remover | Select a photo > Edit > BG Remover (Pro). One click removes the background. | 1
+Magic Studio | Canva's AI tools: Magic Write (text), Magic Edit (replace part of an image), Magic Eraser, Magic Grab (move a subject), Magic Expand (extend a photo) and Text to Image. Some need Pro. | 2
+Resize a design | Resize (Magic Resize, Pro) turns one design into other sizes, such as a post into a story and a banner. | 2
+Brand Kit | Save your logos, colors and fonts once and apply them to any design (Pro). | 2
+Align and space | Select several items, then Position > Align or Tidy up. Pink guides snap items into line as you drag. | 1
+Lock an element | Click the padlock on the toolbar so it can't be moved by accident. | 1
+Transparency | The checkerboard icon on the toolbar sets an element's transparency. | 1
+Animate | Select an element or page > Animate for entrance effects. Export as MP4 or GIF. | 2
+Bulk Create | Apps > Bulk Create fills one design from a spreadsheet (certificates, name tags). Pro. | 3
+Download formats | Share > Download: PNG (sharp graphics), JPG (photos), PDF Print (printing), MP4 or GIF (animation), SVG (Pro). Transparent background is a PNG option in Pro. | 1
+Share and collaborate | Share > invite people to edit or comment, or copy a view-only link. Comments: right-click an element > Comment. | 1
+
+## leonardo | Leonardo.AI | media | a | i | AI image and video generator in the browser. It has few keyboard shortcuts, so this section covers how to get great results. Models and features change often.
+Write the prompt in layers | Subject, then details, then style, then lighting, then camera or composition. Example: a red vintage motorcycle in a rainy neon city street, cinematic, moody lighting, wide-angle shot, highly detailed. | 1
+Be specific | Name colors, materials, mood, time of day and setting. "Golden hour" and "soft studio light" change results more than words like "beautiful". | 1
+Pick a model or preset | Each model has its own look (photo, illustration, anime, 3D). Try the same prompt on two models before rewriting it. | 1
+Negative prompt | When available, list what you don't want: blurry, extra fingers, text, watermark. | 2
+Aspect ratio | Choose the shape before generating: 1:1 for posts, 9:16 for stories and phone wallpapers, 16:9 for thumbnails and desktops. | 1
+Number of images | Generate several at once, then build on the best one rather than starting over. | 1
+Image Guidance (references) | Upload a reference image to guide style, structure (pose and layout) or character consistency. Adjust its strength to control how closely it follows. | 2
+Seed | Reuse the seed of an image you like to make close variations with small prompt changes. | 3
+Canvas editor | Inpaint (repaint one area), outpaint (extend the image beyond its edges) and erase objects. | 2
+Upscale | Use the upscaler on your favorite result for a sharper, larger image before downloading. | 2
+Motion | Turn a still image into a short video clip. | 2
+Prompt helpers | The prompt enhance tool rewrites a short idea into a detailed prompt. Edit what it gives you. | 1
+Credits | Generating uses tokens (credits). Bigger images, more images and upscales cost more. Free accounts get a daily allowance. | 1
+Rights and safety | Check Leonardo's terms for commercial use, and don't create images of real people without consent. | 1
+
+## premiere | Adobe Premiere Pro | media | wm | k | Video editing. Keys are customizable under Edit > Keyboard Shortcuts (Premiere Pro > Keyboard Shortcuts on Mac).
+Play or stop | Space | Space
+Play backward, pause, play forward (press L or J again to speed up) | J / K / L | J / K / L
+Mark In or Out | I / O | I / O
+Selection tool | V | V
+Razor tool | C | C
+Track Select Forward | A | A | 2
+Ripple Edit tool | B | B | 2
+Rolling Edit tool | N | N | 3
+Rate Stretch tool | R | R | 3
+Slip tool | Y | Y | 3
+Slide tool | U | U | 3
+Pen | P | P | 3
+Hand | H | H
+Zoom | Z | Z
+Type tool | T | T
+Cut all clips at the playhead (add edit) | Ctrl+K | Cmd+K
+Add edit to all tracks | Ctrl+Shift+K | Cmd+Shift+K | 2
+Ripple trim previous edit to the playhead | Q | Q | 2
+Ripple trim next edit to the playhead | W | W | 2
+Ripple delete (close the gap) | Shift+Delete | Shift+Delete | 2
+Add default video transition | Ctrl+D | Cmd+D | 2
+Add default audio transition | Ctrl+Shift+D | Cmd+Shift+D | 2
+Add a marker | M | M
+Match frame (find the source clip) | F | F | 3
+Snap on or off | S | S | 2
+Link or unlink audio and video | Ctrl+L | Cmd+L | 2
+Speed and duration | Ctrl+R | Cmd+R | 2
+Jump to previous or next edit point | Up / Down | Up / Down
+Zoom the timeline in or out | = / Minus | = / Minus
+Fit the whole sequence in the timeline | \ | \
+Maximize the panel under the mouse | ` | `  | 2
+Import | Ctrl+I | Cmd+I
+Export media | Ctrl+M | Cmd+M
+Save | Ctrl+S | Cmd+S
+
+## aftereffects | Adobe After Effects | media | wm | k | Motion graphics and effects.
+Preview | Space | Space
+Selection tool | V | V
+Rotation tool | W | W
+Pen | G | G | 2
+Shape tools | Q | Q
+Type tool | Ctrl+T | Cmd+T
+Pan Behind (anchor point) tool | Y | Y | 2
+Hand | H | H
+Zoom | Z | Z
+New composition | Ctrl+N | Cmd+N
+Composition settings | Ctrl+K | Cmd+K | 2
+New solid | Ctrl+Y | Cmd+Y | 2
+New null object | Ctrl+Alt+Shift+Y | Cmd+Option+Shift+Y | 3
+Pre-compose | Ctrl+Shift+C | Cmd+Shift+C | 2
+Duplicate layer | Ctrl+D | Cmd+D
+Split layer at the current time | Ctrl+Shift+D | Cmd+Shift+D | 2
+Trim layer In or Out to the current time | Alt+[ / Alt+] | Option+[ / Option+] | 2
+Move layer In or Out point to the current time | [ / ] | [ / ] | 2
+Show Position, Scale, Rotation, Opacity, Anchor point | P / S / R / T / A | P / S / R / T / A
+Show only properties with keyframes | U | U | 2
+Show every changed property | U U | U U | 3
+Easy Ease the selected keyframes | F9 | F9 | 2
+Set work area start or end | B / N | B / N | 2
+Go to start or end | Home / End | Home / End
+Back or forward one frame | PgUp / PgDn | PgUp / PgDn | 2
+Fit the comp in the viewer | Ctrl+Alt+F | Cmd+Option+F | 3
+Maximize the panel under the mouse | ` | ` | 2
+Add to the Render Queue | Ctrl+M | Cmd+M | 2
+
+## finalcut | Final Cut Pro | media | m | k | Apple's video editor.
+Play or stop | Space
+Play backward, pause, forward | J / K / L
+Set range start or end | I / O
+Select tool | A
+Trim tool | T | 2
+Position tool | P | 2
+Range Selection tool | R | 2
+Blade tool | B
+Blade at the playhead | Cmd+B
+Zoom tool | Z
+Hand tool | H
+Connect clip to the timeline | Q | 2
+Insert clip | W | 2
+Append clip to the end | E
+Overwrite | D | 3
+Add a marker | M
+Snapping on or off | N | 2
+Skimming on or off | S | 2
+Enable or disable a clip | V | 2
+Add the default transition | Cmd+T | 2
+New compound clip | Option+G | 3
+Retime editor | Cmd+R | 2
+Show the Inspector | Cmd+4 | 2
+Trim start or end to the playhead | Option+[ / Option+] | 2
+Zoom the timeline | Cmd+Plus / Cmd+Minus
+Fit the project in the timeline | Shift+Z
+Import media | Cmd+I
+Share (export) | Cmd+E
+
+## blender | Blender | media | a | k | 3D modeling, free on all platforms. Hover the mouse over the 3D viewport. After G, R or S you can type X, Y or Z to lock an axis and a number for an exact amount.
+Move (grab) | G
+Rotate | R
+Scale | S
+Add an object | Shift+A
+Delete | X / Delete
+Duplicate | Shift+D
+Linked duplicate | Alt+D | 3
+Search for any command | F3 | 2
+Toggle Edit Mode | Tab
+Vertex, edge or face select (Edit Mode) | 1 / 2 / 3
+Select all or none | A / Alt+A
+Box select | B | 2
+Select linked | L | 2
+Extrude | E
+Inset faces | I | 2
+Bevel | Ctrl+B | 2
+Loop cut | Ctrl+R | 2
+Knife | K | 3
+Merge vertices | M | 3
+Hide or unhide | H / Alt+H | 2
+Join objects | Ctrl+J | 2
+Separate (Edit Mode) | P | 3
+Apply transforms | Ctrl+A | 2
+Parent | Ctrl+P | 3
+Move to collection | M | 2
+Front, right and top views | Numpad 1 / Numpad 3 / Numpad 7
+Camera view | Numpad 0
+Zoom to the selection | Numpad . | 2
+View everything | Home
+View pie menu | ` | 2
+Shading pie menu | Z | 2
+Snap pie menu | Shift+S | 3
+Place the 3D cursor | Shift+Right-click | 3
+Sidebar or toolbar | N / T | 2
+Maximize the area | Ctrl+Space | 2
+Insert a keyframe | I | 2
+Play the animation | Space
+Render the image | F12 | 2
+Undo or redo | Ctrl+Z / Ctrl+Shift+Z
+Save | Ctrl+S
+
+## obs | OBS Studio | media | a | i | Free recording and streaming app. Most OBS hotkeys are blank until you set them.
+Set your own hotkeys | Settings > Hotkeys. Assign keys for Start Recording, Stop Recording, Start Streaming, mute your mic, switch scenes and more. | 1
+Scenes and sources | A scene is a layout; sources are what's in it (Display Capture, Window Capture, Game Capture, Video Capture Device, Audio Input, Image, Text). Click + under Sources to add one. | 1
+Studio Mode | Lets you set up the next scene on the left (Preview) before sending it live on the right (Program). | 2
+Recording format | Settings > Output: record to MKV (survives crashes) and use File > Remux Recordings to turn it into MP4. | 2
+Replay buffer | Settings > Output > Replay Buffer keeps the last few seconds or minutes ready; press its hotkey to save a clip. | 3
+Audio filters | Right-click your mic > Filters to add Noise Suppression, Noise Gate and Compressor. | 2
+Auto-Configuration Wizard | Tools > Auto-Configuration Wizard picks good settings for your PC. | 1
+Move and resize sources | Drag the red box in the preview. Hold Ctrl (Cmd on Mac) while resizing to ignore snapping, Alt (Option) while dragging an edge to crop. | 2
+
+## notion | Notion | office | wm>l | k | Notion notes and wikis. Type / in any line to see every block type.
+New page | Ctrl+N | Cmd+N
+Search or jump to a page | Ctrl+P / Ctrl+K | Cmd+P / Cmd+K
+Insert any block | / | /
+Link to another page | [[ | [[ | 2
+Mention a person, page or date | @ | @ | 2
+Go back or forward | Ctrl+[ / Ctrl+] | Cmd+[ / Cmd+] | 2
+Toggle the sidebar | Ctrl+\ | Cmd+\ | 2
+Dark mode on or off | Ctrl+Shift+L | Cmd+Shift+L | 2
+Text block | Ctrl+Alt+0 | Cmd+Option+0 | 2
+Heading 1, 2 or 3 | Ctrl+Alt+1 / Ctrl+Alt+2 / Ctrl+Alt+3 | Cmd+Option+1 / Cmd+Option+2 / Cmd+Option+3 | 2
+To-do checkbox | Ctrl+Alt+4 | Cmd+Option+4 | 2
+Bulleted list | Ctrl+Alt+5 | Cmd+Option+5 | 2
+Numbered list | Ctrl+Alt+6 | Cmd+Option+6 | 2
+Toggle list | Ctrl+Alt+7 | Cmd+Option+7 | 2
+Code block | Ctrl+Alt+8 | Cmd+Option+8 | 3
+Inline code | Ctrl+E | Cmd+E | 2
+Strikethrough | Ctrl+Shift+S | Cmd+Shift+S | 2
+Add a link | Ctrl+K | Cmd+K
+Add a comment | Ctrl+Shift+M | Cmd+Shift+M | 2
+Duplicate the block | Ctrl+D | Cmd+D | 2
+Move the block up or down | Ctrl+Shift+Up / Ctrl+Shift+Down | Cmd+Shift+Up / Cmd+Shift+Down | 2
+Select the current block | Esc | Esc | 2
+Indent or outdent | Tab / Shift+Tab | Tab / Shift+Tab
+Check a to-do or open a page | Ctrl+Enter | Cmd+Return | 2
+Markdown: heading, bullet, to-do, quote, divider | # / - / [] / " / --- | # / - / [] / " / --- | 2
+
+## spotify | Spotify | office | wm>l | k | Spotify desktop app. Press Ctrl+? (Cmd+?) inside Spotify for the list.
+Play or pause | Space | Space
+Next track | Ctrl+Right | Cmd+Right
+Previous track | Ctrl+Left | Cmd+Left
+Volume up or down | Ctrl+Up / Ctrl+Down | Cmd+Up / Cmd+Down
+Shuffle on or off | Ctrl+S | Cmd+S | 2
+Repeat | Ctrl+R | Cmd+R | 2
+Search | Ctrl+K / Ctrl+L | Cmd+K / Cmd+L
+New playlist | Ctrl+N | Cmd+N | 2
+Go back | Alt+Left | Cmd+[ | 2
+Show shortcuts | Ctrl+? | Cmd+? | 2
+
+## jira | Jira | office | a | k | Jira Cloud in the browser. Press ? for the full list.
+Create an issue | C
+Search | /
+Next or previous issue | J / K | 2
+Open the selected issue | O | 2
+Edit the issue | E | 2
+Assign | A | 2
+Assign to me | I | 2
+Comment | M | 2
+Edit labels | L | 3
+Run any action on the issue | . | 3
+Go to dashboards | G then D | 3
+Show all shortcuts | ?
+
+## asana | Asana | office | wm>l | k | Asana in the browser or app. Many shortcuts start with Tab. Press Ctrl+/ (Cmd+/) for the list.
+Show all shortcuts | Ctrl+/ | Cmd+/
+Quick add a task | Tab then Q | Tab then Q
+New task below | Enter | Return
+Complete the task | Ctrl+Enter | Cmd+Return
+Assign to me | Tab then M | Tab then M | 2
+Set the due date | Tab then D | Tab then D | 2
+Comment | Tab then C | Tab then C | 2
+
+## steam | Steam & Steam Deck | media | a | k | Steam on PC, Mac and Linux, plus Steam Deck button combos.
+Open the in-game overlay | Shift+Tab
+Take a screenshot | F12
+Steam Deck: on-screen keyboard | Steam+X
+Steam Deck: screenshot | Steam+R1
+Steam Deck: magnifier | Steam+L1 | 2
+Steam Deck: right click / left click | Steam+R2 / Steam+L2 | 2
+Steam Deck: force quit a game | Hold Steam+B | 2
+Steam Deck: switch to desktop mode | Hold Power then Switch to Desktop | 2
+
+## jetbrains | JetBrains IDEs (IntelliJ, PyCharm, WebStorm) | dev | wm>l | k | Default keymaps. On Linux the keys match Windows.
+Search everywhere | Shift Shift | Shift Shift
+Find any action | Ctrl+Shift+A | Cmd+Shift+A
+Go to class | Ctrl+N | Cmd+O | 2
+Go to file | Ctrl+Shift+N | Cmd+Shift+O
+Recent files | Ctrl+E | Cmd+E
+Quick fix (show intentions) | Alt+Enter | Option+Return
+Code completion | Ctrl+Space | Ctrl+Space
+Go to declaration | Ctrl+B | Cmd+B | 2
+Find usages | Alt+F7 | Option+F7 | 2
+Find in files | Ctrl+Shift+F | Cmd+Shift+F
+Reformat code | Ctrl+Alt+L | Cmd+Option+L
+Optimize imports | Ctrl+Alt+O | Ctrl+Option+O | 2
+Comment line | Ctrl+/ | Cmd+/
+Duplicate line | Ctrl+D | Cmd+D
+Delete line | Ctrl+Y | Cmd+Backspace
+Move statement up or down | Ctrl+Shift+Up / Ctrl+Shift+Down | Cmd+Shift+Up / Cmd+Shift+Down | 2
+Extend selection | Ctrl+W | Option+Up | 2
+Rename | Shift+F6 | Shift+F6 | 2
+Extract method | Ctrl+Alt+M | Cmd+Option+M | 3
+Extract variable | Ctrl+Alt+V | Cmd+Option+V | 3
+Generate code (constructors, getters) | Alt+Insert | Cmd+N | 2
+Run | Shift+F10 | Ctrl+R
+Debug | Shift+F9 | Ctrl+D | 2
+Toggle breakpoint | Ctrl+F8 | Cmd+F8 | 2
+Step over or into | F8 / F7 | F8 / F7 | 2
+Project tool window | Alt+1 | Cmd+1
+Terminal | Alt+F12 | Option+F12
+Commit | Ctrl+K | Cmd+K | 2
+Push | Ctrl+Shift+K | Cmd+Shift+K | 2
+Settings | Ctrl+Alt+S | Cmd+,
+
+## applenotes | Apple Notes | office | m | k | Notes on the Mac. Most also work on iPad with a keyboard.
+New note | Cmd+N
+Quick Note from anywhere | Globe+Q
+Title | Cmd+Shift+T | 2
+Heading | Cmd+Shift+H | 2
+Subheading | Cmd+Shift+J | 2
+Body text | Cmd+Shift+B | 2
+Monostyled (code) | Cmd+Shift+M | 3
+Checklist | Cmd+Shift+L
+Mark a checklist item done | Cmd+Shift+U | 2
+Table | Cmd+Option+T | 2
+Add a link | Cmd+K
+Search all notes | Cmd+Option+F
+
+## iwork | Pages, Numbers & Keynote | office | m | k | Apple's free office apps.
+Show or hide the Inspector (Format panel) | Cmd+Option+I
+Keynote: new slide | Cmd+Shift+N
+Keynote: play the slideshow | Cmd+Option+P
+Keynote: jump to a slide while presenting | Number then Return | 2
+Keynote: black screen while presenting | B | 2
+Keynote: end the show | Esc
+Numbers: add a row above or below | Option+Up / Option+Down | 2
+Numbers: add a column left or right | Option+Left / Option+Right | 2
+Numbers: start a formula | =
+Find | Cmd+F
+Export (File > Export To) to Word, Excel, PowerPoint or PDF | Use the File menu | 1

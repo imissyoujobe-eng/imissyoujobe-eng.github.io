@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hot Keys</title>
+<meta name="claude:search" content="Hot Keys is a searchable library of keyboard shortcuts, terminal commands and computer tricks for Windows, macOS and Linux. Pick your platform, browse apps like Excel, Word, VS Code, CMD, PowerShell, Bash, nmap and Cisco IOS, star favorites, view cheat sheets and drill yourself with a flashcard quiz. Works like a shortcut cheat sheet app or keyboard reference.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1240e0">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf7);--mute:light-dark(#4a5164,#a3abc4);
+--pale:light-dark(#eef2ff,#121831);--line:light-dark(#d5dcf3,#252e52);--cob:#1240e0;--cobink:#ffffff;
+--card:light-dark(#ffffff,#0f1428);--key:light-dark(#ffffff,#1b2242);--keyb:light-dark(#b9c3e6,#3a4675);--keysh:light-dark(#9aa6d4,#05070f);
+--acc:light-dark(#1240e0,#7d9bff);--star:#ffb400;--good:light-dark(#0a7a3d,#4ad08a);--bad:light-dark(#c4231c,#ff7a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+
+header{background:var(--cob);color:var(--cobink);padding:18px max(4vw,16px) 0}
+.top{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 22px;align-items:center}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.02em}
+.brand p{margin:0;opacity:.85;font-size:14px}
+.sbox{position:relative}
+.sbox input{width:100%;height:52px;border-radius:12px;border:0;padding:0 48px 0 16px;font-size:17px;background:#fff;color:#0b0d12;box-shadow:0 3px 0 #0b2aa0}
+.sbox input::placeholder{color:#5c6584}
+.sbox kbd{position:absolute;right:12px;top:14px}
+@media(hover:none){.sbox kbd{display:none}.sbox input{padding-right:16px}}
+.seg{display:flex;background:#0b2aa0;border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:none;color:#fff;min-height:44px;padding:0 14px;border-radius:9px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--cob)}
+.tabs{max-width:1320px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:0;background:none;color:#fff;opacity:.8;min-height:46px;padding:0 16px;font-weight:600;border-radius:10px 10px 0 0;flex:none}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs .n{font-weight:500;opacity:.7;margin-left:4px}
+
+.wrap{max-width:1320px;margin:0 auto;padding:22px max(4vw,16px) 60px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px}
+nav details{border-bottom:1px solid var(--line)}
+nav summary{list-style:none;cursor:pointer;padding:12px 4px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:16px;display:flex;justify-content:space-between}
+nav summary::-webkit-details-marker{display:none}
+nav summary::after{content:"+";color:var(--mute)}
+nav details[open] summary::after{content:"−"}
+nav ul{list-style:none;margin:0 0 10px;padding:0}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;min-height:38px;font-size:15px}
+nav li button:hover{background:var(--pale)}
+nav li button[aria-current=true]{background:var(--cob);color:#fff}
+nav li button span:last-child{color:var(--mute);font-size:13px}
+nav li button[aria-current=true] span:last-child{color:#dfe6ff}
+.navwrap{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.navtoggle{display:none}
+
+.shead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:18px}
+.shead h2{font-size:clamp(28px,3.4vw,40px)}
+.shead p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.crumb{font-size:14px;color:var(--acc);font-weight:600;margin-bottom:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:0;background:var(--cob);color:#fff;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+.btn.ghost{background:var(--pale);color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;position:relative}
+.card .d{font-weight:600;padding-right:40px;line-height:1.35}
+.card .sec{font-size:13px;color:var(--mute);margin-top:-6px}
+.fav{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;background:none;color:var(--keyb);font-size:22px;line-height:1;border-radius:8px}
+.fav[aria-pressed=true]{color:var(--star)}
+.krow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center}
+.krow .pl{font-size:13px;color:var(--mute);font-weight:600}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;font-size:14px}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;background:var(--key);border:1px solid var(--keyb);box-shadow:0 2px 0 var(--keysh);font:600 13.5px/1 Inter,sans-serif;color:var(--ink);white-space:nowrap}
+header kbd{background:#eef2ff;color:#1240e0;border-color:#c9d3fb;box-shadow:none;height:24px;min-width:24px;font-size:12px}
+.plus{color:var(--mute);font-size:12px}
+.then{color:var(--mute);font-size:12px;font-style:italic}
+.or{color:var(--mute);font-size:13px;margin:0 2px}
+.note{color:var(--mute);font-size:13px}
+.txt{font-size:14px}
+.cmd{display:flex;gap:8px;align-items:stretch;background:var(--pale);border-radius:10px;padding:4px 4px 4px 12px}
+.cmd code{flex:1;align-self:center;padding:6px 0;font-size:14px}
+.copy{border:0;background:var(--card);border-radius:8px;min-width:58px;min-height:36px;font-size:13px;font-weight:600;color:var(--acc)}
+.ex{font-size:13.5px;color:var(--mute)}
+.ex code{color:var(--ink)}
+.body{white-space:pre-line;font-size:15px;color:var(--ink)}
+.lv{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);margin-top:auto}
+.lv i{display:inline-block;width:18px;height:6px;border-radius:3px;background:var(--line)}
+.lv i.on{background:var(--acc)}
+.group{margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.group h3{font-size:22px}
+.group button{border:0;background:none;color:var(--acc);font-weight:600;min-height:40px}
+.empty{background:var(--pale);border-radius:16px;padding:28px;max-width:640px}
+.empty h3{font-size:24px;margin-bottom:8px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-top:18px}
+.cats button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px;min-height:72px}
+.cats b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px}
+.cats span{font-size:13px;color:var(--mute)}
+.more{margin:20px auto 0;display:block}
+
+/* cheat sheet */
+.sheet{columns:2 360px;column-gap:28px}
+.sheet .row{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:center}
+.sheet .row .keys{justify-content:flex-end}
+.sheet .row.c{grid-template-columns:minmax(0,1fr)}
+.sheet .row.c code{font-weight:600}
+.sheet .row small{color:var(--mute)}
+
+/* quiz */
+.quiz{max-width:760px}
+.qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.qbar select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;max-width:100%}
+.qcard{background:var(--pale);border-radius:18px;padding:clamp(18px,4vw,34px)}
+.qcard .qs{font-size:14px;color:var(--acc);font-weight:600}
+.qcard h3{font-size:clamp(24px,3.2vw,34px);margin:8px 0 22px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;min-height:60px;display:flex;gap:12px;align-items:center}
+.opt .num{font-weight:700;color:var(--mute);width:16px;flex:none}
+.opt.right{border-color:var(--good);background:light-dark(#e6f6ec,#0f2a1c)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fde9e8,#2f1414)}
+.score{display:flex;gap:26px;margin:18px 0 4px;flex-wrap:wrap}
+.score div{font-size:13px;color:var(--mute)}
+.score b{display:block;font:700 30px/1.1 "Space Grotesk",sans-serif;color:var(--ink)}
+.qnext{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{font-weight:600}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--mute);font-size:13px}
+
+@media(max-width:900px){
+ .top{grid-template-columns:minmax(0,1fr)}
+ .seg{justify-self:start;max-width:100%;overflow-x:auto}
+ .wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:14px}
+ .navwrap{position:static;max-height:none}
+ .navtoggle{display:flex;width:100%;justify-content:space-between;align-items:center;border:1px solid var(--line);background:var(--pale);border-radius:12px;min-height:48px;padding:0 14px;font-weight:600}
+ nav.closed .navwrap{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,nav,.tools,.fav,.copy,footer,.navtoggle,.group button,.more{display:none!important}.wrap{display:block;padding:0}body{background:#fff;color:#000}.sheet{columns:2}kbd{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand"><h1>Hot Keys</h1><p id="tag">Shortcuts, commands and tricks for every computer</p></div>
+  <div class="sbox"><input id="q" type="search" placeholder="Search anything: screenshot, undo, vlan, ipconfig…" aria-label="Search all shortcuts and commands" autocomplete="off"><kbd>/</kbd></div>
+  <div class="seg" role="group" aria-label="Platform" id="plat">
+   <button data-p="all" aria-pressed="true">All</button><button data-p="w" aria-pressed="false">Windows</button><button data-p="m" aria-pressed="false">Mac</button><button data-p="l" aria-pressed="false">Linux</button>
+  </div>
+ </div>
+ <div class="tabs" role="group" aria-label="View" id="tabs">
+  <button data-v="browse" aria-pressed="true">Browse</button>
+  <button data-v="cheat" aria-pressed="false">Cheat sheet</button>
+  <button data-v="quiz" aria-pressed="false">Quiz</button>
+  <button data-v="favorites" aria-pressed="false">Favorites<span class="n" id="favn"></span></button>
+ </div>
+</header>
+<div class="wrap">
+ <nav id="nav"><button class="navtoggle" id="navt" aria-expanded="false"><span id="navlabel">All sections</span><span>Sections ▾</span></button><div class="navwrap" id="navlist"></div></nav>
+ <main id="main"><p>Loading the shortcut library…</p></main>
+</div>
+<footer><a href="privacy.html" style="color:inherit">Privacy policy</a> · Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise. App shortcuts change between versions, so if one doesn't work, check the app's own Help menu. Favorites and quiz scores are saved on this device only.</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PL={w:'Windows',m:'Mac',l:'Linux',a:''};
+const LV=['','Beginner','Intermediate','Pro'];
+const store={get(k,d){try{const v=localStorage.getItem('hk.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hk.'+k,JSON.stringify(v))}catch(e){}}};
+let D,SEC={},CAT={},byId={};
+const st={plat:store.get('plat','all'),view:'browse',sec:'compare',lv:0,q:'',limit:120,fav:new Set(store.get('fav',[])),quiz:{scope:'sec',n:0,right:0,streak:0,best:store.get('best',0),cur:null,done:false}};
+
+/* ---------- key rendering ---------- */
+const MAP={Win:'⊞ Win',Cmd:'⌘ Cmd',Option:'⌥ Option',Left:'←',Right:'→',Up:'↑',Down:'↓',Plus:'+',Minus:'−',Enter:'Enter ↵',Return:'Return ↵',Backspace:'⌫ Backspace',Tab:'Tab ⇥'};
+const isKey=t=>/^([A-Z0-9`~!@#$%^&*()_=\[\]{};:'",.<>/?\\|-][^\s]*|[a-z])$/.test(t);
+function chord(t){return t.split('+').map(k=>'<kbd>'+esc(MAP[k]||k)+'</kbd>').join('<span class="plus">+</span>')}
+function seq(s){
+ const toks=s.trim().split(/\s+/);
+ if(toks.every(isKey))return toks.map(chord).join(' ');
+ return '<span class="txt">'+esc(s)+'</span>';
+}
+function keysHTML(s){
+ return s.split(/ \/ | or /).map(alt=>{
+  let note='';const m=alt.match(/^(.*?)\s*(\([^)]*\))$/);if(m&&m[1]){alt=m[1];note=m[2]}
+  const h=alt.split(' then ').map(seq).join(' <span class="then">then</span> ');
+  return h+(note?' <span class="note">'+esc(note)+'</span>':'');
+ }).join('<span class="or">or</span>');
+}
+const plainKeys=s=>s;
+
+/* ---------- visibility ---------- */
+function vis(e){
+ const s=SEC[e.s],p=st.plat;
+ if(p==='all')return true;
+ if(s.ty==='k'){
+  if(e.k.a)return s.p==='a'||s.p.includes(p);
+  return !!e.k[p];
+ }
+ return s.p==='a'||s.p.includes(p);
+}
+const lvOk=e=>!st.lv||e.lv===st.lv;
+const secEntries=id=>D.e.filter(e=>e.s===id&&vis(e));
+
+/* ---------- cards ---------- */
+function keyBlock(e){
+ const ks=e.k;
+ if(ks.a)return '<div class="keys">'+keysHTML(ks.a)+'</div>';
+ if(st.plat!=='all')return '<div class="keys">'+keysHTML(ks[st.plat])+'</div>';
+ const ps=['w','m','l'].filter(p=>ks[p]);
+ if(ps.length>1&&ps.every(p=>ks[p]===ks[ps[0]]))return '<div class="krow"><span class="pl">'+(ps.length===3?'All':ps.map(p=>PL[p]).join(', '))+'</span><div class="keys">'+keysHTML(ks[ps[0]])+'</div></div>';
+ return ps.map(p=>'<div class="krow"><span class="pl">'+PL[p]+'</span><div class="keys">'+keysHTML(ks[p])+'</div></div>').join('');
+}
+function lvHTML(e){return '<div class="lv" title="'+LV[e.lv]+'"><i class="on"></i><i class="'+(e.lv>1?'on':'')+'"></i><i class="'+(e.lv>2?'on':'')+'"></i>'+LV[e.lv]+'</div>'}
+function card(e,showSec){
+ const s=SEC[e.s];let inner='';
+ if(e.k)inner=keyBlock(e);
+ else if(e.x!=null)inner='<div class="cmd"><code>'+esc(e.x)+'</code><button class="copy" data-copy="'+e.id+'">Copy</button></div>'+(e.ex?'<div class="ex">Example: <code>'+esc(e.ex)+'</code></div>':'');
+ else inner='<div class="body">'+esc(e.body)+'</div>';
+ const f=st.fav.has(e.id);
+ return '<article class="card"><button class="fav" data-fav="'+e.id+'" aria-pressed="'+f+'" aria-label="'+(f?'Remove from':'Add to')+' favorites">'+(f?'★':'☆')+'</button><div class="d">'+esc(e.d)+'</div>'+(showSec?'<div class="sec">'+esc(s.t)+'</div>':'')+inner+lvHTML(e)+'</article>';
+}
+
+/* ---------- nav ---------- */
+function renderNav(){
+ const cur=st.view==='favorites'?null:st.sec;
+ $('#navlist').innerHTML=D.cats.map(c=>{
+  const secs=D.secs.filter(s=>s.c===c.id).map(s=>[s,secEntries(s.id).length]).filter(x=>x[1]);
+  if(!secs.length)return '';
+  const open=secs.some(x=>x[0].id===cur)||c.id==='sys';
+  return '<details'+(open?' open':'')+'><summary>'+esc(c.t)+'</summary><ul>'+secs.map(([s,n])=>'<li><button data-sec="'+s.id+'" aria-current="'+(s.id===cur)+'"><span>'+esc(s.t)+'</span><span>'+n+'</span></button></li>').join('')+'</ul></details>';
+ }).join('');
+ $('#navlabel').textContent=SEC[st.sec]?SEC[st.sec].t:'All sections';
+}
+function head(crumb,title,blurb,tools){
+ return '<div class="shead"><div><div class="crumb">'+esc(crumb)+'</div><h2>'+esc(title)+'</h2>'+(blurb?'<p>'+esc(blurb)+'</p>':'')+'</div><div class="tools">'+(tools||'')+'</div></div>';
+}
+function lvChips(){return [0,1,2,3].map(i=>'<button class="chip" data-lv="'+i+'" aria-pressed="'+(st.lv===i)+'">'+(i?LV[i]:'All levels')+'</button>').join('')}
+
+/* ---------- views ---------- */
+function vBrowse(){
+ const s=SEC[st.sec];let list=secEntries(s.id);
+ if(!list.length)return head(CAT[s.c],s.t,s.b)+emptyPlat(s);
+ const shown=list.filter(lvOk);
+ return head(CAT[s.c],s.t,s.b,lvChips()+'<button class="btn ghost" data-go="cheat">Cheat sheet</button><button class="btn" data-go="quiz">Quiz me</button>')+
+  (shown.length?'<div class="grid">'+shown.map(e=>card(e)).join('')+'</div>':'<div class="empty"><h3>Nothing at this level</h3><p>Try another difficulty level.</p></div>');
+}
+function emptyPlat(s){
+ return '<div class="empty"><h3>Not on '+PL[st.plat]+'</h3><p>'+esc(s.t)+' has no '+PL[st.plat]+' entries. Switch the platform to All to see them anyway.</p><button class="btn" data-p2="all">Show all platforms</button></div>';
+}
+function hay(e){
+ if(!e._h){const s=SEC[e.s];e._h=[e.d,e.x,e.ex,e.body,s.t,CAT[s.c],...(e.k?Object.values(e.k):[])].filter(Boolean).join(' ').toLowerCase()}
+ return e._h;
+}
+function vSearch(){
+ const terms=st.q.toLowerCase().split(/\s+/).filter(Boolean);
+ let res=D.e.filter(e=>vis(e)&&lvOk(e)&&terms.every(t=>hay(e).includes(t)));
+ const score=e=>(e.d.toLowerCase().includes(st.q.toLowerCase())?0:1)+(e.lv-1)*.1;
+ res.sort((a,b)=>score(a)-score(b));
+ const total=res.length;res=res.slice(0,st.limit);
+ const groups={};res.forEach(e=>(groups[e.s]=groups[e.s]||[]).push(e));
+ let h=head('Search',total+' result'+(total===1?'':'s')+' for “'+st.q+'”',st.plat==='all'?'Showing every platform side by side.':'Showing '+PL[st.plat]+' only. Switch to All to compare platforms.',lvChips());
+ if(!total)return h+'<div class="empty"><h3>No matches</h3><p>Try fewer or different words, such as “copy”, “screenshot”, “ping” or “excel date”. If a platform is selected, try All.</p></div>';
+ h+=Object.keys(groups).map(id=>'<div class="group"><h3>'+esc(SEC[id].t)+'</h3><button data-sec="'+id+'">Open section</button></div><div class="grid">'+groups[id].map(e=>card(e)).join('')+'</div>').join('');
+ if(total>res.length)h+='<button class="btn ghost more" data-more>Show more ('+(total-res.length)+' left)</button>';
+ return h;
+}
+function vFav(){
+ const list=D.e.filter(e=>st.fav.has(e.id));
+ let h=head('Your collection','Favorites','Tap the star on any card to keep it here. Great for building your own personal cheat sheet.',list.length?'<button class="btn ghost" data-copyfav>Copy as text</button>':'');
+ if(!list.length)return h+'<div class="empty"><h3>No favorites yet</h3><p>Star the shortcuts you want to learn. They collect here so you can review them, copy them as a list, or quiz yourself.</p></div>';
+ const groups={};list.forEach(e=>(groups[e.s]=groups[e.s]||[]).push(e));
+ return h+Object.keys(groups).map(id=>'<div class="group"><h3>'+esc(SEC[id].t)+'</h3></div><div class="grid">'+groups[id].map(e=>card(e)).join('')+'</div>').join('');
+}
+function sheetKeys(e){
+ if(e.k.a)return keysHTML(e.k.a);
+ if(st.plat!=='all')return keysHTML(e.k[st.plat]);
+ return ['w','m','l'].filter(p=>e.k[p]).map(p=>'<span class="note">'+PL[p][0]+'</span> '+keysHTML(e.k[p])).join(' &nbsp; ');
+}
+function vCheat(){
+ const s=SEC[st.sec];const list=secEntries(s.id).filter(lvOk);
+ let h=head('Cheat sheet · '+(st.plat==='all'?'all platforms':PL[st.plat]),s.t,'A compact one-page view. Copy it as text to paste anywhere, or print the page (Ctrl+P / Cmd+P) on a computer.',lvChips()+'<button class="btn" data-copysheet>Copy as text</button>');
+ if(!list.length)return h+emptyPlat(s);
+ return h+'<div class="sheet">'+list.map(e=>{
+  if(e.k)return '<div class="row"><span>'+esc(e.d)+'</span><span class="keys">'+sheetKeys(e)+'</span></div>';
+  if(e.x!=null)return '<div class="row c"><span><code>'+esc(e.x)+'</code><br><small>'+esc(e.d)+'</small></span></div>';
+  return '<div class="row c"><span><b>'+esc(e.d)+'</b><br><small>'+esc(e.body)+'</small></span></div>';
+ }).join('')+'</div>';
+}
+function sheetText(list){
+ return list.map(e=>{
+  if(e.k){const k=e.k.a||(st.plat!=='all'?e.k[st.plat]:['w','m','l'].filter(p=>e.k[p]).map(p=>PL[p]+': '+e.k[p]).join('  |  '));return e.d+' — '+k}
+  if(e.x!=null)return e.x+'  —  '+e.d;
+  return e.d+': '+e.body.replace(/\n/g,'; ');
+ }).join('\n');
+}
+
+/* ---------- quiz ---------- */
+function ans(e){
+ if(e.x!=null)return e.x;
+ if(e.k.a)return e.k.a;
+ const p=st.plat==='all'?(e.k.w?'w':e.k.m?'m':'l'):st.plat;
+ return e.k[p];
+}
+function qPool(){
+ const s=SEC[st.sec];
+ let pool=D.e.filter(e=>vis(e)&&lvOk(e)&&SEC[e.s].ty!=='i'&&ans(e));
+ if(st.quiz.scope==='sec')pool=pool.filter(e=>e.s===s.id);
+ else if(st.quiz.scope==='cat')pool=pool.filter(e=>SEC[e.s].c===s.c);
+ else if(st.quiz.scope==='fav')pool=pool.filter(e=>st.fav.has(e.id));
+ return pool;
+}
+function newQ(){
+ const pool=qPool();const q=st.quiz;q.done=false;
+ const uniq=[...new Set(pool.map(ans))];
+ if(uniq.length<4){q.cur=null;return}
+ let e;for(let i=0;i<20;i++){e=pool[Math.floor(Math.random()*pool.length)];if(!q.cur||e.id!==q.cur.e.id)break}
+ const a=ans(e);
+ let near=pool.filter(x=>x.s===e.s).map(ans).filter(x=>x!==a);near=[...new Set(near)];
+ if(near.length<3)near=[...new Set(uniq.filter(x=>x!==a))];
+ near.sort(()=>Math.random()-.5);
+ const opts=[a,...near.slice(0,3)].sort(()=>Math.random()-.5);
+ q.cur={e,opts,pick:null};
+}
+function optHTML(o,e){return SEC[e.s].ty==='k'?'<span class="keys">'+keysHTML(o)+'</span>':'<code>'+esc(o)+'</code>'}
+function vQuiz(){
+ const q=st.quiz;const s=SEC[st.sec];
+ if(!q.cur)newQ();
+ const scopes=[['sec','This section: '+s.t],['cat','This category: '+CAT[s.c]],['all','Everything'],['fav','My favorites']];
+ let h=head('Quiz · '+(st.plat==='all'?'Windows keys first':PL[st.plat]),'Test yourself','Pick the right keys or command. Press 1 to 4 to answer and Enter for the next question. Change the platform above to quiz Mac or Linux keys.',lvChips());
+ h+='<div class="quiz"><div class="qbar"><label for="scope" class="note">Questions from</label><select id="scope">'+scopes.map(([v,t])=>'<option value="'+v+'"'+(q.scope===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select><select id="qsec" aria-label="Section">'+D.secs.filter(x=>x.ty!=='i').map(x=>'<option value="'+x.id+'"'+(x.id===s.id?' selected':'')+'>'+esc(x.t)+'</option>').join('')+'</select></div>';
+ if(!q.cur)return h+'<div class="empty"><h3>Not enough questions here</h3><p>This mix needs at least four different answers. Pick a bigger scope, another level, or switch the platform to All.</p></div></div>';
+ const c=q.cur,e=c.e,a=ans(e);
+ h+='<div class="qcard"><div class="qs">'+esc(SEC[e.s].t)+' · '+LV[e.lv]+'</div><h3>'+esc(e.d)+'</h3><div class="opts">'+c.opts.map((o,i)=>{
+   let cls='opt';if(c.pick!=null){if(o===a)cls+=' right';else if(i===c.pick)cls+=' wrong'}
+   return '<button class="'+cls+'" data-opt="'+i+'"'+(c.pick!=null?' disabled':'')+'><span class="num">'+(i+1)+'</span>'+optHTML(o,e)+'</button>';
+ }).join('')+'</div>';
+ if(c.pick!=null){const ok=c.opts[c.pick]===a;h+='<div class="qnext"><span class="fb '+(ok?'good':'bad')+'">'+(ok?'Correct!':'Not quite. The answer is highlighted in green.')+'</span><button class="btn" data-next>Next question</button><button class="btn ghost" data-fav="'+e.id+'" aria-pressed="'+st.fav.has(e.id)+'">'+(st.fav.has(e.id)?'★ Saved':'☆ Save to favorites')+'</button></div>'}
+ h+='</div><div class="score"><div><b>'+q.right+' / '+q.n+'</b>score</div><div><b>'+(q.n?Math.round(q.right/q.n*100):0)+'%</b>accuracy</div><div><b>'+q.streak+'</b>streak</div><div><b>'+q.best+'</b>best streak</div></div><button class="btn ghost" data-reset>Reset score</button></div>';
+ return h;
+}
+
+/* ---------- render & routing ---------- */
+function render(){
+ document.querySelectorAll('#plat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.plat));
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.view&&!st.q));
+ $('#favn').textContent=st.fav.size?st.fav.size:'';
+ renderNav();
+ let h;
+ if(st.q)h=vSearch();
+ else if(st.view==='favorites')h=vFav();
+ else if(st.view==='cheat')h=vCheat();
+ else if(st.view==='quiz')h=vQuiz();
+ else h=vBrowse();
+ $('#main').innerHTML=h;
+}
+function setHash(){
+ const h=st.view==='browse'?st.sec:st.view==='favorites'?'favorites':st.view+'-'+st.sec;
+ if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
+}
+function fromHash(){
+ const h=location.hash.slice(1);if(!h)return;
+ if(h==='favorites'){st.view='favorites';return}
+ const m=h.match(/^(cheat|quiz)-(.+)$/);
+ if(m&&SEC[m[2]]){st.view=m[1];st.sec=m[2];return}
+ if(SEC[h]){st.view='browse';st.sec=h}
+}
+function go(v,sec){if(sec){st.sec=sec;st.quiz.cur=null}st.view=v;st.q='';$('#q').value='';st.limit=120;setHash();render();window.scrollTo({top:0})}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
+function copy(text){
+ const done=()=>toast('Copied');
+ try{navigator.clipboard.writeText(text).then(done,()=>fallback(text))}catch(e){fallback(text)}
+}
+function fallback(text){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Select and copy by hand')}ta.remove()}
+function answer(i){
+ const q=st.quiz,c=q.cur;if(!c||c.pick!=null)return;
+ c.pick=i;q.n++;if(c.opts[i]===ans(c.e)){q.right++;q.streak++;if(q.streak>q.best){q.best=q.streak;store.set('best',q.best)}}else q.streak=0;
+ render();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.p){st.plat=d.p;store.set('plat',st.plat);st.quiz.cur=null;render();return}
+ if(d.p2){st.plat=d.p2;store.set('plat',st.plat);render();return}
+ if(d.v){go(d.v);return}
+ if(d.sec){go(st.view==='favorites'||st.q?'browse':st.view,d.sec);if(innerWidth<=900)$('#nav').classList.add('closed'),$('#navt').setAttribute('aria-expanded','false');return}
+ if(d.go){go(d.go);return}
+ if(d.lv!=null){st.lv=+d.lv;st.quiz.cur=null;render();return}
+ if(d.fav){st.fav.has(d.fav)?st.fav.delete(d.fav):st.fav.add(d.fav);store.set('fav',[...st.fav]);const y=scrollY;render();scrollTo(0,y);return}
+ if(d.copy){copy(byId[d.copy].x);return}
+ if(d.copysheet!=null){copy(SEC[st.sec].t+'\n\n'+sheetText(secEntries(st.sec).filter(lvOk)));return}
+ if(d.copyfav!=null){copy('My Hot Keys favorites\n\n'+sheetText(D.e.filter(e=>st.fav.has(e.id))));return}
+ if(d.more!=null){st.limit+=200;const y=scrollY;render();scrollTo(0,y);return}
+ if(d.opt!=null){answer(+d.opt);return}
+ if(d.next!=null){newQ();render();return}
+ if(d.reset!=null){Object.assign(st.quiz,{n:0,right:0,streak:0});render();return}
+ if(b.id==='navt'){const n=$('#nav');n.classList.toggle('closed');b.setAttribute('aria-expanded',!n.classList.contains('closed'));return}
+});
+document.addEventListener('change',ev=>{
+ if(ev.target.id==='scope'){st.quiz.scope=ev.target.value;st.quiz.cur=null;render()}
+ if(ev.target.id==='qsec'){st.sec=ev.target.value;st.quiz.cur=null;setHash();render()}
+});
+let qt;
+$('#q').addEventListener('input',ev=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=ev.target.value.trim();st.limit=120;render()},120)});
+document.addEventListener('keydown',ev=>{
+ const tag=(ev.target.tagName||'').toLowerCase();
+ if(ev.key==='/'&&tag!=='input'&&tag!=='select'){ev.preventDefault();$('#q').focus();return}
+ if(ev.key==='Escape'&&tag==='input'){ev.target.value='';st.q='';render();return}
+ if(st.view==='quiz'&&!st.q&&tag!=='input'&&tag!=='select'){
+  if(/^[1-4]$/.test(ev.key))answer(+ev.key-1);
+  else if(ev.key==='Enter'&&st.quiz.cur&&st.quiz.cur.pick!=null){ev.preventDefault();newQ();render()}
+ }
+});
+addEventListener('hashchange',()=>{fromHash();render()});
+/* Android back button: the app asks the page first, and closes only when this returns false */
+window.hkBack=()=>{
+ if(st.q){$('#q').value='';st.q='';render();return true}
+ if(innerWidth<=900&&!$('#nav').classList.contains('closed')){$('#nav').classList.add('closed');return true}
+ if(st.view!=='browse'){go('browse');return true}
+ if(st.sec!=='compare'){go('browse','compare');return true}
+ return false;
+};
+
+/* ---------- boot ---------- */
+function start(data){
+ D=data;D.secs.forEach(s=>SEC[s.id]=s);D.cats.forEach(c=>CAT[c.id]=c.t);D.e.forEach(e=>byId[e.id]=e);
+ $('#tag').textContent=D.e.length.toLocaleString()+' shortcuts, commands and tricks across '+D.secs.length+' apps and tools';
+ fromHash();
+ if(innerWidth<=900)$('#nav').classList.add('closed');
+ render();
+}
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(start).catch(err=>{$('#main').innerHTML='<div class="empty"><h3>The library did not load</h3><p>Reload the page to try again. ('+esc(err.message)+')</p></div>'});
+}
+</script>
+</body>
+</html>

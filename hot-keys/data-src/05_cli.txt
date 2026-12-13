@@ -1,0 +1,384 @@
+## cmdkeys | CMD & Windows Terminal keys | cli | w | k | Keys inside Command Prompt and Windows Terminal.
+Previous or next command | Up / Down
+Autocomplete a file or folder name | Tab
+Show command history in a popup | F7 | 2
+Repeat the last command | F3 | 2
+Search history by what you typed | F8 | 3
+Clear the current line | Esc
+Cancel the running command | Ctrl+C
+Stop a long listing (pause / resume) | Ctrl+S / Ctrl+Q | 3
+Select text with the keyboard (mark mode) | Ctrl+M | 3
+New tab (Windows Terminal) | Ctrl+Shift+T
+Close the tab or pane (Windows Terminal) | Ctrl+Shift+W
+Open a specific profile in a new tab (1 = first) | Ctrl+Shift+1-9 | 2
+Switch to tab 1 to 9 | Ctrl+Alt+1-9 | 2
+Next or previous tab | Ctrl+Tab / Ctrl+Shift+Tab
+Split the pane (duplicate) | Alt+Shift+D | 2
+Split the pane vertically or horizontally | Alt+Shift+Plus / Alt+Shift+Minus | 2
+Move between panes | Alt+Arrow | 2
+Find text in the output | Ctrl+Shift+F
+Command palette | Ctrl+Shift+P | 2
+Settings | Ctrl+,
+Full screen | F11 / Alt+Enter
+Zoom text | Ctrl+Plus / Ctrl+Minus / Ctrl+Mouse wheel
+Open a new tab menu | Ctrl+Shift+Space | 2
+
+## cmd | CMD (Command Prompt) | cli | w | c | Windows Command Prompt. Type HELP or command /? for details. Commands with * need an administrator prompt.
+help | List the built-in commands | help dir
+command /? | Help for any command | xcopy /?
+cls | Clear the screen
+cd | Show or change the current folder | cd C:\Users\Public
+cd .. | Go up one folder
+cd /d D:\Folder | Change drive and folder at once | | 2
+dir | List files and folders | dir /a /o:d
+dir /s /b *.pdf | Find every PDF below this folder | | 2
+tree /f | Show folders and files as a tree | | 2
+md / mkdir | Create a folder | mkdir Projects\2026
+rd / rmdir /s /q | Delete a folder and everything in it (careful) | rmdir /s /q OldFolder | 2
+copy | Copy files | copy report.docx D:\Backup
+xcopy /e /i | Copy folders and subfolders (older tool) | xcopy C:\Src D:\Dst /e /i | 2
+robocopy | Robust copy, resumes and mirrors folders | robocopy C:\Data D:\Backup /mir | 3
+move | Move or rename files | move *.jpg Pictures
+ren / rename | Rename a file | ren old.txt new.txt
+del / erase | Delete files | del /q *.tmp
+type | Show a text file's contents | type notes.txt
+more | Show output one screen at a time | dir \| more
+echo | Print text, or turn echo on/off in scripts | echo Hello > hello.txt
+attrib | Show or change file attributes (hidden, read-only) | attrib +h secret.txt | 2
+assoc | Show or change file extension associations | assoc .txt | 3
+ftype | Show the program a file type opens with | ftype txtfile | 3
+fc | Compare two files | fc a.txt b.txt | 2
+comp | Compare two files byte by byte | | 3
+find "text" | Search for text in a file | find "error" log.txt | 2
+findstr | Search with patterns (like grep) | findstr /s /i "password" *.config | 2
+sort | Sort lines of text | sort names.txt | 2
+where | Find where a program lives | where python | 2
+set | Show or set environment variables | set PATH | 2
+setx | Permanently set an environment variable | setx JAVA_HOME "C:\Java" | 3
+path | Show or set the program search path | | 2
+title | Set the window title | title Build Server | 2
+color | Change console colors | color 0a | 1
+prompt | Change the command prompt text | prompt $p$g | 3
+date / time | Show or set the date and time
+ver | Show the Windows version
+vol | Show the disk volume label and serial number | | 2
+label | Change a drive's label | label D: Backup | 2
+start | Open a program, file, folder or URL in a new window | start https://example.com
+exit | Close the Command Prompt
+cmd | Start a new command interpreter | | 3
+call | Run one batch file from another | | 3
+pushd / popd | Save the folder, go somewhere, then come back | | 3
+doskey | Create command macros (aliases) | doskey ll=dir /w | 3
+doskey /history | Show the commands typed this session | | 2
+timeout /t 10 | Wait 10 seconds (scripts) | | 2
+pause | Wait for a key press (scripts) | | 2
+choice | Ask the user to pick an option (scripts) | choice /c yn /m "Continue?" | 3
+for | Loop over files or values (scripts) | for %f in (*.txt) do type %f | 3
+if | Run a command only when a condition is true | if exist file.txt echo found | 3
+goto | Jump to a label in a batch file | | 3
+rem | A comment line in a batch file | | 2
+setlocal / endlocal | Keep variable changes local to a script | | 3
+shift | Shift batch file parameters | | 3
+subst | Map a folder to a drive letter | subst X: C:\Long\Path | 3
+mklink | Create a symbolic link or junction | mklink /d Link Target | 3
+compact | Compress files on NTFS | compact /c /s | 3
+cipher /w:C | Wipe deleted data from free space | | 3
+clip | Send output to the clipboard | ipconfig \| clip | 2
+systeminfo | Detailed system information | systeminfo \| findstr /c:"OS Name" | 2
+hostname | Show the computer's name
+whoami | Show the current user | whoami /priv
+tasklist | List running programs | tasklist /fi "imagename eq chrome.exe"
+taskkill | End a program | taskkill /im notepad.exe /f | 2
+shutdown /s /t 0 | Shut down now
+shutdown /r /t 0 | Restart now
+shutdown /r /o | Restart into advanced startup options | | 3
+shutdown /a | Cancel a scheduled shutdown | | 2
+driverquery | List installed drivers | | 2
+chkdsk* | Check a disk for errors | chkdsk C: /f | 2
+sfc /scannow* | Scan and repair Windows system files | | 2
+DISM /Online /Cleanup-Image /RestoreHealth* | Repair the Windows image (run before sfc) | | 3
+diskpart* | Partition and disk manager (careful) | | 3
+format* | Format a disk (erases it) | format E: /fs:ntfs /q | 3
+convert* | Convert a FAT drive to NTFS | convert E: /fs:ntfs | 3
+chkntfs | Check or set boot-time disk checking | | 3
+bcdedit* | Edit boot settings | bcdedit /enum | 3
+powercfg /batteryreport | Save a laptop battery health report | | 2
+powercfg /energy* | Power efficiency diagnostics report | | 3
+gpupdate /force | Refresh Group Policy | | 3
+gpresult /r | Show applied Group Policy | | 3
+schtasks | Create or list scheduled tasks | schtasks /query | 3
+sc query | List or control services | sc query wuauserv | 3
+reg query | Read the registry | reg query HKCU\Software | 3
+icacls | Show or change file permissions | icacls file.txt | 3
+takeown /f* | Take ownership of a file | takeown /f file.txt | 3
+openfiles | Show files opened by network users | | 3
+recover | Recover readable data from a bad disk | | 3
+replace | Replace files | | 3
+print | Print a text file | | 3
+chcp | Show or set the code page | chcp 65001 | 3
+mode | Configure devices (COM ports, console size) | mode con cols=120 | 3
+verify | Turn file write verification on or off | | 3
+winget search / install / upgrade --all | Windows Package Manager | winget upgrade --all | 2
+msiexec /i | Install an MSI package | msiexec /i app.msi /qn | 3
+wsl --install | Install Windows Subsystem for Linux | | 2
+cmd /c / cmd /k | Run a command then close / stay open | | 3
+
+## cmdops | Shell operators & redirection | cli | a | c | Symbols that chain commands and send output places. Work in CMD, PowerShell and Bash.
+command > file.txt | Save output to a file (overwrite) | dir > list.txt
+command >> file.txt | Add output to the end of a file | echo done >> log.txt
+command < file.txt | Feed a file in as input | sort < names.txt | 2
+cmd1 \| cmd2 | Pipe: send output of one into the next | tasklist \| find "chrome"
+cmd1 && cmd2 | Run the second only if the first worked | mkdir app && cd app | 2
+cmd1 \|\| cmd2 | Run the second only if the first failed | ping -c1 host \|\| echo down | 2
+cmd1 & cmd2 | CMD: run one after the other | | 2
+cmd1 ; cmd2 | Bash / PowerShell: run one after the other | | 2
+command 2> errors.txt | Save only error messages | | 3
+command > out.txt 2>&1 | Save output and errors together | | 3
+command > nul / > /dev/null | Throw output away (CMD / Bash) | | 3
+%VAR% / $env:VAR / $VAR | Read a variable in CMD / PowerShell / Bash | echo %USERNAME% | 2
+^ / ` / \ | Escape a character or continue a line in CMD / PowerShell / Bash | | 3
+@echo off | Hide commands as a batch file runs | | 2
+
+## powershell | PowerShell | cli | w | c | PowerShell 5.1 and 7. Commands are Verb-Noun; most have short aliases. Use Tab to complete everything.
+Get-Help <command> -Examples | Help with examples | Get-Help Get-Process -Examples
+Update-Help | Download the latest help files | | 2
+Get-Command *service* | Find commands by name | | 2
+Get-Member | See what properties an object has | Get-Process \| Get-Member | 3
+Get-ChildItem (ls, dir, gci) | List files | Get-ChildItem -Recurse -Filter *.log
+Set-Location (cd) | Change folder | cd $HOME
+Get-Location (pwd) | Show the current folder
+Get-Content (cat, gc) | Read a file | Get-Content log.txt -Tail 20 -Wait
+Set-Content / Add-Content | Write or append to a file | "hello" \| Add-Content notes.txt | 2
+New-Item | Create a file or folder | New-Item -ItemType Directory Reports
+Copy-Item (cp) | Copy | Copy-Item a.txt D:\Backup
+Move-Item (mv) | Move | Move-Item *.jpg Pictures
+Rename-Item | Rename | Rename-Item old.txt new.txt
+Remove-Item (rm) | Delete (add -Recurse -Force for folders) | Remove-Item temp -Recurse -Force | 2
+Test-Path | Check if a file or folder exists | Test-Path C:\Temp | 2
+Select-String (sls) | Search text in files, like grep | Select-String -Path *.log -Pattern "error" | 2
+Get-Process (ps) | List running processes | Get-Process \| Sort-Object CPU -Descending
+Stop-Process | End a process | Stop-Process -Name notepad | 2
+Start-Process | Start a program | Start-Process notepad
+Start-Process -Verb RunAs | Start something as administrator | Start-Process powershell -Verb RunAs | 2
+Get-Service | List services | Get-Service \| Where-Object Status -eq Running
+Start-Service / Stop-Service / Restart-Service | Control a service | Restart-Service Spooler | 2
+Set-Service -StartupType | Change how a service starts | Set-Service Spooler -StartupType Manual | 3
+Where-Object (where, ?) | Filter objects | Get-Service \| ? Status -eq Stopped | 2
+Select-Object (select) | Pick properties or the first N | Get-Process \| Select-Object -First 5 Name,CPU | 2
+Sort-Object (sort) | Sort | Get-ChildItem \| Sort-Object Length -Descending | 2
+Group-Object | Group and count | Get-Process \| Group-Object Company | 3
+Measure-Object | Count, sum, average | Get-ChildItem \| Measure-Object Length -Sum | 3
+ForEach-Object (%) | Do something to each item | 1..5 \| % { $_ * 2 } | 3
+Format-Table / Format-List (ft, fl) | Change how output looks | Get-Service \| ft -AutoSize | 2
+Out-GridView | Show results in a sortable window | Get-Process \| Out-GridView | 2
+Export-Csv / Import-Csv | Save or read CSV files | Get-Process \| Export-Csv procs.csv | 2
+ConvertTo-Json / ConvertFrom-Json | Work with JSON | | 3
+Invoke-WebRequest (iwr) | Download a page or file | iwr https://example.com -OutFile page.html | 2
+Invoke-RestMethod (irm) | Call a web API and get objects back | irm https://api.github.com | 3
+Get-ComputerInfo | Detailed system information | | 2
+Get-CimInstance Win32_OperatingSystem | Query system info via CIM/WMI | | 3
+Get-WinEvent -LogName System -MaxEvents 20 | Read event logs | | 3
+Get-HotFix | List installed updates | | 2
+Get-ExecutionPolicy | See if scripts can run | | 2
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser | Allow your own scripts to run | | 2
+Get-History (h) | Command history | | 2
+Get-Alias | List aliases | | 2
+Get-FileHash | File checksum (SHA256 by default) | Get-FileHash setup.exe | 2
+Compress-Archive / Expand-Archive | Zip and unzip | Compress-Archive folder out.zip | 2
+Get-Clipboard / Set-Clipboard | Read or set the clipboard | Get-Date \| Set-Clipboard | 2
+Get-Date | Date and time | (Get-Date).AddDays(30)
+Get-Volume / Get-Disk | Drives and free space | | 2
+Get-PhysicalDisk | Disk health status | | 3
+Get-LocalUser / New-LocalUser | Manage local accounts | | 3
+Get-Acl | File permissions | | 3
+Clear-RecycleBin | Empty the Recycle Bin | | 2
+Restart-Computer / Stop-Computer | Restart or shut down | | 1
+Enter-PSSession | Remote shell on another computer | Enter-PSSession -ComputerName SRV01 | 3
+Invoke-Command | Run commands on remote computers | | 3
+Measure-Command { ... } | Time how long something takes | | 3
+$PSVersionTable | Show the PowerShell version | | 2
+$PROFILE | Path to your startup script | notepad $PROFILE | 3
+Ctrl+R | Search command history (PSReadLine) | | 2
+Ctrl+Space | Show all completions | | 2
+F2 | Switch prediction view (inline / list) | | 3
+
+## bashkeys | Terminal keys (Bash & Zsh) | cli | *lm | k | Works in Linux and Mac terminals, Git Bash and WSL.
+Go to the start of the line | Ctrl+A
+Go to the end of the line | Ctrl+E
+Back or forward one word | Alt+B / Alt+F | 2
+Delete from cursor to line start | Ctrl+U
+Delete from cursor to line end | Ctrl+K
+Delete the previous word | Ctrl+W
+Paste what you just deleted | Ctrl+Y | 2
+Search command history | Ctrl+R
+Clear the screen | Ctrl+L
+Cancel the running command | Ctrl+C
+Exit the shell or end input | Ctrl+D
+Pause the program (resume with fg) | Ctrl+Z | 2
+Autocomplete | Tab
+Show all completions | Tab Tab
+Insert the last argument of the previous command | Alt+. / Esc+. | 2
+Edit the command in your editor | Ctrl+X Ctrl+E | 3
+Undo typing | Ctrl+_ | 3
+Swap the last two characters | Ctrl+T | 3
+Copy text (Linux terminal) | Ctrl+Shift+C
+Paste text (Linux terminal) | Ctrl+Shift+V
+New tab (Linux terminal) | Ctrl+Shift+T
+Open a terminal (Ubuntu) | Ctrl+Alt+T
+Clear the scrollback (Mac Terminal) | Cmd+K
+New tab (Mac Terminal) | Cmd+T
+Move the cursor by clicking (Mac Terminal) | Option+Click | 2
+
+## bash | Linux & Mac terminal commands | cli | lm | c | Core commands for Bash and Zsh. They work on Linux and macOS (and WSL on Windows).
+pwd | Show the current folder
+ls -lah | List all files with sizes and permissions
+cd folder | Change folder | cd ~/Downloads
+cd .. / cd ~ / cd - | Up one / home / previous folder
+mkdir -p a/b/c | Create folders, including parents
+touch file.txt | Create an empty file (or update its time)
+cp -r src dest | Copy files or folders
+mv old new | Move or rename
+rm file | Delete a file
+rm -rf folder | Delete a folder and everything in it (no undo) | | 2
+ln -s target link | Create a symbolic link | | 2
+cat file | Print a file
+less file | Read a long file (q to quit, / to search)
+head -n 20 file | First 20 lines
+tail -n 20 file | Last 20 lines
+tail -f /var/log/syslog | Follow a log as it grows | | 2
+wc -l file | Count lines | | 2
+grep -rni "text" . | Search for text in all files below here | grep -rn "TODO" src/ | 2
+find . -name "*.log" | Find files by name | find / -name nginx.conf 2>/dev/null | 2
+find . -size +100M | Find big files | | 3
+locate name | Fast file search from an index | | 2
+which cmd | Where a program lives | which python3
+man cmd | The manual for a command | man ls
+cmd --help | Quick help for a command
+history | Command history | history \| grep ssh
+!! | Repeat the last command | sudo !! | 2
+!$ | Last argument of the previous command | | 3
+^old^new | Rerun the last command with a fix | | 3
+alias ll='ls -lah' | Make a shortcut command | | 2
+echo $PATH | Show the program search path | | 2
+export VAR=value | Set an environment variable | | 2
+source ~/.bashrc | Reload your shell settings | | 2
+chmod +x script.sh | Make a script runnable | | 2
+chmod 755 file | Set permissions with numbers (owner rwx, others rx) | | 2
+chmod 644 file | Owner read/write, others read only | | 2
+chown user:group file | Change the owner | sudo chown -R www-data:www-data /var/www | 2
+./script.sh | Run a script in this folder | | 1
+sudo cmd | Run as administrator (root) | sudo apt update
+sort / uniq -c | Sort lines and count duplicates | sort access.log \| uniq -c \| sort -rn | 3
+cut -d, -f1 | Pull a column from text | cut -d: -f1 /etc/passwd | 3
+awk '{print $1}' | Print a column (powerful text tool) | | 3
+sed 's/old/new/g' file | Find and replace in text | sed -i 's/foo/bar/g' config.txt | 3
+tr a-z A-Z | Translate characters | | 3
+xargs | Turn output into arguments | find . -name "*.tmp" \| xargs rm | 3
+tee file | Show output and save it | | 3
+diff a b | Compare two files | | 2
+tar -czvf out.tar.gz folder | Make a compressed archive | | 2
+tar -xzvf file.tar.gz | Extract an archive | | 2
+zip -r out.zip folder / unzip file.zip | Zip and unzip | | 2
+df -h | Free disk space | | 1
+du -sh * | Size of each item here | | 2
+free -h | Memory use (Linux) | | 2
+top / htop | Live process viewer (q to quit) | | 1
+ps aux | List every process | ps aux \| grep nginx | 2
+kill PID / kill -9 PID | Stop a process / force kill | | 2
+killall name / pkill name | Kill by name | | 2
+jobs / fg / bg | List, resume and background jobs | | 3
+command & | Run in the background | | 2
+nohup command & | Keep running after you log out | | 3
+uname -a | Kernel and system info | | 2
+uptime | How long since boot, and load | | 1
+whoami / id | Who you are, and your groups | | 1
+date / cal | Date and calendar
+watch -n 2 cmd | Rerun a command every 2 seconds | watch -n 1 df -h | 3
+time cmd | Time how long a command takes | | 3
+curl -O url | Download a file | | 2
+wget url | Download a file | | 2
+ssh user@host | Log in to another computer | ssh pi@192.168.1.50 | 2
+scp file user@host:/path | Copy a file over SSH | | 2
+rsync -avz src/ user@host:dest/ | Sync folders efficiently | | 3
+ssh-keygen -t ed25519 | Create an SSH key | | 2
+ssh-copy-id user@host | Install your key on a server | | 3
+screen / tmux | Sessions that survive disconnects | | 3
+clear | Clear the screen
+exit | Close the shell
+
+## linuxadmin | Linux system admin | cli | l | c | Linux-only admin commands. Most need sudo.
+sudo apt update && sudo apt upgrade | Update everything (Debian, Ubuntu, Mint)
+sudo apt install pkg | Install a package | sudo apt install htop
+sudo apt remove pkg / sudo apt autoremove | Remove a package / clean unused ones | | 2
+apt search name | Find a package | | 1
+sudo dpkg -i file.deb | Install a downloaded .deb | | 2
+sudo dnf install pkg | Install on Fedora / RHEL | | 2
+sudo dnf upgrade | Update Fedora / RHEL | | 2
+sudo pacman -Syu | Update Arch | | 2
+sudo pacman -S pkg | Install on Arch | | 2
+sudo snap install pkg | Install a Snap app | | 2
+flatpak install flathub app | Install a Flatpak app | | 2
+systemctl status nginx | Check a service | | 2
+sudo systemctl start / stop / restart nginx | Control a service | | 2
+sudo systemctl enable --now nginx | Start now and at every boot | | 2
+systemctl list-units --type=service | List services | | 3
+journalctl -u nginx -f | Follow a service's log | | 3
+journalctl -xe | Recent errors with explanations | | 3
+journalctl -b -p err | Errors since this boot | | 3
+dmesg \| tail | Kernel messages (hardware, USB) | | 3
+lsblk | List disks and partitions | | 2
+sudo fdisk -l | Detailed partition table | | 3
+blkid | Disk UUIDs and file systems | | 3
+sudo mount /dev/sdb1 /mnt / sudo umount /mnt | Mount or unmount a drive | | 3
+sudo mkfs.ext4 /dev/sdb1 | Format a partition (erases it) | | 3
+lscpu / lsusb / lspci | CPU, USB and PCI devices | | 2
+cat /etc/os-release | Which distribution and version | | 1
+hostnamectl | Hostname and OS details | | 2
+sudo hostnamectl set-hostname name | Change the hostname | | 3
+sudo useradd -m name / sudo passwd name | Add a user and set a password | | 3
+sudo usermod -aG sudo name | Give a user admin rights (wheel on Fedora) | | 3
+su - / sudo -i | Become root | | 2
+sudo visudo | Safely edit sudo rules | | 3
+crontab -e | Schedule jobs (min hour day month weekday command) | 0 2 * * * /home/me/backup.sh | 3
+sudo reboot / sudo shutdown -h now | Restart / power off | | 1
+lsof -i :80 | What is using a port or file | | 3
+nice -n 10 cmd / renice | Run with lower priority | | 3
+umask | Default permissions for new files | | 3
+update-alternatives --config editor | Pick the default program | | 3
+xdg-open file | Open a file with the default app | xdg-open . | 2
+
+## macterm | Mac Terminal power commands | cli | m | c | macOS-only commands for Terminal.
+open . | Open this folder in Finder
+open -a "App Name" file | Open a file with a specific app | open -a "Visual Studio Code" .
+open https://example.com | Open a website | | 1
+pbcopy / pbpaste | Copy output to / paste from the clipboard | cat file.txt \| pbcopy | 2
+say "hello" | Make the Mac talk | | 1
+caffeinate | Keep the Mac awake until you press Ctrl+C | caffeinate -t 3600 | 2
+screencapture -i shot.png | Interactive screenshot from the terminal | | 3
+sw_vers | macOS version | | 1
+system_profiler SPHardwareDataType | Hardware details | | 2
+softwareupdate -l / sudo softwareupdate -ia | List / install macOS updates | | 2
+diskutil list | List disks and partitions | | 2
+mdfind "name" | Spotlight search from the terminal | | 2
+mdls file | Spotlight metadata of a file | | 3
+qlmanage -p file | Quick Look a file from the terminal | | 3
+defaults write com.apple.finder AppleShowAllFiles -bool true; killall Finder | Always show hidden files | | 2
+defaults write com.apple.screencapture location ~/Pictures/Screenshots | Change where screenshots save | | 2
+defaults write com.apple.dock autohide-delay -float 0; killall Dock | Make the hidden Dock pop up instantly | | 3
+chflags hidden file | Hide a file in Finder | | 3
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder | Flush the DNS cache | | 2
+networksetup -listallhardwareports | Network interfaces and MAC addresses | | 2
+ipconfig getifaddr en0 | Your local IP address on Wi-Fi | | 2
+scutil --get ComputerName | Show the computer name | | 2
+pmset -g batt | Battery status | | 2
+sudo pmset -a disablesleep 1 | Stop sleep completely (set 0 to undo) | | 3
+tmutil startbackup | Start a Time Machine backup | | 3
+launchctl list | List background agents and daemons | | 3
+xcode-select --install | Install developer command line tools | | 2
+brew install name | Install with Homebrew (install it from brew.sh) | brew install wget | 2
+brew update && brew upgrade | Update Homebrew and everything it installed | | 2
+brew install --cask app | Install a Mac app with Homebrew | brew install --cask firefox | 2
+brew list / brew search name | List or find packages | | 2
+ditto src dest | Copy preserving Mac metadata | | 3
+csrutil status | Check System Integrity Protection | | 3
+sudo purge | Clear disk cache memory | | 3

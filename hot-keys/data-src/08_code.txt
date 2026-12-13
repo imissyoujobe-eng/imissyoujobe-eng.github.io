@@ -1,0 +1,189 @@
+## pycli | Python: setup & terminal | dev | a | c | Running Python and managing packages. On Windows use py or python; on Mac and Linux use python3.
+python --version | Check which Python is installed | py --version
+python script.py | Run a script | python3 hello.py
+python | Open the interactive shell (exit() or Ctrl+D to leave) | | 1
+python -m venv .venv | Create a virtual environment for a project | | 2
+.venv\Scripts\activate | Turn on the virtual environment (Windows) | | 2
+source .venv/bin/activate | Turn on the virtual environment (Mac, Linux) | | 2
+deactivate | Turn the virtual environment off | | 2
+pip install requests | Install a package | python -m pip install requests | 1
+pip install -r requirements.txt | Install everything a project needs | | 2
+pip freeze > requirements.txt | Save the list of installed packages | | 2
+pip list | List installed packages | | 1
+pip install --upgrade pkg | Upgrade a package | | 2
+pip uninstall pkg | Remove a package | | 1
+python -m http.server 8000 | Share the current folder as a website on port 8000 | | 2
+python -m json.tool file.json | Pretty-print a JSON file | | 3
+python -m pdb script.py | Run a script in the debugger | | 3
+python -i script.py | Run a script, then stay in the shell to poke around | | 3
+python -c "print(2**10)" | Run one line of code | | 2
+
+## python | Python basics | dev | a | c | The core syntax on one page. Indentation (4 spaces) is part of the language.
+print("Hello", name) | Show output
+name = input("Your name? ") | Read text from the user
+x = 5 / name = "Ann" / ok = True | Variables: number, text (string), True or False
+int("5") / str(5) / float("2.5") | Convert between types
+f"Hi {name}, you are {age}" | Put variables inside text (f-string) | | 1
+# comment | A comment Python ignores
+if x > 5: / elif x == 5: / else: | Make decisions
+for item in items: | Loop over a list | for n in range(5): print(n)
+for i in range(1, 11): | Count from 1 to 10 | | 1
+while x < 10: | Loop while something is true | | 1
+break / continue | Leave a loop / skip to the next round | | 2
+def greet(name): return "Hi " + name | Define a function | | 1
+items = [1, 2, 3] | A list | | 1
+items.append(4) / items.pop() / items.sort() | Add, remove the last, sort | | 1
+items[0] / items[-1] / items[1:3] | First, last, a slice | | 2
+len(items) | How many items (or characters) | | 1
+person = {"name": "Ann", "age": 30} | A dictionary (key and value pairs) | | 1
+person["name"] / person.get("city", "none") | Read a value, with a default | | 2
+for key, value in person.items(): | Loop over a dictionary | | 2
+point = (3, 4) | A tuple (a list you can't change) | | 2
+seen = {1, 2, 3} | A set (no duplicates) | | 2
+squares = [n*n for n in range(10)] | List comprehension: build a list in one line | | 2
+"a,b,c".split(",") / ", ".join(list) | Split text into a list / join a list into text | | 2
+text.upper() / text.lower() / text.strip() / text.replace("a","b") | Common string methods | | 1
+"cat" in text | Check if something is inside | | 1
+try: ... except ValueError as e: | Handle errors without crashing | | 2
+with open("notes.txt") as f: data = f.read() | Read a file | | 2
+with open("out.txt", "w") as f: f.write("hi") | Write a file ("a" to append) | | 2
+import os / from datetime import date | Use modules | | 1
+import random; random.randint(1, 6) | Random number | | 1
+class Dog: def __init__(self, name): self.name = name | Define a class | | 3
+lambda x: x * 2 | A tiny unnamed function | sorted(people, key=lambda p: p["age"]) | 3
+enumerate(items) | Loop with the position too | for i, item in enumerate(items): | 2
+zip(names, ages) | Walk two lists together | | 2
+if __name__ == "__main__": | Code that only runs when the file is run directly | | 3
+help(str) / dir(obj) / type(x) | Built-in help and inspection | | 2
+
+## pylibs | Python handy modules | dev | a | c | Standard library and popular packages worth knowing.
+import os; os.listdir(".") | Files in a folder | | 2
+from pathlib import Path; Path("a.txt").read_text() | Modern file paths and file reading | | 2
+import shutil; shutil.copy("a", "b") | Copy, move and delete files | | 2
+import sys; sys.argv | Command-line arguments | | 2
+import json; json.loads(text) / json.dumps(obj, indent=2) | Read and write JSON | | 2
+import csv; csv.reader(f) | Read CSV files | | 2
+from datetime import datetime; datetime.now() | Dates and times | | 1
+import time; time.sleep(2) | Pause for 2 seconds | | 1
+import re; re.findall(r"\d+", text) | Regular expressions | | 3
+import subprocess; subprocess.run(["ping", "-c", "1", "8.8.8.8"]) | Run a system command | | 3
+import socket; socket.gethostbyname("example.com") | Look up an IP address | | 2
+import requests; requests.get(url).json() | Call a web API (pip install requests) | | 2
+import hashlib; hashlib.sha256(b"data").hexdigest() | Hash data | | 3
+import secrets; secrets.token_urlsafe(16) | Secure random token or password | | 2
+import sqlite3 | Built-in SQL database | | 3
+import pandas as pd; pd.read_csv("data.csv") | Spreadsheet-style data (pip install pandas) | | 3
+
+## pyidle | Python editors (IDLE, Jupyter) | dev | a | k | Keys in IDLE (Python's own editor) and Jupyter notebooks.
+IDLE: run the file | F5
+IDLE: previous or next command in the shell | Alt+P / Alt+N | 2
+IDLE: indent or dedent region | Ctrl+] / Ctrl+[ | 2
+IDLE: comment out region | Alt+3 | 2
+IDLE: uncomment region | Alt+4 | 2
+IDLE: show completions | Ctrl+Space | 2
+Jupyter: run the cell and move on | Shift+Enter
+Jupyter: run the cell and stay | Ctrl+Enter
+Jupyter: new cell above or below (command mode) | A / B | 2
+Jupyter: delete the cell (command mode) | D D | 2
+Jupyter: change cell to Markdown or code | M / Y | 2
+Jupyter: enter edit mode or command mode | Enter / Esc
+
+## sql | SQL basics | dev | a | c | Query databases (MySQL, PostgreSQL, SQL Server, SQLite). Keywords are not case-sensitive; end statements with ;
+SELECT * FROM users; | Every column and row from a table
+SELECT name, email FROM users; | Only certain columns
+SELECT * FROM users WHERE age > 21; | Filter rows | | 1
+WHERE city = 'Boston' AND active = 1 | Combine conditions with AND, OR, NOT | | 1
+WHERE name LIKE 'J%' | Text pattern (% = anything, _ = one character) | | 2
+WHERE id IN (1, 2, 3) | Match any value in a list | | 2
+WHERE price BETWEEN 10 AND 20 | A range | | 2
+WHERE email IS NULL | Missing values | | 2
+ORDER BY created DESC | Sort (ASC is the default) | | 1
+LIMIT 10 | Only the first 10 rows (SQL Server: SELECT TOP 10) | | 1
+SELECT DISTINCT city FROM users; | Unique values | | 2
+SELECT COUNT(*) FROM users; | Count rows | | 1
+SUM(), AVG(), MIN(), MAX() | Totals and averages | SELECT AVG(price) FROM products; | 2
+GROUP BY city | Group rows to total them | SELECT city, COUNT(*) FROM users GROUP BY city; | 2
+HAVING COUNT(*) > 5 | Filter groups (WHERE filters rows) | | 3
+INNER JOIN orders ON orders.user_id = users.id | Rows that match in both tables | | 2
+LEFT JOIN | All rows from the left table, matches where they exist | | 3
+INSERT INTO users (name, email) VALUES ('Ann', 'ann@example.com'); | Add a row | | 1
+UPDATE users SET active = 0 WHERE id = 7; | Change rows (always use WHERE!) | | 1
+DELETE FROM users WHERE id = 7; | Delete rows (always use WHERE!) | | 1
+CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(100)); | Make a table | | 2
+ALTER TABLE users ADD phone VARCHAR(20); | Add a column | | 2
+DROP TABLE users; | Delete a whole table (no undo) | | 2
+CREATE INDEX idx_email ON users(email); | Speed up lookups on a column | | 3
+BEGIN; ... COMMIT; / ROLLBACK; | Transaction: all or nothing | | 3
+UNION | Stack the results of two SELECTs with the same columns | | 3
+SHOW DATABASES; / SHOW TABLES; | List databases or tables (MySQL) | | 2
+\l / \dt | List databases or tables (PostgreSQL psql) | | 2
+.tables / .schema | List tables or structure (SQLite) | | 2
+
+## sqli | SQL injection (security learning) | net | a | i | What SQL injection is, how testers spot it, and how to prevent it. Practice only on legal labs such as DVWA, PortSwigger Web Security Academy or OWASP Juice Shop, or systems you have written permission to test.
+What it is | A web app builds a SQL query by gluing user input into the query text. If the input contains SQL syntax, it changes the query itself. It is one of the most common and damaging web flaws (OWASP Top 10: Injection). | 1
+Why it works | Code like "SELECT * FROM users WHERE name = '" + input + "'" trusts the input. A single quote in the input ends the text early, and whatever follows is read as SQL. | 1
+Types | In-band (errors or results show on the page), UNION-based (extra rows added to the results), blind boolean (the page changes when a condition is true or false), blind time-based (the response is delayed), and out-of-band (data sent to another server). | 2
+Signs during testing | A lone ' causes a database error or a broken page; adding and 1=1 vs and 1=2 changes the page; responses slow down with a time delay; error messages mention SQL syntax, MySQL, ORA- or SQLSTATE. | 2
+How to prevent it | Use parameterized queries (prepared statements) everywhere, so input is always data and never code. Example in Python: cursor.execute("SELECT * FROM users WHERE name = %s", (name,)). | 1
+More defenses | Use an ORM or stored procedures with parameters, validate input against an allow list, give the database account the least privilege it needs, hide detailed error messages from users, and add a web application firewall as an extra layer. | 2
+Escaping is not enough | Hand-written escaping and blocklists of words like SELECT are easy to bypass. Parameterized queries are the real fix. | 2
+Tools testers use | Burp Suite to intercept and change requests, and sqlmap to automate detection in authorized tests (sqlmap -u "http://lab/page?id=1" --batch). Only against targets you are allowed to test. | 3
+
+## sqlilab | SQL injection lab test strings | net | a | c | Classic inputs from beginner labs (DVWA, PortSwigger). Each one shows a concept. Use only in practice labs or with written permission.
+' | A lone quote: if it causes a SQL error, input is reaching the query unsafely | | 1
+' OR '1'='1 | Makes a WHERE condition always true (classic login bypass lesson) | | 1
+' OR 1=1-- | Same idea, with -- commenting out the rest of the query | | 2
+admin'-- | Comments out the password check in a vulnerable login query | | 2
+# / -- / /* */ | Comment styles: # (MySQL), -- followed by a space (most databases), /* block */ | | 2
+' AND 1=1-- vs ' AND 1=2-- | Boolean test: if the page differs, the input is injectable (blind SQLi) | | 2
+' ORDER BY 3-- | Find how many columns the query returns (raise the number until it errors) | | 3
+' UNION SELECT NULL,NULL-- | Match the column count for a UNION-based injection | | 3
+' UNION SELECT username, password FROM users-- | The DVWA lesson: pull another table's data through the page | | 3
+' AND SLEEP(5)-- | Time-based blind test (MySQL); a 5-second delay means it is injectable | | 3
+SELECT @@version / SELECT version() | Database version (MySQL and SQL Server / PostgreSQL) used to fingerprint the target in labs | | 3
+
+## html | HTML essentials | dev | a | c | The building blocks of every web page. Save as a .html file and open it in a browser.
+<!DOCTYPE html> | First line of every HTML5 page
+<html> <head> <body> | Page structure: head holds settings, body holds what you see | | 1
+<title>My page</title> | Text shown on the browser tab | | 1
+<meta charset="utf-8"> | Use standard text encoding (in head) | | 1
+<meta name="viewport" content="width=device-width, initial-scale=1"> | Make the page work on phones | | 2
+<h1> to <h6> | Headings, biggest to smallest | <h1>Welcome</h1>
+<p>Text</p> | A paragraph
+<br> / <hr> | Line break / horizontal line
+<a href="https://example.com">Link</a> | A link | <a href="page2.html" target="_blank">Open</a>
+<img src="cat.jpg" alt="A cat"> | An image (alt text describes it) | | 1
+<strong> / <em> | Bold (important) / italic (emphasis)
+<ul><li>Item</li></ul> | Bulleted list (<ol> for numbered) | | 1
+<table><tr><th>Name</th></tr><tr><td>Ann</td></tr></table> | A table: rows, header cells, data cells | | 2
+<div> / <span> | Generic block / inline containers for styling | | 1
+<header> <nav> <main> <section> <article> <footer> | Semantic layout tags that describe each part | | 2
+<form action="/send" method="post"> | A form | | 2
+<input type="text" name="user" placeholder="Name"> | Text box (also email, password, number, date, checkbox) | | 1
+<label for="user">Name</label> | Label tied to an input (click it to focus) | | 2
+<button type="submit">Send</button> | A button | | 1
+<select><option>One</option></select> | Dropdown list | | 2
+<textarea rows="4"></textarea> | Multi-line text box | | 2
+<video src="clip.mp4" controls></video> | Video player (<audio> for sound) | | 2
+<iframe src="..."></iframe> | Embed another page | | 3
+<link rel="stylesheet" href="style.css"> | Attach a CSS file (in head) | | 1
+<style> ... </style> | CSS inside the page | | 1
+<script src="app.js"></script> | Attach JavaScript | | 1
+id="main" / class="card" | Name one element / a group, for CSS and JS | | 1
+<!-- comment --> | A comment the browser ignores
+&amp; &lt; &gt; &nbsp; &copy; | Special characters: & < > non-breaking space © | | 2
+
+## htmlkeys | HTML & CSS quick reference | dev | a | c | Handy CSS and the browser tools that go with HTML.
+color: red; background: #1240e0; | Text and background color | | 1
+font-size: 18px; font-family: Arial, sans-serif; | Text size and font | | 1
+margin: 10px; padding: 10px; | Space outside / inside a box | | 1
+border: 1px solid #ccc; border-radius: 8px; | Border and rounded corners | | 1
+display: flex; gap: 10px; justify-content: center; align-items: center; | Line things up with flexbox | | 2
+display: grid; grid-template-columns: repeat(3, 1fr); | A 3-column grid | | 2
+width: 100%; max-width: 800px; margin: 0 auto; | Center a page column | | 2
+@media (max-width: 600px) { ... } | Styles only for small screens | | 3
+.card:hover { ... } | Style when the mouse is over it | | 2
+F12 / Ctrl+Shift+I (Cmd+Option+I on Mac) | Open browser developer tools to inspect HTML and CSS | | 1
+Ctrl+U (Cmd+Option+U on Mac) | View the page's HTML source | | 1
+! then Tab in VS Code | Emmet: type ! and press Tab to get a full HTML page skeleton | | 2
+ul>li*3 then Tab in VS Code | Emmet: expands into a list with 3 items | | 3
