@@ -110,6 +110,11 @@ nmap --script vuln target | Check for known vulnerabilities | | 3
 nmap --script http-title target | Grab web page titles | | 3
 nmap --script-help scriptname | Help for a script | | 3
 nmap -T4 target | Faster timing (T0 slowest to T5 fastest) | | 2
+nmap -T0 / -T1 target | Slowest timing templates: light on fragile or busy networks | | 3
+nmap -T2 target | Polite timing: slows down to use less bandwidth | | 3
+nmap -T3 target | Default timing (same as leaving -T off) | | 3
+nmap -T5 target | Fastest timing: assumes a quick, reliable network | | 3
+nmap --scan-delay 1s target | Wait between probes (ease load on the target) | | 3
 nmap --min-rate 1000 target | Send at least 1000 packets per second | | 3
 nmap --open target | Only show open ports | | 2
 nmap --reason target | Explain why a port is in its state | | 3
@@ -124,6 +129,40 @@ nmap -oA scan target | Save all formats at once | | 2
 nmap --exclude 192.168.1.1 target | Skip a host | | 2
 nmap -f target | Fragment packets (firewall testing) | | 3
 nmap -D RND:5 target | Hide among decoy addresses (authorized tests only) | | 3
+nmap -PR target | ARP ping: discover hosts on your local network |  | 2
+nmap -PA80,443 target | Discovery with TCP ACK pings |  | 3
+nmap -PU53,161 target | Discovery with UDP pings |  | 3
+nmap -PP target | Discovery with ICMP timestamp requests |  | 3
+nmap -R target | Always look up host names (reverse DNS) |  | 3
+nmap --dns-servers 192.168.1.10 target | Use a specific DNS server for name lookups |  | 3
+nmap -sO target | IP protocol scan: which protocols the host supports |  | 3
+nmap -p U:53,161,T:22,80 target | Scan chosen TCP and UDP ports together |  | 2
+nmap -r target | Scan ports in order instead of random |  | 3
+nmap --exclude-ports 9100 target | Skip specific ports |  | 3
+nmap --excludefile skip.txt target | Skip every host listed in a file |  | 2
+nmap -sV --version-intensity 9 target | How hard version detection tries (0-9) |  | 3
+nmap -O --osscan-guess target | Guess the OS more aggressively |  | 3
+nmap --script ssl-enum-ciphers -p 443 target | Check a server's TLS versions and cipher strength |  | 2
+nmap --script ssl-cert -p 443 target | Show a server's TLS certificate details |  | 2
+nmap --script ssh2-enum-algos -p 22 target | List the SSH encryption algorithms a server allows |  | 3
+nmap --script smb-os-discovery -p 445 target | Windows name, domain and OS over SMB |  | 3
+nmap --script "default and safe" target | Run scripts by category |  | 3
+nmap --script-args key=value target | Give options to scripts |  | 3
+nmap --script-updatedb | Rebuild the script database |  | 3
+nmap --max-retries 1 target | Limit retries for faster scans |  | 3
+nmap --host-timeout 5m target | Give up on slow hosts after a time |  | 3
+nmap --max-rate 100 target | Cap the packets per second (be gentle) |  | 3
+nmap --stats-every 30s target | Print progress regularly |  | 2
+nmap -d target | Debug output |  | 3
+nmap --packet-trace target | Show every packet sent and received |  | 3
+nmap --iflist | List network interfaces and routes Nmap sees |  | 3
+nmap -e eth0 target | Scan through a specific network interface |  | 3
+nmap --append-output -oN scan.txt target | Add to an output file instead of overwriting |  | 3
+nmap --resume scan.gnmap | Continue an interrupted scan |  | 3
+nmap -oX scan.xml --webxml target | XML output that opens as a web page |  | 3
+ndiff old.xml new.xml | Compare two scans and show what changed |  | 2
+nmap -V | Show the Nmap version |  | 1
+nmap -h | Built-in summary of every option |  | 1
 
 ## wskeys | Wireshark keyboard shortcuts | net | wml | k | Wireshark's default keys. On a Mac, Cmd replaces Ctrl and Option replaces Alt.
 Start or stop a capture | Ctrl+E | Cmd+E | Ctrl+E
@@ -194,6 +233,7 @@ ip.addr == 192.168.1.10 | Traffic to or from one IP | | 1
 ip.src == x / ip.dst == x | Only from / only to an IP | | 2
 ip.addr == 192.168.1.0/24 | A whole subnet | | 2
 tcp.port == 443 | One TCP port | | 1
+tcp.dstport == 23 / tcp.srcport == 80 | Match a port by direction (destination or source) | | 2
 udp.port == 53 | One UDP port | | 1
 tcp.port in {80 443 8080} | Any port in a list | | 2
 http / dns / dhcp / arp / icmp / tls | Show only that protocol | | 1
@@ -223,8 +263,10 @@ frame matches "(?i)login" | Regular-expression match, case-insensitive | | 3
 frame.len > 1000 | Big packets | | 2
 frame.number == 100 | One packet by number | | 1
 frame.time_delta > 1 | Packets after a pause of more than 1 second | | 3
+frame.time >= "2019-06-02 18:04:00" | Packets at or after a date and time | | 3
 eth.addr == aa:bb:cc:dd:ee:ff | One MAC address | | 2
 eth.dst == ff:ff:ff:ff:ff:ff | Broadcast frames | | 2
+eth.dst[0] & 1 | All multicast frames (first byte's low bit set) | | 3
 vlan.id == 10 | Frames tagged for VLAN 10 | | 2
 arp.opcode == 1 | ARP requests (2 = replies) | | 2
 arp.duplicate-address-detected | Possible IP conflict or ARP spoofing | | 3
@@ -503,3 +545,39 @@ systemctl start nessusd | Linux: start the Nessus service (stop, restart and sta
 net start "Tenable Nessus" | Windows: start the Nessus service (net stop to stop it); run CMD as admin | | 1
 launchctl start com.tenablesecurity.nessusd | Mac: start the Nessus service | sudo launchctl start com.tenablesecurity.nessusd | 2
 https://localhost:8834 | Default address of the Nessus web interface (port 8834) | | 1
+
+## netcat | Netcat (nc) | net | a | c | The "TCP/IP Swiss army knife" for reading and writing data across network connections. Great for testing, moving files and troubleshooting on systems you own or are authorized to test. On Linux/Mac it is nc; on Windows use ncat (from Nmap) or the classic nc.exe.
+nc 10.0.0.5 1234 | Connect to a host and port as a client | | 1
+nc -l -p 1234 | Start a listener on a port and wait for a connection | | 2
+nc -lvp 1234 | Listen, verbose, so you see when a client connects | | 2
+nc -nv 10.0.0.5 80 | Connect without DNS lookups, verbose (quick service check) | | 2
+nc -u 10.0.0.5 53 | Use UDP instead of TCP | | 2
+nc -zv 10.0.0.5 20-80 | Check which ports are open in a range without sending data | | 2
+echo "" \| nc -nv -w1 10.0.0.5 80 | Grab a service's banner (what software and version it reports) | | 3
+nc -l -p 1234 > out.file | Receive a file: listen and save whatever arrives | | 3
+nc -w3 10.0.0.5 1234 < in.file | Send a file to a waiting listener | | 3
+nc -l -p 1234  /  nc host 1234 | Simple chat: one side listens, the other connects, then both type | | 2
+nc -L -p 1234 | Windows ncat: keep listening after each client disconnects | | 3
+ncat --ssl 10.0.0.5 443 | Modern ncat: connect with TLS encryption | | 3
+
+## reconng | Recon-ng (OSINT framework) | net | a | c | A modules-based OSINT framework for gathering open-source information, organised like Metasploit. Learning-level workflow below. Use only for authorized recon on targets you own or have written permission to assess. Commands are for Recon-ng 5.x.
+recon-ng | Start the framework | | 2
+marketplace search | List modules available in the marketplace | | 2
+marketplace search $regex | Search the marketplace by a pattern | | 3
+marketplace install all | Install all modules (none are installed by default) | | 2
+marketplace info $module | Show details about a marketplace module, including any API keys it needs | | 3
+workspaces create acme | Create a workspace to keep one project's data separate | | 2
+workspaces load acme | Switch into an existing workspace | | 2
+workspaces list | List your workspaces | | 3
+db insert companies | Add seed data (such as a company name) to the database | | 3
+db query select * from companies | Run a SQL query against the data you have collected | | 3
+modules search $regex | Find installed modules by name | | 2
+modules load recon/domains-hosts/hackertarget | Load a module so you can configure and run it | | 2
+options set SOURCE example.com | Set a module's input (option names are ALL CAPS) | | 2
+options list | Show the loaded module's options and current values | | 3
+run | Run the loaded module | | 1
+show hosts | Show a results table (hosts, contacts, companies and so on) | | 2
+dashboard | See which modules have been run in this workspace | | 3
+keys add shodan_api <yourkey> | Store an API key that some modules require | | 3
+spool start recon.txt | Save all output to a file until you spool stop | | 3
+!ls | Run an operating-system command from inside Recon-ng (or: shell ls) | | 3

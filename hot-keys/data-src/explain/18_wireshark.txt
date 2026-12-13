@@ -736,3 +736,21 @@ o:
 GET / HTTP/1.1
 Host: example.com
 User-Agent: curl/8.5.0
+
+@@ wireshark | tcp.dstport == 23 / tcp.srcport == 80
+w: tcp.port matches a port in either direction; tcp.dstport and tcp.srcport pin it to one side. dstport is the port the packet is heading to, srcport is the port it came from.
+y: Separating requests from replies. tcp.dstport == 23 shows traffic going to a Telnet server; tcp.srcport == 80 shows responses coming back from a web server.
+ex: tcp.dstport == 23
+o: Only packets whose TCP destination port is 23 stay in the list.
+
+@@ wireshark | frame.time >= "2019-06-02 18:04:00"
+w: Keeps packets captured at or after the given absolute date and time. The time is the capture clock, shown in the Time column when you set it to "Date and Time of Day".
+y: Zooming in on when something happened: line it up with a log entry or an incident timestamp and hide everything before it.
+ex: frame.time >= "2019-06-02 18:04:00"
+o: Only packets from that moment onward remain.
+
+@@ wireshark | eth.dst[0] & 1
+w: Reads the first byte of the destination MAC address and keeps packets where its lowest bit is 1. That bit is the "group" bit, set on every multicast and broadcast frame. The [0] is a slice: it selects byte 0 of the field.
+y: Seeing multicast chatter (mDNS, SSDP, routing updates) in one view, and a handy example of Wireshark's slice operator [...] for picking bytes out of a field.
+ex: eth.dst[0] & 1
+o: Only multicast and broadcast frames stay in the list.

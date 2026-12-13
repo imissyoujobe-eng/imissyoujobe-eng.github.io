@@ -1,0 +1,205 @@
+// Netcat and Recon-ng, added at a general/learning level (James, 2026-12-13). Backdoor/reverse-shell -e recipes from the source sheet are deliberately left out; the -e flag is only mentioned neutrally.
+
+@@ netcat | nc 10.0.0.5 1234
+w: Opens a TCP connection to the given host and port as a client. Anything you type is sent; anything the other side sends is printed. It is the simplest way to talk to a network service by hand.
+y: Testing whether a service answers and seeing exactly what it says, without a specialised client. Handy for checking a mail, web or custom TCP service during troubleshooting.
+ex: nc smtp.example.com 25
+o:
+220 smtp.example.com ESMTP Postfix
+(type QUIT to disconnect)
+
+@@ netcat | nc -l -p 1234
+w: Starts Netcat in listen mode on a local port and waits for one incoming connection. Data from the network goes to your screen; what you type goes back to whoever connected.
+y: The receiving end of a quick test, file transfer or chat. Pair it with a client running nc on another machine.
+ex: nc -l -p 1234
+o: (waits silently until a client connects, then shows their data)
+
+@@ netcat | nc -lvp 1234
+w: The same listener with -v (verbose), so Netcat prints a message when a client connects and where from. -l listen, -p port, -v verbose, bundled together.
+y: You want confirmation that something connected and its address, for example when testing a firewall rule or a reverse proxy.
+ex: nc -lvp 1234
+o: listening on [any] 1234 ...
+connect to [10.0.0.9] from host.example [10.0.0.5] 51734
+
+@@ netcat | nc -nv 10.0.0.5 80
+w: Connects as a client with -n (skip DNS lookups, so it is faster and clearer) and -v (verbose). You then type a request by hand.
+y: A fast way to poke an HTTP or other service by IP and read the raw response, without your terminal waiting on name resolution.
+ex: nc -nv 10.0.0.5 80
+o:
+(UNKNOWN) [10.0.0.5] 80 (http) open
+(now type: GET / HTTP/1.0  then two Enters)
+
+@@ netcat | nc -u 10.0.0.5 53
+w: Switches Netcat to UDP mode instead of the default TCP. It sends datagrams rather than opening a connection.
+y: Testing UDP services such as DNS, SNMP or syslog, where TCP tools won't reach.
+ex: nc -u 10.0.0.5 514
+o: (sends typed lines as UDP packets to port 514)
+
+@@ netcat | nc -zv 10.0.0.5 20-80
+w: Checks which ports are open without sending any data. -z is zero-I/O (just see if the port answers), -v reports the result, and the range tries each port.
+y: A quick, dependency-free port check on your own hosts when you don't have nmap handy. For real scanning nmap is better, but this works anywhere Netcat does.
+ex: nc -zv 10.0.0.5 20-25
+o:
+Connection to 10.0.0.5 22 port [tcp/ssh] succeeded!
+Connection to 10.0.0.5 25 port [tcp/smtp] succeeded!
+
+@@ netcat | echo "" | nc -nv -w1 10.0.0.5 80
+w: Connects, waits at most one second (-w1), sends an empty line and prints whatever the service replies, then exits. A tiny banner grabber.
+y: Collecting the software and version a service announces, across many hosts in a loop, to inventory what is running on your network.
+ex: echo "" | nc -nv -w1 10.0.0.5 22
+o:
+(UNKNOWN) [10.0.0.5] 22 (ssh) open
+SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.4
+
+@@ netcat | nc -l -p 1234 > out.file
+w: Listens on a port and writes everything it receives straight into a file instead of the screen. The receiving half of a file transfer.
+y: Moving a file between two machines with nothing but Netcat installed. Start this first, then send from the other side.
+ex: nc -l -p 1234 > backup.tar
+o: (file fills as data arrives; Ctrl+C or EOF ends it)
+
+@@ netcat | nc -w3 10.0.0.5 1234 < in.file
+w: Connects to a waiting listener and feeds a file into the connection with input redirection. -w3 gives up if no connection forms within three seconds.
+y: The sending half of the Netcat file transfer above. Run the listener on the far side first.
+ex: nc -w3 10.0.0.5 1234 < backup.tar
+o: (sends the file, then closes)
+
+@@ netcat | nc -l -p 1234  /  nc host 1234
+w: Netcat chat: one machine listens, the other connects to it, and then each line typed on either side appears on the other. Two commands, one per machine.
+y: A zero-setup way to pass text or paste between two boxes on a lab network, or just to confirm two-way connectivity.
+ex: # box A:  nc -l -p 1234
+# box B:  nc 10.0.0.9 1234
+o: (whatever each side types shows up on the other)
+
+@@ netcat | nc -L -p 1234
+w: On the Windows build of Netcat, -L is "listen harder": after a client disconnects the listener starts again instead of exiting.
+y: You want a test listener that survives repeated connections without restarting it by hand. (Plain -l accepts one connection and quits.)
+ex: nc -L -p 1234
+o: (keeps accepting new clients until you stop it)
+
+@@ netcat | ncat --ssl 10.0.0.5 443
+w: ncat is the modern Netcat that ships with Nmap. --ssl wraps the connection in TLS, so you can talk to an HTTPS or other encrypted service by hand.
+y: Testing a TLS service the way nc tests a plain one, and ncat is the easiest Netcat to install on Windows.
+ex: ncat --ssl www.example.com 443
+o: (TLS handshake completes, then you can type an HTTP request)
+
+@@ reconng | recon-ng
+w: Launches the Recon-ng console. You land at a prompt inside a default workspace, ready to install modules and collect data.
+y: The starting point for any Recon-ng session.
+ex: recon-ng
+o:
+[*] No modules enabled/installed.
+[recon-ng][default] >
+
+@@ reconng | marketplace search
+w: Lists every module available in the marketplace (Recon-ng ships with none installed). Shows the name, path, and whether each needs dependencies or API keys.
+y: Seeing what is available before you install. There is no "marketplace list" command, so search is how you browse.
+ex: marketplace search
+o:
++---------------------------------------------------------------+
+| Path                              | Version | ... | K |
+| recon/domains-hosts/hackertarget  | 1.1     |     |   |
++---------------------------------------------------------------+
+
+@@ reconng | marketplace search $regex
+w: Filters the marketplace listing by a regular-expression pattern, so you only see matching module paths.
+y: The marketplace is large. Searching for, say, "hosts" or "shodan" jumps straight to what you need.
+ex: marketplace search hosts
+o: (only module paths matching "hosts" are listed)
+
+@@ reconng | marketplace install all
+w: Installs every module from the marketplace at once. Because Recon-ng ships empty, this is the usual first step.
+y: Saves installing modules one at a time. You can also install a single path, e.g. marketplace install recon/domains-hosts/hackertarget.
+ex: marketplace install all
+o: (modules download and register; some warn that an API key is not set)
+
+@@ reconng | marketplace info $module
+w: Shows the details of a marketplace module: what it does, its dependencies, and any API keys it requires before it will run.
+y: Checking what a module needs before you install or load it, especially which key to add.
+ex: marketplace info shodan
+o: (a table describing each matching module, including required keys)
+
+@@ reconng | workspaces create acme
+w: Creates a new, separate workspace. Each workspace has its own database, so data from one engagement stays apart from another.
+y: Keeping each target or project self-contained, which makes queries and reports clean.
+ex: workspaces create acme
+o: [recon-ng][acme] >
+
+@@ reconng | workspaces load acme
+w: Switches into an existing workspace. The prompt changes to show which one you are in. (In old 4.x this was "workspaces select".)
+y: Moving between projects you have already started.
+ex: workspaces load acme
+o: [recon-ng][acme] >
+
+@@ reconng | db insert companies
+w: Adds a row to a table in the current workspace's database by hand, prompting you for each field. Here it seeds a company name for modules to work from.
+y: Giving modules a starting point (a company, domain or contact) when you have no data yet.
+ex: db insert companies
+o: (prompts for company and description, then inserts the row)
+
+@@ reconng | db query select * from companies
+w: Runs a raw SQL query against the workspace database. Recon-ng stores everything in SQLite, so standard SELECT works.
+y: Pulling exactly the columns you want, or filtering results in ways the "show" tables don't offer.
+ex: db query SELECT * FROM hosts WHERE country = 'US'
+o: (a table of the matching rows)
+
+@@ reconng | modules search $regex
+w: Lists the modules you have installed whose path matches a pattern. "modules" is plural; the argument is a literal regular expression.
+y: Finding the exact module path to load, once you have installed some from the marketplace.
+ex: modules search domains-hosts
+o: (installed module paths matching the pattern)
+
+@@ reconng | modules load recon/domains-hosts/hackertarget
+w: Loads a module so you can set its options and run it. The prompt changes to show the loaded module. ("use" from 4.x is gone.)
+y: Every module you run is loaded first. This one, for example, finds hostnames for a domain.
+ex: modules load recon/domains-hosts/hackertarget
+o: [recon-ng][acme][hackertarget] >
+
+@@ reconng | options set SOURCE example.com
+w: Sets an input option on the loaded module. Option names are ALL CAPS and case-sensitive; SOURCE is the most common, telling the module what to work on.
+y: Pointing a module at your target before running it. SOURCE can be a value, a database query, or a file.
+ex: options set SOURCE example.com
+o: SOURCE => example.com
+
+@@ reconng | options list
+w: Shows the loaded module's options, their current values, and which are required.
+y: Checking what a module expects before you run it, so you don't miss a required setting.
+ex: options list
+o: (a table of option names, current values, required flag, description)
+
+@@ reconng | run
+w: Runs the currently loaded module with the options you have set. Results are stored in the workspace database and printed.
+y: The action step: collect the data the module is designed to gather.
+ex: run
+o:
+[*] Country: United States
+[*] 23 total (23 new) hosts found.
+
+@@ reconng | show hosts
+w: Prints a table from the workspace database. "show" followed by a table name (hosts, contacts, companies, domains, ...) displays what has been collected.
+y: Reviewing results after running modules, including the rowid you sometimes need for other commands.
+ex: show hosts
+o: (a table of hostnames, IPs, regions and the module that found each)
+
+@@ reconng | dashboard
+w: Shows a summary of the current workspace: which modules have been run and how many records each produced.
+y: A quick overview of what you have done and gathered in this project so far.
+ex: dashboard
+o: (a table of module names and run counts, plus record totals)
+
+@@ reconng | keys add shodan_api <yourkey>
+w: Stores an API key in Recon-ng so modules that call that service can authenticate. keys list shows stored keys; keys remove deletes one.
+y: Many of the most useful modules (Shodan, Hunter, etc.) need an API key before they will return data.
+ex: keys add shodan_api ABCD1234...
+o: [*] Key 'shodan_api' added.
+
+@@ reconng | spool start recon.txt
+w: Begins writing all console output to a file as well as the screen, until you run spool stop. The file lands in your current working directory.
+y: Keeping a full transcript of a session for your notes or report.
+ex: spool start recon.txt
+o: [*] Spooling started.
+
+@@ reconng | !ls
+w: Runs an operating-system command from inside Recon-ng. Prefix with ! (or the word shell), because bare commands are read as Recon-ng commands. "shell ls" does the same thing.
+y: Checking files or running a quick OS command without leaving the console.
+ex: !ls
+o: (your shell's directory listing)
