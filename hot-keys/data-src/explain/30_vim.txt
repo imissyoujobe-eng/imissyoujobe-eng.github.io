@@ -1,0 +1,439 @@
+// Vim (and vi, and Vim mode in VS Code and JetBrains). In the examples, [x] marks the cursor.
+
+@@ vim | i
+w: Switches from Normal mode (where keys are commands) to Insert mode (where keys type text), placing new text before the cursor. The bottom line shows -- INSERT --.
+y: Vim starts in Normal mode, so you press i before typing anything. Press Esc when you're done typing.
+ex: i
+o:
+Before:  hel[l]o        (Normal mode)
+i, type XY
+After:   helXY[l]o      -- INSERT --
+
+@@ vim | a
+w: Enters Insert mode after the cursor (append).
+y: Add text right after the character you're on, for example adding to the end of a word.
+ex: a
+o:
+Before:  cat[s]
+a, type !
+After:   cats![ ]
+
+@@ vim | A
+w: Jumps to the end of the line and enters Insert mode.
+y: Add a semicolon, comment or more text at the end of a line, from anywhere on that line.
+ex: A
+o:
+Before:  le[t] x = 5
+A, type ;
+After:   let x = 5;
+
+@@ vim | I
+w: Jumps to the first non-blank character of the line and enters Insert mode.
+y: Add something at the start of a line, such as # to comment it out, without moving there first.
+ex: I
+o:
+Before:      echo "h[i]"
+I, type #
+After:       #echo "hi"
+
+@@ vim | o / O
+w: o opens a new empty line below the current one and enters Insert mode; O does the same above. Indentation is kept.
+y: Start a new line from anywhere in the current one, without going to its end and pressing Enter.
+ex: o
+o:
+Before:  line [o]ne
+         line two
+o, type new
+After:   line one
+         new
+         line two
+
+@@ vim | Esc
+w: Leaves Insert or Visual mode and returns to Normal mode, where keys are commands again. Pressing it in Normal mode does nothing harmful.
+y: When in doubt, press Esc. Ctrl+[ does the same and is easier to reach for some people.
+ex: Esc
+o:
+-- INSERT --  →  (the mode label disappears; you're back in Normal mode)
+
+@@ vim | :w
+w: Writes (saves) the file. :w name.txt saves under a new name; :w !sudo tee % saves a file you opened without permission (enter your password).
+y: Save often. Vim doesn't auto-save.
+ex: :w
+o:
+"notes.txt" 12L, 340B written
+
+@@ vim | :q
+w: Quits the current window. If there are unsaved changes it refuses and tells you how to proceed.
+y: Close a file you only looked at.
+ex: :q
+o:
+E37: No write since last change (add ! to override)
+(only when there are unsaved changes; otherwise Vim simply closes)
+
+@@ vim | :wq / ZZ
+w: :wq saves and quits. ZZ (capital, in Normal mode, no colon) saves only if there are changes, then quits. :x is the same as ZZ.
+y: The everyday way to finish editing, such as a Git commit message or a config file.
+ex: :wq
+o:
+"config.yml" 40L, 812B written
+(Vim closes and you're back in the terminal)
+
+@@ vim | :q!
+w: Quits without saving, throwing away every change since the last save.
+y: The famous "how do I get out of Vim" answer, and the way out when you've made a mess. :e! instead reloads the file and stays open.
+ex: :q!
+o:
+(Vim closes immediately; the file is unchanged on disk)
+
+@@ vim | h j k l
+w: Move the cursor in Normal mode: h left, j down, k up, l right. A number in front repeats: 5j moves down 5 lines. Arrow keys also work.
+y: Your fingers never leave the home row. Think of j as a down arrow (it hangs below the line).
+ex: 3j
+o:
+Line 10 → Line 13
+
+@@ vim | w / b / e
+w: Word motions: w jumps to the start of the next word, b back to the start of the previous word, e to the end of the word. W, B and E treat anything between spaces as one word, including punctuation.
+y: Much faster than moving a character at a time. They also combine with operators: dw deletes a word, cw changes one.
+ex: w
+o:
+Before:  [t]he quick brown fox
+w
+After:   the [q]uick brown fox
+
+@@ vim | 0 / ^ / $
+w: 0 goes to the very first column of the line, ^ to the first non-blank character, $ to the end of the line.
+y: Jump to either end of a line instantly; d$ deletes to the end, c^ changes to the start.
+ex: $
+o:
+Before:      [i]f x > 5:
+$  →         if x > 5[:]
+^  →         [i]f x > 5:
+0  →  [ ]    if x > 5:
+
+@@ vim | gg / G
+w: gg jumps to the first line of the file, G to the last.
+y: Get to the top or bottom quickly; ggdG deletes everything, ggyG copies everything.
+ex: G
+o:
+Line 1 → Line 248 (last line)
+
+@@ vim | :42 / 42G
+w: Jumps to line 42. Both work: :42 then Enter, or 42G in Normal mode.
+y: Go straight to a line from an error message, like "SyntaxError on line 42". vim +42 file opens a file at that line.
+ex: :42
+o:
+(the cursor moves to line 42)
+
+@@ vim | Ctrl+f / Ctrl+b
+w: Scroll forward (down) or backward (up) one full screen.
+y: Read through long files quickly.
+ex: Ctrl+f
+o:
+(lines 1-40 visible) → (lines 39-78 visible)
+
+@@ vim | Ctrl+d / Ctrl+u
+w: Scroll down or up half a screen, keeping your place easier to follow than full pages.
+y: Skim code while keeping context on screen.
+ex: Ctrl+d
+o:
+(lines 1-40 visible) → (lines 21-60 visible)
+
+@@ vim | %
+w: With the cursor on a bracket ( [ { or } ] ), jumps to its matching partner. If you're not on one, it finds the next bracket on the line first.
+y: Find where a block or function call ends; d% deletes everything between and including the brackets.
+ex: %
+o:
+Before:  if [(]a and (b or c)):
+%
+After:   if (a and (b or c)[)]:
+
+@@ vim | x
+w: Deletes the character under the cursor (it goes into the paste register). 3x deletes three characters.
+y: Fix a typo quickly. xp swaps two characters.
+ex: x
+o:
+Before:  hel[l]lo
+x
+After:   hel[l]o
+
+@@ vim | dd
+w: Deletes the whole current line and keeps it in the register, so p pastes it elsewhere (it's really "cut"). 3dd deletes three lines.
+y: Remove or move lines: dd, move, p.
+ex: dd
+o:
+Before:  one
+         [t]wo
+         three
+dd
+After:   one
+         [t]hree
+
+@@ vim | dw
+w: Deletes from the cursor to the start of the next word (d is the delete operator, w the motion). daw deletes the whole word plus a space, wherever the cursor is in it.
+y: The operator + motion pattern is the heart of Vim: d, c, y combine with any motion (w, $, }, G...).
+ex: dw
+o:
+Before:  the [q]uick brown fox
+dw
+After:   the [b]rown fox
+
+@@ vim | D
+w: Deletes from the cursor to the end of the line (same as d$).
+y: Chop off the rest of a line, such as a trailing comment.
+ex: D
+o:
+Before:  x = 5  [#] old comment
+D
+After:   x = 5 [ ]
+
+@@ vim | yy
+w: Yanks (copies) the current line into the register. 5yy copies five lines; yw copies a word; y$ to the end of the line.
+y: Duplicate lines: yyp copies the line and pastes it below.
+ex: yyp
+o:
+Before:  [p]rint("hi")
+yyp
+After:   print("hi")
+         [p]rint("hi")
+
+@@ vim | p / P
+w: p pastes after the cursor (or below the line, if you copied whole lines); P pastes before (or above).
+y: Put back what you deleted or yanked. Vim's register is separate from the system clipboard; "+p pastes from the clipboard if Vim supports it.
+ex: p
+o:
+(after dd on "two")
+Before:  [o]ne
+p
+After:   one
+         two
+
+@@ vim | u
+w: Undoes the last change. Repeat to go further back. U undoes all changes on the last edited line.
+y: Fix mistakes. Vim keeps a long undo history, even after saving.
+ex: u
+o:
+1 change; before #12  2 seconds ago
+
+@@ vim | Ctrl+r
+w: Redoes what you just undid.
+y: Went back too far with u? Ctrl+r steps forward again.
+ex: Ctrl+r
+o:
+1 change; after #12  5 seconds ago
+
+@@ vim | r
+w: Replaces the single character under the cursor with the next key you type, and stays in Normal mode. R enters Replace mode, overwriting until you press Esc.
+y: Fix a one-letter typo without entering Insert mode.
+ex: rT
+o:
+Before:  [t]he end
+rT
+After:   [T]he end
+
+@@ vim | cw
+w: Changes a word: deletes from the cursor to the end of the word and enters Insert mode so you can type the replacement.
+y: Rename or rewrite a word in one move. A number works: c2w changes two words.
+ex: cw
+o:
+Before:  let [c]ount = 0
+cw, type total
+After:   let total = 0
+
+@@ vim | ciw
+w: Change inner word: deletes the whole word under the cursor, wherever in the word you are, and enters Insert mode. iw is a "text object"; diw deletes it, yiw copies it.
+y: Faster than moving to the start of the word first.
+ex: ciw
+o:
+Before:  let co[u]nt = 0
+ciw, type total
+After:   let total = 0
+
+@@ vim | ci"
+w: Change inside quotes: deletes everything between the nearest pair of " on the line and enters Insert mode. Also ci( ci[ ci{ ci' ci< and cit (inside an HTML tag). ca" includes the quotes.
+y: Replace a string, function arguments or a block's contents in one command.
+ex: ci"
+o:
+Before:  name = "A[n]n Lee"
+ci", type Bo
+After:   name = "Bo"
+
+@@ vim | v / V / Ctrl+v
+w: Visual mode for selecting: v selects by character, V by whole lines, Ctrl+v a rectangular block (columns). Move to extend the selection, then use an operator: d delete, y copy, c change, > indent.
+y: Select first and act second when you want to see exactly what you'll change. In block mode, I then typing and Esc inserts on every line at once.
+ex: Ctrl+v
+o:
+(Ctrl+v, jj, I, type #, Esc)
+Before:  a = 1      After:  #a = 1
+         b = 2              #b = 2
+         c = 3              #c = 3
+
+@@ vim | >> / <<
+w: >> indents the current line by one level, << removes one level. In Visual mode use > and <. 5>> indents five lines.
+y: Fix indentation in code, especially Python and YAML where it matters.
+ex: >>
+o:
+Before:  print("hi")
+>>
+After:       print("hi")
+
+@@ vim | /text
+w: Searches forward for text (a regular expression) from the cursor. Press Enter to jump to the first match; n goes to the next.
+y: The fastest way to move anywhere in a file: search for something near where you want to go.
+ex: /error
+o:
+(the cursor jumps to the next "error"; at the end of the file Vim wraps around)
+search hit BOTTOM, continuing at TOP
+
+@@ vim | ?text
+w: Searches backward (towards the top of the file) for text. n continues backward, N goes forward.
+y: Find the previous occurrence, such as the function definition above where you are.
+ex: ?def
+o:
+(the cursor jumps to the previous line containing def)
+
+@@ vim | n / N
+w: n repeats the last search in the same direction, N in the opposite direction.
+y: Step through every match. With a change in between (cw ... Esc), n then . (repeat) makes quick, careful replacements.
+ex: n
+o:
+/error → match 1, n → match 2, N → back to match 1
+[2/7]   (some setups show the match count)
+
+@@ vim | *
+w: Searches forward for the whole word under the cursor. # searches backward.
+y: Find every use of a variable or function name without typing it.
+ex: *
+o:
+(cursor on total) → jumps to the next "total" and highlights all of them
+
+@@ vim | :%s/old/new/g
+w: Substitute command. % means every line, s means substitute, then /pattern/replacement/flags. g replaces every match on each line, not just the first. Without % it works on the current line only.
+y: Find and replace across a file. Patterns are regular expressions, so escape dots and slashes, or use another separator: :%s#/usr/local#/opt#g.
+ex: :%s/http/https/g
+o:
+14 substitutions on 9 lines
+
+@@ vim | :%s/old/new/gc
+w: Like :%s/old/new/g but c (confirm) stops at each match and asks: y replace, n skip, a replace all the rest, q quit.
+y: Safer replacing when some matches should stay as they are.
+ex: :%s/foo/bar/gc
+o:
+replace with bar (y/n/a/q/l/^E/^Y)?
+
+@@ vim | :noh
+w: Short for :nohlsearch. Turns off the highlighting of the last search until you search again.
+y: Remove distracting yellow highlights after searching.
+ex: :noh
+o:
+(highlights disappear; n still finds the next match)
+
+@@ vim | :set number
+w: Shows line numbers down the left side. :set nonumber hides them; :set relativenumber shows distances from the cursor, handy for 5j or 3dd. Put settings in ~/.vimrc to make them permanent.
+y: Match error messages to lines, and pair with :42 to jump.
+ex: :set number
+o:
+  1 #!/usr/bin/env bash
+  2 set -euo pipefail
+  3 echo "hi"
+
+@@ vim | :e file
+w: Opens (edits) another file in the current window. :e! reloads the current file, discarding changes. Tab completes file names.
+y: Switch files without quitting Vim. :ls lists open buffers and :b2 switches to one.
+ex: :e ~/.bashrc
+o:
+"~/.bashrc" 118L, 3771B
+
+@@ vim | :sp / :vsp
+w: Splits the window: :sp one above the other, :vsp side by side. Add a file name to open it in the new split.
+y: Look at two files, or two parts of the same file, at once.
+ex: :vsp other.py
+o:
+┌─────────────┬─────────────┐
+│ main.py     │ other.py    │
+│             │             │
+└─────────────┴─────────────┘
+
+@@ vim | Ctrl+w w
+w: Moves the cursor to the next split window. Ctrl+w followed by h, j, k or l moves in that direction; Ctrl+w q closes the split.
+y: Work across splits without the mouse.
+ex: Ctrl+w l
+o:
+(the cursor moves to the split on the right)
+
+@@ vim | J
+w: Joins the next line onto the end of the current one, with a single space between. 3J joins three lines.
+y: Fix text broken across lines, or pull a closing bracket up.
+ex: J
+o:
+Before:  [H]ello
+         world
+J
+After:   Hello[ ]world
+
+@@ vim | ~
+w: Switches the case of the character under the cursor and moves right. g~iw switches a whole word; gUiw makes it UPPERCASE and guiw lowercase.
+y: Fix capitalisation without retyping.
+ex: ~
+o:
+Before:  [h]ello
+~
+After:   H[e]llo
+
+@@ vim | gg=G
+w: gg goes to the top, = is the re-indent operator, G is the motion to the end of the file, so together they re-indent the whole file according to its file type.
+y: Clean up badly indented code pasted from somewhere else. == re-indents just the current line.
+ex: gg=G
+o:
+Before:          After:
+if (x) {         if (x) {
+y();                 y();
+}                }
+(48 lines indented)
+
+@@ vim | qa ... q then @a
+w: Records a macro: qa starts recording into register a, then every key you press is saved until you press q again. @a replays it once, 10@a ten times, and @@ repeats the last macro.
+y: Repeat a complicated edit on many lines, like reformatting a list. Begin with 0 and end with j so each replay starts at the next line.
+ex: qa0i- <Esc>jq then 3@a
+o:
+Before:     After:
+apple       - apple
+pear        - pear
+plum        - plum
+fig         - fig
+
+@@ vim | ma then 'a
+w: ma sets a mark named a at the cursor. 'a jumps back to that line; `a jumps to the exact column. Capital letters (mA) work across files.
+y: Bookmark a place, wander off to look at something, then come straight back. '' returns to where you were before the last jump.
+ex: ma ... 'a
+o:
+(line 120: ma, then G to the end of the file, then 'a returns to line 120)
+
+@@ vim | :!command
+w: Runs a shell command without leaving Vim and shows its output; press Enter to return. :r !command inserts the output into the file.
+y: Check something, run a test or list files mid-edit. :r !date inserts the current date.
+ex: :!ls
+o:
+app.py  notes.txt  README.md
+
+Press ENTER or type command to continue
+
+@@ vim | Ctrl+a / Ctrl+x
+w: Ctrl+a adds 1 to the number under (or after) the cursor; Ctrl+x subtracts 1. With a count, 10 Ctrl+a adds 10.
+y: Adjust numbers in configs and code quickly. In Visual mode, g Ctrl+a turns a column of zeros into 1, 2, 3...
+ex: 5 Ctrl+a
+o:
+Before:  port = 80[8]0
+5 Ctrl+a
+After:   port = 808[5]
+
+@@ vim | vimtutor
+w: Run in a terminal (not inside Vim), vimtutor opens a practice copy of a hands-on lesson that teaches the basics in about 30 minutes, with exercises to try as you read.
+y: The best way to start with Vim. Your changes go to a temporary copy, so you can't break anything.
+ex: vimtutor
+o:
+===============================================================================
+=    W e l c o m e   t o   t h e   V I M   T u t o r    -    Version 1.7      =
+===============================================================================
+     Vim is a very powerful editor that has many commands, too many to
+     explain in a tutor such as this. ...
