@@ -1,0 +1,211 @@
+// CMD batch scripting. Batch "output" is what the script prints when it runs.
+
+@@ cmd | rem
++@ batch | rem comment
+@@ cmd | goto
++@ batch | goto label
+@@ cmd | choice
++@ batch | choice /c YN /m "Continue?"
+@@ cmd | timeout /t 10
++@ batch | timeout /t 10 /nobreak
+@@ cmd | title
++@ batch | title My Script
+@@ cmd | color
++@ batch | color 0a
+@@ cmd | chcp
++@ batch | chcp 65001
+@@ cmd | exit
++@ batch | exit /b 1
+@@ cmd | setlocal / endlocal
++@ batch | setlocal enabledelayedexpansion
+@@ cmd | if
++@ batch | if exist file.txt echo found
+
+@@ batch | @echo off
+w: Normally CMD prints every line of a script before running it. echo off stops that, and the @ in front hides the echo off line itself. The result is that only the script's real output appears.
+y: Almost every batch file starts with this line so its output is clean and readable.
+ex: @echo off
+o:
+(without it you'd see lines like "C:\Scripts>copy a.txt b.txt" before each result)
+
+@@ batch | set name=Sam
+w: Creates or changes a variable. Everything after the = is the value, including spaces, so set name = Sam would make a variable called "name " with the value " Sam".
+y: Storing paths, settings and results so the rest of the script can use them.
+ex: set backup=D:\Backup\%date:~-4%
+o:
+(no output)
+
+@@ batch | echo %name%
+w: Wrapping a variable name in % signs replaces it with its value when the line runs.
+y: Using stored values in commands and messages.
+ex: echo Backing up to %backup%
+o:
+Sam
+
+@@ batch | set /p name=Your name:
+w: Shows a prompt and waits for the user to type something and press Enter, then stores it in the variable.
+y: Making interactive scripts that ask for a file name, a computer name or a choice.
+ex: set /p pc=Which computer?
+o:
+Your name: Sam
+
+@@ batch | set /a total=5*4+2
+w: /a does whole-number math: + - * / and % (remainder, written %% inside a script). Inside /a you can use variable names without the % signs.
+y: Counters, loops and simple calculations in scripts.
+ex: set /a count+=1
+o:
+22
+
+@@ batch | %1 %2 %*
+w: Inside a script, %1 is the first word typed after the script's name, %2 the second, up to %9. %* is all of them together. %0 is the script's own name.
+y: Making one script work with different files or options, such as backup.bat D:\Photos.
+ex: copy %1 "%~2"
+o:
+(running "greet.bat Sam Lee" with "echo Hello %1 %2" prints)
+Hello Sam Lee
+
+@@ batch | %~dp0
+w: The drive and folder the batch file itself is saved in, ending with a backslash, wherever it's run from.
+y: Lets a script find files next to it even when it's started from another folder or as a scheduled task.
+ex: copy "%~dp0config.ini" C:\App\
+o:
+C:\Scripts\
+
+@@ batch | %~n1 %~x1
+w: Modifiers that pull parts out of an argument that's a file path: ~n the name, ~x the extension, ~d the drive, ~p the folder, ~f the full path, ~z the size. They can be combined, like %~nx1.
+y: Building new file names from a file the user dropped on the script, such as photo.jpg to photo-small.jpg.
+ex: echo %~n1-backup%~x1
+o:
+(for the argument C:\Docs\report.docx)
+report .docx
+
+@@ batch | if "%name%"=="Sam" (echo hi) else (echo who?)
+w: Compares two strings and runs one command if they're equal and another if they're not. The quotes stop errors when the variable is empty or has spaces. Add /i to ignore upper and lower case.
+y: Branching on user answers, arguments or settings.
+ex: if /i "%answer%"=="y" (goto install) else (goto end)
+o:
+hi
+
+@@ batch | if %errorlevel% neq 0 goto fail
+w: Every command sets ERRORLEVEL: 0 means success, anything else means a problem. neq means "not equal"; others are equ, lss, leq, gtr and geq.
+y: Stopping a script and reporting when a step fails, instead of carrying on and making things worse.
+ex: robocopy C:\Data D:\Backup /mir & if %errorlevel% geq 8 goto fail
+o:
+(jumps to :fail only when the previous command failed)
+
+@@ batch | cmd1 && cmd2
+w: && runs the second command only if the first succeeded. || runs it only if the first failed. & runs both no matter what.
+y: Short, safe chains in one line: build && deploy, or copy ... || echo Copy failed.
+ex: mkdir D:\Backup 2>nul & xcopy C:\Data D:\Backup /e /i && echo Backup OK || echo Backup FAILED
+o:
+Backup OK
+
+@@ batch | for %%f in (*.txt) do echo %%f
+w: Runs the command once for each file that matches. In a .bat file the loop variable needs two percent signs (%%f); typed at the prompt it needs one (%f).
+y: Doing the same thing to many files: copying, converting, renaming or printing them.
+ex: for %%f in (*.jpg) do copy "%%f" "D:\Photos\%%f"
+o:
+notes.txt
+todo.txt
+
+@@ batch | for /l %%i in (1,1,10) do echo %%i
+w: Counts with numbers: (start, step, end). (1,1,10) counts 1 to 10; (10,-1,1) counts down.
+y: Repeating something a set number of times, or creating numbered folders or test files.
+ex: for /l %%i in (1,1,12) do mkdir Month%%i
+o:
+1
+2
+3
+...
+10
+
+@@ batch | for /r %%f in (*.log) do echo %%f
+w: Walks through the folder and every subfolder (recursively) and runs the command for each matching file, with its full path.
+y: Processing files spread across many folders, such as every log in a program's folder tree.
+ex: for /r C:\Logs %%f in (*.log) do find /c "ERROR" "%%f"
+o:
+C:\Logs\app.log
+C:\Logs\2026\december.log
+
+@@ batch | for /d %%d in (*) do echo %%d
+w: Loops over folders instead of files.
+y: Doing something in each subfolder, such as zipping each project folder separately.
+ex: for /d %%d in (C:\Projects\*) do tar -a -cf "%%d.zip" "%%d"
+o:
+Photos
+Projects
+Taxes
+
+@@ batch | for /f "tokens=1,2 delims=," %%a in (data.csv) do echo %%a %%b
+w: Reads a file line by line and splits each line. delims says what separates the fields (here commas) and tokens picks which fields to keep. The first goes into %%a, the next into %%b, and so on.
+y: Driving a script from a simple CSV, for example a list of users or computers with their settings.
+ex: for /f "tokens=1,2 delims=," %%a in (users.csv) do net user %%a %%b /add
+o:
+(for a file with the lines "alex,Sales" and "sam,IT")
+alex Sales
+sam IT
+
+@@ batch | for /f %%i in ('hostname') do set pc=%%i
+w: With the command in single quotes, for /f runs it and loops over its output lines. This is how a batch file saves a command's result into a variable.
+y: Capturing things like the computer name, the date in a set format or an IP address for later use.
+ex: for /f "tokens=2 delims=:" %%a in ('ipconfig ^| find "IPv4"') do set ip=%%a
+o:
+(no output; %pc% now holds the computer name)
+
+@@ batch | call :sub arg
+w: Jumps to a label in the same script like a function call, passes it arguments (%1 inside), and comes back to the next line when the label reaches goto :eof.
+y: Reusing a block of code, such as a logging routine, without copying it everywhere.
+ex: call :log "Backup started"
+o:
+(whatever the label's code prints)
+
+@@ batch | start "" /wait setup.exe
+w: Starts a program and makes the script wait until it closes. The empty "" is the window title, which start expects first whenever the program path is in quotes.
+y: Running installers in order: the next step only starts once the previous program has finished.
+ex: start "" /wait "C:\Installers\setup.exe" /S
+o:
+(the script pauses until setup.exe exits)
+
+@@ batch | command > out.txt 2>&1
+w: > sends normal output to a file (>> appends). 2>&1 sends error messages (stream 2) to the same place as normal output (stream 1), so both end up in the file.
+y: Keeping a full log of what a scheduled script did, including its errors.
+ex: robocopy C:\Data D:\Backup /mir >> C:\Logs\backup.log 2>&1
+o:
+(nothing on screen; everything goes to the file)
+
+@@ batch | command > nul 2>&1
+w: Sends all output and errors to nul, Windows' "throw it away" device.
+y: Keeping a script quiet when a command's chatter isn't useful, such as a ping used just as a delay.
+ex: ping -n 5 127.0.0.1 > nul 2>&1
+o:
+(nothing)
+
+@@ batch | echo.
+w: Prints an empty line. The dot is needed: plain echo on its own prints "ECHO is off." instead.
+y: Spacing out a script's output so it's easier to read.
+ex: echo. & echo Done!
+o:
+
+Done!
+
+@@ batch | %date% %time%
+w: Built-in variables holding the current date and time, in the format of your Windows region settings. %date:~-4% takes the last four characters (often the year).
+y: Timestamps in logs and file names.
+ex: echo %date% %time% Backup done >> backup.log
+t: The format depends on region settings. For a fixed format, use PowerShell's Get-Date -Format.
+o:
+Sat 12/13/2026  9:31:05.42
+
+@@ batch | %random%
+w: A built-in variable that gives a new random whole number from 0 to 32767 every time it's read.
+y: Random file names, simple games, or random delays. Use set /a "n=%random% %% 6 + 1" for a dice roll.
+ex: set /a dice=%random% %% 6 + 1
+o:
+21734
+
+@@ batch | %username% %computername%
+w: Built-in variables holding the signed-in user's name and this computer's name.
+y: Personalizing messages, naming log files per PC, or building paths like C:\Users\%username%.
+ex: echo Log for %computername% by %username% > report.txt
+o:
+James DESKTOP-7Q2LM4K
