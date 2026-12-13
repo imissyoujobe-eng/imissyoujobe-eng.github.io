@@ -49,6 +49,7 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)
         if m and fld!='o':
             fld=m.group(1); blk[fld]=m.group(2); continue
         if fld=='o': blk['o']=(blk['o']+'\n'+line) if blk.get('o') else line
+        elif fld=='ex': blk['ex']+='\n'+line.rstrip()  # multi-line examples keep their indentation
         elif fld: blk[fld]+=' '+line.strip()
 used=set(); BYX={}
 PS=lambda sid: set('wml' if SP.get(sid,'a').lstrip('*') in ('a','') else SP[sid].lstrip('*'))
