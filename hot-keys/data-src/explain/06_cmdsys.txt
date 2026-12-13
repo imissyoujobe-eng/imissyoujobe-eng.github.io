@@ -1,0 +1,556 @@
+// CMD: system, processes & services, and users & shares.
+
+@@ cmd | shutdown /r /o
++@ cmdsys2 | shutdown /r /o /t 0
+@@ cmd | shutdown /s /t 0
++@ cmdsys2 | shutdown /s /t 3600
+@@ cmd | powercfg /batteryreport
++@ cmdsys2 | powercfg /batteryreport
+@@ cmd | powercfg /energy*
++@ cmdsys2 | powercfg /energy
+@@ cmd | setx
++@ cmdsys2 | setx PATH "%PATH%;C:\tools"
+@@ cmd | bcdedit*
++@ cmdsys2 | bcdedit /enum
+@@ cmd | driverquery
++@ cmdsys2 | driverquery /v
+@@ cmd | systeminfo
++@ cmdsys2 | systeminfo | findstr /c:"OS Name" /c:"Boot Time"
+
+@@ cmdsys2 | tasklist /svc
+w: Lists each process with the Windows services running inside it. Many services share one svchost.exe process, and this is how you tell them apart.
+y: When one svchost.exe is using lots of CPU or memory and you need to know which service is to blame.
+ex: tasklist /svc /fi "imagename eq svchost.exe"
+o:
+Image Name                     PID Services
+========================= ======== ============================================
+svchost.exe                   1180 RpcEptMapper, RpcSs
+svchost.exe                   2290 Dnscache
+svchost.exe                   3344 wuauserv
+
+@@ cmdsys2 | tasklist /fi "memusage gt 500000"
+w: Filters the process list. memusage is in KB, so gt 500000 means "more than about 500 MB". Other filters include status eq not responding, username eq name and cputime gt 00:10:00.
+y: Finding memory hogs, or listing frozen programs with /fi "status eq not responding".
+ex: tasklist /fi "status eq not responding"
+o:
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+chrome.exe                   10432 Console                    1    812,448 K
+Code.exe                      7720 Console                    1    602,116 K
+
+@@ cmdsys2 | tasklist /m chrome.exe
+w: Lists the DLL files (code libraries) loaded by a program. tasklist /m name.dll does the reverse and shows which programs have that DLL loaded.
+y: Finding which program has a DLL locked so you can't update or delete it, or checking what a suspicious program has loaded.
+ex: tasklist /m dbghelp.dll
+o:
+Image Name                     PID Modules
+========================= ======== ============================================
+chrome.exe                   10432 ntdll.dll, KERNEL32.DLL, KERNELBASE.dll,
+                                   chrome_elf.dll, VERSION.dll, ...
+
+@@ cmdsys2 | taskkill /f /im chrome.exe /t
+w: Force-closes every process with that name (/im), and with /t also every process those started (the whole tree).
+y: Programs like browsers run many processes. /t closes all of them at once when the app is frozen.
+ex: taskkill /f /im chrome.exe /t
+o:
+SUCCESS: The process with PID 10980 (child process of PID 10432) has been terminated.
+SUCCESS: The process with PID 10432 (child process of PID 5560) has been terminated.
+
+@@ cmdsys2 | taskkill /pid 1234 /f
+w: Force-closes one specific process by its ID, leaving other copies of the same program running.
+y: When netstat or tasklist shows a particular PID causing trouble, such as the one holding a port open.
+ex: taskkill /pid 10432 /f
+o:
+SUCCESS: The process with PID 10432 has been terminated.
+
+@@ cmdsys2 | sc query state= all
+w: Lists every service, running or stopped, with its type and state. sc needs the space after "state=", that's its odd syntax.
+y: A full service inventory from the command line, which you can search with findstr.
+ex: sc query state= all | findstr "SERVICE_NAME"
+o:
+SERVICE_NAME: AarSvc_4b1a
+SERVICE_NAME: AudioSrv
+SERVICE_NAME: BFE
+...
+
+@@ cmdsys2 | sc qc spooler
+w: Shows a service's configuration: start type, the program it runs, the account it runs as and the services it depends on.
+y: Checking why a service won't start (a missing dependency) or which account it uses.
+ex: sc qc spooler
+o:
+SERVICE_NAME: spooler
+        TYPE               : 110  WIN32_OWN_PROCESS (interactive)
+        START_TYPE         : 2   AUTO_START
+        BINARY_PATH_NAME   : C:\WINDOWS\System32\spoolsv.exe
+        DEPENDENCIES       : RPCSS
+                           : http
+        SERVICE_START_NAME : LocalSystem
+
+@@ cmdsys2 | sc config spooler start= auto
+w: Changes how a service starts: auto (with Windows), delayed-auto (a little after), demand (manual) or disabled. Needs admin and the space after "start=".
+y: Disabling a service you don't need, or making sure an important one starts at boot.
+ex: sc config spooler start= disabled
+o:
+[SC] ChangeServiceConfig SUCCESS
+
+@@ cmdsys2 | sc stop spooler
+w: Sends a stop request to a service (sc start starts it). Unlike net stop, it returns straight away without waiting for the service to finish stopping.
+y: Controlling services in scripts and on remote computers (sc \\PC01 stop spooler).
+ex: sc stop spooler
+o:
+SERVICE_NAME: spooler
+        STATE              : 3  STOP_PENDING
+
+@@ cmdsys2 | net start
+w: With no name, lists the display names of all running services. With a name, starts that service and waits until it's running.
+y: A quick readable list of what's running, and a simple way to start services in scripts.
+ex: net start
+o:
+These Windows services are started:
+
+   Application Information
+   Background Tasks Infrastructure Service
+   DHCP Client
+   Print Spooler
+   ...
+
+@@ cmdsys2 | net stop spooler && net start spooler
+w: Stops a service, waits until it's stopped, then starts it again. && runs the second command only if the first succeeded.
+y: Restarting the print spooler is the classic fix for stuck print jobs. The same pattern restarts any service.
+ex: net stop spooler && net start spooler
+o:
+The Print Spooler service is stopping.
+The Print Spooler service was stopped successfully.
+
+The Print Spooler service is starting.
+The Print Spooler service was started successfully.
+
+@@ cmdsys2 | msinfo32 /report C:\info.txt
+w: Saves the complete System Information report (hardware, drivers, services, startup programs, errors) to a text file. Without /report it opens the window.
+y: A full snapshot of a PC to send to support or to keep for comparison later.
+ex: msinfo32 /report %USERPROFILE%\Desktop\sysinfo.txt
+o:
+(no output; after a minute or two the text file appears)
+
+@@ cmdsys2 | pnputil /enum-devices /problem
+w: Lists only the devices that have a problem, the ones with a yellow warning sign in Device Manager, with the problem code.
+y: Finding missing or broken drivers without clicking through Device Manager.
+ex: pnputil /enum-devices /problem
+o:
+Instance ID:                PCI\VEN_8086&DEV_A0E8&SUBSYS_...
+Device Description:         PCI Serial Port
+Class Name:                 Other devices
+Status:                     Problem
+Problem Code:               28 (0x1C) [CM_PROB_FAILED_INSTALL]
+
+@@ cmdsys2 | pnputil /enum-drivers
+w: Lists the third-party driver packages in the driver store, each with its published name (oemNN.inf), provider, class and version.
+y: Finding the oem.inf name to remove a bad driver (pnputil /delete-driver oem42.inf /uninstall).
+ex: pnputil /enum-drivers
+o:
+Published Name:     oem42.inf
+Original Name:      rt640x64.inf
+Provider Name:      Realtek
+Class Name:         Network adapters
+Driver Version:     03/14/2025 10.72.314.2025
+
+@@ cmdsys2 | pnputil /add-driver *.inf /subdirs /install
+w: Adds every driver .inf file in the folder (and subfolders with /subdirs) to the driver store and installs them on matching devices. Needs admin.
+y: Installing a manufacturer's driver pack in one go, for example after a clean Windows install.
+ex: pnputil /add-driver D:\Drivers\*.inf /subdirs /install
+o:
+Adding driver package:  rt640x64.inf
+Driver package added successfully.
+Total driver packages:  12
+Added driver packages:  12
+
+@@ cmdsys2 | pnputil /scan-devices
+w: Tells Windows to look for hardware changes, the same as "Scan for hardware changes" in Device Manager.
+y: After plugging in a device that didn't show up, or after installing a driver.
+ex: pnputil /scan-devices
+o:
+Scanning for device hardware changes.
+Scan complete.
+
+@@ cmdsys2 | bcdedit /set {current} safeboot minimal
+w: Sets the current Windows to start in Safe Mode on every boot until you undo it with bcdedit /deletevalue {current} safeboot. "network" instead of "minimal" adds networking. Needs admin.
+y: Getting into Safe Mode to remove a bad driver or stubborn software when F8 doesn't work.
+ex: bcdedit /set {current} safeboot network
+t: Remember to undo it, or the PC will keep starting in Safe Mode.
+o:
+The operation completed successfully.
+
+@@ cmdsys2 | reagentc /info
+w: Shows whether the Windows Recovery Environment (WinRE) is enabled and where it's stored. reagentc /enable turns it back on.
+y: If "Reset this PC" or Advanced Startup fails, a disabled WinRE is often why. Some updates also need it enabled.
+ex: reagentc /info
+o:
+Windows Recovery Environment (Windows RE) and system reset configuration
+Information:
+    Windows RE status:         Enabled
+    Windows RE location:       \\?\GLOBALROOT\device\harddisk0\partition4\Recovery\WindowsRE
+
+@@ cmdsys2 | shutdown /r /fw /t 0
+w: Restarts the PC straight into the BIOS/UEFI setup screen. Works on UEFI computers; needs admin.
+y: Changing boot order, turning on virtualization or Secure Boot settings without racing to press F2 or Del during startup.
+ex: shutdown /r /fw /t 0
+o:
+(the PC restarts into its firmware setup)
+
+@@ cmdsys2 | shutdown /l
+w: Signs the current user out immediately, closing their programs.
+y: A quick sign-out from a script or a shortcut.
+ex: shutdown /l
+o:
+(you're signed out)
+
+@@ cmdsys2 | shutdown /h
+w: Hibernates the PC: saves everything in memory to disk and powers off completely. Starting up again returns to where you were.
+y: Saving battery overnight on a laptop while keeping all your windows. Hibernation must be turned on (powercfg /h on).
+ex: shutdown /h
+o:
+(the PC hibernates)
+
+@@ cmdsys2 | powercfg /sleepstudy
+w: Creates an HTML report of the last few days of Modern Standby sleep sessions: how long each lasted, how much battery it used and what kept the system active.
+y: Finding out why a laptop's battery drains while it's "asleep" in a bag.
+ex: powercfg /sleepstudy /output %USERPROFILE%\Desktop\sleep.html
+o:
+Sleep Study report saved to file path C:\Users\James\Desktop\sleep.html.
+
+@@ cmdsys2 | powercfg /requests
+w: Shows which programs or drivers are currently asking Windows to stay awake or keep the screen on.
+y: When the PC won't go to sleep or the screen never turns off, this names the culprit (often a browser tab playing media).
+ex: powercfg /requests
+o:
+DISPLAY:
+[PROCESS] \Device\HarddiskVolume3\Program Files\Google\Chrome\Application\chrome.exe
+Video Wake Lock
+
+SYSTEM:
+None.
+
+@@ cmdsys2 | powercfg /lastwake
+w: Shows what woke the computer from sleep most recently: a device like the mouse or network card, or a timer.
+y: Solving "my PC wakes up by itself at night".
+ex: powercfg /lastwake
+o:
+Wake History Count - 1
+Wake History [0]
+  Wake Source Count - 1
+  Wake Source [0]
+    Type: Device
+    Instance Path: PCI\VEN_8086&DEV_15F3...
+    Friendly Name: Intel(R) Ethernet Controller I225-V
+
+@@ cmdsys2 | powercfg /a
+w: Lists the sleep states this PC supports (S3 sleep, Modern Standby S0, hibernate, fast startup) and explains why others aren't available.
+y: Understanding why there's no Hibernate option, or why sleep behaves differently on this machine.
+ex: powercfg /a
+o:
+The following sleep states are available on this system:
+    Standby (S0 Low Power Idle) Network Connected
+    Hibernate
+    Fast Startup
+
+The following sleep states are not available on this system:
+    Standby (S3)
+        This standby state is disabled when S0 low power idle is supported.
+
+@@ cmdsys2 | powercfg /h off
+w: Turns hibernation off and deletes the hidden hiberfil.sys file, which is often several GB. It also turns off Fast Startup. powercfg /h on turns it back on.
+y: Freeing disk space on a small SSD, or fixing problems caused by Fast Startup.
+ex: powercfg /h off
+o:
+(no output; hiberfil.sys disappears from C:\)
+
+@@ cmdsys2 | w32tm /resync
+w: Makes Windows sync its clock with its time server right now.
+y: A wrong clock breaks HTTPS sites, sign-ins and domain authentication. This fixes it straight away.
+ex: w32tm /resync
+o:
+Sending resync command to local computer
+The command completed successfully.
+
+@@ cmdsys2 | w32tm /query /status
+w: Shows where the PC gets its time, when it last synced, and how accurate it is.
+y: Troubleshooting clock drift, especially on domain computers that should sync with a domain controller.
+ex: w32tm /query /status
+o:
+Leap Indicator: 0(no warning)
+Stratum: 4 (secondary reference - syncd by (S)NTP)
+Last Successful Sync Time: 12/13/2026 8:15:02 AM
+Source: time.windows.com,0x9
+
+@@ cmdsys2 | tzutil /g
+w: Shows the current time zone ID. tzutil /l lists all of them and tzutil /s "Name" sets one.
+y: Setting the time zone from a script or on a server without the Settings app.
+ex: tzutil /s "Eastern Standard Time"
+o:
+Pacific Standard Time
+
+@@ cmdsys2 | query user
+w: Lists users signed in to this computer (or a remote one with /server:name), with session state and idle time.
+y: Seeing who's on a shared PC or Remote Desktop server before restarting it.
+ex: query user /server:SRV01
+o:
+ USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME
+>james                 console             1  Active      none   12/13/2026 7:42 AM
+ alex                  rdp-tcp#3           2  Active         5   12/13/2026 8:30 AM
+
+@@ cmdsys2 | qprocess
+w: Lists processes grouped by user session, showing which user runs what.
+y: On a shared or Remote Desktop server, finding which user's program is using resources.
+ex: qprocess *
+o:
+ USERNAME              SESSIONNAME         ID    PID  IMAGE
+>james                 console              1   5560  explorer.exe
+>james                 console              1  10432  chrome.exe
+ alex                  rdp-tcp#3            2   7012  excel.exe
+
+@@ cmdsys2 | msg * "Back in 5 minutes"
+w: Shows a pop-up message on the screen of users signed in to this computer (* means everyone; or name one user or session). Not available on Home editions.
+y: Warning users on a shared PC or server before a restart.
+ex: msg * /time:60 "Server restarts in 10 minutes. Please save your work."
+o:
+(a message box appears on each user's screen)
+
+@@ cmdsys2 | runas /user:Administrator cmd
+w: Starts a program as a different user account, asking for that account's password.
+y: Running an admin tool as an admin account while you're signed in as a standard user, which is a good security habit.
+ex: runas /user:OFFICE\admin "mmc compmgmt.msc"
+o:
+Enter the password for OFFICE\admin:
+Attempting to start mmc compmgmt.msc as user "OFFICE\admin" ...
+
+@@ cmdsys2 | cmdkey /list
+w: Lists the usernames and passwords Windows has saved in Credential Manager for servers, Remote Desktop and network shares (the passwords themselves aren't shown).
+y: Finding an old saved login that keeps failing, so you can remove it.
+ex: cmdkey /list
+o:
+Currently stored credentials:
+
+    Target: Domain:target=TERMSRV/PC01
+    Type: Domain Password
+    User: OFFICE\james
+
+@@ cmdsys2 | cmdkey /delete:TERMSRV/PC01
+w: Deletes one saved credential, named exactly as cmdkey /list shows it.
+y: Fixes repeated "access denied" when a share or Remote Desktop keeps using an old password.
+ex: cmdkey /delete:TERMSRV/PC01
+o:
+CMDKEY: Credential deleted successfully.
+
+@@ cmdsys2 | klist
+w: Lists your Kerberos tickets, the proof of identity a domain computer uses to reach servers. klist purge deletes them so new ones are requested.
+y: After being added to a new group, purge tickets to get access without signing out, and diagnose domain sign-in problems.
+ex: klist purge
+o:
+Current LogonId is 0:0x3e2a1
+
+Cached Tickets: (2)
+
+#0>     Client: james @ OFFICE.LOCAL
+        Server: krbtgt/OFFICE.LOCAL @ OFFICE.LOCAL
+        End Time: 12/13/2026 17:42:31
+
+@@ cmdsys2 | wusa /uninstall /kb:5034441
+w: Uninstalls a Windows update by its KB number. Add /quiet /norestart for scripts. Needs admin.
+y: When a specific update broke something, until Microsoft releases a fix.
+ex: wusa /uninstall /kb:5034441
+o:
+(a window asks "Do you want to uninstall the following update?")
+
+@@ cmdsys2 | eventcreate /t information /id 100 /l application /d "Backup done"
+w: Writes your own entry to a Windows event log, with a type (information, warning, error), an ID from 1 to 1000 and a description.
+y: Letting your scripts record success or failure where monitoring tools and Event Viewer will see it.
+ex: eventcreate /t error /id 200 /l application /so BackupScript /d "Backup failed: drive missing"
+o:
+SUCCESS: An event of type 'information' was created in the 'application' log with 'EventCreate' as the source.
+
+@@ cmdsys2 | typeperf "\Processor(_Total)\% Processor Time"
+w: Prints live performance counter values every second, the same counters Performance Monitor uses. -sc 10 stops after 10 samples; -o saves to a CSV.
+y: Logging CPU, memory or disk usage over time from the command line, even on servers without a desktop.
+ex: typeperf "\Memory\Available MBytes" -sc 5
+o:
+"(PDH-CSV 4.0)","\\DESKTOP-7Q2LM4K\Processor(_Total)\% Processor Time"
+"12/13/2026 09:30:01.123","7.812500"
+"12/13/2026 09:30:02.130","12.500000"
+
+@@ cmdsys2 | perfmon /report
+w: Runs a 60-second System Diagnostics check and opens a report with warnings about hardware, drivers, disk, memory and configuration.
+y: A quick health check of a slow or unstable PC, with plain-language findings at the top.
+ex: perfmon /report
+o:
+(Performance Monitor opens, collects data for 60 seconds, then shows the System Diagnostics Report)
+
+@@ cmdsys2 | auditpol /get /category:*
+w: Shows which events Windows records in the Security log: logons, account changes, policy changes, object access and so on, each set to Success, Failure, both or none.
+y: Making sure security events you care about are actually logged before you need to investigate something.
+ex: auditpol /get /category:"Logon/Logoff"
+o:
+System audit policy
+Category/Subcategory                      Setting
+Logon/Logoff
+  Logon                                   Success and Failure
+  Logoff                                  Success
+  Account Lockout                         Success
+
+@@ cmdsys2 | winsat formal
+w: Runs the Windows System Assessment Tool's full benchmark of CPU, memory, graphics and disk. View the scores with Get-CimInstance Win32_WinSAT in PowerShell.
+y: A rough before-and-after check of hardware performance, for example after upgrading to an SSD.
+ex: winsat formal
+o:
+> Disk  Sequential 64.0 Read                   3210.45 MB/s          9.3
+> Memory Performance                           38421.62 MB/s
+> Total Run Time 00:01:12.88
+
+@@ cmdsys2 | wmic bios get serialnumber
+w: Reads the computer's serial number from the BIOS. wmic is deprecated and being removed from Windows; in PowerShell use (Get-CimInstance Win32_BIOS).SerialNumber.
+y: Looking up warranty or support info without turning the laptop over.
+ex: powershell (Get-CimInstance Win32_BIOS).SerialNumber
+o:
+SerialNumber
+5CD1234XYZ
+
+@@ cmdusers | net user jdoe *
+w: Changes a local user's password. The * makes Windows ask for the new password without showing it on screen. Needs admin.
+y: Resetting a forgotten password for a local account.
+ex: net user jdoe *
+o:
+Type a password for the user:
+Retype the password to confirm:
+The command completed successfully.
+
+@@ netwin | net user name /add
++@ cmdusers | net user jdoe /add
+
+@@ cmdusers | net user jdoe /active:no
+w: Disables a local account so nobody can sign in with it, without deleting the account or its files. /active:yes turns it back on.
+y: When someone leaves, or to turn off accounts you don't use, such as the built-in Administrator.
+ex: net user Administrator /active:no
+o:
+The command completed successfully.
+
+@@ cmdusers | net user jdoe /delete
+w: Deletes a local account. Its profile folder in C:\Users stays until you remove it separately.
+y: Removing accounts that are no longer needed.
+ex: net user jdoe /delete
+o:
+The command completed successfully.
+
+@@ cmdusers | net user jdoe /expires:never
+w: Sets when an account stops working: never, or a date like 12/31/2026.
+y: Giving temporary staff an account that turns itself off, or removing an expiry date.
+ex: net user contractor /expires:03/31/2027
+o:
+The command completed successfully.
+
+@@ cmdusers | net localgroup
+w: Lists the local groups on this PC, such as Administrators, Users and Remote Desktop Users.
+y: Seeing which groups exist before adding someone to one.
+ex: net localgroup
+o:
+Aliases for \\DESKTOP-7Q2LM4K
+-------------------------------------------------------------
+*Administrators
+*Remote Desktop Users
+*Users
+The command completed successfully.
+
+@@ cmdusers | net localgroup administrators jdoe /add
+w: Adds a user to the local Administrators group, giving full control of the PC. /delete removes them.
+y: Granting or removing admin rights. Keep the list short: fewer admins means less damage from mistakes and malware.
+ex: net localgroup "Remote Desktop Users" alex /add
+o:
+The command completed successfully.
+
+@@ cmdusers | net accounts
+w: Shows (and with switches, sets) local password and lockout rules: minimum length, maximum age, how many failed tries lock an account and for how long.
+y: Checking that password and lockout rules are sensible on standalone PCs and servers.
+ex: net accounts /minpwlen:12
+o:
+Minimum password age (days):                          0
+Maximum password age (days):                          42
+Minimum password length:                              0
+Lockout threshold:                                    10
+Lockout duration (minutes):                           10
+
+@@ cmdusers | net share Docs=C:\Docs /grant:everyone,read
+w: Shares a folder on the network under a name, with share permissions (read, change or full) for chosen users or groups.
+y: Quickly sharing a folder from the command line or a setup script. NTFS permissions (icacls) still apply on top.
+ex: net share Photos=D:\Photos /grant:Staff,change
+o:
+Docs was shared successfully.
+
+@@ cmdusers | net share Docs /delete
+w: Stops sharing a folder. The folder and its files stay; only the network share is removed.
+y: Closing shares you no longer need, which reduces what's exposed on the network.
+ex: net share Docs /delete
+o:
+Docs was deleted successfully.
+
+@@ cmdusers | net use
+w: Lists your mapped network drives and connections, with their status.
+y: Checking which drives are connected and whether any are "Unavailable" or "Disconnected".
+ex: net use
+o:
+New connections will be remembered.
+
+Status       Local     Remote                    Network
+-------------------------------------------------------------------------------
+OK           Z:        \\nas\photos              Microsoft Windows Network
+Unavailable  Y:        \\oldserver\share         Microsoft Windows Network
+
+@@ netwin | net use Z: \\server\share
++@ cmdusers | net use Z: \\server\share /persistent:yes
+
+@@ cmdusers | net session
+w: On a PC that shares folders, lists the computers and users currently connected to its shares and how long they've been idle. Needs admin.
+y: Seeing who is using your shares before restarting or changing permissions.
+ex: net session
+o:
+Computer               User name            Client Type       Opens Idle time
+-------------------------------------------------------------------------------
+\\192.168.1.23         alex                                       2 00:03:12
+
+@@ netwin | net view \\computer
++@ cmdusers | net view \\server
+
+@@ cmdusers | whoami /all
+w: Shows everything about your current sign-in: user name and SID, every group you're in, and every privilege, with whether it's enabled.
+y: Checking whether a window is running elevated, or why you do or don't have access to something.
+ex: whoami /all
+o:
+USER INFORMATION
+User Name             SID
+===================== ==============================================
+desktop-7q2lm4k\james S-1-5-21-...-1001
+
+GROUP INFORMATION
+BUILTIN\Administrators   Alias   S-1-5-32-544   Group used for deny only
+
+@@ cmdusers | whoami /priv
+w: Lists the privileges of the current window, such as shutting down the system or changing the time, and whether each is enabled.
+y: An elevated (Run as administrator) window shows many more privileges, so this confirms whether you're elevated.
+ex: whoami /priv
+o:
+Privilege Name                Description                          State
+============================= ==================================== ========
+SeShutdownPrivilege           Shut down the system                 Disabled
+SeChangeNotifyPrivilege       Bypass traverse checking             Enabled
+SeTimeZonePrivilege           Change the time zone                 Disabled
+
+@@ cmdusers | lusrmgr.msc
+w: Opens the Local Users and Groups window, where you can create, disable and edit accounts and groups with the mouse. Only in Pro, Enterprise and Education editions.
+y: When you'd rather manage local accounts visually than with net user.
+ex: lusrmgr.msc
+o:
+(the Local Users and Groups window opens)
+
+@@ cmdusers | netplwiz
+w: Opens the classic User Accounts window, which manages accounts and has the "Users must enter a user name and password" checkbox.
+y: Setting up automatic sign-in for a kiosk or media PC, or quickly changing a user's group.
+ex: netplwiz
+o:
+(the User Accounts window opens)
