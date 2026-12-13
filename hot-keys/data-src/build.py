@@ -34,6 +34,27 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)
             e['d']=p[0]; e['body']=p[1].replace('\\n','\n'); e['lv']=lv or 1
         e['id']=hashlib.md5((cur['id']+'|'+e.get('x','')+'|'+e['d']).encode()).hexdigest()[:8]
         ents.append(e)
+# explanations: data-src/explain/*.txt, blocks start with '@@ section | command'
+XP={}
+for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'explain','*.txt'))):
+    blk=None;fld=None
+    for raw in open(f):
+        line=raw.rstrip('\n')
+        if line.startswith('@@ '):
+            sid,x=line[3:].split(' | ',1); blk=XP.setdefault((sid.strip(),x.strip()),{}); fld=None; continue
+        if blk is None or (fld!='o' and (not line.strip() or line.startswith('//'))): continue
+        m=re.match(r'(w|y|ex|o|t): ?(.*)$',line)
+        if m and fld!='o':
+            fld=m.group(1); blk[fld]=m.group(2); continue
+        if fld=='o': blk['o']=(blk['o']+'\n'+line) if blk.get('o') else line
+        elif fld: blk[fld]+=' '+line.strip()
+used=set()
+for e in ents:
+    k=(e['s'],e.get('x'))
+    if k in XP:
+        e['xp']={a:b.strip('\n') for a,b in XP[k].items() if b.strip()}; used.add(k)
+for k in XP:
+    if k not in used: errs.append(('explain: no such command',k))
 for x in errs: print('ERR',x)
 ids=[e['id'] for e in ents]; assert len(ids)==len(set(ids)),'dup ids'
 [x.pop('_r') for x in secs]

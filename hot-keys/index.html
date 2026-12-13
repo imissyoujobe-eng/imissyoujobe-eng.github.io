@@ -50,6 +50,16 @@ dialog p{margin:6px 0}
 dialog textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:inherit;margin-top:8px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .fbbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.xpbtn{align-self:flex-start;border:1.5px solid var(--cob);background:var(--card);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;font-weight:600;font-size:14px}
+.xpbtn::before{content:"💡 "}
+#xp{width:min(94vw,640px);max-height:88vh;overflow:auto}
+#xp .xc{display:block;background:var(--pale);border-radius:10px;padding:10px 12px;margin:8px 0 4px;font-size:15px}
+#xp h4{font-size:15px;margin:16px 0 4px;color:var(--cob)}
+#xp p{line-height:1.5}
+#xp pre{background:#0d1117;color:#e6edf3;border-radius:10px;padding:12px;overflow:auto;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.45;white-space:pre;margin:4px 0}
+#xp .xtip{background:var(--pale);border-left:4px solid var(--cob);border-radius:8px;padding:8px 12px;margin-top:14px}
+:root[data-theme=hot] #xp h4{color:#ff7a2f}
+:root[data-theme=hot] .xpbtn{border-color:#ff5a1f}
 .fbrow{margin:0 0 14px}
 .tabs{max-width:1320px;margin:14px auto 0;display:grid;grid-template-columns:repeat(5,max-content);gap:8px;padding-bottom:14px}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;min-height:48px;padding:6px 16px;font-weight:700;border-radius:12px;line-height:1.2;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -265,6 +275,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  <p class="note">It goes by email to <b class="mono">imissyoujobe@gmail.com</b>. If the email button does nothing, copy your message and send it to that address yourself.</p>
  <div class="fbbtns"><a class="btn" id="fbmail" href="mailto:imissyoujobe@gmail.com?subject=Hot%20Keys%20suggestion">Open my email app</a><button type="button" class="btn ghost" id="fbcopy">Copy my message</button><button type="button" class="btn ghost" id="fbclose">Close</button></div>
 </dialog>
+<dialog id="xp" aria-labelledby="xph"><div id="xpbody"></div><div class="fbbtns"><button type="button" class="btn ghost" id="xpclose">Close</button></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
@@ -317,10 +328,23 @@ function keyBlock(e){
  return ps.map(p=>'<div class="krow"><span class="pl">'+PL[p]+'</span><div class="keys">'+keysHTML(ks[p])+'</div></div>').join('');
 }
 function lvHTML(e){return '<div class="lv" title="'+LV[e.lv]+'"><i class="on"></i><i class="'+(e.lv>1?'on':'')+'"></i><i class="'+(e.lv>2?'on':'')+'"></i>'+LV[e.lv]+'</div>'}
+function explain(e){
+ const x=e.xp,s=SEC[e.s];
+ let h='<div class="crumb">'+esc(s.t)+'</div><h3 id="xph">'+esc(e.d)+'</h3><code class="xc">'+esc(e.x)+'</code>';
+ if(x.w)h+='<h4>What it does</h4><p>'+esc(x.w)+'</p>';
+ if(x.y)h+='<h4>When and why to use it</h4><p>'+esc(x.y)+'</p>';
+ const ex=x.ex||e.ex;
+ if(ex)h+='<h4>Example</h4><div class="cmd"><code>'+esc(ex)+'</code><button class="copy" data-copyx="'+esc(ex)+'">Copy</button></div>';
+ if(x.o)h+='<h4>What you\'ll see</h4><pre>'+esc(x.o)+'</pre>';
+ if(x.t)h+='<div class="xtip"><b>Tip:</b> '+esc(x.t)+'</div>';
+ $('#xpbody').innerHTML=h;
+ try{$('#xp').showModal()}catch(err){$('#xp').setAttribute('open','')}
+ $('#xp').scrollTop=0;
+}
 function card(e,showSec){
  const s=SEC[e.s];let inner='';
  if(e.k)inner=keyBlock(e);
- else if(e.x!=null)inner='<div class="cmd"><code>'+esc(e.x)+'</code><button class="copy" data-copy="'+e.id+'">Copy</button></div>'+(e.ex?'<div class="ex">Example: <code>'+esc(e.ex)+'</code></div>':'');
+ else if(e.x!=null)inner='<div class="cmd"><code>'+esc(e.x)+'</code><button class="copy" data-copy="'+e.id+'">Copy</button></div>'+(e.ex?'<div class="ex">Example: <code>'+esc(e.ex)+'</code></div>':'')+(e.xp?'<button class="xpbtn" data-explain="'+e.id+'">Explain</button>':'');
  else inner='<div class="body">'+esc(e.body)+'</div>';
  const f=st.fav.has(e.id);
  return '<article class="card"><button class="fav" data-fav="'+e.id+'" aria-pressed="'+f+'" aria-label="'+(f?'Remove from':'Add to')+' favorites">'+(f?'★':'☆')+'</button><div class="d">'+esc(e.d)+'</div>'+(showSec?'<div class="sec">'+esc(s.t)+'</div>':'')+inner+lvHTML(e)+'</article>';
@@ -562,6 +586,9 @@ document.addEventListener('click',ev=>{
  if(d.reset!=null){Object.assign(st.quiz,{n:0,right:0,streak:0});render();return}
  if(b.id==='fbopen'){try{$('#fb').showModal()}catch(e){$('#fb').setAttribute('open','')}return}
  if(b.id==='fbclose'){$('#fb').close();return}
+ if(d.explain){explain(byId[d.explain]);return}
+ if(b.id==='xpclose'){$('#xp').close();return}
+ if(d.copyx!=null){copy(d.copyx);return}
  if(b.id==='fbcopy'){const t=$('#fbtext').value.trim();if(!t){toast('Write your message first');return}copy('Hot Keys suggestion (send to imissyoujobe@gmail.com)\n\n'+t);return}
  if(b.id==='navt'){const n=$('#nav');n.classList.toggle('closed');b.setAttribute('aria-expanded',!n.classList.contains('closed'));return}
 });
@@ -585,6 +612,8 @@ document.addEventListener('keydown',ev=>{
 addEventListener('hashchange',()=>{fromHash();render()});
 /* Android back button: the app asks the page first, and closes only when this returns false */
 window.hkBack=()=>{
+ if($('#xp').open){$('#xp').close();return true}
+ if($('#fb').open){$('#fb').close();return true}
  if(st.q){$('#q').value='';st.q='';render();return true}
  if(innerWidth<=900&&!$('#nav').classList.contains('closed')){$('#nav').classList.add('closed');return true}
  if(st.view==='quiz'&&st.quiz.scope==='lesson'&&st.quiz.from){const [c,i]=st.quiz.from;go('learn',c);st.open=i;render();return true}

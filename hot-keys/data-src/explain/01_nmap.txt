@@ -1,0 +1,438 @@
+// Explanations for the nmap section. Format: "@@ section | exact command", then w: what, y: why, ex: example, t: tip, o: output (last, runs to the next @@).
+// Keep these defensive and admin-oriented: scanning your own network or one you have written permission to test.
+
+@@ nmap | nmap target
+w: Runs nmap's standard scan against one host. Nmap checks that the host is up, then tests the 1,000 most common TCP ports and reports each one as open (a program is listening), closed (the host answered but nothing is listening) or filtered (a firewall dropped the probe, so nmap can't tell). Run as root or administrator it uses a fast SYN scan; as a normal user it uses a full TCP connect.
+y: It's the first look at a machine you manage: what is it exposing to the network? Use it after setting up a new server, a router or an IoT gadget, to make sure only the services you expect are reachable.
+ex: nmap 192.168.1.1
+t: "Target" can be an IP address, a hostname such as router.lan, a range or a subnet.
+o:
+Starting Nmap 7.95 ( https://nmap.org )
+Nmap scan report for 192.168.1.1
+Host is up (0.0031s latency).
+Not shown: 996 closed tcp ports (reset)
+PORT    STATE SERVICE
+53/tcp  open  domain
+80/tcp  open  http
+443/tcp open  https
+631/tcp open  ipp
+
+Nmap done: 1 IP address (1 host up) scanned in 0.42 seconds
+
+@@ nmap | nmap 192.168.1.0/24
+w: Scans every address in a subnet. /24 means the first 24 bits are fixed, so it covers 192.168.1.0 to 192.168.1.255 (256 addresses). Nmap first finds which addresses are alive, then port-scans only those.
+y: To inventory everything on your home or office network at once: routers, PCs, printers, cameras, smart TVs. Comparing the result with what you expect is a quick way to spot an unknown device.
+ex: nmap 192.168.1.0/24
+t: Not sure of your subnet? Run ipconfig (Windows) or ip a (Linux) and look at your own address and mask.
+o:
+Nmap scan report for router.lan (192.168.1.1)
+Host is up (0.0028s latency).
+PORT    STATE SERVICE
+53/tcp  open  domain
+80/tcp  open  http
+
+Nmap scan report for 192.168.1.23
+Host is up (0.011s latency).
+PORT     STATE SERVICE
+8009/tcp open  ajp13
+8443/tcp open  https-alt
+
+Nmap done: 256 IP addresses (6 hosts up) scanned in 14.80 seconds
+
+@@ nmap | nmap 192.168.1.1-50
+w: Scans a range of addresses. The dash works in any of the four parts of an address, so 192.168.1.1-50 means .1 through .50, and 10.0.0-3.1 means 10.0.0.1, 10.0.1.1, 10.0.2.1 and 10.0.3.1.
+y: When you only care about part of a network, such as the block your DHCP server hands out or the range reserved for servers, so the scan is faster and quieter.
+ex: nmap 192.168.1.100-150
+o:
+Nmap scan report for 192.168.1.101
+Host is up (0.0090s latency).
+Not shown: 999 closed tcp ports (reset)
+PORT   STATE SERVICE
+22/tcp open  ssh
+
+Nmap done: 51 IP addresses (3 hosts up) scanned in 6.12 seconds
+
+@@ nmap | nmap -iL hosts.txt
+w: Reads the targets from a text file instead of the command line. Put one address, hostname, range or subnet per line (spaces and tabs also work).
+y: For repeat scans of the same list of servers, or a long list exported from an asset inventory or a DHCP lease table. It keeps the command short and the scan repeatable.
+ex: nmap -iL servers.txt -oN weekly.txt
+t: Pair it with --excludefile to skip a list of addresses you must not touch.
+o:
+(the same report as a normal scan, one block per host in the file)
+
+@@ nmap | nmap -sL 192.168.1.0/24
+w: List scan. Nmap sends nothing to the targets at all. It just expands the range into individual addresses and, by default, looks each one up in reverse DNS to show its name.
+y: To double-check exactly which addresses a command will hit before you run a real scan, and to get hostnames from DNS without touching the hosts.
+ex: nmap -sL 10.0.0.0/29
+o:
+Nmap scan report for 10.0.0.0
+Nmap scan report for gateway.corp.local (10.0.0.1)
+Nmap scan report for fileserver.corp.local (10.0.0.2)
+Nmap scan report for 10.0.0.3
+...
+Nmap done: 8 IP addresses (0 hosts up) scanned in 0.05 seconds
+
+@@ nmap | nmap -sn target
+w: Ping scan (host discovery only). Nmap checks which addresses answer, using ICMP echo, TCP packets to ports 443 and 80, and ARP on a local network, then stops without scanning any ports.
+y: The quickest way to answer "what is on my network right now?". It's light, fast and a good first step before a deeper scan of only the live hosts.
+ex: nmap -sn 192.168.1.0/24
+t: On your own LAN nmap uses ARP, which also shows each device's MAC address and maker, handy for spotting what a device is.
+o:
+Nmap scan report for router.lan (192.168.1.1)
+Host is up (0.0020s latency).
+MAC Address: A4:2B:B0:11:22:33 (TP-Link Technologies)
+Nmap scan report for 192.168.1.42
+Host is up (0.050s latency).
+MAC Address: 3C:22:FB:44:55:66 (Apple)
+Nmap done: 256 IP addresses (9 hosts up) scanned in 2.31 seconds
+
+@@ nmap | nmap -Pn target
+w: Skips host discovery and treats every target as online, so nmap goes straight to the port scan.
+y: Windows and many servers block ping by default, so a normal scan may wrongly say "Host seems down". -Pn makes nmap scan it anyway. Use it when you know the machine is up.
+ex: nmap -Pn 192.168.1.50
+t: On a big range this is slow, because nmap fully scans every address, including empty ones.
+o:
+Host discovery disabled (-Pn). All addresses will be marked 'up' and scan times may be slower.
+Nmap scan report for 192.168.1.50
+Host is up (0.0011s latency).
+PORT     STATE SERVICE
+135/tcp  open  msrpc
+445/tcp  open  microsoft-ds
+3389/tcp open  ms-wbt-server
+
+@@ nmap | nmap -PS22,80,443 target
+w: Host discovery using TCP SYN "pings" to the ports you list. If the host answers on any of them, open or closed, nmap knows it's alive.
+y: When ICMP ping is blocked but you know which services the hosts run. Choosing ports they actually use finds them more reliably.
+ex: nmap -sn -PS22,3389,443 10.0.0.0/24
+o:
+Nmap scan report for 10.0.0.12
+Host is up (0.00078s latency).
+Nmap done: 256 IP addresses (14 hosts up) scanned in 3.02 seconds
+
+@@ nmap | nmap -PE target
+w: Host discovery with plain ICMP echo requests, the same packet the ping command sends.
+y: Useful on networks where ping is allowed and you want the simplest, most predictable discovery method, for example to compare nmap's results with what ping shows.
+ex: nmap -sn -PE 192.168.1.0/24
+o:
+Nmap scan report for 192.168.1.10
+Host is up (0.0040s latency).
+Nmap done: 256 IP addresses (7 hosts up) scanned in 4.55 seconds
+
+@@ nmap | nmap -sS target
+w: SYN scan, nmap's default when run with root or admin rights. It sends a SYN (the first step of the TCP handshake). A SYN/ACK reply means open, a RST means closed, and no reply means filtered. Nmap then sends RST instead of finishing the handshake, so no full connection is made.
+y: It's fast and accurate, so it's the standard scan for checking your own hosts. Because the connection never completes, many applications never log it, which is also why your firewall or IDS should be the thing that notices it.
+ex: sudo nmap -sS 192.168.1.10
+o:
+PORT    STATE    SERVICE
+22/tcp  open     ssh
+80/tcp  open     http
+443/tcp filtered https
+
+@@ nmap | nmap -sT target
+w: TCP connect scan. Nmap asks the operating system to make a full connection to each port, just like a browser or SSH client would.
+y: It works without root or admin rights, and it's the right choice when scanning through some proxies or VPNs. Expect the target's services to log these connections.
+ex: nmap -sT -p 1-1024 192.168.1.10
+o:
+PORT    STATE SERVICE
+22/tcp  open  ssh
+139/tcp open  netbios-ssn
+445/tcp open  microsoft-ds
+
+@@ nmap | nmap -sU target
+w: UDP scan. UDP has no handshake, so nmap sends a packet to each port and waits. An ICMP "port unreachable" reply means closed; no reply at all means "open|filtered" (it can't tell which); a real UDP answer means open.
+y: Important services run on UDP (DNS 53, DHCP 67, NTP 123, SNMP 161) and an exposed SNMP or DNS server is a classic misconfiguration. It's slow, so limit it to the ports you care about.
+ex: sudo nmap -sU -p 53,67,123,161 192.168.1.1
+o:
+PORT    STATE         SERVICE
+53/udp  open          domain
+67/udp  open|filtered dhcps
+123/udp closed        ntp
+161/udp open          snmp
+
+@@ nmap | nmap -sA target
+w: ACK scan. It sends TCP ACK packets, which a host answers with RST whether the port is open or closed. So it can't find open ports. Instead it shows which ports a firewall lets through (unfiltered) and which it blocks (filtered).
+y: To check that your firewall is stateful and that its rules block what you think they block.
+ex: sudo nmap -sA -p 22,80,443,3389 192.168.1.10
+o:
+PORT     STATE      SERVICE
+22/tcp   unfiltered ssh
+80/tcp   unfiltered http
+443/tcp  unfiltered https
+3389/tcp filtered   ms-wbt-server
+
+@@ nmap | nmap -sN / -sF / -sX target
+w: Three unusual scans that send TCP packets with odd flag combinations: no flags (Null), only FIN, or FIN+PSH+URG (Xmas, "lit up like a tree"). By the TCP rules a closed port answers with RST and an open one stays silent.
+y: Mostly for learning how TCP works and for testing whether your firewall or IDS flags malformed traffic. Windows answers RST to everything, so these give no useful results against Windows hosts.
+ex: sudo nmap -sX -p 1-100 192.168.1.20
+o:
+PORT   STATE         SERVICE
+22/tcp open|filtered ssh
+80/tcp open|filtered http
+
+@@ nmap | nmap -p 22,80 target
+w: Scans only the ports you list. You can mix single ports, ranges and protocols, for example -p 22,80,8000-8100 or -p U:53,T:443.
+y: When you want to check specific services quickly, for example "is SSH and the web server reachable from this network?" after a firewall change.
+ex: nmap -p 22,80,443 192.168.1.10
+o:
+PORT    STATE  SERVICE
+22/tcp  open   ssh
+80/tcp  closed http
+443/tcp open   https
+
+@@ nmap | nmap -p 1-1000 target
+w: Scans every port in a range, here 1 to 1000. Ports below 1024 are the "well-known" ports used by classic services.
+y: When you want a complete check of a range rather than nmap's top-1000 list, which skips some low ports and includes some high ones.
+ex: nmap -p 1-1024 192.168.1.10
+o:
+Not shown: 1021 closed tcp ports (reset)
+PORT    STATE SERVICE
+22/tcp  open  ssh
+80/tcp  open  http
+443/tcp open  https
+
+@@ nmap | nmap -p- target
+w: Scans all 65,535 TCP ports. It's short for -p 1-65535.
+y: Services often run on unusual high ports (admin panels on 8443, databases, game servers, things someone set up and forgot). A full scan of your own server is the only way to be sure nothing is listening that shouldn't be.
+ex: sudo nmap -p- -T4 192.168.1.10
+t: It takes longer. Add -T4 or --min-rate on a fast local network.
+o:
+Not shown: 65531 closed tcp ports (reset)
+PORT      STATE SERVICE
+22/tcp    open  ssh
+80/tcp    open  http
+32400/tcp open  plex
+49152/tcp open  unknown
+
+@@ nmap | nmap -F target
+w: Fast mode: scans only the 100 most common ports instead of 1,000.
+y: For a quick check of many hosts, when you just want the obvious services and speed matters more than completeness.
+ex: nmap -F 192.168.1.0/24
+o:
+Nmap scan report for 192.168.1.1
+Not shown: 97 closed tcp ports (reset)
+PORT   STATE SERVICE
+53/tcp open  domain
+80/tcp open  http
+Nmap done: 256 IP addresses (8 hosts up) scanned in 4.40 seconds
+
+@@ nmap | nmap --top-ports 20 target
+w: Scans the N ports that nmap's statistics say are most often open on the internet, for any N you choose.
+y: Lets you pick your own balance between speed and coverage, for example the top 20 for a quick sweep or the top 5000 for a deeper one.
+ex: nmap --top-ports 20 192.168.1.10
+o:
+PORT     STATE  SERVICE
+21/tcp   closed ftp
+22/tcp   open   ssh
+23/tcp   closed telnet
+25/tcp   closed smtp
+80/tcp   open   http
+...
+3389/tcp closed ms-wbt-server
+
+@@ nmap | nmap -sV target
+w: Version detection. For each open port nmap talks to the service and compares the replies with its database to name the actual software and version, for example "OpenSSH 9.6p1" instead of just "ssh".
+y: Knowing the exact version tells you whether a server needs patching. It's the step that turns "port 22 is open" into "this machine runs an old SSH that should be updated".
+ex: nmap -sV -p 22,80,443 192.168.1.10
+o:
+PORT    STATE SERVICE  VERSION
+22/tcp  open  ssh      OpenSSH 9.6p1 Ubuntu 3ubuntu13 (Ubuntu Linux; protocol 2.0)
+80/tcp  open  http     nginx 1.24.0 (Ubuntu)
+443/tcp open  ssl/http nginx 1.24.0 (Ubuntu)
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+@@ nmap | nmap -O target
+w: OS detection. Nmap sends a set of special probes and compares how the host's network stack answers with thousands of known fingerprints to guess the operating system and device type.
+y: To identify unknown devices on your network (is that a printer, a phone or a Linux box?) and to keep an inventory of which systems run which OS.
+ex: sudo nmap -O 192.168.1.30
+t: Needs root/admin and at least one open and one closed port for a good guess.
+o:
+Device type: general purpose
+Running: Microsoft Windows 10|11
+OS CPE: cpe:/o:microsoft:windows_10 cpe:/o:microsoft:windows_11
+OS details: Microsoft Windows 10 1809 - 11 23H2
+Network Distance: 1 hop
+
+@@ nmap | nmap -A target
+w: Aggressive mode: turns on OS detection (-O), version detection (-sV), the default scripts (-sC) and traceroute together.
+y: One command for a detailed profile of a single host you own. It's noisy and slower, so use it on specific machines rather than whole networks.
+ex: sudo nmap -A 192.168.1.10
+o:
+PORT   STATE SERVICE VERSION
+22/tcp open  ssh     OpenSSH 9.6p1 Ubuntu
+| ssh-hostkey:
+|   256 3f:...:9a (ECDSA)
+|_  256 b2:...:11 (ED25519)
+80/tcp open  http    nginx 1.24.0
+|_http-title: Welcome to nginx!
+OS details: Linux 5.0 - 6.2
+TRACEROUTE
+HOP RTT     ADDRESS
+1   0.62 ms 192.168.1.10
+
+@@ nmap | nmap -sC target
+w: Runs nmap's "default" category of NSE scripts against open ports. These are safe, fast scripts that gather extra details: web page titles, SSH key fingerprints, SMB settings, SSL certificate info and so on.
+y: It adds useful context to a scan of your own hosts, for example showing that a web admin page is exposed or that an SSL certificate is about to expire.
+ex: nmap -sC -sV 192.168.1.10
+o:
+443/tcp open  https
+| ssl-cert: Subject: commonName=nas.home.lan
+| Not valid before: 2026-01-10T00:00:00
+|_Not valid after:  2027-01-10T00:00:00
+|_http-title: NAS Login
+
+@@ nmap | nmap --script vuln target
+w: Runs the scripts in nmap's "vuln" category, which check the target for specific well-known vulnerabilities and misconfigurations and report the ones that look present.
+y: A quick extra check of your own servers for famous issues. It's not a replacement for a real vulnerability scanner like Nessus, and some vuln scripts are intrusive, so only run it on systems you own or are authorized to test.
+ex: nmap --script vuln -p 443 192.168.1.10
+o:
+443/tcp open  https
+| ssl-dh-params:
+|   VULNERABLE:
+|   Diffie-Hellman Key Exchange Insufficient Group Strength
+|     State: VULNERABLE
+|_    ...
+|_http-csrf: Couldn't find any CSRF vulnerabilities.
+
+@@ nmap | nmap --script http-title target
+w: Runs a single NSE script, here http-title, which loads the main page of each web server it finds and prints the page's title.
+y: A fast way to see what all the web interfaces on your network are: router login, printer page, NAS, camera, forgotten test server.
+ex: nmap -p 80,443,8080 --script http-title 192.168.1.0/24
+o:
+Nmap scan report for 192.168.1.1
+80/tcp open  http
+|_http-title: Router Login
+Nmap scan report for 192.168.1.15
+80/tcp open  http
+|_http-title: HP LaserJet - Home
+
+@@ nmap | nmap --script-help scriptname
+w: Prints the description of an NSE script and its categories, without scanning anything. Wildcards work, such as "http-*".
+y: Read what a script does, and whether it's in the "safe" or "intrusive" category, before you run it.
+ex: nmap --script-help ssl-cert
+o:
+ssl-cert
+Categories: default safe discovery
+https://nmap.org/nsedoc/scripts/ssl-cert.html
+  Retrieves a server's SSL certificate. The amount of information printed
+  about the certificate depends on the verbosity level.
+
+@@ nmap | nmap -T4 target
+w: Sets the timing template, from -T0 (paranoid, very slow) through -T3 (normal, the default) to -T5 (insane). Higher numbers wait less for replies and send probes faster.
+y: -T4 is the usual choice on a fast, reliable network such as your own LAN. Slower templates are gentler on fragile devices and old network gear.
+ex: nmap -T4 -F 192.168.1.0/24
+t: -T5 can miss ports on slow links. If results look odd, drop back to -T3.
+o:
+(the same report as a normal scan, finished sooner)
+
+@@ nmap | nmap --min-rate 1000 target
+w: Tells nmap to send at least this many packets per second, regardless of its own timing guesses.
+y: Speeds up big scans, such as -p- on a whole subnet, on networks that can handle it.
+ex: sudo nmap -p- --min-rate 2000 192.168.1.10
+t: Too high and packets get dropped, which shows up as missing ports. Start around 1000.
+o:
+(the same report as a normal scan, finished sooner)
+
+@@ nmap | nmap --open target
+w: Hides closed and filtered ports, and hosts with nothing open, so the report lists only open ports.
+y: Makes results from large scans much easier to read when all you need is "what is listening where".
+ex: nmap --open -p 22,3389 192.168.1.0/24
+o:
+Nmap scan report for 192.168.1.10
+PORT   STATE SERVICE
+22/tcp open  ssh
+Nmap scan report for 192.168.1.50
+PORT     STATE SERVICE
+3389/tcp open  ms-wbt-server
+
+@@ nmap | nmap --reason target
+w: Adds a REASON column showing the evidence behind each port state, such as syn-ack, reset or no-response.
+y: Helps you understand and troubleshoot results, for example to tell whether a "filtered" port means a firewall silently dropped the probe or sent back an ICMP error.
+ex: nmap --reason -p 22,80,443 192.168.1.10
+o:
+PORT    STATE    SERVICE REASON
+22/tcp  open     ssh     syn-ack ttl 64
+80/tcp  closed   http    reset ttl 64
+443/tcp filtered https   no-response
+
+@@ nmap | nmap -n target
+w: Never do reverse DNS lookups on the targets.
+y: DNS lookups can slow a big scan a lot, or leak your scanning to the DNS server. Use -n when you don't need hostnames.
+ex: nmap -n -sn 10.0.0.0/24
+o:
+Nmap scan report for 10.0.0.1
+Host is up (0.00052s latency).
+(addresses only, no names)
+
+@@ nmap | nmap -v / -vv target
+w: Verbose mode. Nmap prints open ports as soon as it finds them, shows progress and gives extra details. -vv is even more verbose.
+y: On long scans you see results right away and know it isn't stuck. Press Enter or Space during any scan for a progress update.
+ex: nmap -v -p- 192.168.1.10
+o:
+Initiating SYN Stealth Scan at 10:15
+Scanning 192.168.1.10 [65535 ports]
+Discovered open port 22/tcp on 192.168.1.10
+Discovered open port 80/tcp on 192.168.1.10
+SYN Stealth Scan Timing: About 38.20% done; ETC: 10:17 (0:01:12 remaining)
+
+@@ nmap | nmap -6 target
+w: Scans over IPv6 instead of IPv4. Give it an IPv6 address or a hostname with an IPv6 record.
+y: Many devices have IPv6 turned on with different firewall rules than IPv4. Checking both is how you find a service that's blocked on IPv4 but wide open on IPv6.
+ex: nmap -6 fe80::1%eth0
+o:
+Nmap scan report for fe80::1
+Host is up (0.0010s latency).
+PORT   STATE SERVICE
+53/tcp open  domain
+80/tcp open  http
+
+@@ nmap | nmap --traceroute target
+w: After the scan, traces the network path to each host, showing every router hop in between, like tracert but using the scan's own packets.
+y: To see how traffic reaches a host and where it's being filtered, for example when a server answers from one network but not another.
+ex: sudo nmap --traceroute -p 443 example.com
+o:
+TRACEROUTE (using port 443/tcp)
+HOP RTT      ADDRESS
+1   1.10 ms  router.lan (192.168.1.1)
+2   9.80 ms  10.20.0.1
+3   12.40 ms example.com (93.184.215.14)
+
+@@ nmap | nmap -oN scan.txt target
+w: Saves the normal, human-readable report to a file, as well as showing it on screen.
+y: Keep a record of what was open and when, so you can compare scans over time or attach them to a ticket or report.
+ex: nmap -oN home-2026-12-13.txt 192.168.1.0/24
+o:
+(the normal report on screen, plus the same text in home-2026-12-13.txt)
+
+@@ nmap | nmap -oX scan.xml target
+w: Saves the results as XML, a structured format that other programs can read.
+y: For importing into other tools, writing scripts that compare scans, or converting to a nice HTML report (xsltproc scan.xml -o scan.html).
+ex: nmap -sV -oX servers.xml -iL servers.txt
+o:
+<?xml version="1.0" encoding="UTF-8"?>
+<nmaprun scanner="nmap" args="nmap -sV -oX servers.xml ...">
+<host><address addr="192.168.1.10" addrtype="ipv4"/>
+<ports><port protocol="tcp" portid="22"><state state="open"/>
+<service name="ssh" product="OpenSSH" version="9.6p1"/></port>
+...
+
+@@ nmap | nmap -oG scan.gnmap target
+w: Saves "grepable" output: one line per host with all its ports, so tools like grep, awk and cut can search it easily.
+y: Quick command-line filtering, for example "which hosts have port 3389 open?". Nmap calls this format deprecated in favor of XML, but it's still handy.
+ex: grep "3389/open" scan.gnmap
+o:
+Host: 192.168.1.50 ()	Status: Up
+Host: 192.168.1.50 ()	Ports: 135/open/tcp//msrpc///, 445/open/tcp//microsoft-ds///, 3389/open/tcp//ms-wbt-server///
+
+@@ nmap | nmap -oA scan target
+w: Saves all three formats at once: scan.nmap (normal), scan.xml and scan.gnmap.
+y: A good habit for any scan you might need later: you get a readable copy, a script-friendly copy and an importable copy without rerunning anything.
+ex: nmap -sV -oA office-baseline 10.0.0.0/24
+o:
+(the normal report on screen, plus office-baseline.nmap, office-baseline.xml and office-baseline.gnmap)
+
+@@ nmap | nmap --exclude 192.168.1.1 target
+w: Leaves out one or more addresses (comma-separated, ranges allowed) from the targets.
+y: To avoid touching devices you must not scan, such as a fragile medical or industrial device, a production database during work hours, or a machine outside your permission.
+ex: nmap 192.168.1.0/24 --exclude 192.168.1.1,192.168.1.200-210
+o:
+(the normal report, with the excluded addresses skipped)
