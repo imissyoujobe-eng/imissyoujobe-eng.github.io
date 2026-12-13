@@ -40,6 +40,17 @@ header{background:var(--cob);color:var(--cobink);padding:18px max(4vw,16px) 0}
 .seg{display:flex;background:#0b2aa0;border-radius:12px;padding:4px;gap:2px}
 .seg button{border:0;background:none;color:#fff;min-height:44px;padding:0 14px;border-radius:9px;font-weight:600;font-size:15px}
 .seg button[aria-pressed=true]{background:#fff;color:var(--cob)}
+.pick{grid-column:1/-1}
+.pick select{width:100%;height:48px;border-radius:12px;border:0;padding:0 14px;font-size:16px;font-weight:600;background:#fff;color:#0b0d12;box-shadow:0 3px 0 #0b2aa0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,520px)}
+dialog::backdrop{background:#0009}
+dialog h3{font-size:24px;margin-bottom:6px}
+dialog p{margin:6px 0}
+dialog textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:inherit;margin-top:8px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.fbbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fbrow{margin:0 0 14px}
 .tabs{max-width:1320px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto}
 .tabs button{border:0;background:none;color:#fff;opacity:.8;min-height:46px;padding:0 16px;font-weight:600;border-radius:10px 10px 0 0;flex:none}
 .tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
@@ -147,7 +158,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  .navtoggle{display:flex;width:100%;justify-content:space-between;align-items:center;border:1px solid var(--line);background:var(--pale);border-radius:12px;min-height:48px;padding:0 14px;font-weight:600}
  nav.closed .navwrap{display:none}
 }
-@media(max-width:600px){header{padding-top:12px}.top{gap:10px}.brand h1{font-size:28px}.brand p{display:none}.sbox input{height:46px}.seg button{min-height:40px;padding:0 12px}.tabs{margin-top:10px}.tabs{gap:0}.tabs button{min-height:42px;padding:0 7px;font-size:14.5px;flex:1 1 auto;white-space:nowrap}.shead h2{font-size:28px}.shead p{font-size:15px}.shead{padding-bottom:12px;margin-bottom:14px}}
+@media(max-width:600px){header{padding-top:12px}.top{gap:10px}.brand h1{font-size:28px}.brand p{display:none}.sbox input{height:46px}.seg button{min-height:40px;padding:0 12px}.tabs{margin-top:10px}.tabs{gap:0;justify-content:space-between;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{min-height:42px;padding:0 8px;font-size:13.5px;flex:0 0 auto;min-width:max-content;white-space:nowrap}.shead h2{font-size:28px}.shead p{font-size:15px}.shead{padding-bottom:12px;margin-bottom:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .sheet .row{grid-template-columns:minmax(0,1fr) 40px;row-gap:6px}.sheet .row>.keys{grid-column:1/-1;grid-row:2;justify-content:flex-start;flex-wrap:wrap}.sheet .pk{display:flex;margin-left:0;width:100%}
@@ -158,8 +169,13 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 .card:nth-child(6n+4),.sheet .row:nth-child(6n+4){--tint:#8b3ff0}
 .card:nth-child(6n+5),.sheet .row:nth-child(6n+5){--tint:#0aa3b8}
 .card:nth-child(6n+6),.sheet .row:nth-child(6n+6){--tint:#e0347a}
-.card{background:color-mix(in srgb,var(--tint) 7%,var(--card));border-left:5px solid var(--tint)}
-.sheet .row{background:color-mix(in srgb,var(--tint) 9%,transparent);border-left:4px solid var(--tint);padding-left:10px;padding-right:4px;border-radius:6px;margin-bottom:6px;border-bottom:0}
+.card{background:color-mix(in srgb,var(--tint) 26%,var(--card));border-color:color-mix(in srgb,var(--tint) 55%,var(--card));border-left:5px solid var(--tint)}
+.card .sec,.card .lv,.card .krow .pl,.card .note,.card .ex,.card .plus,.card .then,.card .or{color:color-mix(in srgb,var(--ink) 78%,var(--tint))}
+.card .cmd{background:color-mix(in srgb,var(--tint) 10%,var(--card))}
+.card .lv i{background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.card .lv i.on{background:var(--ink)}
+.sheet .row small,.sheet .row .note{color:color-mix(in srgb,var(--ink) 78%,var(--tint))}
+.sheet .row{background:color-mix(in srgb,var(--tint) 26%,var(--card));border-left:4px solid var(--tint);padding-left:10px;padding-right:4px;border-radius:6px;margin-bottom:6px;border-bottom:0}
 /* HOT KEYS theme: lava + flames */
 :root[data-theme=hot]{color-scheme:dark;--bg:#140302;--ink:#fff1e3;--mute:#f4b79b;--pale:#2b0905;--line:#5e1a0c;--cob:#c8170a;--card:#22070a;--key:#3a0c06;--keyb:#ff6a2a;--keysh:#000;--acc:#ffb347;--star:#ffd23f;--good:#7be08f;--bad:#ff8a7a}
 :root[data-theme=hot] body{background:radial-gradient(120% 60% at 50% 100%,#5a0d02 0%,#1d0402 55%,#140302 100%) fixed}
@@ -167,6 +183,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 :root[data-theme=hot] .brand h1{color:#ffd23f;text-shadow:0 0 12px #ff5a1f,0 0 28px #ff2a00}
 :root[data-theme=hot] .seg{background:rgba(0,0,0,.45)}
 :root[data-theme=hot] .seg button[aria-pressed=true]{color:#c8170a}
+:root[data-theme=hot] .pick select{box-shadow:0 3px 0 #6e0a00}
 :root[data-theme=hot] .sbox input{box-shadow:0 3px 0 #6e0a00,0 0 18px rgba(255,90,31,.55)}
 :root[data-theme=hot] header kbd{background:#fff1e3;color:#c8170a;border-color:#ffb38a}
 :root[data-theme=hot] kbd{box-shadow:0 2px 0 #000,0 0 8px rgba(255,106,42,.45)}
@@ -176,7 +193,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 :root[data-theme=hot] .card:nth-child(6n+4),:root[data-theme=hot] .sheet .row:nth-child(6n+4){--tint:#e0103a}
 :root[data-theme=hot] .card:nth-child(6n+5),:root[data-theme=hot] .sheet .row:nth-child(6n+5){--tint:#ff5a1f}
 :root[data-theme=hot] .card:nth-child(6n+6),:root[data-theme=hot] .sheet .row:nth-child(6n+6){--tint:#ffa21a}
-:root[data-theme=hot] .card{background:color-mix(in srgb,var(--tint) 12%,var(--card));box-shadow:0 0 0 1px rgba(255,90,31,.15),0 4px 18px rgba(255,60,0,.12)}
+:root[data-theme=hot] .card{background:color-mix(in srgb,var(--tint) 22%,var(--card));box-shadow:0 0 0 1px rgba(255,90,31,.15),0 4px 18px rgba(255,60,0,.12)}
 .flames{display:none}
 :root[data-theme=hot] .flames{display:block;position:fixed;left:0;right:0;bottom:0;height:95px;pointer-events:none;z-index:50;overflow:hidden;mix-blend-mode:screen;opacity:.7}
 .flames i{position:absolute;bottom:-30px;width:90px;height:150px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 90%,#fff3a0 0%,#ffb000 22%,#ff4a00 48%,rgba(200,20,0,.0) 72%);filter:blur(6px);transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite alternate}
@@ -198,6 +215,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
   <div class="seg" role="group" aria-label="Platform" id="plat">
    <button data-p="all" aria-pressed="true">All</button><button data-p="w" aria-pressed="false">Windows</button><button data-p="m" aria-pressed="false">Mac</button><button data-p="l" aria-pressed="false">Linux</button>
   </div>
+  <div class="pick"><label class="sr" for="app">Pick an app or program</label><select id="app"><option value="">Pick an app or program…</option></select></div>
  </div>
  <div class="tabs" role="group" aria-label="View" id="tabs">
   <button data-v="browse" aria-pressed="true">Browse</button>
@@ -211,7 +229,14 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  <main id="main"><p>Loading the shortcut library…</p></main>
 </div>
 <div class="flames" aria-hidden="true" id="flames"></div>
-<footer><a href="privacy.html" style="color:inherit">Privacy policy</a> · Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise. App shortcuts change between versions, so if one doesn't work, check the app's own Help menu. Favorites and quiz scores are saved on this device only.</footer>
+<footer><p class="fbrow"><button class="btn" id="fbopen">Suggest something or send feedback</button></p><a href="privacy.html" style="color:inherit">Privacy policy</a> · Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise. App shortcuts change between versions, so if one doesn't work, check the app's own Help menu. Favorites and quiz scores are saved on this device only.</footer>
+<dialog id="fb" aria-labelledby="fbh">
+ <h3 id="fbh">Suggest something</h3>
+ <p>Missing an app, a shortcut or a command? Found a mistake? Write it here and send it to us.</p>
+ <textarea id="fbtext" rows="5" placeholder="For example: please add Photoshop shortcuts" aria-label="Your suggestion"></textarea>
+ <p class="note">It goes by email to <b class="mono">imissyoujobe@gmail.com</b>. If the email button does nothing, copy your message and send it to that address yourself.</p>
+ <div class="fbbtns"><a class="btn" id="fbmail" href="mailto:imissyoujobe@gmail.com?subject=Hot%20Keys%20suggestion">Open my email app</a><button type="button" class="btn ghost" id="fbcopy">Copy my message</button><button type="button" class="btn ghost" id="fbclose">Close</button></div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
@@ -283,6 +308,12 @@ function renderNav(){
   return '<details'+(open?' open':'')+'><summary>'+esc(c.t)+'</summary><ul>'+secs.map(([s,n])=>'<li><button data-sec="'+s.id+'" aria-current="'+(s.id===cur)+'"><span>'+esc(s.t)+'</span><span>'+n+'</span></button></li>').join('')+'</ul></details>';
  }).join('');
  $('#navlabel').textContent=SEC[st.sec]?SEC[st.sec].t:'All sections';
+ /* the drop-down of every app and program, grouped by category */
+ $('#app').innerHTML='<option value="">Pick an app or program…</option>'+D.cats.map(c=>{
+  const secs=D.secs.filter(s=>s.c===c.id).map(s=>[s,secEntries(s.id).length]).filter(x=>x[1]);
+  if(!secs.length)return '';
+  return '<optgroup label="'+esc(c.t)+'">'+secs.map(([s,n])=>'<option value="'+s.id+'"'+(s.id===cur&&!st.q?' selected':'')+'>'+esc(s.t)+' ('+n+')</option>').join('')+'</optgroup>';
+ }).join('');
 }
 function head(crumb,title,blurb,tools){
  return '<div class="shead"><div><div class="crumb">'+esc(crumb)+'</div><h2>'+esc(title)+'</h2>'+(blurb?'<p>'+esc(blurb)+'</p>':'')+'</div><div class="tools">'+(tools||'')+'</div></div>';
@@ -455,19 +486,24 @@ document.addEventListener('click',ev=>{
  if(d.opt!=null){answer(+d.opt);return}
  if(d.next!=null){newQ();render();return}
  if(d.reset!=null){Object.assign(st.quiz,{n:0,right:0,streak:0});render();return}
+ if(b.id==='fbopen'){try{$('#fb').showModal()}catch(e){$('#fb').setAttribute('open','')}return}
+ if(b.id==='fbclose'){$('#fb').close();return}
+ if(b.id==='fbcopy'){const t=$('#fbtext').value.trim();if(!t){toast('Write your message first');return}copy('Hot Keys suggestion (send to imissyoujobe@gmail.com)\n\n'+t);return}
  if(b.id==='navt'){const n=$('#nav');n.classList.toggle('closed');b.setAttribute('aria-expanded',!n.classList.contains('closed'));return}
 });
 document.addEventListener('change',ev=>{
+ if(ev.target.id==='app'&&ev.target.value){go(st.view==='favorites'||st.q?'browse':st.view,ev.target.value);return}
  if(ev.target.id==='scope'){st.quiz.scope=ev.target.value;st.quiz.cur=null;render()}
  if(ev.target.id==='qsec'){st.sec=ev.target.value;st.quiz.cur=null;setHash();render()}
 });
+$('#fbtext').addEventListener('input',ev=>{$('#fbmail').href='mailto:imissyoujobe@gmail.com?subject=Hot%20Keys%20suggestion&body='+encodeURIComponent(ev.target.value)});
 let qt;
 $('#q').addEventListener('input',ev=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=ev.target.value.trim();st.limit=120;render()},120)});
 document.addEventListener('keydown',ev=>{
  const tag=(ev.target.tagName||'').toLowerCase();
- if(ev.key==='/'&&tag!=='input'&&tag!=='select'){ev.preventDefault();$('#q').focus();return}
+ if(ev.key==='/'&&tag!=='input'&&tag!=='select'&&tag!=='textarea'){ev.preventDefault();$('#q').focus();return}
  if(ev.key==='Escape'&&tag==='input'){ev.target.value='';st.q='';render();return}
- if(st.view==='quiz'&&!st.q&&tag!=='input'&&tag!=='select'){
+ if(st.view==='quiz'&&!st.q&&tag!=='input'&&tag!=='select'&&tag!=='textarea'){
   if(/^[1-4]$/.test(ev.key))answer(+ev.key-1);
   else if(ev.key==='Enter'&&st.quiz.cur&&st.quiz.cur.pick!=null){ev.preventDefault();newQ();render()}
  }
