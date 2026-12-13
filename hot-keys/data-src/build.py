@@ -40,7 +40,7 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)
     blk=None;fld=None
     for raw in open(f):
         line=raw.rstrip('\n')
-        if line.startswith('@@ '):
+        if line.startswith('@@ ') and ' | ' in line:
             sid,x=line[3:].split(' | ',1); blk=XP.setdefault((sid.strip(),x.strip()),{}); fld=None; continue
         if line.startswith('+@ ') and blk is not None:  # same explanation for another section's entry
             sid,x=line[3:].split(' | ',1); XP[(sid.strip(),x.strip())]=blk; continue
