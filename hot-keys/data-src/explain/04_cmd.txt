@@ -1,0 +1,831 @@
+// CMD (Command Prompt) explanations. Sample output is from Windows 11.
+
+@@ cmd | help
+w: Lists the commands built into Command Prompt with a one-line description of each. help followed by a command name shows that command's full help.
+y: When you can't remember a command's name, or want a quick reminder of what's available without going online.
+ex: help dir
+o:
+For more information on a specific command, type HELP command-name
+ASSOC          Displays or modifies file extension associations.
+ATTRIB         Displays or changes file attributes.
+BREAK          Sets or clears extended CTRL+C checking.
+...
+
+@@ cmd | command /?
+w: Adding /? after any command prints its help: what it does, its syntax and every switch it accepts.
+y: The built-in manual. Every Windows command supports it, so it's how you find the right switch without searching the web.
+ex: xcopy /?
+o:
+Copies files and directory trees.
+
+XCOPY source [destination] [/A | /M] [/D[:date]] [/P] [/S [/E]] ...
+  source       Specifies the file(s) to copy.
+  /E           Copies directories and subdirectories, including empty ones.
+
+@@ cmd | cls
+w: Clears everything from the Command Prompt window and puts the prompt back at the top.
+y: Starting fresh before running something whose output you want to read or copy cleanly.
+ex: cls
+o:
+(the window is empty except for the prompt)
+
+@@ cmd | cd
+w: On its own, cd prints the current folder. With a path it moves you there. Paths can be full (C:\Users) or relative to where you are (Documents\Work).
+y: Most commands work on the current folder, so moving to the right place first keeps commands short.
+ex: cd C:\Users\Public
+t: Paths with spaces need quotes: cd "C:\Program Files".
+o:
+C:\Users\Public>
+
+@@ cmd | cd ..
+w: Moves up one level to the parent folder. cd ..\.. goes up two levels, and cd \ jumps to the root of the drive.
+y: Quick navigation without typing the full path.
+ex: cd ..
+o:
+C:\Users>
+
+@@ cmd | cd /d D:\Folder
+w: Changes both the drive and the folder in one step. Plain cd D:\Folder only changes D:'s folder in the background and leaves you on C:.
+y: Plain cd seems to do nothing when the folder is on another drive. /d fixes that.
+ex: cd /d D:\Photos
+o:
+D:\Photos>
+
+@@ cmd | dir
+w: Lists the files and folders in the current folder (or a path you give) with dates, sizes and a total. /a includes hidden and system files, /o sorts (/o:d by date, /o:-s largest first), /w shows a wide list.
+y: The basic way to see what's in a folder, check sizes and find recently changed files.
+ex: dir /a /o:-d
+o:
+ Volume in drive C is Windows
+ Directory of C:\Users\James\Documents
+
+12/13/2026  08:40 AM             1,204 notes.txt
+12/12/2026  06:02 PM            24,576 budget.xlsx
+12/01/2026  09:14 AM    <DIR>          Projects
+               2 File(s)         25,780 bytes
+               1 Dir(s)  195,883,192,320 bytes free
+
+@@ cmd | dir /s /b *.pdf
+w: /s searches this folder and every folder inside it; /b prints bare full paths only, one per line, with no headers.
+y: Finding files anywhere under a folder, and producing a clean list you can save to a file or use in a script.
+ex: dir /s /b C:\Users\James\*.pdf > pdfs.txt
+o:
+C:\Users\James\Documents\invoice-1001.pdf
+C:\Users\James\Documents\Taxes\2025-return.pdf
+C:\Users\James\Downloads\manual.pdf
+
+@@ cmd | tree /f
+w: Draws the folder structure as a tree. /f includes the files in each folder; /a uses plain ASCII lines.
+y: Seeing how a project or folder is organized at a glance, or pasting a structure into documentation or a support ticket.
+ex: tree /f /a C:\Projects\site > tree.txt
+o:
+C:\PROJECTS\SITE
+|   index.html
+|   style.css
+\---images
+        logo.png
+        photo.jpg
+
+@@ cmd | md / mkdir
+w: Creates a folder. You can create a whole path at once, and any missing parent folders are made too.
+y: Setting up folders for projects, backups or scripts.
+ex: mkdir Projects\2026\Reports
+o:
+(no output when it works; "A subdirectory or file ... already exists." if it's there)
+
+@@ cmd | rd / rmdir /s /q
+w: Removes a folder. /s deletes everything inside it as well, and /q (quiet) skips the "Are you sure" question.
+y: Deleting build folders, temp folders or old copies quickly.
+ex: rmdir /s /q C:\Temp\OldBuild
+t: There is no Recycle Bin and no undo. Double-check the path first.
+o:
+(no output when it works)
+
+@@ cmd | copy
+w: Copies one or more files to a new place or name. Wildcards copy many files; /y overwrites without asking. It can't copy folders (use xcopy or robocopy).
+y: Simple file copies, backups of a single file before you edit it, or joining text files (copy a.txt+b.txt all.txt).
+ex: copy report.docx D:\Backup\report-old.docx
+o:
+        1 file(s) copied.
+
+@@ cmd | xcopy /e /i
+w: Copies folders including all subfolders. /e includes empty folders, /i assumes the destination is a folder, /h includes hidden files, /y overwrites without asking.
+y: Copying a folder tree on older systems or in old scripts. For anything new, robocopy is more reliable.
+ex: xcopy C:\Src D:\Dst /e /i /h /y
+o:
+C:\Src\index.html
+C:\Src\images\logo.png
+2 File(s) copied
+
+@@ cmd | robocopy
+w: "Robust File Copy". Copies folders and only copies files that are new or changed, retries on errors and can resume. /mir makes the destination an exact mirror of the source (including deleting extra files), /e copies all subfolders, /z restarts interrupted files, /mt uses multiple threads.
+y: The best built-in tool for backups, server migrations and big copies over the network. Run it again and it only copies what changed.
+ex: robocopy C:\Data D:\Backup\Data /mir /r:2 /w:5 /log:backup.log
+t: /mir deletes files in the destination that aren't in the source. Point it at the wrong folder and it wipes it.
+o:
+------------------------------------------------------------------------------
+               Total    Copied   Skipped  Mismatch    FAILED    Extras
+    Dirs :        42         3        39         0         0         0
+   Files :      1830        27      1803         0         0         2
+   Bytes :   6.812 g   120.4 m   6.694 g         0         0     1.2 m
+   Ended : Saturday, December 13, 2026 9:20:14 AM
+
+@@ cmd | move
+w: Moves files (or a folder) to another location. If the destination is a new name in the same folder, it renames instead.
+y: Organizing files, for example moving all photos out of Downloads.
+ex: move %USERPROFILE%\Downloads\*.jpg %USERPROFILE%\Pictures
+o:
+        12 file(s) moved.
+
+@@ cmd | ren / rename
+w: Renames a file or folder in place. Wildcards let you change extensions in bulk.
+y: Quick renames, or bulk extension changes like .jpeg to .jpg.
+ex: ren *.jpeg *.jpg
+o:
+(no output when it works)
+
+@@ cmd | del / erase
+w: Deletes files. /q skips confirmation, /s also deletes matching files in subfolders, /f forces read-only files, /a deletes by attribute.
+y: Cleaning up temp files, logs or build output.
+ex: del /s /q C:\Temp\*.tmp
+t: Deleted files skip the Recycle Bin.
+o:
+Deleted file - C:\Temp\a1.tmp
+Deleted file - C:\Temp\cache\b2.tmp
+
+@@ cmd | type
+w: Prints the contents of a text file to the screen.
+y: A quick look at a config file, log or script without opening an editor, or feeding a file into another command.
+ex: type C:\Windows\System32\drivers\etc\hosts
+o:
+# Copyright (c) 1993-2009 Microsoft Corp.
+#
+# This is a sample HOSTS file used by Microsoft TCP/IP for Windows.
+127.0.0.1       localhost
+
+@@ cmd | more
+w: Shows long output one screen at a time. Press Space for the next page, Enter for the next line, Q to quit.
+y: Reading output that would otherwise scroll past too fast.
+ex: systeminfo | more
+o:
+Host Name:                 DESKTOP-7Q2LM4K
+OS Name:                   Microsoft Windows 11 Pro
+-- More  --
+
+@@ cmd | echo
+w: Prints text. With > it writes the text to a file (replacing it), with >> it appends. In batch files, @echo off stops CMD from showing each command as it runs.
+y: Writing messages from scripts, creating small files and adding lines to logs.
+ex: echo %DATE% %TIME% backup started >> backup.log
+o:
+(writes "Sat 12/13/2026  9:21:05.33 backup started" to the end of backup.log)
+
+@@ cmd | attrib
+w: Shows or changes file attributes: H (hidden), S (system), R (read-only), A (archive). + sets an attribute, - removes it; /s /d applies to subfolders.
+y: Unhiding files (often needed after a virus hides a USB stick's folders), or making a file read-only.
+ex: attrib -h -s -r E:\*.* /s /d
+o:
+A    H        C:\Users\James\secret.txt
+A             C:\Users\James\notes.txt
+
+@@ cmd | assoc
+w: Shows or sets which file type (ProgID) an extension belongs to, for example .txt=txtfile. Changing it needs admin.
+y: Checking or repairing broken file associations, together with ftype.
+ex: assoc .txt
+o:
+.txt=txtfile
+
+@@ cmd | ftype
+w: Shows or sets the command used to open a file type, the second half of a file association.
+y: Seeing exactly which program and arguments Windows uses to open a kind of file.
+ex: ftype txtfile
+o:
+txtfile=%SystemRoot%\system32\NOTEPAD.EXE %1
+
+@@ cmd | fc
+w: File Compare. Compares two text files and prints the lines that differ. /b compares binary files byte by byte, /n adds line numbers.
+y: Spotting what changed between two versions of a config file or script.
+ex: fc /n config-old.ini config.ini
+o:
+Comparing files config-old.ini and CONFIG.INI
+***** config-old.ini
+   12:  timeout=30
+***** CONFIG.INI
+   12:  timeout=60
+*****
+
+@@ cmd | comp
+w: Compares two files byte by byte and reports the offsets where they differ, up to 10 differences.
+y: Checking whether two copies of a binary file are identical. For a simpler yes or no, compare their hashes with certutil instead.
+ex: comp a.bin b.bin /m
+o:
+Comparing a.bin and b.bin...
+Files compare OK
+
+@@ cmd | find "text"
+w: Searches files or piped output for an exact piece of text and prints the matching lines. /i ignores case, /c counts matches, /v shows lines that don't match.
+y: Simple filtering, such as finding one line in a long command's output.
+ex: ipconfig | find /i "IPv4"
+o:
+   IPv4 Address. . . . . . . . . . . : 192.168.1.42
+
+@@ cmd | findstr
+w: A more powerful search than find. It supports several words at once, simple regular expressions (/r), searching subfolders (/s), case-insensitive matching (/i) and showing file names and line numbers (/n).
+y: CMD's version of grep: search logs, configs and source code for words or patterns.
+ex: findstr /s /i /n "error warning" C:\Logs\*.log
+o:
+C:\Logs\app.log:118:2026-12-13 07:58:31 ERROR Disk quota exceeded
+C:\Logs\app.log:131:2026-12-13 08:02:14 WARNING Retrying upload
+
+@@ cmd | sort
+w: Sorts lines of text alphabetically. /r reverses, /+n sorts by the character at column n, /o writes to a file.
+y: Tidying lists, or sorting command output before comparing it.
+ex: sort names.txt /o sorted.txt
+o:
+Alice
+Bob
+Charlie
+
+@@ cmd | where
+w: Searches the folders in your PATH (or a folder you give) for a program and prints the full path of every match, in the order Windows would use them.
+y: Finding out which copy of a program runs when you type its name, for example when two Python versions are installed.
+ex: where python
+o:
+C:\Users\James\AppData\Local\Programs\Python\Python313\python.exe
+C:\Users\James\AppData\Local\Microsoft\WindowsApps\python.exe
+
+@@ cmd | set
+w: On its own, lists all environment variables for this window. set NAME shows variables starting with NAME; set NAME=value sets one for this window only.
+y: Checking variables like PATH or USERPROFILE, and setting temporary variables in scripts.
+ex: set USER
+o:
+USERDOMAIN=DESKTOP-7Q2LM4K
+USERNAME=James
+USERPROFILE=C:\Users\James
+
+@@ cmd | setx
+w: Saves an environment variable permanently for your account (or the whole machine with /m and admin). It takes effect in new windows, not the current one.
+y: Setting variables like JAVA_HOME that tools need every time.
+ex: setx JAVA_HOME "C:\Program Files\Java\jdk-21"
+t: Avoid setx PATH "%PATH%;..." : it can cut a long PATH off at 1,024 characters. Edit PATH in System Properties instead.
+o:
+SUCCESS: Specified value was saved.
+
+@@ cmd | path
+w: Shows the PATH variable, the list of folders Windows searches when you type a program's name. path with a value sets it for this window only.
+y: Working out why a program "is not recognized as an internal or external command".
+ex: path
+o:
+PATH=C:\WINDOWS\system32;C:\WINDOWS;C:\Program Files\Git\cmd;C:\Users\James\AppData\Local\Programs\Python\Python313\
+
+@@ cmd | title
+w: Sets the text shown in the Command Prompt window's title bar.
+y: Telling several open windows apart, or showing progress from a long batch script.
+ex: title Backup running - do not close
+o:
+(the window title changes)
+
+@@ cmd | color
+w: Changes the console's background and text colors with two hex digits: background then text. color 0a is black with bright green text; color on its own resets it.
+y: Making an admin window or a special script window stand out.
+ex: color 1f
+o:
+(the window turns blue with white text)
+
+@@ cmd | prompt
+w: Changes what the prompt shows. Codes include $p (current path), $g (>), $t (time), $d (date) and $_ (new line).
+y: Adding the time to the prompt so you can see when commands ran, or shortening it in deep folders.
+ex: prompt $t $p$g
+o:
+ 9:24:10.55 C:\Users\James>
+
+@@ cmd | date / time
+w: Shows the current date or time and asks for a new one. /t shows it without asking. Changing it needs admin.
+y: Quick checks and timestamps in scripts (date /t).
+ex: date /t
+o:
+Sat 12/13/2026
+
+@@ cmd | ver
+w: Prints the Windows version number, including the build.
+y: Quickly checking which build a machine is on when following a guide or troubleshooting.
+ex: ver
+o:
+Microsoft Windows [Version 10.0.26100.2605]
+
+@@ cmd | vol
+w: Shows a drive's label and its volume serial number.
+y: Identifying drives, especially removable ones, in scripts.
+ex: vol D:
+o:
+ Volume in drive D is Data
+ Volume Serial Number is 6C2A-91F0
+
+@@ cmd | label
+w: Sets or removes a drive's label (its display name in File Explorer).
+y: Naming backup drives and USB sticks so they're easy to recognize.
+ex: label E: Backup2026
+o:
+(no output when it works)
+
+@@ cmd | start
+w: Opens a program, file, folder or web address in a new window, the same as double-clicking it. start "" "path" handles paths with spaces; /wait waits for it to close.
+y: Launching things from scripts, or opening the current folder in File Explorer with start .
+ex: start https://example.com
+o:
+(the page opens in your default browser)
+
+@@ cmd | exit
+w: Closes Command Prompt, or ends a batch script. exit /b leaves just the current script and can return an error code (exit /b 1).
+y: Ending scripts cleanly and telling the caller whether they succeeded.
+ex: exit /b 0
+o:
+(the window closes, or the script ends)
+
+@@ cmd | cmd
+w: Starts a new copy of the command interpreter inside the current one. Type exit to return to the first.
+y: Testing changes to variables in a throwaway shell, or running a command line from another program.
+ex: cmd
+o:
+Microsoft Windows [Version 10.0.26100.2605]
+(c) Microsoft Corporation. All rights reserved.
+
+@@ cmd | call
+w: Runs another batch file and then returns to the next line of the current one. Without call, running a batch file from another ends the first.
+y: Splitting long scripts into reusable pieces, and calling labels inside the same script like functions (call :label).
+ex: call setup-env.bat
+o:
+(whatever the called script prints)
+
+@@ cmd | pushd / popd
+w: pushd saves the current folder and moves to a new one; popd returns to the saved folder. pushd \\server\share also maps a temporary drive letter for a network path.
+y: Scripts that need to work in another folder and come back, and working directly in network shares, which plain cd can't do.
+ex: pushd \\nas\photos
+o:
+Z:\>
+
+@@ cmd | doskey
+w: Creates macros (shortcuts) for commands in the current window, like aliases in other shells. $* passes along whatever you type after the macro.
+y: Saving typing for commands you use often.
+ex: doskey ll=dir /w $*
+t: Macros vanish when the window closes. Put them in a file and load it with doskey /macrofile.
+o:
+(no output; typing ll now runs dir /w)
+
+@@ cmd | doskey /history
+w: Lists every command typed in this window so far. F7 shows the same list as a pop-up.
+y: Copying commands you just ran into a script or notes.
+ex: doskey /history > commands.txt
+o:
+cd C:\Projects
+dir
+git status
+
+@@ cmd | timeout /t 10
+w: Waits a number of seconds, showing a countdown. Any key skips it unless you add /nobreak.
+y: Pausing scripts, for example waiting for a service to start before the next step.
+ex: timeout /t 30 /nobreak
+o:
+Waiting for 10 seconds, press a key to continue ...
+
+@@ cmd | pause
+w: Stops a batch script and shows "Press any key to continue . . ." until a key is pressed.
+y: Keeping a double-clicked script's window open so you can read the output, or letting the user get ready before the next step.
+ex: pause
+o:
+Press any key to continue . . .
+
+@@ cmd | choice
+w: Asks the user to press one of a set of keys and sets ERRORLEVEL to the position of the chosen key (1 for the first, 2 for the second...).
+y: Simple yes/no questions and menus in batch scripts.
+ex: choice /c yn /m "Delete old backups?"
+o:
+Delete old backups? [Y,N]?Y
+
+@@ cmd | for
+w: Runs a command for each item in a set: files (for %f in (*.txt)), numbers (for /l %i in (1,1,10)), lines of a file or command output (for /f). In a batch file, use %%f instead of %f.
+y: Repeating an action over many files or values, which is most of what batch scripts do.
+ex: for %f in (*.log) do find /c "ERROR" "%f"
+o:
+---------- APP.LOG: 4
+---------- BACKUP.LOG: 0
+
+@@ cmd | if
+w: Runs a command only when a condition is true. Tests include exist (a file exists), == (strings match), errorlevel (the last command's result), defined (a variable is set) and comparisons like gtr and lss.
+y: Making scripts react: only copy if the file exists, stop if the last step failed.
+ex: if not exist D:\Backup mkdir D:\Backup
+o:
+(the command runs only when the condition holds)
+
+@@ cmd | goto
+w: Jumps to a line that starts with :label in a batch file. goto :eof jumps to the end of the script.
+y: Building menus, loops and error handling in batch scripts.
+ex: if errorlevel 1 goto failed
+o:
+(the script continues at the label)
+
+@@ cmd | rem
+w: Marks a line as a comment that the script ignores. :: is a common shortcut that does the same.
+y: Explaining what each part of a script does, for you later and for anyone else who reads it.
+ex: rem Back up the documents folder every night
+o:
+(nothing; comments don't run)
+
+@@ cmd | setlocal / endlocal
+w: setlocal starts a scope where variable changes stay inside the script; endlocal (or the end of the script) throws them away. setlocal enabledelayedexpansion lets you read changing variables inside loops with !var!.
+y: Stopping a script from leaving variables behind in your window, and making loop counters work.
+ex: setlocal enabledelayedexpansion
+o:
+(no output)
+
+@@ cmd | shift
+w: Moves batch parameters down by one: %2 becomes %1, %3 becomes %2, and so on.
+y: Handling any number of arguments in a script by processing %1 in a loop and shifting until it's empty.
+ex: shift
+o:
+(no output)
+
+@@ cmd | subst
+w: Makes a folder appear as its own drive letter. subst X: /d removes it. It lasts until you sign out.
+y: Shortening very long paths, or giving an old program the drive letter it expects.
+ex: subst X: C:\Users\James\Documents\Projects\Clients
+o:
+(no output; X: now shows that folder)
+
+@@ cmd | mklink
+w: Creates a link: a symbolic link to a file (default), to a folder (/d), a hard link (/h) or a junction (/j). The link looks like the real thing to programs. Needs admin or Developer Mode for symbolic links.
+y: Moving a big folder (like a game library) to another drive while programs still find it at the old path.
+ex: mklink /j "C:\Games" "D:\Games"
+o:
+Junction created for C:\Games <<===>> D:\Games
+
+@@ cmd | compact
+w: Shows or changes NTFS compression on files and folders. /c compresses, /u uncompresses, /s includes subfolders. compact /compactos:always compresses Windows itself.
+y: Saving disk space on old files, logs or small drives without zipping them.
+ex: compact /c /s:C:\Logs
+o:
+ 1830 files within 42 directories were compressed.
+ 120,452,096 total bytes of data are stored in 41,203,712 bytes.
+ The compression ratio is 2.9 to 1.
+
+@@ cmd | cipher /w:C
+w: Overwrites the free space on a drive three times (with zeros, ones and random data), so files you deleted earlier can't be recovered. Existing files aren't touched.
+y: Before selling or giving away a computer, after deleting sensitive files.
+ex: cipher /w:C:\
+t: It can take hours on a big drive. On SSDs, built-in TRIM and a full reset are usually better.
+o:
+To remove as much data as possible, please close all other applications while running CIPHER /W.
+Writing 0x00
+.....................................
+Writing 0xFF
+.....................................
+Writing Random Numbers
+.....................................
+
+@@ cmd | clip
+w: Copies whatever is piped into it to the Windows clipboard.
+y: Grabbing command output to paste into an email, a ticket or a chat.
+ex: ipconfig /all | clip
+o:
+(no output; the text is ready to paste)
+
+@@ cmd | systeminfo
+w: Prints a detailed report on the PC: Windows edition and build, install date, last boot, manufacturer and model, BIOS, RAM, domain, installed updates and network cards.
+y: Quick inventory or troubleshooting info in one command, and it works on remote PCs with /s.
+ex: systeminfo | findstr /c:"OS Name" /c:"System Boot Time" /c:"Total Physical Memory"
+o:
+OS Name:                   Microsoft Windows 11 Pro
+System Boot Time:          12/13/2026, 7:42:10 AM
+Total Physical Memory:     32,636 MB
+
+@@ cmd | hostname
+w: Prints this computer's name.
+y: When you need the name to connect from another computer or for a support ticket.
+ex: hostname
+o:
+DESKTOP-7Q2LM4K
+
+@@ cmd | whoami
+w: Shows the signed-in user as DOMAIN\user (or COMPUTER\user). /groups lists group memberships and /priv lists the privileges the current window has.
+y: Checking which account a script or window is really running as, and whether it's elevated.
+ex: whoami
+o:
+desktop-7q2lm4k\james
+
+@@ cmd | tasklist
+w: Lists running processes with their PID, session and memory use. /fi filters, /svc shows the services inside each process, /v adds the user and window title.
+y: Finding a program's PID, or checking what's running from a script or a remote PC (/s).
+ex: tasklist /fi "imagename eq chrome.exe"
+o:
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+chrome.exe                   10432 Console                    1    312,448 K
+chrome.exe                   10980 Console                    1     98,116 K
+
+@@ cmd | taskkill
+w: Ends processes by name (/im) or PID (/pid). /f forces them to close, /t also ends their child processes.
+y: Closing frozen programs when Task Manager won't open, or stopping programs from a script.
+ex: taskkill /im notepad.exe /f
+t: Unsaved work in that program is lost.
+o:
+SUCCESS: The process "notepad.exe" with PID 8812 has been terminated.
+
+@@ cmd | shutdown /s /t 0
+w: Shuts the computer down. /t sets a delay in seconds (0 = now), /f forces programs to close.
+y: Shutting down from a script, a remote session or a shortcut.
+ex: shutdown /s /t 3600
+o:
+(Windows shows "You're about to be signed out" and shuts down)
+
+@@ cmd | shutdown /r /t 0
+w: Restarts the computer immediately. /m \\computer restarts a remote one.
+y: Applying updates or fixing a problem, and restarting remote machines without signing in.
+ex: shutdown /r /t 0
+o:
+(the computer restarts)
+
+@@ cmd | shutdown /r /o
+w: Restarts into the Advanced Startup menu (Windows Recovery Environment), with options like Safe Mode, System Restore, Startup Repair and UEFI settings.
+y: Getting to Safe Mode or the BIOS/UEFI without hunting for the right key during boot.
+ex: shutdown /r /o /t 0
+o:
+(the computer restarts to a blue "Choose an option" screen)
+
+@@ cmd | shutdown /a
+w: Cancels a shutdown or restart that's scheduled with a delay.
+y: Stopping a timed shutdown you set by mistake, or one an update scheduled.
+ex: shutdown /a
+o:
+(a notification says the logoff was cancelled)
+
+@@ cmd | driverquery
+w: Lists installed drivers with their type and link date. /v adds status and file path, /si shows signing information.
+y: Checking whether a driver is installed and how old it is, or spotting unsigned drivers.
+ex: driverquery /fo table | more
+o:
+Module Name  Display Name           Driver Type   Link Date
+============ ====================== ============= ======================
+ACPI         Microsoft ACPI Driver  Kernel
+e1i68x64     Intel(R) Ethernet      Kernel        3/14/2025 4:12:08 AM
+
+@@ cmd | chkdsk*
+w: Checks a drive's file system for errors. /f fixes errors, /r also finds bad sectors and recovers readable data. On the Windows drive it schedules the check for the next restart. Needs admin.
+y: When files are corrupted, the PC crashed during a write, or Windows reports a drive problem.
+ex: chkdsk C: /f
+o:
+The type of the file system is NTFS.
+Stage 1: Examining basic file system structure ...
+Stage 2: Examining file name linkage ...
+Stage 3: Examining security descriptors ...
+Windows has scanned the file system and found no problems.
+No further action is required.
+
+@@ cmd | sfc /scannow*
+w: System File Checker. Scans every protected Windows system file and replaces any that are corrupted or changed with a good copy. Needs admin and takes 10 to 30 minutes.
+y: When Windows behaves strangely: crashes, broken built-in apps, errors after a bad update or malware.
+ex: sfc /scannow
+t: If it can't fix something, run DISM /RestoreHealth first and then sfc again.
+o:
+Beginning system scan.  This process will take some time.
+Verification 100% complete.
+Windows Resource Protection found corrupt files and successfully repaired them.
+
+@@ cmd | DISM /Online /Cleanup-Image /RestoreHealth*
+w: Repairs the Windows component store, the source sfc copies good files from, by downloading clean files from Windows Update. Needs admin.
+y: When sfc reports it couldn't fix files, or Windows updates keep failing. Run DISM first, then sfc /scannow.
+ex: DISM /Online /Cleanup-Image /RestoreHealth
+o:
+Deployment Image Servicing and Management tool
+[==========================100.0%==========================]
+The restore operation completed successfully.
+The operation completed successfully.
+
+@@ cmd | diskpart*
+w: Opens the command-line disk manager. Inside it you list disks, select one and create, delete, format or clean partitions. Needs admin.
+y: Fixing USB sticks that show the wrong size, preparing bootable drives, and partition jobs Disk Management can't do.
+ex: diskpart then list disk
+t: "clean" wipes the selected disk instantly. Always run list disk and double-check the disk number.
+o:
+DISKPART> list disk
+
+  Disk ###  Status         Size     Free     Dyn  Gpt
+  --------  -------------  -------  -------  ---  ---
+  Disk 0    Online          476 GB      0 B        *
+  Disk 1    Online           29 GB      0 B
+
+@@ cmd | format*
+w: Formats a drive with a new file system (NTFS, exFAT, FAT32), erasing everything on it. /q does a quick format, /v sets the label. Needs admin.
+y: Preparing a new drive or USB stick. Use exFAT for sticks shared between Windows and Mac.
+ex: format E: /fs:exfat /q /v:USB
+o:
+Insert new disk for drive E:
+and press ENTER when ready...
+QuickFormatting 29.3 GB
+Format complete.
+
+@@ cmd | convert*
+w: Converts a FAT or FAT32 drive to NTFS without erasing its files. It's one-way: going back means reformatting.
+y: Letting an old drive store files bigger than 4 GB and use NTFS permissions without copying everything off first.
+ex: convert E: /fs:ntfs
+o:
+The type of the file system is FAT32.
+Determining disk space required for file system conversion...
+Converting file system
+Conversion complete
+
+@@ cmd | chkntfs
+w: Shows whether a drive is marked "dirty" (needing a check at boot), and controls automatic boot-time checking with /x (exclude a drive) and /d (restore defaults).
+y: Stopping a check that runs at every boot, or confirming a drive needs repair.
+ex: chkntfs C:
+o:
+The type of the file system is NTFS.
+C: is not dirty.
+
+@@ cmd | bcdedit*
+w: Views and edits the Boot Configuration Data, which tells Windows how to start. /enum lists boot entries. Needs admin.
+y: Fixing boot menus, turning on Safe Mode at every boot or turning on test signing for driver development.
+ex: bcdedit /enum
+t: A wrong change can stop Windows from starting. Export a backup first: bcdedit /export C:\bcd-backup.
+o:
+Windows Boot Manager
+--------------------
+identifier              {bootmgr}
+device                  partition=\Device\HarddiskVolume1
+timeout                 30
+
+@@ cmd | powercfg /batteryreport
+w: Creates an HTML report about a laptop's battery: design capacity versus the full charge it holds today, charge cycles and usage history.
+y: Finding out how worn the battery is, which tells you whether short battery life is the battery or the software.
+ex: powercfg /batteryreport /output %USERPROFILE%\Desktop\battery.html
+o:
+Battery life report saved to file path C:\Users\James\Desktop\battery.html.
+
+@@ cmd | powercfg /energy*
+w: Watches the system for 60 seconds and writes an HTML report of power problems: devices that don't sleep, timers that keep the CPU awake, bad power settings. Needs admin.
+y: Working out why a laptop drains fast or won't go to sleep.
+ex: powercfg /energy
+o:
+Enabling tracing for 60 seconds...
+Observing system behavior...
+Analyzing trace data...
+Analysis complete.
+Energy efficiency problems were found.
+5 Errors
+See C:\WINDOWS\system32\energy-report.html for more details.
+
+@@ cmd | gpupdate /force
+w: Immediately re-applies all Group Policy settings for the computer and user, instead of waiting for the next refresh (every 90 minutes or so).
+y: After an admin changes a policy, to apply it now. Common in company networks.
+ex: gpupdate /force
+o:
+Updating policy...
+
+Computer Policy update has completed successfully.
+User Policy update has completed successfully.
+
+@@ cmd | gpresult /r
+w: Shows which Group Policy objects were applied to the computer and user, which were filtered out, and the groups the user is in.
+y: Troubleshooting "why does my PC have this setting?" or "why didn't the policy apply?".
+ex: gpresult /h report.html
+o:
+COMPUTER SETTINGS
+    Applied Group Policy Objects
+    -----------------------------
+        Default Domain Policy
+        Workstation Security Baseline
+
+@@ cmd | schtasks
+w: Creates, lists, runs, changes and deletes scheduled tasks from the command line. /query lists them, /create adds one, /run starts one now, /delete removes one.
+y: Automating scripts and backups, and checking what's set to run automatically, which is also a good security check.
+ex: schtasks /create /tn "Nightly backup" /tr "C:\Scripts\backup.bat" /sc daily /st 23:00
+o:
+SUCCESS: The scheduled task "Nightly backup" has successfully been created.
+
+@@ cmd | sc query
+w: The Service Control tool. sc query shows a service's state; other subcommands start, stop and configure services (sc config name start= auto). Note the space after "start=".
+y: Managing services from scripts and on remote computers (sc \\SRV01 query).
+ex: sc query wuauserv
+o:
+SERVICE_NAME: wuauserv
+        TYPE               : 30  WIN32
+        STATE              : 4  RUNNING
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_PRESHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+
+@@ cmd | reg query
+w: Reads registry keys and values. reg add, reg delete, reg export and reg import change and back them up.
+y: Checking settings that only live in the registry, and scripting registry changes instead of editing by hand.
+ex: reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
+t: Export a key with reg export before you change it.
+o:
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run
+    OneDrive    REG_SZ    "C:\Program Files\Microsoft OneDrive\OneDrive.exe" /background
+    Spotify     REG_SZ    "C:\Users\James\AppData\Roaming\Spotify\Spotify.exe" --autostart
+
+@@ cmd | icacls
+w: Shows and changes NTFS permissions. Letters mean F (full), M (modify), RX (read and execute), R (read), W (write); (OI)(CI) mean "inherit to files and subfolders". /grant adds, /remove takes away, /reset restores inherited permissions.
+y: Fixing "access denied", locking down a folder, or setting permissions on many files from a script.
+ex: icacls D:\Shared /grant "Staff:(OI)(CI)M"
+o:
+file.txt BUILTIN\Administrators:(I)(F)
+         NT AUTHORITY\SYSTEM:(I)(F)
+         DESKTOP-7Q2LM4K\James:(I)(F)
+Successfully processed 1 files; Failed processing 0 files
+
+@@ cmd | takeown /f*
+w: Makes you (or the Administrators group with /a) the owner of a file or folder. /r includes everything inside. Needs admin.
+y: Getting into files left by an old account or another PC's Windows install. After taking ownership, give yourself permissions with icacls.
+ex: takeown /f D:\OldPC\Users\Bob /r /d y
+o:
+SUCCESS: The file (or folder): "D:\OldPC\Users\Bob" now owned by user "DESKTOP-7Q2LM4K\James".
+
+@@ cmd | openfiles
+w: Lists files on this computer that are open by users connecting over the network, and can disconnect them (/disconnect).
+y: On a file server, finding who has a file locked so nobody else can edit it.
+ex: openfiles /query /fo table
+o:
+ID       Accessed By          Type       Open File (Path\executable)
+======== ==================== ========== =====================================
+1342177  alex                 Windows    D:\Shared\budget.xlsx
+
+@@ cmd | recover
+w: Reads a file sector by sector from a damaged disk and saves whatever is still readable. Unreadable parts are lost.
+y: A last attempt to rescue a file from a failing disk. Copy what you can to a different drive first.
+ex: recover E:\report.docx
+o:
+1048576 of 1052672 bytes recovered.
+
+@@ cmd | replace
+w: Replaces files in a destination folder with newer copies from a source. /u only replaces older files, /a only adds files that don't exist yet, /s goes through subfolders.
+y: Updating copies of files in many folders at once. Robocopy has mostly replaced it.
+ex: replace C:\Updates\*.dll C:\App /u
+o:
+Replacing C:\App\core.dll
+1 file(s) replaced
+
+@@ cmd | print
+w: Sends a text file to a printer, mostly older or network line printers (/d:\\server\printer).
+y: Rarely needed now. Most people print from apps or with PowerShell's Out-Printer.
+ex: print /d:\\server\printer notes.txt
+o:
+C:\Users\James\notes.txt is currently being printed
+
+@@ cmd | chcp
+w: Shows or changes the console's code page, which controls how characters are displayed. 65001 is UTF-8; 437 is the old US default.
+y: Fixing garbled accents, emoji or symbols in command output and scripts.
+ex: chcp 65001
+o:
+Active code page: 65001
+
+@@ cmd | mode
+w: Configures devices: the console window's size (mode con cols=120 lines=40), serial (COM) ports, and keyboard repeat rate.
+y: Making the console wider for long output, or setting up serial ports for switches and routers.
+ex: mode COM3 baud=9600 parity=n data=8 stop=1
+o:
+Status for device COM3:
+-----------------------
+    Baud:            9600
+    Parity:          None
+    Data Bits:       8
+    Stop Bits:       1
+
+@@ cmd | verify
+w: Turns on or off a check that files were written correctly to disk. On its own it shows the current setting.
+y: Mostly historical. Modern Windows and disks handle this themselves.
+ex: verify
+o:
+VERIFY is off.
+
+@@ cmd | winget search / install / upgrade --all
+w: Windows Package Manager. winget search finds apps, winget install installs them silently from trusted sources, winget upgrade lists apps with updates and --all updates them all.
+y: Setting up a new PC in minutes and keeping every app updated with one command.
+ex: winget install --id Mozilla.Firefox -e
+o:
+Found Mozilla Firefox [Mozilla.Firefox] Version 133.0
+This application is licensed to you by its owner.
+Downloading https://download-installer.cdn.mozilla.net/...
+  ██████████████████████████████  65.2 MB / 65.2 MB
+Successfully installed
+
+@@ cmd | msiexec /i
+w: Installs (/i), repairs (/f) or uninstalls (/x) a Windows Installer .msi package. /qn installs silently with no windows; /l*v writes a detailed log.
+y: Installing software on many PCs from a script or deployment tool without anyone clicking Next.
+ex: msiexec /i app.msi /qn /l*v install.log
+o:
+(no output; check the log or the exit code. 0 means success, 3010 means success but a restart is needed)
+
+@@ cmd | wsl --install
+w: Turns on Windows Subsystem for Linux and installs Ubuntu by default. wsl --list --online shows other distributions; wsl --install -d Debian picks one. Needs admin and a restart.
+y: Running real Linux tools and shells on Windows, great for learning Linux and for developers.
+ex: wsl --install -d Ubuntu
+o:
+Installing: Virtual Machine Platform
+Installing: Windows Subsystem for Linux
+Installing: Ubuntu
+The requested operation is successful. Changes will not be effective until the system is rebooted.
+
+@@ cmd | cmd /c / cmd /k
+w: Starts a new command interpreter that runs a command. /c closes it when the command finishes; /k keeps it open.
+y: Running CMD commands from shortcuts, scheduled tasks, PowerShell or other programs.
+ex: cmd /k ipconfig /all
+o:
+(ipconfig's output, and the window stays open)
