@@ -1,0 +1,566 @@
+// Git and Docker.
+
+@@ git | git init
+w: Turns the current folder into a Git repository by creating a hidden .git folder where all history will be stored. Nothing is tracked until you add and commit files.
+y: Starting version control on a new project, so every change can be saved, compared and undone.
+ex: mkdir my-site && cd my-site && git init
+o:
+Initialized empty Git repository in /home/james/my-site/.git/
+
+@@ git | git clone <url>
+w: Downloads a full copy of a repository, including its entire history and branches, into a new folder, and remembers where it came from as "origin".
+y: Getting a project from GitHub, GitLab or a company server to work on it.
+ex: git clone https://github.com/user/repo.git
+o:
+Cloning into 'repo'...
+remote: Enumerating objects: 1532, done.
+Receiving objects: 100% (1532/1532), 2.41 MiB | 8.20 MiB/s, done.
+Resolving deltas: 100% (812/812), done.
+
+@@ git | git status
+w: Shows which branch you're on, how it compares with the remote, and which files are changed, staged (ready to commit) or untracked (new to Git).
+y: The command to run constantly: before adding, before committing, whenever you're not sure what state things are in.
+ex: git status
+o:
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes to be committed:
+	modified:   index.html
+
+Changes not staged for commit:
+	modified:   style.css
+
+Untracked files:
+	notes.md
+
+@@ git | git add .
+w: Stages every change in the current folder and below, meaning they'll be included in the next commit. git add file stages one file.
+y: Choosing what goes into a commit. Check git status first so you don't commit files you didn't mean to.
+ex: git add index.html style.css
+o:
+(no output; git status now shows them under "Changes to be committed")
+
+@@ git | git add -p
+w: Goes through your changes one chunk ("hunk") at a time and asks whether to stage each: y yes, n no, s split smaller, q quit.
+y: Making clean, focused commits when one file contains several unrelated changes.
+ex: git add -p app.js
+o:
+@@ -12,7 +12,7 @@ function greet(name) {
+-  return "Hi " + name;
++  return `Hello, ${name}!`;
+(1/3) Stage this hunk [y,n,q,a,d,s,e,?]?
+
+@@ git | git commit -m "message"
+w: Saves everything staged as a snapshot (a commit) in the history, with a message describing it and your name and the time. Commits are local until you push.
+y: Recording a working point you can always return to. Write messages that say why, such as "Fix login redirect loop".
+ex: git commit -m "Add contact form"
+o:
+[main 4f2c1a9] Add contact form
+ 2 files changed, 41 insertions(+), 3 deletions(-)
+ create mode 100644 contact.html
+
+@@ git | git commit --amend
+w: Replaces the last commit with a new one that includes anything you've staged since, and lets you edit the message. --no-edit keeps the message.
+y: Fixing a typo in the message or adding a forgotten file. Don't amend commits you've already pushed and others may have.
+ex: git add forgotten.css && git commit --amend --no-edit
+o:
+[main 7b9e3d2] Add contact form
+ Date: Sat Dec 13 10:10:02 2026 -0800
+ 3 files changed, 52 insertions(+), 3 deletions(-)
+
+@@ git | git log --oneline --graph --all
+w: Shows commit history, one line per commit (--oneline), with lines drawing how branches split and merge (--graph), for every branch (--all).
+y: Understanding a project's history and how branches relate.
+ex: git log --oneline --graph --all
+o:
+* 7b9e3d2 (HEAD -> main, origin/main) Add contact form
+| * c41d0aa (feature/dark-mode) Dark mode colors
+|/
+* 2a81f6e Fix header on phones
+* 9d03b11 First version
+
+@@ git | git diff
+w: Shows exactly which lines you changed but haven't staged yet. Removed lines start with -, added lines with +.
+y: Reviewing your own work before staging and committing.
+ex: git diff style.css
+o:
+diff --git a/style.css b/style.css
+--- a/style.css
++++ b/style.css
+@@ -4,3 +4,3 @@ body {
+-  color: #333;
++  color: #222;
+
+@@ git | git diff --staged
+w: Shows the changes you've staged, which is exactly what will go into the next commit.
+y: A final check before committing.
+ex: git diff --staged
+o:
+diff --git a/index.html b/index.html
++<a href="contact.html">Contact</a>
+
+@@ git | git branch
+w: Lists local branches, with * next to the one you're on. -a includes remote branches; -v shows each branch's last commit.
+y: Seeing which branches exist and where you are.
+ex: git branch
+o:
+  feature/dark-mode
+* main
+
+@@ git | git switch -c <name>
+w: Creates a new branch starting from where you are and switches to it. A branch is an independent line of work.
+y: Working on a feature or fix without touching main until it's ready.
+ex: git switch -c feature/login
+o:
+Switched to a new branch 'feature/login'
+
+@@ git | git switch <name>
+w: Switches your working files to another branch. Git refuses if you have uncommitted changes that would be overwritten.
+y: Moving between features, or back to main.
+ex: git switch main
+o:
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+
+@@ git | git switch -
+w: Switches back to the branch you were on before, like cd -.
+y: Flipping quickly between two branches.
+ex: git switch -
+o:
+Switched to branch 'feature/login'
+
+@@ git | git merge <branch>
+w: Brings another branch's commits into the current one. If both changed the same lines, Git stops with a conflict for you to fix, then you add and commit.
+y: Combining finished work, for example merging a feature branch into main.
+ex: git switch main && git merge feature/login
+o:
+Updating 7b9e3d2..e12f9c0
+Fast-forward
+ login.html | 48 ++++++++++++++++++++++++++
+ 1 file changed, 48 insertions(+)
+
+@@ git | git rebase main
+w: Takes your branch's commits and replays them on top of the latest main, as if you'd started from there. History becomes a straight line.
+y: Bringing a feature branch up to date without a merge commit. Don't rebase branches others are also working on.
+ex: git fetch && git rebase origin/main
+o:
+Successfully rebased and updated refs/heads/feature/login.
+
+@@ git | git rebase -i HEAD~3
+w: Interactive rebase: opens an editor listing the last 3 commits, where you can reorder them, change messages (reword), combine them (squash/fixup) or drop them.
+y: Tidying up messy work-in-progress commits before sharing them.
+ex: git rebase -i HEAD~5
+o:
+pick 2a81f6e Fix header on phones
+pick 7b9e3d2 Add contact form
+pick e12f9c0 typo
+# Commands: p pick, r reword, e edit, s squash, f fixup, d drop
+
+@@ git | git pull
+w: Fetches new commits from the remote and merges them into your current branch (git pull --rebase rebases instead).
+y: Getting your teammates' latest work, or syncing between two computers.
+ex: git pull --rebase
+o:
+remote: Counting objects: 5, done.
+Updating 7b9e3d2..a8c4f01
+Fast-forward
+ README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+@@ git | git push
+w: Uploads your local commits on the current branch to the remote repository.
+y: Backing up and sharing your work. Pushes are rejected if the remote has commits you don't have: pull first.
+ex: git push
+o:
+Enumerating objects: 5, done.
+Writing objects: 100% (3/3), 412 bytes | 412.00 KiB/s, done.
+To github.com:user/repo.git
+   7b9e3d2..a8c4f01  main -> main
+
+@@ git | git push -u origin <branch>
+w: Pushes a new branch to the remote and links them (-u sets upstream), so plain git push and git pull work on that branch from then on.
+y: The first push of any new branch, usually before opening a pull request.
+ex: git push -u origin feature/login
+o:
+ * [new branch]      feature/login -> feature/login
+branch 'feature/login' set up to track 'origin/feature/login'.
+
+@@ git | git fetch
+w: Downloads new commits and branches from the remote without changing your files or branches. You can then look before merging.
+y: Seeing what others have pushed safely, before deciding to merge or rebase.
+ex: git fetch && git log --oneline main..origin/main
+o:
+From github.com:user/repo
+   7b9e3d2..a8c4f01  main       -> origin/main
+ * [new branch]      fix/footer -> origin/fix/footer
+
+@@ git | git stash
+w: Saves your uncommitted changes on a stack and resets your files to the last commit. -u includes untracked files; git stash list shows saved stashes.
+y: Switching branches or pulling when you're in the middle of something you're not ready to commit.
+ex: git stash -u -m "half-done footer"
+o:
+Saved working directory and index state WIP on main: 7b9e3d2 Add contact form
+
+@@ git | git stash pop
+w: Reapplies the most recent stash to your files and removes it from the stack (git stash apply keeps it).
+y: Getting back to your unfinished work after switching away.
+ex: git stash pop
+o:
+On branch main
+Changes not staged for commit:
+	modified:   footer.html
+Dropped refs/stash@{0} (3c1f...)
+
+@@ git | git restore <file>
+w: Throws away uncommitted changes to a file, putting it back to the last committed version.
+y: Undoing edits you don't want. There's no undo for this, so the lost changes are gone.
+ex: git restore style.css
+o:
+(no output; the file is back to its committed version)
+
+@@ git | git restore --staged <file>
+w: Unstages a file, so it won't be in the next commit. Your edits to it stay in the file.
+y: Taking something back out of a commit you're preparing.
+ex: git restore --staged secrets.env
+o:
+(no output; git status shows it under "not staged" again)
+
+@@ git | git reset --soft HEAD~1
+w: Undoes the last commit but keeps all its changes staged, so you can recommit them differently. HEAD~1 means "one commit before now".
+y: "Oops, I committed too early" or "wrong message", for commits not yet pushed.
+ex: git reset --soft HEAD~1
+o:
+(no output; git status shows the changes staged again)
+
+@@ git | git reset --hard HEAD
+w: Throws away all uncommitted changes to tracked files and resets everything to the last commit. git reset --hard origin/main matches the remote exactly.
+y: Starting over when you've made a mess. It can't be undone for uncommitted work, so use it carefully.
+ex: git reset --hard origin/main
+o:
+HEAD is now at 7b9e3d2 Add contact form
+
+@@ git | git revert <commit>
+w: Creates a new commit that does the exact opposite of an older commit, undoing it without rewriting history.
+y: The safe way to undo something that's already pushed and shared.
+ex: git revert 2a81f6e
+o:
+[main b31e7c4] Revert "Fix header on phones"
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+@@ git | git cherry-pick <commit>
+w: Copies one specific commit from another branch and applies it to the current branch as a new commit.
+y: Bringing a single bug fix from a feature branch into a release branch without merging everything.
+ex: git cherry-pick c41d0aa
+o:
+[main d9f2e10] Dark mode colors
+ 1 file changed, 12 insertions(+)
+
+@@ git | git blame <file>
+w: Shows each line of a file with the commit, author and date that last changed it. -L 10,20 limits it to some lines.
+y: Finding when and why a line was changed, then reading that commit for context.
+ex: git blame -L 40,50 app.js
+o:
+2a81f6e (James 2026-12-10 14:22:01 -0800  1) <header>
+7b9e3d2 (Alex  2026-12-12 18:02:44 -0800  2)   <a href="contact.html">Contact</a>
+
+@@ git | git reflog
+w: Lists every position HEAD has been at recently, including commits you "lost" through reset, rebase or deleting a branch.
+y: The rescue tool: find the lost commit's ID here, then git reset --hard ID or git branch rescue ID to get it back.
+ex: git reflog
+o:
+7b9e3d2 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~1
+e12f9c0 HEAD@{1}: commit: Add login page
+7b9e3d2 HEAD@{2}: commit: Add contact form
+
+@@ git | git bisect start
+w: Starts a binary search through history to find the commit that introduced a bug. Mark one commit bad and one good; Git checks out the middle, you test and mark it, and it narrows down in a few steps.
+y: Finding which of hundreds of commits broke something, in minutes.
+ex: git bisect start; git bisect bad; git bisect good v1.0
+o:
+Bisecting: 12 revisions left to test after this (roughly 4 steps)
+[2a81f6e] Fix header on phones
+...
+e12f9c0 is the first bad commit
+
+@@ git | git clean -fd
+w: Deletes untracked files (-f) and folders (-d) that Git doesn't know about. -x also deletes ignored files like build output. -n shows what would be deleted.
+y: Getting back to a completely clean checkout.
+ex: git clean -fd
+t: Always run with -n first. Deleted untracked files can't be recovered with Git.
+o:
+Removing notes.md
+Removing tmp/
+
+@@ git | git remote -v
+w: Lists the remote repositories this one is connected to, with their fetch and push addresses.
+y: Checking where you'll push, or adding another remote with git remote add.
+ex: git remote -v
+o:
+origin	git@github.com:user/repo.git (fetch)
+origin	git@github.com:user/repo.git (push)
+
+@@ git | git tag v1.0
+w: Puts a permanent label on the current commit. -a -m makes an annotated tag with a message. Tags must be pushed separately (git push --tags).
+y: Marking releases so you can always find and return to exactly what was shipped.
+ex: git tag -a v1.0 -m "First release" && git push origin v1.0
+o:
+(no output; git tag lists v1.0)
+
+@@ git | git branch -d <name>
+w: Deletes a local branch, but only if it has been merged. -D forces deletion. git push origin --delete name removes it from the remote.
+y: Cleaning up after a feature is merged.
+ex: git branch -d feature/login
+o:
+Deleted branch feature/login (was e12f9c0).
+
+@@ git | git config --global user.name "Name"
+w: Sets the name recorded on your commits for every repository on this computer. Set user.email the same way.
+y: The first thing to do on a new computer; without it Git won't let you commit.
+ex: git config --global user.email "you@example.com"
+o:
+(no output; git config --list shows it)
+
+@@ git | git shortlog -sn
+w: Summarizes history as the number of commits per author, most active first.
+y: Seeing who works on a project and how much.
+ex: git shortlog -sn --since="1 year ago"
+o:
+   212  James
+    87  Alex
+    12  Sam
+
+@@ docker | docker ps
+w: Lists running containers with their ID, image, command, uptime, published ports and name.
+y: Checking what's running and finding a container's name or ID for other commands.
+ex: docker ps
+o:
+CONTAINER ID   IMAGE   COMMAND                  CREATED       STATUS       PORTS                  NAMES
+3f2a1b9c8d7e   nginx   "/docker-entrypoint.…"   2 hours ago   Up 2 hours   0.0.0.0:8080->80/tcp   web
+
+@@ docker | docker ps -a
+w: Lists all containers, including stopped ones and ones that crashed, with their exit status.
+y: Finding containers that exited unexpectedly (Exited (1) means an error).
+ex: docker ps -a --filter status=exited
+o:
+CONTAINER ID   IMAGE    STATUS                     NAMES
+3f2a1b9c8d7e   nginx    Up 2 hours                 web
+9b8c7d6e5f4a   myapp    Exited (1) 10 minutes ago  api
+
+@@ docker | docker images
+w: Lists images downloaded or built on this machine, with tag, ID, age and size.
+y: Seeing what's taking disk space and which versions you have.
+ex: docker images
+o:
+REPOSITORY   TAG       IMAGE ID       CREATED       SIZE
+nginx        latest    a1b2c3d4e5f6   2 weeks ago   192MB
+ubuntu       24.04     b2c3d4e5f6a1   5 weeks ago   78MB
+
+@@ docker | docker pull nginx
+w: Downloads an image from a registry (Docker Hub by default). Add :tag for a specific version, such as nginx:1.27.
+y: Getting an image ready, or updating to the newest version of a tag.
+ex: docker pull postgres:17
+o:
+Using default tag: latest
+latest: Pulling from library/nginx
+Digest: sha256:4f1...e2a
+Status: Downloaded newer image for nginx:latest
+
+@@ docker | docker run -it --rm ubuntu bash
+w: Starts a container from the ubuntu image with an interactive terminal (-it) running bash. --rm deletes the container when you exit.
+y: Trying commands in a clean Linux environment that disappears afterwards.
+ex: docker run -it --rm ubuntu bash
+o:
+root@5e4d3c2b1a09:/# cat /etc/os-release | head -1
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+root@5e4d3c2b1a09:/# exit
+
+@@ docker | docker run -d -p 8080:80 --name web nginx
+w: Runs a container in the background (-d), maps port 8080 on your computer to port 80 inside it (-p host:container), and names it web.
+y: Running a web server, database or app as a service you can reach at http://localhost:8080.
+ex: docker run -d -p 5432:5432 --name db -e POSTGRES_PASSWORD=secret postgres:17
+o:
+3f2a1b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a
+
+@@ docker | docker exec -it web sh
+w: Runs a command inside a container that's already running. With -it and sh (or bash) you get a shell inside it.
+y: Looking around inside a container: checking config files, logs or connectivity.
+ex: docker exec -it web sh
+o:
+/ # cat /etc/nginx/conf.d/default.conf | head -3
+server {
+    listen       80;
+    server_name  localhost;
+
+@@ docker | docker logs -f web
+w: Shows a container's output (what it writes to the screen), and -f follows new lines live. --tail 100 shows only the last lines.
+y: The first place to look when a container misbehaves or exits.
+ex: docker logs --tail 50 api
+o:
+172.17.0.1 - - [13/Dec/2026:18:12:01 +0000] "GET / HTTP/1.1" 200 615 "-" "Mozilla/5.0"
+172.17.0.1 - - [13/Dec/2026:18:12:02 +0000] "GET /favicon.ico HTTP/1.1" 404 153
+
+@@ docker | docker stop web
+w: Stops a running container gracefully (it gets 10 seconds to shut down, then it's killed). docker start web starts it again with the same settings.
+y: Pausing a service without losing the container.
+ex: docker stop web && docker start web
+o:
+web
+
+@@ docker | docker rm web
+w: Deletes a stopped container (-f forces removal of a running one). Data inside the container is lost unless it was in a volume.
+y: Cleaning up before recreating a container with new settings.
+ex: docker rm -f web
+o:
+web
+
+@@ docker | docker rmi nginx
+w: Deletes an image from the machine. It fails if a container still uses it.
+y: Freeing disk space from images you no longer need.
+ex: docker rmi ubuntu:22.04
+o:
+Untagged: nginx:latest
+Deleted: sha256:a1b2c3d4e5f6...
+
+@@ docker | docker build -t myapp .
+w: Builds an image from the Dockerfile in the current folder (the .) and tags it with a name (-t). Each Dockerfile step becomes a cached layer.
+y: Packaging your own app with everything it needs to run anywhere.
+ex: docker build -t myapp:1.0 .
+o:
+[+] Building 12.4s (10/10) FINISHED
+ => [1/5] FROM docker.io/library/python:3.13-slim
+ => [4/5] RUN pip install -r requirements.txt
+ => exporting to image
+ => => naming to docker.io/library/myapp
+
+@@ docker | docker run -v $(pwd):/app myapp
+w: Mounts a folder from your computer into the container (-v host:container). Changes on either side show up on the other instantly.
+y: Developing with live code changes, or keeping data outside the container so it survives rebuilds. On Windows PowerShell use ${PWD}.
+ex: docker run -v $(pwd):/app -p 3000:3000 node:22 node /app/server.js
+o:
+(the app runs and sees your files in /app)
+
+@@ docker | docker cp web:/etc/nginx/nginx.conf .
+w: Copies files between a container and your computer, in either direction.
+y: Grabbing config files or logs out of a container, or putting a file in for a quick test.
+ex: docker cp ./index.html web:/usr/share/nginx/html/
+o:
+Successfully copied 2.56kB to /home/james/.
+
+@@ docker | docker inspect web
+w: Prints everything about a container (or image, volume, network) as JSON: IP address, mounts, environment variables, ports, restart policy.
+y: Finding a container's IP or checking what settings it was really started with. --format pulls out one value.
+ex: docker inspect web
+o:
+[
+    {
+        "Name": "/web",
+        "State": { "Status": "running", "StartedAt": "2026-12-13T16:12:00Z" },
+        "NetworkSettings": { "IPAddress": "172.17.0.2" }
+    }
+]
+
+@@ docker | docker stats
+w: Shows live CPU, memory, network and disk use for each running container, like top for containers.
+y: Finding which container is using all the resources.
+ex: docker stats --no-stream
+o:
+CONTAINER ID   NAME   CPU %   MEM USAGE / LIMIT     MEM %   NET I/O          BLOCK I/O
+3f2a1b9c8d7e   web    0.01%   7.2MiB / 31.1GiB      0.02%   1.2kB / 3.4kB    0B / 4.1kB
+5e6f7a8b9c0d   db     1.24%   58.4MiB / 31.1GiB     0.18%   12kB / 9kB       2.1MB / 41MB
+
+@@ docker | docker volume ls
+w: Lists named volumes: storage managed by Docker that lives outside containers and survives when they're deleted.
+y: Seeing where database and app data is kept, and cleaning up unused volumes (docker volume prune).
+ex: docker volume ls
+o:
+DRIVER    VOLUME NAME
+local     pgdata
+local     myapp_uploads
+
+@@ docker | docker network ls
+w: Lists Docker networks. Containers on the same user-defined network can reach each other by container name.
+y: Troubleshooting why containers can't talk to each other.
+ex: docker network ls
+o:
+NETWORK ID     NAME      DRIVER    SCOPE
+1a2b3c4d5e6f   bridge    bridge    local
+2b3c4d5e6f7a   host      host      local
+3c4d5e6f7a8b   myapp_default bridge local
+
+@@ docker | docker system df
+w: Shows how much disk space Docker uses for images, containers, volumes and build cache, and how much could be reclaimed.
+y: Finding out why your disk is full on a machine running Docker.
+ex: docker system df
+o:
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          14        3         4.1GB     3.2GB (78%)
+Containers      5         2         12MB      8MB (66%)
+Local Volumes   4         2         1.3GB     420MB (31%)
+Build Cache     38        0         2.4GB     2.4GB
+
+@@ docker | docker system prune
+w: Deletes stopped containers, unused networks, dangling images and build cache. -a also removes all unused images; --volumes also removes unused volumes.
+y: Reclaiming gigabytes of space. Be careful with --volumes, which can delete data.
+ex: docker system prune -a
+o:
+WARNING! This will remove:
+  - all stopped containers
+  - all networks not used by at least one container
+  - all dangling images
+  - unused build cache
+Are you sure you want to continue? [y/N] y
+Total reclaimed space: 5.6GB
+
+@@ docker | docker compose up -d
+w: Reads compose.yaml (or docker-compose.yml) and starts every service it defines, with their networks and volumes, in the background (-d). --build rebuilds images first.
+y: Running a whole app stack, such as web server plus database plus cache, with one command.
+ex: docker compose up -d --build
+o:
+[+] Running 3/3
+ ✔ Network myapp_default  Created
+ ✔ Container myapp-db-1   Started
+ ✔ Container myapp-web-1  Started
+
+@@ docker | docker compose down
+w: Stops and removes the containers and networks created by compose up. Volumes are kept unless you add -v.
+y: Shutting a stack down cleanly.
+ex: docker compose down
+o:
+[+] Running 3/3
+ ✔ Container myapp-web-1  Removed
+ ✔ Container myapp-db-1   Removed
+ ✔ Network myapp_default  Removed
+
+@@ docker | docker compose logs -f
+w: Shows and follows the logs of every service in the stack, each line prefixed with the service name. Add a service name to see just one.
+y: Watching how services interact while testing.
+ex: docker compose logs -f web
+o:
+web-1  | 172.18.0.1 - - "GET / HTTP/1.1" 200 615
+db-1   | 2026-12-13 18:12:00 UTC LOG:  database system is ready to accept connections
+
+@@ docker | docker compose ps
+w: Lists the containers in the current compose project with their state and ports.
+y: Checking that every service in the stack is up.
+ex: docker compose ps
+o:
+NAME          IMAGE         SERVICE   STATUS         PORTS
+myapp-db-1    postgres:17   db        Up 5 minutes   5432/tcp
+myapp-web-1   nginx         web       Up 5 minutes   0.0.0.0:8080->80/tcp
+
+@@ docker | docker tag myapp user/myapp:1.0
+w: Gives an image another name, usually registry/user/name:version, so it can be pushed. It doesn't copy anything.
+y: Preparing an image for Docker Hub or a private registry.
+ex: docker tag myapp ghcr.io/user/myapp:1.0
+o:
+(no output; docker images now lists both names)
+
+@@ docker | docker push user/myapp:1.0
+w: Uploads an image to a registry so other machines can pull it. Run docker login first.
+y: Deploying your image to servers, or sharing it.
+ex: docker login && docker push user/myapp:1.0
+o:
+The push refers to repository [docker.io/user/myapp]
+5f70bf18a086: Pushed
+1.0: digest: sha256:9a8b...c1d2 size: 1573
