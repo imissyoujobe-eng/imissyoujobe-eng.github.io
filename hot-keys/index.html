@@ -51,10 +51,12 @@ dialog textarea{width:100%;border-radius:10px;border:1px solid var(--line);backg
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .fbbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .fbrow{margin:0 0 14px}
-.tabs{max-width:1320px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto}
-.tabs button{border:0;background:none;color:#fff;opacity:.8;min-height:46px;padding:0 16px;font-weight:600;border-radius:10px 10px 0 0;flex:none}
-.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);opacity:1}
-.tabs .n{font-weight:500;opacity:.7;margin-left:4px}
+.tabs{max-width:1320px;margin:14px auto 0;display:grid;grid-template-columns:repeat(4,max-content);gap:8px;padding-bottom:14px}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;min-height:48px;padding:6px 16px;font-weight:700;border-radius:12px;line-height:1.2;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tabs button .ic{font-size:1.15em;line-height:1}
+.tabs button:active{transform:translateY(1px)}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--cob);border-color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.tabs .n{font-weight:600;opacity:.8}
 
 .wrap{max-width:1320px;margin:0 auto;padding:22px max(4vw,16px) 60px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px}
 nav details{border-bottom:1px solid var(--line)}
@@ -155,10 +157,14 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  .seg{justify-self:start;max-width:100%;overflow-x:auto}
  .wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:14px}
  .navwrap{position:static;max-height:none}
- .navtoggle{display:flex;width:100%;justify-content:space-between;align-items:center;border:1px solid var(--line);background:var(--pale);border-radius:12px;min-height:48px;padding:0 14px;font-weight:600}
+ .navtoggle{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;align-items:center;gap:12px;border:1.5px solid var(--line);background:var(--pale);border-radius:14px;min-height:60px;padding:8px 10px 8px 14px;text-align:left}
+ .navtoggle .nt{display:flex;flex-direction:column;min-width:0}
+ .navtoggle .nt small{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+ .navtoggle .nt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+ .navtoggle .ntb{background:var(--cob);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;white-space:nowrap}
  nav.closed .navwrap{display:none}
 }
-@media(max-width:600px){header{padding-top:12px}.top{gap:10px}.brand h1{font-size:28px}.brand p{display:none}.sbox input{height:46px}.seg button{min-height:40px;padding:0 12px}.tabs{margin-top:10px}.tabs{gap:0;justify-content:space-between;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{min-height:42px;padding:0 8px;font-size:13.5px;flex:0 0 auto;min-width:max-content;white-space:nowrap}.shead h2{font-size:28px}.shead p{font-size:15px}.shead{padding-bottom:12px;margin-bottom:14px}}
+@media(max-width:600px){header{padding-top:12px}.top{gap:10px}.brand h1{font-size:28px}.brand p{display:none}.sbox input{height:46px}.seg button{min-height:40px;padding:0 12px}.tabs{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tabs button{padding:6px 8px;font-size:15px}.shead h2{font-size:28px}.shead p{font-size:15px}.shead{padding-bottom:12px;margin-bottom:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .sheet .row{grid-template-columns:minmax(0,1fr) 40px;row-gap:6px}.sheet .row>.keys{grid-column:1/-1;grid-row:2;justify-content:flex-start;flex-wrap:wrap}.sheet .pk{display:flex;margin-left:0;width:100%}
@@ -218,14 +224,14 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
   <div class="pick"><label class="sr" for="app">Pick an app or program</label><select id="app"><option value="">Pick an app or program…</option></select></div>
  </div>
  <div class="tabs" role="group" aria-label="View" id="tabs">
-  <button data-v="browse" aria-pressed="true">Browse</button>
-  <button data-v="cheat" aria-pressed="false">Cheat sheet</button>
-  <button data-v="quiz" aria-pressed="false">Quiz</button>
-  <button data-v="favorites" aria-pressed="false">★ Favorites<span class="n" id="favn"></span></button>
+  <button data-v="browse" aria-pressed="true"><span class="ic" aria-hidden="true">📖</span>Browse</button>
+  <button data-v="cheat" aria-pressed="false"><span class="ic" aria-hidden="true">📄</span>Cheat sheet</button>
+  <button data-v="quiz" aria-pressed="false"><span class="ic" aria-hidden="true">🎯</span>Quiz</button>
+  <button data-v="favorites" aria-pressed="false"><span class="ic" aria-hidden="true">★</span>Favorites<span class="n" id="favn"></span></button>
  </div>
 </header>
 <div class="wrap">
- <nav id="nav"><button class="navtoggle" id="navt" aria-expanded="false"><span id="navlabel">All sections</span><span>Sections ▾</span></button><div class="navwrap" id="navlist"></div></nav>
+ <nav id="nav"><button class="navtoggle" id="navt" aria-expanded="false"><span class="nt"><small>You're viewing</small><b id="navlabel">All sections</b></span><span class="ntb">Change ▾</span></button><div class="navwrap" id="navlist"></div></nav>
  <main id="main"><p>Loading the shortcut library…</p></main>
 </div>
 <div class="flames" aria-hidden="true" id="flames"></div>
