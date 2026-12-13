@@ -51,12 +51,13 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)
         if fld=='o': blk['o']=(blk['o']+'\n'+line) if blk.get('o') else line
         elif fld: blk[fld]+=' '+line.strip()
 used=set(); BYX={}
+PS=lambda sid: set('wml' if SP.get(sid,'a').lstrip('*') in ('a','') else SP[sid].lstrip('*'))
 SP={x['id']:x['p'] for x in secs}
-for k,v in XP.items(): BYX.setdefault((SP.get(k[0]),k[1]),v)
+for k,v in XP.items(): BYX.setdefault(k[1],[]).append((PS(k[0]),v))
 for e in ents:
     k=(e['s'],e.get('x')); v=XP.get(k)
     if v is not None: used.add(k)
-    elif 'x' in e: v=BYX.get((SP[e['s']],e['x']))  # same command, another section for the same platforms
+    elif 'x' in e: v=next((xv for xp_,xv in BYX.get(e['x'],[]) if PS(e['s'])<=xp_ and xv),None)  # same command in a section covering these platforms
     if v: e['xp']={a:b.strip('\n') for a,b in v.items() if b.strip()}
 for k in XP:
     if k not in used: errs.append(('explain: no such command',k))

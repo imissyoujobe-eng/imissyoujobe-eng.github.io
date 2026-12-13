@@ -1,0 +1,597 @@
+// Linux: processes, system, packages, networking, shell tricks.
+
+@@ bash | ps aux
++@ lxproc | ps aux --sort=-%cpu | head
+@@ bash | killall name / pkill name
++@ lxproc | pkill -f "python app.py"
+@@ bash | kill PID / kill -9 PID
++@ lxproc | kill -9 1234
+@@ bash | top / htop
++@ lxproc | htop
+@@ linuxadmin | nice -n 10 cmd / renice
++@ lxproc | nice -n 10 command
++@ lxproc | renice 10 -p 1234
+@@ linuxadmin | sudo systemctl start / stop / restart nginx
++@ lxproc | sudo systemctl restart nginx
+@@ linuxadmin | systemctl list-units --type=service
++@ lxproc | systemctl list-units --type=service --state=running
+@@ linuxadmin | dmesg | tail
++@ lxproc | dmesg -w
+@@ linuxadmin | crontab -e
++@ lxproc | 0 3 * * * /home/me/backup.sh
+@@ bash | uname -a
++@ lxsys | uname -r
+@@ linuxadmin | lscpu / lsusb / lspci
++@ lxsys | lscpu
++@ lxsys | lsusb
++@ lxsys | lspci
+@@ bash | du -sh *
++@ lxsys | du -sh * | sort -h
+@@ linuxadmin | lsblk
++@ lxsys | lsblk -f
+@@ linuxadmin | blkid
++@ lxsys | sudo blkid
+@@ linuxadmin | sudo mount /dev/sdb1 /mnt / sudo umount /mnt
++@ lxsys | sudo mount /dev/sdb1 /mnt
+@@ linuxadmin | sudo apt install pkg
++@ lxpkg | sudo apt install vlc
+@@ linuxadmin | sudo apt remove pkg / sudo apt autoremove
++@ lxpkg | sudo apt remove --purge vlc
++@ lxpkg | sudo apt autoremove
+@@ linuxadmin | apt search name
++@ lxpkg | apt search editor
+@@ linuxadmin | sudo dnf install pkg
++@ lxpkg | sudo dnf install vlc
+@@ linuxadmin | sudo pacman -S pkg
++@ lxpkg | sudo pacman -S vlc
+@@ linuxadmin | flatpak install flathub app
++@ lxpkg | flatpak install flathub org.videolan.VLC
+@@ linuxadmin | sudo snap install pkg
++@ lxpkg | snap install vlc
+@@ netnix | ip route
++@ lxnet2 | ip r
+@@ netnix | ip link set eth0 up / down
++@ lxnet2 | ip link set eth0 down
+@@ netnix | nmcli dev wifi list
++@ lxnet2 | nmcli device wifi list
+@@ netnix | nmcli dev wifi connect SSID password PASS
++@ lxnet2 | nmcli device wifi connect "HomeWiFi" password "secret"
+@@ netnix | nmcli con show
++@ lxnet2 | nmcli connection show
+@@ linuxadmin | lsof -i :80
++@ lxnet2 | sudo lsof -i :80
+@@ bash | curl -O url
++@ lxnet2 | curl -O https://example.com/file.zip
+@@ netnix | curl ifconfig.me
++@ lxnet2 | curl -s https://ifconfig.me
+@@ bash | wget url
++@ lxnet2 | wget -c URL
+@@ netnix | dig +short domain
++@ lxnet2 | dig +short example.com
+@@ netnix | dig domain
++@ lxnet2 | dig MX example.com
+@@ netnix | nslookup domain / host domain
++@ lxnet2 | host example.com
+@@ netnix | mtr host
++@ lxnet2 | mtr example.com
+@@ netnix | sudo ufw enable / sudo ufw allow 22 / sudo ufw status
++@ lxnet2 | sudo ufw status verbose
++@ lxnet2 | sudo ufw enable
++@ lxnet2 | sudo ufw allow 22/tcp
+@@ bash | cd .. / cd ~ / cd -
++@ lxshell | cd -
++@ lxshell | cd ~
+@@ bash | tee file
++@ lxshell | cmd | tee out.txt
+@@ bash | alias ll='ls -lah'
++@ lxshell | echo 'alias ll="ls -lah"' >> ~/.bashrc
+@@ bash | history
++@ lxshell | history | grep ssh
+@@ bash | screen / tmux
++@ lxshell | tmux
++@ lxshell | screen -S work
+
+@@ lxproc | ps aux --sort=-%mem | head
+w: Lists processes sorted by memory use, biggest first, and keeps the top lines. %MEM is the share of RAM; RSS is the actual memory in KB.
+y: Finding what's using your memory when the machine starts swapping.
+ex: ps aux --sort=-%mem | head -5
+o:
+USER       PID %CPU %MEM    VSZ   RSS TTY  STAT START   TIME COMMAND
+james     2211 12.3  2.5 4521884 812448 ?   Sl   09:12   4:01 /usr/lib/firefox/firefox
+james     3104  3.1  1.9 1203344 602116 ?   Sl   09:15   1:12 /usr/share/code/code
+
+@@ lxproc | pgrep -a firefox
+w: Finds processes by name and prints their PIDs; -a also shows the full command line. -u user limits it to one user.
+y: Getting the PID to kill or inspect, without wading through ps output.
+ex: pgrep -a firefox
+o:
+2211 /usr/lib/firefox/firefox
+2290 /usr/lib/firefox/firefox -contentproc -childID 1
+
+@@ lxproc | Ctrl+Z then bg
+w: Ctrl+Z pauses (suspends) the program running in the foreground; bg then lets it carry on running in the background while you get your prompt back.
+y: You started something long and forgot the &. This rescues it without restarting.
+ex: Ctrl+Z then bg
+o:
+^Z
+[1]+  Stopped                 ./long-task.sh
+$ bg
+[1]+ ./long-task.sh &
+
+@@ lxproc | disown -h %1
+w: Detaches a background job from the shell so closing the terminal doesn't kill it (-h only stops the hang-up signal but keeps it in the jobs list).
+y: When a long job is already running and you need to log out. For new jobs, nohup or tmux is cleaner.
+ex: disown -h %1
+o:
+(no output; the job survives when you close the terminal)
+
+@@ lxproc | sudo systemctl disable nginx
+w: Stops a service from starting automatically at boot. It keeps running now unless you also stop it (disable --now does both).
+y: Turning off services you don't need, which saves resources and reduces what's exposed.
+ex: sudo systemctl disable nginx
+o:
+Removed "/etc/systemd/system/multi-user.target.wants/nginx.service".
+
+@@ lxproc | systemctl --failed
+w: Lists services and other units that failed to start or crashed.
+y: The first thing to check after boot problems or updates.
+ex: systemctl --failed
+o:
+  UNIT              LOAD   ACTIVE SUB    DESCRIPTION
+● backup.service    loaded failed failed Nightly backup
+
+1 loaded units listed.
+
+@@ lxproc | sudo systemctl daemon-reload
+w: Makes systemd re-read all unit files from disk.
+y: Required after you create or edit a .service file, before starting or restarting it, or systemd uses the old version.
+ex: sudo systemctl daemon-reload && sudo systemctl restart myapp
+o:
+(no output)
+
+@@ lxproc | journalctl --since "1 hour ago"
+w: Shows journal entries from a time onward. Accepts "today", "yesterday", "2026-12-13 08:00" or relative times. --until sets an end.
+y: Narrowing logs to when a problem happened.
+ex: journalctl --since "09:00" --until "09:30" -p warning
+o:
+Dec 13 09:05:12 pc systemd[1]: Started Daily apt download activities.
+Dec 13 09:41:02 pc sshd[2211]: Accepted publickey for james from 192.168.1.42
+
+@@ lxproc | journalctl --disk-usage
+w: Shows how much disk space the systemd journal uses. --vacuum-time=7d deletes entries older than a week; --vacuum-size=500M caps the size.
+y: Reclaiming space when logs have grown to gigabytes.
+ex: sudo journalctl --vacuum-time=7d
+o:
+Archived and active journals take up 1.2G in the file system.
+
+@@ lxsys | lsb_release -a
+w: Prints distribution details: ID, description, release number and codename. Mostly on Debian/Ubuntu.
+y: Knowing your release codename (noble, jammy) for adding software repositories.
+ex: lsb_release -a
+o:
+Distributor ID:	Ubuntu
+Description:	Ubuntu 24.04.1 LTS
+Release:	24.04
+Codename:	noble
+
+@@ lxsys | neofetch
+w: Prints a system summary next to your distro's logo: OS, kernel, uptime, packages, shell, desktop, CPU, GPU and memory. neofetch is no longer developed; fastfetch is the faster successor.
+y: A quick overview, and a classic for screenshots of your setup.
+ex: fastfetch
+o:
+            .-/+oossssoo+/-.               james@pc
+        `:+ssssssssssssssssss+:`           --------
+      -+ssssssssssssssssssyyssss+-         OS: Ubuntu 24.04.1 LTS x86_64
+    .ossssssssssssssssssdMMMNysssso.       Kernel: 6.8.0-49-generic
+                                           Memory: 9421MiB / 31862MiB
+
+@@ lxsys | ncdu
+w: An interactive disk usage browser: it scans a folder, lists contents by size, and lets you move through folders with the arrow keys and delete with d.
+y: The fastest way to find and clean up what's filling a disk.
+ex: sudo ncdu /
+o:
+--- /home/james ---------------------------------------------
+   18.2 GiB [##########] /Videos
+    2.1 GiB [#         ]  ubuntu.iso
+    1.2 GiB [          ] /Pictures
+ Total disk usage:  22.3 GiB  Apparent size:  22.1 GiB  Items: 18302
+
+@@ lxsys | sudo fsck /dev/sdb1
+w: Checks and repairs a file system. It must be unmounted first. -y answers yes to every fix. The root file system is checked at boot instead.
+y: After an unclean shutdown or when a drive reports file system errors.
+ex: sudo umount /dev/sdb1 && sudo fsck -y /dev/sdb1
+o:
+fsck from util-linux 2.39.3
+e2fsck 1.47.0 (5-Feb-2023)
+/dev/sdb1: clean, 11/1892352 files, 156214/7569152 blocks
+
+@@ lxsys | sudo smartctl -a /dev/sda
+w: Reads the drive's built-in S.M.A.R.T. health data: overall result, temperature, power-on hours, reallocated sectors and error logs. Install smartmontools. Use /dev/nvme0 for NVMe drives.
+y: Spotting a failing drive before it dies. Reallocated or pending sectors above 0 on a hard drive mean back up now.
+ex: sudo smartctl -a /dev/sda
+o:
+SMART overall-health self-assessment test result: PASSED
+  5 Reallocated_Sector_Ct   0x0033   100   100   010    Pre-fail  Always       -       0
+  9 Power_On_Hours          0x0032   095   095   000    Old_age   Always       -       21877
+194 Temperature_Celsius     0x0022   064   052   000    Old_age   Always       -       36
+
+@@ lxsys | sudo lshw -short
+w: Lists all hardware in a compact table: memory, CPU, storage, network, display, with device paths and descriptions.
+y: A complete hardware inventory without opening the case.
+ex: sudo lshw -short
+o:
+H/W path       Device     Class      Description
+=====================================================
+/0/0                      memory     32GiB System Memory
+/0/1                      processor  13th Gen Intel(R) Core(TM) i7-1365U
+/0/100/14.3    wlp2s0     network    Wi-Fi 6E AX211 160MHz
+
+@@ lxsys | sudo dmidecode -t system
+w: Reads the firmware (DMI/SMBIOS) tables: manufacturer, product name, serial number and UUID. Other types include bios, memory and baseboard.
+y: Getting the serial number for warranty support, or the exact model for drivers.
+ex: sudo dmidecode -t system
+o:
+System Information
+	Manufacturer: Dell Inc.
+	Product Name: Latitude 7440
+	Serial Number: 5CD1234XYZ
+
+@@ lxsys | sensors
+w: Shows hardware temperatures, fan speeds and voltages from the motherboard sensors. Install lm-sensors and run sudo sensors-detect once.
+y: Checking whether a slow or crashing machine is overheating.
+ex: watch -n 2 sensors
+o:
+coretemp-isa-0000
+Package id 0:  +52.0°C  (high = +100.0°C, crit = +100.0°C)
+Core 0:        +49.0°C  (high = +100.0°C, crit = +100.0°C)
+nvme-pci-0100
+Composite:     +36.9°C
+
+@@ lxsys | nvidia-smi
+w: NVIDIA's tool that shows each GPU's model, driver and CUDA version, temperature, power, memory use and which processes are using it.
+y: Checking a GPU is detected and working, and monitoring games, video encoding or AI workloads.
+ex: watch -n 1 nvidia-smi
+o:
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 550.120      Driver Version: 550.120      CUDA Version: 12.4     |
+| GPU  Name        Temp  Perf  Pwr:Usage/Cap |   Memory-Usage | GPU-Util     |
+|   0  RTX 4070    46C   P8     12W / 200W   |  812MiB / 12282MiB |  3%      |
++-----------------------------------------------------------------------------+
+
+@@ lxsys | timedatectl
+w: Shows local time, UTC time, time zone and whether the clock is synced with network time (NTP). It can also set them.
+y: Fixing wrong times and checking time sync, which matters for logs, certificates and logins.
+ex: timedatectl
+o:
+               Local time: Sat 2026-12-13 10:05:12 PST
+           Universal time: Sat 2026-12-13 18:05:12 UTC
+                Time zone: America/Los_Angeles (PST, -0800)
+System clock synchronized: yes
+              NTP service: active
+
+@@ lxsys | sudo timedatectl set-timezone America/New_York
+w: Changes the system time zone. timedatectl list-timezones lists the names.
+y: Setting the right zone on new servers and Raspberry Pis so logs and cron jobs use local time.
+ex: timedatectl list-timezones | grep America
+o:
+(no output; timedatectl shows the new zone)
+
+@@ lxsys | localectl
+w: Shows and sets the system language (locale) and keyboard layout, for both the console and the graphical desktop.
+y: Fixing a wrong keyboard layout on a new install or a server console.
+ex: localectl
+o:
+   System Locale: LANG=en_US.UTF-8
+       VC Keymap: us
+      X11 Layout: us
+
+@@ lxsys | vmstat 1
+w: Prints a line of system stats every second: running and blocked processes, memory, swap in and out, disk I/O and CPU split (us user, sy system, id idle, wa waiting for disk).
+y: Seeing whether slowness is CPU, memory (swapping) or disk (high wa).
+ex: vmstat 1 5
+o:
+procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 1  0      0 3204100 182144 19012332  0    0     2    18  412  820  4  1 95  0  0
+
+@@ lxsys | iostat -x 1
+w: Shows per-disk activity every second: reads and writes per second, throughput, wait time and %util (how busy the disk is). Install sysstat.
+y: Finding which disk is the bottleneck when the system feels sluggish.
+ex: iostat -x 2 3
+o:
+Device     r/s     w/s    rkB/s    wkB/s  r_await w_await  %util
+nvme0n1    12.0    48.0    512.0   2304.0    0.12    0.35    2.10
+
+@@ lxsys | swapon --show
+w: Lists swap areas (partitions or files) with size and how much is in use.
+y: Checking whether the machine has swap and whether it's being used heavily, which means it needs more RAM.
+ex: swapon --show
+o:
+NAME      TYPE  SIZE USED PRIO
+/swap.img file    2G   0B   -2
+
+@@ lxpkg | apt list --installed
+w: Lists every installed package with its version and architecture.
+y: Checking whether something is installed and which version, or saving a list to rebuild a machine.
+ex: apt list --installed | grep -i python3
+o:
+Listing... Done
+curl/noble-updates,now 8.5.0-2ubuntu10.5 amd64 [installed]
+git/noble-updates,now 1:2.43.0-1ubuntu7.1 amd64 [installed]
+
+
+@@ lxpkg | sudo dnf remove vlc
+w: Uninstalls a package and any dependencies that were installed only for it, on Fedora and RHEL-family systems.
+y: Removing software cleanly.
+ex: sudo dnf remove vlc
+o:
+Removing:
+ vlc     x86_64   1:3.0.21-1.fc41   @rpmfusion-free   1.4 M
+Is this ok [y/N]: y
+Complete!
+
+@@ lxpkg | dnf search editor
+w: Searches package names and summaries in the enabled repositories. dnf info name shows details.
+y: Finding the right package name on Fedora or RHEL.
+ex: dnf search "image editor"
+o:
+======================== Name & Summary Matched: editor ========================
+gedit.x86_64 : Text editor for the GNOME desktop
+nano.x86_64 : A small text editor
+
+@@ lxpkg | sudo pacman -Rns vlc
+w: Removes a package (-R), the dependencies nothing else needs (-s), and its saved config files (-n).
+y: The clean way to uninstall on Arch without leaving clutter.
+ex: sudo pacman -Rns vlc
+o:
+Packages (3) libvlc-3.0.21-1  vlc-3.0.21-1  ...
+:: Do you want to remove these packages? [Y/n]
+
+@@ lxpkg | sudo zypper up
+w: Updates installed packages on openSUSE. zypper in installs, zypper rm removes, zypper se searches. On Tumbleweed, use zypper dup for full upgrades.
+y: Keeping openSUSE up to date.
+ex: sudo zypper up
+o:
+Loading repository data...
+The following 8 packages are going to be upgraded:
+  firefox kernel-default ...
+Continue? [y/n/v/...? shows all options] (y):
+
+@@ lxpkg | flatpak update
+w: Updates all installed Flatpak apps and runtimes. flatpak uninstall --unused cleans up runtimes nothing needs.
+y: Flatpaks don't update with apt or dnf, so run this too (or let your software center do it).
+ex: flatpak update -y && flatpak uninstall --unused
+o:
+Looking for updates…
+        ID                         Branch   Op   Remote    Download
+ 1. [✓] org.videolan.VLC           stable   u    flathub   24.1 MB
+Updates complete.
+
+@@ lxpkg | snap list
+w: Lists installed Snap packages with version, channel and publisher. Snaps update themselves; snap refresh forces it.
+y: Seeing which apps are Snaps, and their versions.
+ex: snap list
+o:
+Name       Version      Rev    Tracking         Publisher     Notes
+code       1.96.0       180    latest/stable    vscode✓       classic
+firefox    133.0-3      5437   latest/stable    mozilla✓      -
+
+@@ lxpkg | chmod +x App.AppImage && ./App.AppImage
+w: AppImages are single-file apps that run on most distros without installing. Make the file executable, then run it.
+y: Trying apps that aren't in your distro's repositories, without installing anything system-wide.
+ex: chmod +x Obsidian-1.7.7.AppImage && ./Obsidian-1.7.7.AppImage
+t: Some need libfuse2 on newer Ubuntu (sudo apt install libfuse2t64).
+o:
+(the app opens)
+
+@@ lxnet2 | nmcli device status
+w: Lists network devices (Wi-Fi, Ethernet, loopback) with their type, state and the connection they're using.
+y: Quick check of which interfaces are connected on a NetworkManager system.
+ex: nmcli device status
+o:
+DEVICE   TYPE      STATE         CONNECTION
+wlp2s0   wifi      connected     HomeWifi
+enp3s0   ethernet  unavailable   --
+lo       loopback  connected     lo
+
+@@ lxnet2 | nmtui
+w: Opens a simple text-menu interface for NetworkManager: edit connections, join Wi-Fi, set the hostname. Navigate with arrows, Tab and Enter.
+y: Setting a static IP or joining Wi-Fi on a server without a desktop, without memorizing nmcli syntax.
+ex: sudo nmtui
+o:
+┌─┤ NetworkManager TUI ├──┐
+│ Please select an option │
+│ Edit a connection       │
+│ Activate a connection   │
+│ Set system hostname     │
+└─────────────────────────┘
+
+@@ lxnet2 | resolvectl status
+w: Shows the DNS servers systemd-resolved is using, per interface, plus DNSSEC and search domain settings.
+y: Finding out which DNS server is actually in use, since /etc/resolv.conf often just points to 127.0.0.53.
+ex: resolvectl status wlp2s0
+o:
+Link 2 (wlp2s0)
+    Current Scopes: DNS
+Current DNS Server: 192.168.1.1
+       DNS Servers: 192.168.1.1
+        DNS Domain: home.lan
+
+@@ lxnet2 | sudo ufw deny 23
+w: Adds a firewall rule blocking a port (here 23, Telnet). deny silently drops; reject sends back a refusal.
+y: Explicitly blocking unsafe or unused services.
+ex: sudo ufw deny from 203.0.113.9
+o:
+Rule added
+Rule added (v6)
+
+@@ lxnet2 | sudo ufw delete allow 80
+w: Removes a rule by repeating it after delete. ufw status numbered and ufw delete N removes by number.
+y: Closing a port you opened earlier.
+ex: sudo ufw status numbered && sudo ufw delete 3
+o:
+Rule deleted
+Rule deleted (v6)
+
+@@ lxnet2 | sudo firewall-cmd --add-service=http --permanent && sudo firewall-cmd --reload
+w: Opens the HTTP service (port 80) in firewalld's default zone permanently, then reloads so it takes effect now.
+y: Allowing web traffic to a Fedora/RHEL server. --add-port=8080/tcp opens a specific port.
+ex: sudo firewall-cmd --add-port=8080/tcp --permanent && sudo firewall-cmd --reload
+o:
+success
+success
+
+@@ lxnet2 | iperf3 -c server
+w: Measures real network throughput between two machines. Run iperf3 -s on one (the server) and iperf3 -c its-address on the other. -R tests the other direction.
+y: Proving whether your network, Wi-Fi or cable is giving the speed it should, separate from your internet speed.
+ex: iperf3 -c 192.168.1.10 -R
+o:
+Connecting to host 192.168.1.10, port 5201
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-10.00  sec  1.09 GBytes   936 Mbits/sec                  sender
+[  5]   0.00-10.00  sec  1.09 GBytes   934 Mbits/sec                  receiver
+
+@@ lxshell | !grep
+w: ! followed by text reruns the most recent command that started with that text.
+y: Repeating a long command quickly. Add :p (!grep:p) to just print it first.
+ex: !grep
+o:
+$ !grep
+grep -rn "TODO" src/
+src/app.js:42:  // TODO: handle empty input
+
+@@ lxshell | pushd /etc && popd
+w: pushd moves to a folder and remembers where you were on a stack; popd goes back. dirs -v shows the stack.
+y: Jumping between several folders in scripts or long sessions.
+ex: pushd /var/log && ls && popd
+o:
+/etc ~
+~
+
+@@ lxshell | cmd1 && cmd2
+w: Runs the second command only if the first succeeded (exit code 0).
+y: Safe chains like make && sudo make install, or cd folder && rm *, so the second step never runs after a failure.
+ex: sudo apt update && sudo apt upgrade -y
+o:
+(the second command runs only after the first works)
+
+@@ lxshell | cmd1 || cmd2
+w: Runs the second command only if the first failed.
+y: Fallbacks and error messages: mkdir backup || echo "Could not create folder".
+ex: ping -c1 -W1 192.168.1.10 > /dev/null || echo "Server is down"
+o:
+Server is down
+
+@@ lxshell | cmd1; cmd2
+w: Runs commands one after another, regardless of whether earlier ones worked.
+y: Queuing independent tasks on one line.
+ex: cd ~/projects; ls; git status
+o:
+(the output of both commands)
+
+@@ lxshell | cmd > out.txt 2>&1
+w: > sends normal output to a file (>> appends). 2>&1 sends errors to the same place. In Bash, &> out.txt is a shortcut for both.
+y: Keeping full logs of scripts and cron jobs.
+ex: ./backup.sh >> backup.log 2>&1
+o:
+(nothing on screen; everything is in out.txt)
+
+@@ lxshell | cmd 2>/dev/null
+w: Sends error messages (stream 2) to /dev/null, which throws them away, while normal output still shows.
+y: Hiding "Permission denied" noise from commands like find.
+ex: find / -name "*.conf" 2>/dev/null
+o:
+(only the normal results)
+
+@@ lxshell | mkdir -p project/{src,docs,tests}
+w: Brace expansion: the shell expands {a,b,c} into separate words before running the command, so this makes three folders.
+y: Creating several similar files or folders in one go.
+ex: touch report-{jan,feb,mar}.txt
+o:
+(no output; project/src, project/docs and project/tests exist)
+
+@@ lxshell | cp file{,.bak}
+w: Brace expansion turns this into cp file file.bak (the first item is empty).
+y: The fastest way to back up a config file before editing it.
+ex: sudo cp /etc/nginx/nginx.conf{,.bak}
+o:
+(no output; file.bak appears)
+
+@@ lxshell | echo {1..10}
+w: Brace expansion with a range: {1..10} becomes 1 2 3 ... 10. Letters work ({a..e}), as do steps ({0..100..10}) and leading zeros ({01..12}).
+y: Numbered files, folders and loops.
+ex: echo {1..10}
+o:
+1 2 3 4 5 6 7 8 9 10
+
+@@ lxshell | $(command)
+w: Command substitution: runs the command inside and puts its output into the outer command.
+y: Dates in file names, using one command's result as another's input.
+ex: echo "Today is $(date +%A)"
+o:
+Today is Saturday
+
+@@ lxshell | type ll
+w: Tells you what a name really is: an alias (and what it expands to), a shell function, a builtin, or a program and its path.
+y: Working out why a command behaves oddly, such as an alias overriding a program.
+ex: type ll
+o:
+ll is aliased to `ls -lah'
+
+@@ lxshell | #!/usr/bin/env bash
+w: The "shebang" line at the very top of a script tells the system which interpreter runs it. /usr/bin/env bash finds bash wherever it's installed.
+y: Without it, ./script.sh may run in the wrong shell. Pair it with chmod +x.
+ex: #!/usr/bin/env bash
+o:
+(no output; it just makes ./script.sh run with bash)
+
+@@ lxshell | for f in *.jpg; do echo "$f"; done
+w: Loops over every matching file, putting each name in $f. Quoting "$f" keeps names with spaces in one piece.
+y: Batch jobs on files: converting, renaming, resizing, uploading.
+ex: for f in *.jpg; do echo "$f"; done
+o:
+beach.jpg
+sunset.jpg
+
+@@ lxshell | if [ -f file ]; then echo yes; fi
+w: Tests a condition. -f is "a file exists", -d "a folder exists", -z "a string is empty", and = or -eq compare values. The spaces inside [ ] are required.
+y: Making scripts check before acting, such as creating a folder only if it's missing.
+ex: if [ ! -d backup ]; then mkdir backup; fi
+o:
+yes
+
+@@ lxshell | read -p "Name: " name
+w: Shows a prompt and reads a line the user types into a variable. -s hides the input (for passwords), -t sets a timeout.
+y: Interactive scripts that ask for confirmation or input.
+ex: read -p "Name: " name
+o:
+Name: James
+
+@@ lxshell | $?
+w: Holds the exit code of the last command: 0 means success, anything else is a type of failure.
+y: Checking whether a command worked in scripts and when debugging.
+ex: grep -q error app.log; echo $?
+o:
+0
+
+@@ lxshell | script session.log
+w: Records everything that appears in your terminal, commands and output, into a file until you type exit.
+y: Keeping a record of a troubleshooting session or showing someone exactly what happened.
+ex: script -a ~/logs/upgrade-$(date +%F).log
+o:
+Script started, output log file is 'session.log'.
+...
+Script done.
+
+@@ lxproc | systemctl list-timers
+w: Lists systemd timers (the modern alternative to cron jobs) with when each last ran, when it runs next and which service it starts.
+y: Seeing what runs automatically on the system, such as apt updates, log rotation and backups.
+ex: systemctl list-timers --all
+o:
+NEXT                        LEFT     LAST                        PASSED  UNIT                  ACTIVATES
+Sun 2026-12-14 00:00:00 PST 13h left Sat 2026-12-13 00:00:01 PST 10h ago logrotate.timer       logrotate.service
+Sat 2026-12-13 11:12:40 PST 1h left  Sat 2026-12-13 06:02:11 PST 4h ago  apt-daily.timer       apt-daily.service
+
+@@ linuxadmin | sudo reboot / sudo shutdown -h now
++@ lxproc | sudo reboot
++@ lxproc | sudo shutdown -h +10
