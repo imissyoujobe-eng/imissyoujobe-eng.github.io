@@ -1,0 +1,457 @@
+// HTML, CSS and Markdown. "What you'll see" describes how the browser or app shows it.
+
+@@ html | <html> <head> <body>
+w: The three parts every page has. <html> wraps everything; <head> holds information about the page (title, character set, CSS and script links) that isn't shown directly; <body> holds everything visitors see.
+y: The skeleton of every web page. Put settings in head and content in body, never the other way round.
+ex: <!DOCTYPE html>
+<html lang="en">
+  <head><title>Hello</title></head>
+  <body><p>Hi there</p></body>
+</html>
+o:
+(a tab titled Hello, and the page shows: Hi there)
+
+@@ html | <title>My page</title>
+w: Sets the text on the browser tab, in bookmarks and history, and the clickable headline in search results. It goes inside <head>.
+y: Every page needs a short, unique, descriptive title for people and for search engines.
+ex: <title>Contact us | Hot Keys</title>
+o:
+(the browser tab reads: Contact us | Hot Keys)
+
+@@ html | <meta charset="utf-8">
+w: Tells the browser the page's text is encoded as UTF-8, the standard encoding that covers every language and emoji. Put it first in <head>.
+y: Without it, accented letters, curly quotes and emoji can show up as garbage such as Ã© or â€™.
+ex: <meta charset="utf-8">
+o:
+(café and 🔥 display correctly instead of cafÃ©)
+
+@@ html | <h1> to <h6>
+w: Headings in six levels, from <h1> (the main title, biggest) to <h6> (smallest). They make an outline of the page.
+y: Screen readers and search engines use headings to understand the page structure. Use one <h1> per page and don't skip levels just for size; use CSS to change size.
+ex: <h1>Welcome</h1>
+<h2>Getting started</h2>
+o:
+Welcome          (large bold text)
+Getting started  (slightly smaller bold text)
+
+@@ html | <p>Text</p>
+w: A paragraph: a block of text with space above and below. The browser joins line breaks and extra spaces in your code into single spaces.
+y: The basic container for body text.
+ex: <p>First paragraph.</p>
+<p>Second
+paragraph.</p>
+o:
+First paragraph.
+
+Second paragraph.
+
+@@ html | <br> / <hr>
+w: <br> forces a line break inside text. <hr> draws a horizontal line that marks a change of topic. Neither has a closing tag.
+y: <br> for addresses or poems where line breaks matter; not for spacing (use CSS margin for that).
+ex: <p>10 Main St<br>Boston</p><hr><p>Next section</p>
+o:
+10 Main St
+Boston
+──────────────────
+Next section
+
+@@ html | <a href="https://example.com">Link</a>
+w: A link. href is where it goes: a full web address, another page of your site (about.html), a section (#contact), an email (mailto:) or a phone number (tel:). The text between the tags is what people click.
+y: Links are the web. Use descriptive link text ("Download the guide", not "click here"). target="_blank" opens it in a new tab.
+ex: <a href="page2.html" target="_blank">Open</a>
+o:
+Open   (blue, underlined; clicking opens page2.html in a new tab)
+
+@@ html | <img src="cat.jpg" alt="A cat">
+w: Shows an image. src is the file or web address; alt is a text description that screen readers read aloud and that shows if the image fails to load. No closing tag.
+y: Every meaningful image needs alt text. Add width and height to stop the page jumping while images load, and loading="lazy" for images further down.
+ex: <img src="cat.jpg" alt="A ginger cat asleep on a keyboard" width="400" height="300" loading="lazy">
+o:
+(the picture, 400 by 300; if missing, the text "A ginger cat asleep on a keyboard" shows instead)
+
+@@ html | <strong> / <em>
+w: <strong> marks text as important (shown in bold); <em> marks emphasis, the stress you'd put on a word when speaking (shown in italics). <b> and <i> look the same but carry no meaning.
+y: Screen readers may change their voice for them, so use them for meaning and CSS for pure looks.
+ex: <p>Do <strong>not</strong> unplug during the update. It's <em>really</em> important.</p>
+o:
+Do **not** unplug during the update. It's *really* important.
+(not in bold, really in italics)
+
+@@ html | <ul><li>Item</li></ul>
+w: <ul> is an unordered (bulleted) list, <ol> an ordered (numbered) list. Each item is an <li>. Lists can be nested inside list items.
+y: Steps, features, menus: navigation bars are usually a <ul> styled with CSS.
+ex: <ol><li>Open Settings</li><li>Click Update</li></ol>
+<ul><li>Fast</li><li>Free</li></ul>
+o:
+1. Open Settings
+2. Click Update
+• Fast
+• Free
+
+@@ html | <table><tr><th>Name</th></tr><tr><td>Ann</td></tr></table>
+w: A table. <tr> is a row, <th> a header cell (bold, centred, and announced as a header by screen readers), <td> a normal data cell. <thead> and <tbody> group rows.
+y: Tabular data such as prices, schedules and results. Don't use tables for page layout; use CSS grid or flexbox.
+ex: <table><tr><th>Name</th><th>Age</th></tr><tr><td>Ann</td><td>34</td></tr></table>
+o:
+Name  Age
+Ann   34
+
+@@ html | <div> / <span>
+w: Generic containers with no meaning of their own. <div> is a block (starts on a new line, full width); <span> is inline (sits inside a line of text). You style them with class or id.
+y: Group things for layout and styling when no semantic tag (header, section, nav) fits.
+ex: <div class="card">Price: <span class="price">$5</span></div>
+o:
+(a box containing "Price: $5", where $5 can be styled differently from the rest)
+
+@@ html | <header> <nav> <main> <section> <article> <footer>
+w: Semantic layout tags that say what each part is: <header> (top of a page or section), <nav> (main links), <main> (the page's main content, once per page), <section> (a themed group), <article> (a self-contained piece such as a post), <footer> (bottom info).
+y: They look like plain <div>s, but screen readers let people jump between them and search engines understand the page better.
+ex: <header>Logo</header>
+<nav><a href="/">Home</a></nav>
+<main><article><h1>Post</h1></article></main>
+<footer>© 2026</footer>
+o:
+(the same look as divs, but assistive tech announces "banner", "navigation", "main" and "content info" regions)
+
+@@ html | <form action="/send" method="post">
+w: A form groups inputs and sends them when submitted. action is the address that receives the data; method="post" sends it in the request body, method="get" puts it in the address bar (fine for searches).
+y: Sign-ups, contact forms, searches. Use post for anything that changes data or contains private information.
+ex: <form action="/search" method="get"><input name="q"><button>Search</button></form>
+o:
+(a text box and a Search button; typing cats and pressing Search goes to /search?q=cats)
+
+@@ html | <input type="text" name="user" placeholder="Name">
+w: A form field. type sets the kind: text, email, password (hidden characters), number, date, checkbox, radio, file and more. name is the key the value is sent under; placeholder is grey hint text.
+y: Using the right type gives phones the right keyboard and the browser free validation. Add required to make a field mandatory.
+ex: <input type="email" name="email" placeholder="you@example.com" required>
+o:
+[ you@example.com          ]   (grey hint text)
+(submitting "abc" shows: Please include an '@' in the email address.)
+
+@@ html | <label for="user">Name</label>
+w: A text label tied to a form field: for must match the input's id. Clicking the label focuses the field (or ticks the checkbox), and screen readers read the label with the field.
+y: Every input needs a label for accessibility; placeholder text alone isn't enough.
+ex: <label for="user">Name</label> <input id="user" name="user">
+o:
+Name [                ]
+(clicking the word Name puts the cursor in the box)
+
+@@ html | <button type="submit">Send</button>
+w: A clickable button. type="submit" sends its form; type="button" does nothing by itself (for JavaScript); type="reset" clears the form. Inside a form a button submits by default.
+y: Use real <button>s rather than clickable divs: they work with the keyboard and screen readers automatically.
+ex: <button type="button" onclick="alert('Hi')">Say hi</button>
+o:
+[ Say hi ]   (clicking shows a "Hi" popup)
+
+@@ html | <select><option>One</option></select>
+w: A dropdown list. Each <option> is a choice; value sets what gets sent; selected sets the default; multiple allows several choices.
+y: Pick one from a fixed list, such as country or size.
+ex: <select name="size"><option value="s">Small</option><option value="m" selected>Medium</option></select>
+o:
+[ Medium  ▾ ]
+
+@@ html | <textarea rows="4"></textarea>
+w: A multi-line text box. rows and cols set the starting size; users can usually drag the corner to resize. Default text goes between the tags (not in a value attribute).
+y: Comments, messages, feedback: anything longer than one line.
+ex: <textarea name="msg" rows="4" placeholder="Your message"></textarea>
+o:
+┌──────────────────────┐
+│ Your message         │
+│                      │
+│                      │
+└──────────────────────┘
+
+@@ html | <video src="clip.mp4" controls></video>
+w: Embeds a video. controls shows play, volume and full-screen buttons. Other options: autoplay (usually also needs muted), loop, poster="thumb.jpg". <audio> works the same for sound.
+y: Play video without plugins or third-party players. MP4 (H.264) plays everywhere.
+ex: <video src="clip.mp4" controls muted poster="thumb.jpg" width="640"></video>
+o:
+(a 640-wide video showing thumb.jpg, with a play button and controls bar)
+
+@@ html | <iframe src="..."></iframe>
+w: Shows another web page inside a box in your page. Maps, YouTube videos and forms are often embedded this way.
+y: Embedding content from other services. Many sites block being framed for security, and you should only embed sources you trust.
+ex: <iframe src="https://www.youtube.com/embed/VIDEO_ID" width="560" height="315" allowfullscreen></iframe>
+o:
+(a 560 by 315 YouTube player inside your page)
+
+@@ html | <link rel="stylesheet" href="style.css">
+w: Loads a CSS file that styles the page. Goes in <head>. Several are allowed; later ones override earlier ones where they conflict.
+y: Keep styling in a separate file shared by every page, so one change restyles the whole site.
+ex: <link rel="stylesheet" href="style.css">
+o:
+(the page appears with the colours, fonts and layout defined in style.css)
+
+@@ html | <style> ... </style>
+w: CSS written directly in the page, usually in <head>. It only applies to this page.
+y: Quick experiments, single-page projects or critical styles. For a whole site, a separate .css file is easier to maintain.
+ex: <style>
+  body { font-family: sans-serif; background: #111; color: #eee; }
+</style>
+o:
+(the page now has a dark background with light sans-serif text)
+
+@@ html | <script src="app.js"></script>
+w: Loads and runs a JavaScript file. Put it at the end of <body>, or in <head> with defer, so the page's HTML exists before the script runs.
+y: Add interactivity. defer keeps the page loading quickly; type="module" enables modern import and export.
+ex: <script src="app.js" defer></script>
+o:
+(app.js runs once the page has loaded)
+
+@@ html | id="main" / class="card"
+w: Attributes that name elements. id must be unique on the page (one element); class can be shared by many and an element can have several classes separated by spaces. CSS selects them with #main and .card; JavaScript with getElementById or querySelector.
+y: Hook styles and scripts onto elements. Use classes for styling; save ids for unique things like link targets (#contact) and labels.
+ex: <section id="contact" class="card highlight">...</section>
+o:
+(CSS .card and .highlight both apply; a link to #contact scrolls to this section)
+
+@@ html | <!-- comment -->
+w: An HTML comment. Everything between <!-- and --> is ignored by the browser and not shown on the page.
+y: Leave notes in the code or temporarily hide part of a page. Comments are still visible to anyone who views the source, so never put secrets in them.
+ex: <!-- TODO: add phone number -->
+o:
+(nothing appears on the page; View Source still shows the comment)
+
+@@ html | &amp; &lt; &gt; &nbsp; &copy;
+w: Character entities: codes for characters that would otherwise be read as HTML or are hard to type. &amp; is &, &lt; is <, &gt; is >, &nbsp; a non-breaking space, &copy; is ©.
+y: Show < and > as text (for example in code samples), or keep words together on one line with &nbsp;.
+ex: <p>Use &lt;br&gt; for a line break. &copy; 2026 Tom&nbsp;&amp;&nbsp;Jerry</p>
+o:
+Use <br> for a line break. © 2026 Tom & Jerry
+
+@@ htmlkeys | color: red; background: #1240e0;
+w: CSS colour properties: color sets text colour, background sets the background (a colour, image or gradient). Colours can be names (red), hex (#1240e0), rgb(18 64 224) or hsl().
+y: The most basic styling. Check contrast between text and background so it's readable for everyone.
+ex: .alert { color: white; background: #c0392b; }
+o:
+(elements with class alert show white text on a red background)
+
+@@ htmlkeys | font-size: 18px; font-family: Arial, sans-serif;
+w: font-size sets text size (px, or rem relative to the root size, which respects the user's settings); font-family lists fonts in order of preference, ending with a generic family (sans-serif, serif, monospace) as a fallback.
+y: Readable, consistent text. Body text around 16px (1rem) or more is easier to read on screens.
+ex: body { font-size: 1.125rem; font-family: "Segoe UI", Arial, sans-serif; }
+o:
+(body text becomes 18px in Segoe UI, or Arial where Segoe UI isn't installed)
+
+@@ htmlkeys | margin: 10px; padding: 10px;
+w: Padding is space inside an element, between its content and its border; margin is space outside the border, between it and neighbouring elements. One value applies to all four sides; four values go top, right, bottom, left.
+y: All spacing in layouts. Margins between stacked elements can collapse into one, which surprises people; padding never collapses.
+ex: .card { padding: 16px; margin: 0 0 12px; }
+o:
+(each card has 16px of space inside its edges and a 12px gap below it)
+
+@@ htmlkeys | border: 1px solid #ccc; border-radius: 8px;
+w: border draws a line around an element: width, style (solid, dashed, dotted) and colour. border-radius rounds the corners; 50% makes a square into a circle.
+y: Cards, buttons, inputs and avatar images.
+ex: .avatar { width: 48px; height: 48px; border: 2px solid #1240e0; border-radius: 50%; }
+o:
+(a 48px circle with a blue outline)
+
+@@ htmlkeys | display: flex; gap: 10px; justify-content: center; align-items: center;
+w: Flexbox lays the children of an element out in a row (or a column with flex-direction: column). gap spaces them, justify-content aligns them along the row, align-items aligns them across it.
+y: Navigation bars, button rows and centring things both ways, which used to be hard in CSS.
+ex: .bar { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+o:
+[Logo]                         [Home] [About] [Contact]
+(items spread across the bar, vertically centred)
+
+@@ htmlkeys | display: grid; grid-template-columns: repeat(3, 1fr);
+w: CSS grid lays children out in rows and columns. repeat(3, 1fr) makes three equal columns (fr means a fraction of the free space); items fill them in order and wrap to new rows.
+y: Card galleries, dashboards and whole page layouts. repeat(auto-fill, minmax(200px, 1fr)) makes as many columns as fit, which is responsive without media queries.
+ex: .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+o:
+[card] [card] [card] [card]    (wide screen)
+[card] [card]                  (phone)
+
+@@ htmlkeys | width: 100%; max-width: 800px; margin: 0 auto;
+w: Makes an element fill the width on small screens but never grow wider than 800px, and centres it: margin: 0 auto sets equal automatic left and right margins.
+y: The classic way to make a readable, centred column of content on big monitors.
+ex: main { width: 100%; max-width: 800px; margin: 0 auto; padding: 0 16px; }
+o:
+|      [ content column, max 800px ]      |   (centred on a wide screen)
+|[ content fills the width ]|               (on a phone)
+
+@@ htmlkeys | @media (max-width: 600px) { ... }
+w: A media query: the CSS rules inside only apply when the condition is true, here when the viewport is 600px wide or less.
+y: Responsive design: stack columns, enlarge tap targets or hide extras on phones. Other conditions: (prefers-color-scheme: dark), (orientation: landscape), print.
+ex: @media (max-width: 600px) { .bar { flex-direction: column; } }
+o:
+(on screens 600px or narrower the bar's items stack vertically)
+
+@@ htmlkeys | .card:hover { ... }
+w: :hover is a pseudo-class: the rules apply only while the mouse pointer is over the element. Related ones: :focus (keyboard focus), :active (being clicked), :first-child, :nth-child(odd).
+y: Feedback that something is clickable. Touch screens have no hover, so don't hide important things behind it.
+ex: .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgb(0 0 0 / .2); }
+o:
+(cards lift slightly and gain a shadow when the mouse is over them)
+
+@@ htmlkeys | F12 / Ctrl+Shift+I (Cmd+Option+I on Mac)
+w: Opens the browser's developer tools. The Elements panel shows the live HTML and every CSS rule applied to the selected element, and you can edit both to try changes instantly.
+y: The fastest way to learn how a site is built and to debug your own layout. Ctrl+Shift+C (Cmd+Shift+C) lets you click an element to inspect it.
+ex: F12
+o:
+(a panel opens with Elements, Console, Sources, Network and more; edits are temporary until you reload)
+
+@@ htmlkeys | Ctrl+U (Cmd+Option+U on Mac)
+w: Opens the page's original HTML source in a new tab, exactly as the server sent it.
+y: See how a page is put together, check meta tags, or find a link. Pages built by JavaScript show more in the Elements panel than in the source.
+ex: Ctrl+U
+o:
+(a new tab: view-source:https://example.com showing the raw HTML with colour highlighting)
+
+@@ devsnippets | ! then Tab
++@ htmlkeys | ! then Tab in VS Code
+
+@@ devsnippets | ul>li*5 then Tab
++@ htmlkeys | ul>li*3 then Tab in VS Code
+
+@@ markdown | # Heading
+w: A line starting with # becomes a heading. More #s make smaller headings, down to ######. Put a space after the #s.
+y: Structure README files, notes and documentation. Many apps build a table of contents from headings.
+ex: # Project title
+## Installation
+o:
+Project title   (large heading)
+Installation    (smaller heading)
+
+@@ markdown | **bold**
+w: Two asterisks (or two underscores) on each side make text bold.
+y: Highlight key words in notes, chats (Discord, Slack-style apps, GitHub) and documents.
+ex: Save **before** you close.
+o:
+Save before you close.   (before in bold)
+
+@@ markdown | *italic*
+w: One asterisk or underscore on each side makes text italic. Three (***text***) give bold italic.
+y: Emphasis, titles of works, or terms being defined.
+ex: This is *really* useful.
+o:
+This is really useful.   (really in italics)
+
+@@ markdown | ~~strikethrough~~
+w: Two tildes on each side strike text through. It's an extension, supported by GitHub, Discord, Obsidian and most modern apps, but not original Markdown.
+y: Show something is done or no longer true while keeping it visible.
+ex: Meeting on ~~Tuesday~~ Wednesday
+o:
+Meeting on T̶u̶e̶s̶d̶a̶y̶ Wednesday
+
+@@ markdown | `code`
+w: Backticks around text show it as inline code in a monospace font, and nothing inside is treated as formatting.
+y: Commands, file names, keyboard keys and code inside a sentence. To include a backtick, wrap with double backticks.
+ex: Run `ipconfig /all` to see your DNS servers.
+o:
+Run ipconfig /all to see your DNS servers.   (ipconfig /all in a grey monospace box)
+
+@@ markdown | ```python
+w: Three backticks on their own line start a fenced code block; three more end it. A language name after the opening fence (python, bash, powershell, json, html) turns on syntax highlighting.
+y: Share multi-line code or command output with its spacing kept exactly, in GitHub, Discord, Obsidian and docs.
+ex: ```python
+print("hi")
+```
+o:
+┌────────────────┐
+│ print("hi")    │   (monospace, colour-highlighted)
+└────────────────┘
+
+@@ markdown | - item
+w: A line starting with -, * or + and a space becomes a bullet point. Indent by two or four spaces to make a sub-list.
+y: Quick lists in notes, READMEs and messages.
+ex: - Fruit
+  - Apple
+  - Pear
+- Veg
+o:
+• Fruit
+   ◦ Apple
+   ◦ Pear
+• Veg
+
+@@ markdown | 1. item
+w: A number, a full stop and a space make a numbered list. The renderer renumbers in order, so you can write 1. on every line.
+y: Step-by-step instructions.
+ex: 1. Open Settings
+1. Click Update
+1. Restart
+o:
+1. Open Settings
+2. Click Update
+3. Restart
+
+@@ markdown | - [ ] task
+w: A task list item: - [ ] shows an empty checkbox and - [x] a ticked one. On GitHub you can tick them right in an issue; in Obsidian they're clickable in notes.
+y: To-do lists in notes, issues and pull requests.
+ex: - [x] Write the script
+- [ ] Test it
+o:
+☑ Write the script
+☐ Test it
+
+@@ markdown | [text](https://example.com)
+w: A link: the visible text in square brackets, the address in round brackets right after. Add a hover title in quotes: [text](url "title"). A bare URL in angle brackets also becomes a link.
+y: Links in READMEs, docs and notes. Obsidian also uses [[Page name]] for links between notes.
+ex: See the [Python docs](https://docs.python.org).
+o:
+See the Python docs.   (Python docs is a clickable link)
+
+@@ markdown | ![alt text](image.png)
+w: An image: like a link but with ! in front. The square brackets hold the alt text (shown if the image can't load and read by screen readers); the round brackets hold the file path or web address.
+y: Screenshots in READMEs, diagrams in notes.
+ex: ![App screenshot](docs/screenshot.png)
+o:
+(the image docs/screenshot.png displayed in place)
+
+@@ markdown | > quote
+w: Lines starting with > become a block quote, shown indented with a bar down the side. >> nests a quote inside another.
+y: Quote someone, highlight a note, or reply to part of a message. GitHub turns > [!NOTE] and > [!WARNING] into coloured callouts.
+ex: > Measure twice, cut once.
+o:
+│ Measure twice, cut once.
+
+@@ markdown | ---
+w: Three or more hyphens (or asterisks or underscores) on a line by themselves make a horizontal line. Leave a blank line above ---, or it turns the text above into a heading; *** doesn't have that problem.
+y: Separate sections of a note or document.
+ex: Part one
+***
+Part two
+o:
+Part one
+────────────
+Part two
+
+@@ markdown | | A | B | then |---|---|
+w: A table: the first line is the header row with cells separated by pipes, the second line is a divider made of dashes, then one line per row. Colons in the divider set alignment (:--- left, :---: centre, ---: right).
+y: Compare things or show small data sets in READMEs and notes. Supported by GitHub, Obsidian and most Markdown apps.
+ex: | Key | Action |
+|---|---|
+| Ctrl+C | Copy |
+| Ctrl+V | Paste |
+o:
+Key      Action
+Ctrl+C   Copy
+Ctrl+V   Paste
+
+@@ markdown | \*not italic\*
+w: A backslash before a Markdown symbol (* _ # ` [ ] and others) shows the symbol itself instead of formatting.
+y: Write things like *nix, file_names_with_underscores or a literal # at the start of a line without them being formatted.
+ex: 2 \* 3 = 6 and \#hashtag
+o:
+2 * 3 = 6 and #hashtag
+
+@@ markdown | <br>
+w: Markdown joins lines that are next to each other into one paragraph. <br> (HTML, allowed in most Markdown) forces a line break; so does ending a line with two spaces or a backslash.
+y: Addresses, poems or tight lines where you want a new line but not a new paragraph.
+ex: 10 Main St<br>Boston
+o:
+10 Main St
+Boston
+
+@@ markdown | [^1]
+w: A footnote. [^1] in the text becomes a small superscript number; a line elsewhere starting with [^1]: holds the note. They're listed at the bottom with links back. Supported by GitHub, Obsidian and others.
+y: Sources and side notes without cluttering the main text.
+ex: Python was released in 1991.[^1]
+
+[^1]: Python 0.9.0, February 1991.
+o:
+Python was released in 1991.¹
+────
+1. Python 0.9.0, February 1991. ↩
