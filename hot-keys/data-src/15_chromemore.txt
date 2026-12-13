@@ -1,0 +1,141 @@
+## chromekeys | Chrome: every keyboard shortcut | web | wml | k | Google Chrome's keys on Windows, Mac and Linux (Linux uses the Windows keys). The general browser section has the basics; this is the full list.
+New window | Ctrl+N | Cmd+N | Ctrl+N | 1
+New Incognito window | Ctrl+Shift+N | Cmd+Shift+N | Ctrl+Shift+N | 1
+New tab and jump to it | Ctrl+T | Cmd+T | Ctrl+T | 1
+Reopen the last closed tab (or window) | Ctrl+Shift+T | Cmd+Shift+T | Ctrl+Shift+T | 1
+Next tab | Ctrl+Tab / Ctrl+Page Down | Cmd+Option+Right / Ctrl+Tab | Ctrl+Tab / Ctrl+Page Down | 1
+Previous tab | Ctrl+Shift+Tab / Ctrl+Page Up | Cmd+Option+Left / Ctrl+Shift+Tab | Ctrl+Shift+Tab / Ctrl+Page Up | 1
+Jump to tab 1 to 8 | Ctrl+1 / Ctrl+8 | Cmd+1 / Cmd+8 | Ctrl+1 / Ctrl+8 | 1
+Jump to the last tab | Ctrl+9 | Cmd+9 | Ctrl+9 | 2
+Move the current tab left or right | Ctrl+Shift+Page Up / Ctrl+Shift+Page Down | - | Ctrl+Shift+Page Up / Ctrl+Shift+Page Down | 3
+Close the tab | Ctrl+W / Ctrl+F4 | Cmd+W | Ctrl+W / Ctrl+F4 | 1
+Close the window | Ctrl+Shift+W / Alt+F4 | Cmd+Shift+W | Ctrl+Shift+W / Alt+F4 | 1
+Minimize the window | - | Cmd+M | - | 2
+Quit Chrome | Alt+F then X | Cmd+Q | Ctrl+Shift+Q | 2
+Open the Chrome menu | Alt+F / Alt+E | - | Alt+F / Alt+E | 2
+Show or hide the bookmarks bar | Ctrl+Shift+B | Cmd+Shift+B | Ctrl+Shift+B | 1
+Bookmark manager | Ctrl+Shift+O | Cmd+Option+B | Ctrl+Shift+O | 2
+History | Ctrl+H | Cmd+Y | Ctrl+H | 1
+Downloads | Ctrl+J | Cmd+Shift+J | Ctrl+J | 1
+Clear browsing data | Ctrl+Shift+Delete | Cmd+Shift+Delete | Ctrl+Shift+Delete | 1
+Search tabs | Ctrl+Shift+A | Cmd+Shift+A | Ctrl+Shift+A | 2
+Task manager (which tab uses the most memory) | Shift+Esc | - | Shift+Esc | 2
+Switch Chrome profile or account | Ctrl+Shift+M | Cmd+Shift+M | Ctrl+Shift+M | 3
+Focus the address bar | Ctrl+L / Alt+D / F6 | Cmd+L | Ctrl+L / Alt+D / F6 | 1
+Search from the address bar | Ctrl+K / Ctrl+E | - | Ctrl+K / Ctrl+E | 2
+Add www. and .com and open | Ctrl+Enter | Ctrl+Enter | Ctrl+Enter | 2
+Open the address bar result in a new tab | Alt+Enter | Option+Enter | Alt+Enter | 2
+Delete a suggestion from the address bar list | Shift+Delete | Shift+Fn+Delete | Shift+Delete | 3
+Open a link in a background tab | Ctrl+Click | Cmd+Click | Ctrl+Click | 1
+Open a link in a new tab and go to it | Ctrl+Shift+Click | Cmd+Shift+Click | Ctrl+Shift+Click | 1
+Open a link in a new window | Shift+Click | Shift+Click | Shift+Click | 2
+Download the link target | Alt+Click | Option+Click | Alt+Click | 3
+Find on the page | Ctrl+F / F3 | Cmd+F | Ctrl+F / F3 | 1
+Next or previous find match | Ctrl+G / Ctrl+Shift+G | Cmd+G / Cmd+Shift+G | Ctrl+G / Ctrl+Shift+G | 2
+Reload | Ctrl+R / F5 | Cmd+R | Ctrl+R / F5 | 1
+Hard reload (ignore cached files) | Ctrl+Shift+R / Shift+F5 | Cmd+Shift+R | Ctrl+Shift+R / Shift+F5 | 2
+Stop loading | Esc | Esc | Esc | 2
+Back | Alt+Left | Cmd+[ / Cmd+Left | Alt+Left | 1
+Forward | Alt+Right | Cmd+] / Cmd+Right | Alt+Right | 1
+Home page | Alt+Home | Cmd+Shift+H | Alt+Home | 2
+Print | Ctrl+P | Cmd+P | Ctrl+P | 1
+Save the page | Ctrl+S | Cmd+S | Ctrl+S | 2
+View page source | Ctrl+U | Cmd+Option+U | Ctrl+U | 2
+Developer tools | F12 / Ctrl+Shift+I | Cmd+Option+I | F12 / Ctrl+Shift+I | 1
+JavaScript console | Ctrl+Shift+J | Cmd+Option+J | Ctrl+Shift+J | 2
+Inspect an element (pick it on the page) | Ctrl+Shift+C | Cmd+Shift+C | Ctrl+Shift+C | 2
+Bookmark this page | Ctrl+D | Cmd+D | Ctrl+D | 1
+Bookmark all open tabs in a folder | Ctrl+Shift+D | Cmd+Shift+D | Ctrl+Shift+D | 2
+Zoom in, zoom out, reset | Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Cmd+Plus / Cmd+Minus / Cmd+0 | Ctrl+Plus / Ctrl+Minus / Ctrl+0 | 1
+Full screen | F11 | Cmd+Ctrl+F | F11 | 1
+Scroll down one screen | Space / Page Down | Space | Space / Page Down | 1
+Scroll up one screen | Shift+Space / Page Up | Shift+Space | Shift+Space / Page Up | 1
+Top or bottom of the page | Home / End | Cmd+Up / Cmd+Down | Home / End | 1
+Caret browsing (select text with the keyboard) | F7 | F7 | F7 | 3
+Move focus to the next pane (address bar, bookmarks, page) | F6 | - | F6 | 3
+Focus the toolbar | Shift+Alt+T | - | Shift+Alt+T | 3
+Help Center | F1 | Cmd+Shift+/ | F1 | 2
+## chromepages | Chrome: chrome:// pages & settings | web | a | c | Type these in the address bar. Settings pages are safe; flags are experiments that can break things.
+chrome://settings | All settings (chrome://settings/passwords, /privacy and so on jump straight there) |  | 1
+chrome://history | Full history |  | 1
+chrome://downloads | Downloads list |  | 1
+chrome://bookmarks | Bookmark manager |  | 1
+chrome://extensions | Manage extensions (turn on Developer mode to load your own) |  | 1
+chrome://extensions/shortcuts | Give extensions their own keyboard shortcuts |  | 2
+chrome://password-manager | Saved passwords and Password Checkup |  | 1
+chrome://settings/clearBrowserData | Clear cache, cookies and history |  | 1
+chrome://settings/content | Site permissions: camera, location, notifications, pop-ups |  | 2
+chrome://settings/searchEngines | Manage search engines and site search shortcuts |  | 2
+chrome://settings/performance | Memory Saver and Energy Saver |  | 2
+chrome://settings/reset | Reset Chrome to defaults (keeps bookmarks and passwords) |  | 2
+chrome://version | Chrome version, profile path and command line |  | 1
+chrome://settings/help | Check for updates |  | 1
+chrome://flags | Experimental features (can break Chrome; reset all if things go wrong) |  | 3
+chrome://gpu | Graphics acceleration status |  | 3
+chrome://net-internals/#dns | Clear Chrome's own DNS cache |  | 3
+chrome://net-internals/#sockets | Flush socket pools (fixes stuck connections) |  | 3
+chrome://policy | Policies set by your company or school |  | 3
+chrome://management | Is this browser managed by an organization? |  | 2
+chrome://inspect | Debug pages on a connected Android phone |  | 3
+chrome://media-internals | Debug audio and video playback |  | 3
+chrome://crashes | Recent crash reports |  | 3
+chrome://components | Update parts like the Widevine video DRM |  | 3
+chrome://dino | The offline dinosaur game (Space to jump) |  | 1
+chrome://about | List of every chrome:// page |  | 2
+chrome://restart | Restart Chrome and reopen your tabs |  | 2
+chrome://sync-internals | Sync status and errors |  | 3
+chrome://site-engagement | Which sites you use most |  | 3
+## chrometricks | Chrome: tabs, address bar & hidden tricks | web | a | i | Features that make Chrome faster to use.
+Tab groups | Right-click a tab > Add tab to new group. Name and color the group, then click its name to collapse it. | 1
+Pin a tab | Right-click a tab > Pin. Pinned tabs shrink to an icon and stay on the left. | 1
+Select several tabs | Ctrl+click (Cmd+click) tabs, then drag, close or group them together. | 2
+Mute a tab | Click the speaker icon on a tab playing sound, or right-click > Mute site. | 1
+Search all open tabs | Click the down arrow at the far left or right of the tab bar, or press Ctrl+Shift+A (Cmd+Shift+A). | 1
+Calculator and converter | Type 15% of 80 or 5 miles in km in the address bar and read the answer in the suggestion list. | 1
+Site search shortcuts | Type @bookmarks, @history or @tabs then a space to search just those from the address bar. | 2
+Your own search shortcuts | Settings > Search engine > Manage search engines and site search: add a shortcut like yt for YouTube, then type yt and a space. | 2
+Paste and go | Right-click the address bar > Paste and go (or Paste and search) to skip pressing Enter. | 2
+Drag text to search | Select text, then drag it to the tab bar to search it in a new tab. | 3
+Reading list | Bookmark icon > Add to reading list to save a page for later, even offline. | 2
+Send a page to your phone | Share icon in the address bar > Send to your devices (needs sync). | 2
+QR code for a page | Share icon in the address bar > Create QR code. | 1
+Live Caption | Settings > Accessibility > Live Caption adds captions to any audio or video. | 2
+Translate a page | Click the translate icon in the address bar, or right-click > Translate to your language. | 1
+Google Lens | Right-click > Search with Google Lens to search anything on screen by drawing around it. | 1
+Memory Saver | Settings > Performance > Memory Saver frees memory from tabs you are not using. | 2
+Profiles | Click your profile picture to add a separate profile for work and personal, each with its own bookmarks and logins. | 1
+Guest mode | Profile menu > Guest lets someone browse without seeing your data. | 2
+Password Checkup | Settings > Autofill and passwords > Google Password Manager > Checkup finds reused or leaked passwords. | 1
+Safety Check | Settings > Privacy and security > Safety Check looks for updates, bad extensions and leaked passwords. | 1
+Reopen a closed window | History (Ctrl+H) > Recently closed, or Ctrl+Shift+T repeatedly. | 1
+Continue where you left off | Settings > On startup > Continue where you left off reopens your tabs every time. | 1
+Picture-in-picture | Right-click a video twice (or use the media button in the toolbar) > Picture in picture. | 2
+Cast a tab | Menu > Cast, save and share > Cast to send a tab to a TV or Chromecast. | 2
+## devtools | Chrome DevTools shortcuts | dev | wml | k | Keys inside Chrome Developer Tools (F12). Linux uses the Windows keys.
+Open DevTools | F12 / Ctrl+Shift+I | Cmd+Option+I | F12 / Ctrl+Shift+I | 1
+Open the Console | Ctrl+Shift+J | Cmd+Option+J | Ctrl+Shift+J | 1
+Pick an element to inspect | Ctrl+Shift+C | Cmd+Shift+C | Ctrl+Shift+C | 1
+Command menu (run any DevTools command) | Ctrl+Shift+P | Cmd+Shift+P | Ctrl+Shift+P | 2
+Open a file by name (Sources) | Ctrl+P | Cmd+P | Ctrl+P | 2
+Search across all loaded files | Ctrl+Shift+F | Cmd+Option+F | Ctrl+Shift+F | 2
+Toggle device mode (phone view) | Ctrl+Shift+M | Cmd+Shift+M | Ctrl+Shift+M | 1
+Dock to another side | Ctrl+Shift+D | Cmd+Shift+D | Ctrl+Shift+D | 3
+Next or previous panel | Ctrl+] / Ctrl+[ | Cmd+] / Cmd+[ | Ctrl+] / Ctrl+[ | 2
+Open Settings | F1 / ? | F1 / ? | F1 / ? | 3
+Hard reload, keep DevTools open | Ctrl+Shift+R | Cmd+Shift+R | Ctrl+Shift+R | 1
+Empty cache and hard reload | Right-click Reload then Empty cache and hard reload | Right-click Reload then Empty cache and hard reload | Right-click Reload then Empty cache and hard reload | 2
+Elements: hide the selected element | H | H | H | 2
+Elements: edit as HTML | F2 | Fn+F2 | F2 | 2
+Elements: expand all children | Alt+Click the arrow | Option+Click the arrow | Alt+Click the arrow | 3
+Console: clear | Ctrl+L | Cmd+K | Ctrl+L | 1
+Console: multi-line input | Shift+Enter | Shift+Enter | Shift+Enter | 2
+Sources: pause or resume script | F8 / Ctrl+\ | F8 / Cmd+\ | F8 / Ctrl+\ | 2
+Sources: step over | F10 / Ctrl+' | F10 / Cmd+' | F10 / Ctrl+' | 2
+Sources: step into | F11 / Ctrl+; | F11 / Cmd+; | F11 / Ctrl+; | 2
+Sources: step out | Shift+F11 | Shift+F11 | Shift+F11 | 3
+Sources: toggle breakpoint | Ctrl+B | Cmd+B | Ctrl+B | 2
+Sources: go to line | Ctrl+G | Ctrl+G | Ctrl+G | 2
+Sources: save edits (Workspaces) | Ctrl+S | Cmd+S | Ctrl+S | 3
+Network: start or stop recording | Ctrl+E | Cmd+E | Ctrl+E | 2
+Performance: start or stop recording | Ctrl+E | Cmd+E | Ctrl+E | 3
+Screenshot (via Command menu) | Ctrl+Shift+P then type screenshot | Cmd+Shift+P then type screenshot | Ctrl+Shift+P then type screenshot | 2

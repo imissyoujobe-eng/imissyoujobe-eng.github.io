@@ -1,0 +1,285 @@
+## lxfiles | Linux: files, text & search | cli | l | c | More file and text commands for Bash. Most also work on a Mac. Use man command for every option.
+ls -lah | Long list with hidden files and human sizes |  | 1
+ls -lt \| head | Most recently changed files |  | 1
+ls -lS | Sort by size |  | 2
+tree -L 2 | Folder tree two levels deep (install tree first) |  | 2
+cp -r src/ dest/ | Copy a folder |  | 1
+cp -a src/ dest/ | Copy keeping permissions, owners and times |  | 2
+mv -i a b | Move or rename, asking before overwriting |  | 1
+rm -ri folder | Delete a folder, asking about each file |  | 2
+mkdir -p a/b/c | Make nested folders in one go |  | 1
+rmdir empty | Remove an empty folder |  | 2
+stat file | Size, permissions and all three timestamps |  | 2
+file mystery.bin | Guess what kind of file it is |  | 2
+realpath file | Full path of a file |  | 2
+basename /a/b/file.txt | Just the file name (dirname gives the folder) |  | 3
+find . -name "*.log" -mtime +30 -delete | Delete .log files older than 30 days |  | 3
+find . -type f -size +100M | Files bigger than 100 MB |  | 2
+find . -type d -name node_modules -prune | Find folders by name |  | 3
+find . -name "*.sh" -exec chmod +x {} + | Run a command on every match |  | 3
+find . -newer ref.txt | Files changed after another file |  | 3
+locate filename | Fast search from a database (run sudo updatedb first) |  | 2
+grep -rni "todo" . | Search text in every file here, ignoring case, with line numbers |  | 1
+grep -v "^#" file | Show lines that do NOT match (here: skip comments) |  | 2
+grep -c error log | Count matching lines |  | 2
+grep -E "cat\|dog" file | Extended regex |  | 2
+grep -o "[0-9]\+" file | Print only the matching part |  | 3
+grep -A 3 -B 2 error log | Show 3 lines after and 2 before each match |  | 2
+zgrep error log.gz | Search inside a gzip file |  | 3
+less +F log | Follow a file like tail -f; Ctrl+C to scroll, F to follow again |  | 3
+tail -f /var/log/syslog | Follow a log live |  | 1
+head -n 20 file | First 20 lines |  | 1
+nl file | Number the lines |  | 2
+wc -l file | Count lines |  | 1
+sort -u file | Sort and remove duplicates |  | 1
+sort -k2 -n file | Sort by the second column as numbers |  | 2
+uniq -c | Count repeated lines (sort first) | sort access.log \| uniq -c \| sort -rn \| head | 2
+cut -d: -f1 /etc/passwd | Pick fields split by a character |  | 2
+paste a.txt b.txt | Join two files side by side |  | 3
+column -t -s, | Line up columns nicely | cat data.csv \| column -t -s, | 2
+tr a-z A-Z | Uppercase text | echo hi \| tr a-z A-Z | 2
+sed -i "s/old/new/g" file | Find and replace inside a file |  | 2
+sed -n "10,20p" file | Print lines 10 to 20 |  | 2
+sed "/^$/d" file | Delete empty lines |  | 3
+awk "{print $1}" file | Print the first column |  | 2
+awk -F, "{sum+=$3} END {print sum}" data.csv | Add up a column |  | 3
+diff -u old new | Show differences in unified format |  | 2
+cmp a b | Are two files byte-for-byte identical? |  | 3
+split -b 100M big.iso part_ | Split a big file into pieces (cat part_* > big.iso joins them) |  | 3
+rev file | Reverse each line |  | 3
+shuf -n 1 file | Pick a random line |  | 3
+iconv -f latin1 -t utf-8 in.txt > out.txt | Convert text encoding |  | 3
+dos2unix file | Fix Windows line endings |  | 3
+jq ".items[].name" data.json | Pull values out of JSON (install jq) |  | 2
+xargs -n 1 | Turn input lines into arguments | find . -name "*.tmp" \| xargs rm | 2
+## lxarchive | Linux: archives & compression | cli | l | c | Pack and unpack files.
+tar -czvf out.tar.gz folder/ | Make a .tar.gz |  | 1
+tar -xzvf file.tar.gz | Extract a .tar.gz |  | 1
+tar -xJf file.tar.xz | Extract a .tar.xz |  | 2
+tar -tzf file.tar.gz | List what is inside without extracting |  | 2
+tar -xzf file.tar.gz -C /opt | Extract into another folder |  | 2
+zip -r out.zip folder | Make a zip |  | 1
+unzip file.zip -d folder | Extract a zip into a folder |  | 1
+unzip -l file.zip | List a zip's contents |  | 2
+gzip file | Compress a single file (gunzip to undo) |  | 2
+xz -9 file | Strong compression (unxz to undo) |  | 3
+7z x file.7z | Extract 7-Zip archives (install p7zip) |  | 2
+zcat file.gz | Read a compressed file without extracting |  | 2
+## lxperm | Linux: users, permissions & ownership | cli | l | c | Who can read, write and run what.
+chmod 755 script.sh | Owner can do everything; others read and run |  | 1
+chmod 644 file | Owner reads and writes; others only read |  | 1
+chmod u+x file | Make a file runnable by its owner |  | 1
+chmod -R g+w folder | Let the group write, everywhere in a folder |  | 2
+chown user:group file | Change owner and group |  | 2
+chown -R www-data: /var/www | Change owner of a whole tree |  | 2
+id | Your user ID and groups |  | 1
+groups user | Which groups a user is in |  | 1
+sudo adduser sam | Create a user, interactively (Debian/Ubuntu) |  | 1
+sudo useradd -m -s /bin/bash sam | Create a user with a home folder (any distro) |  | 2
+sudo passwd sam | Set a user's password |  | 1
+sudo usermod -aG sudo sam | Give a user admin rights (wheel group on Fedora) |  | 2
+sudo usermod -aG docker $USER | Add yourself to a group (sign out and back in after) |  | 2
+sudo deluser sam | Delete a user (userdel -r on other distros) |  | 2
+sudo passwd -l sam | Lock an account |  | 3
+sudo chage -l sam | Password age and expiry info |  | 3
+sudo visudo | Safely edit sudo rules |  | 3
+sudo -i | Open a root shell |  | 2
+su - sam | Switch to another user |  | 2
+w | Who is logged in and what they are doing |  | 2
+last | Recent logins |  | 2
+getfacl file | Show extended permissions (ACLs) |  | 3
+setfacl -m u:sam:rw file | Give one extra user access |  | 3
+umask 022 | Default permissions for new files |  | 3
+sudo chattr +i file | Make a file impossible to change or delete, even for root (-i undoes) |  | 3
+## lxproc | Linux: processes, services & logs | cli | l | c | See what is running and control it. systemd commands are for most modern distros.
+ps aux --sort=-%cpu \| head | Top CPU users |  | 1
+ps aux --sort=-%mem \| head | Top memory users |  | 1
+pgrep -a firefox | Find a process ID by name |  | 1
+pkill -f "python app.py" | Kill processes matching a command line |  | 2
+kill -9 1234 | Force-kill a process |  | 2
+htop | Friendly interactive process viewer (install htop) |  | 1
+nice -n 10 command | Start a command at lower priority |  | 3
+renice 10 -p 1234 | Lower a running process's priority |  | 3
+command & | Run in the background |  | 1
+jobs / fg / bg | List background jobs, bring one to the front, or resume in the background |  | 2
+Ctrl+Z then bg | Pause the current program, then let it continue in the background |  | 2
+disown -h %1 | Keep a job running after you close the terminal |  | 3
+systemctl status nginx | Is a service running, plus its last log lines |  | 1
+sudo systemctl restart nginx | Restart a service |  | 1
+sudo systemctl enable --now nginx | Start a service now and at every boot |  | 1
+sudo systemctl disable nginx | Stop it starting at boot |  | 2
+systemctl list-units --type=service --state=running | Running services |  | 2
+systemctl --failed | Services that failed |  | 1
+sudo systemctl daemon-reload | Reload after editing a unit file |  | 3
+journalctl -u nginx -f | Follow one service's log |  | 1
+journalctl -b -p err | Errors since this boot |  | 2
+journalctl --since "1 hour ago" | Logs from the last hour |  | 2
+journalctl --disk-usage | How much space logs use (--vacuum-time=7d trims them) |  | 3
+dmesg -w | Follow kernel messages (USB plugs, hardware errors) |  | 2
+crontab -e | Edit your scheduled jobs |  | 1
+0 3 * * * /home/me/backup.sh | Cron line: run at 3:00 every day (minute hour day month weekday) |  | 2
+systemctl list-timers | systemd timers (the modern cron) |  | 3
+uptime | How long it has been running and the load average |  | 1
+sudo reboot | Restart (sudo poweroff shuts down) |  | 1
+sudo shutdown -h +10 | Shut down in 10 minutes (shutdown -c cancels) |  | 2
+## lxsys | Linux: system info, disks & hardware | cli | l | c | Find out what you are running on and how much space is left.
+cat /etc/os-release | Which distro and version |  | 1
+uname -r | Kernel version |  | 1
+hostnamectl | Host name, OS and hardware summary |  | 1
+lsb_release -a | Distro details (Debian/Ubuntu) |  | 2
+neofetch | System summary with a logo (install it; fastfetch is the newer one) |  | 1
+lscpu | CPU details |  | 2
+free -h | Memory and swap in use |  | 1
+df -h | Disk space on every mounted drive |  | 1
+du -sh * \| sort -h | Size of each folder here, smallest to largest |  | 1
+ncdu | Interactive disk usage explorer (install ncdu) |  | 1
+lsblk -f | Disks, partitions, file systems and mount points |  | 1
+sudo fdisk -l | Partition tables |  | 2
+sudo blkid | UUIDs of partitions (for /etc/fstab) |  | 3
+sudo mount /dev/sdb1 /mnt | Mount a partition (sudo umount /mnt to unmount) |  | 2
+sudo mkfs.ext4 /dev/sdb1 | Format a partition as ext4 (erases it) |  | 3
+sudo fsck /dev/sdb1 | Check and repair an unmounted file system |  | 3
+sudo smartctl -a /dev/sda | Drive health (install smartmontools) |  | 3
+lsusb | USB devices |  | 1
+lspci | PCI devices (graphics, network cards) |  | 2
+sudo lshw -short | Full hardware list |  | 2
+sudo dmidecode -t system | Make, model and serial number |  | 3
+sensors | Temperatures and fan speeds (install lm-sensors) |  | 2
+nvidia-smi | NVIDIA GPU usage and temperature |  | 2
+timedatectl | Time zone and clock sync status |  | 2
+sudo timedatectl set-timezone America/New_York | Change the time zone |  | 2
+localectl | Keyboard and language settings |  | 3
+vmstat 1 | CPU, memory and I/O every second |  | 3
+iostat -x 1 | Disk activity (install sysstat) |  | 3
+swapon --show | Swap space in use |  | 3
+## lxpkg | Linux: installing software | cli | l | c | Package managers by distro family.
+sudo apt update && sudo apt upgrade | Ubuntu/Debian: update everything |  | 1
+sudo apt install vlc | Ubuntu/Debian: install a package |  | 1
+sudo apt remove --purge vlc | Ubuntu/Debian: remove a package and its settings |  | 2
+sudo apt autoremove | Ubuntu/Debian: remove packages nothing needs anymore |  | 1
+apt search editor | Ubuntu/Debian: search packages |  | 1
+apt list --installed | Ubuntu/Debian: installed packages |  | 2
+sudo dpkg -i file.deb | Install a downloaded .deb (then sudo apt -f install for missing pieces) |  | 2
+sudo dnf upgrade | Fedora/RHEL: update everything |  | 1
+sudo dnf install vlc | Fedora/RHEL: install |  | 1
+sudo dnf remove vlc | Fedora/RHEL: remove |  | 1
+dnf search editor | Fedora/RHEL: search |  | 2
+sudo pacman -Syu | Arch/Manjaro: update everything |  | 1
+sudo pacman -S vlc | Arch: install |  | 1
+sudo pacman -Rns vlc | Arch: remove with unneeded dependencies |  | 2
+sudo zypper up | openSUSE: update (zypper in installs) |  | 2
+flatpak install flathub org.videolan.VLC | Install from Flathub (works on any distro) |  | 1
+flatpak update | Update Flatpak apps |  | 1
+snap install vlc | Install a Snap (Ubuntu) |  | 1
+snap list | Installed Snaps |  | 2
+chmod +x App.AppImage && ./App.AppImage | Run an AppImage |  | 1
+## lxnet2 | Linux: networking & firewall | cli | l | c | Network setup, testing and the firewall.
+ip a | IP addresses of every interface |  | 1
+ip r | Routing table and default gateway |  | 2
+ip link set eth0 down | Turn an interface off (up turns it on) |  | 3
+nmcli device status | NetworkManager: interfaces and state |  | 1
+nmcli device wifi list | Nearby Wi-Fi networks |  | 1
+nmcli device wifi connect "HomeWiFi" password "secret" | Join a Wi-Fi network |  | 2
+nmcli connection show | Saved connections |  | 2
+nmtui | Text menu for network settings |  | 1
+resolvectl status | Which DNS servers are in use (systemd-resolved) |  | 2
+ss -tulpn | Listening ports and the program behind each |  | 1
+sudo lsof -i :80 | Who is using port 80 |  | 2
+curl -O https://example.com/file.zip | Download a file keeping its name |  | 1
+curl -s https://ifconfig.me | Your public IP address |  | 1
+wget -c URL | Resume a broken download |  | 2
+dig +short example.com | IP address of a domain |  | 1
+dig MX example.com | Mail servers of a domain |  | 2
+host example.com | Quick DNS lookup |  | 2
+mtr example.com | Live traceroute with packet loss |  | 2
+nc -zv host 22 | Is a port open? |  | 2
+sudo ufw status verbose | Ubuntu firewall status |  | 1
+sudo ufw enable | Turn the Ubuntu firewall on |  | 1
+sudo ufw allow 22/tcp | Allow SSH |  | 1
+sudo ufw deny 23 | Block a port |  | 2
+sudo ufw delete allow 80 | Remove a rule |  | 2
+sudo firewall-cmd --list-all | Fedora/RHEL firewall rules |  | 2
+sudo firewall-cmd --add-service=http --permanent && sudo firewall-cmd --reload | Fedora/RHEL: allow HTTP |  | 3
+sudo iptables -L -n -v | Low-level firewall rules |  | 3
+iperf3 -c server | Measure network speed between two machines (run iperf3 -s on the other) |  | 3
+## lxshell | Linux: shell power tricks | cli | l | c | Bash features that save typing.
+!! | Repeat the last command (sudo !! reruns it with sudo) |  | 1
+!$ | Last word of the previous command |  | 2
+!grep | Rerun the last command starting with grep |  | 2
+cd - | Go back to the previous folder |  | 1
+cd ~ | Go home |  | 1
+pushd /etc && popd | Jump somewhere and come back |  | 3
+cmd1 && cmd2 | Run cmd2 only if cmd1 worked |  | 1
+cmd1 \|\| cmd2 | Run cmd2 only if cmd1 failed |  | 2
+cmd1; cmd2 | Run one after the other no matter what |  | 1
+cmd > out.txt 2>&1 | Save output and errors to a file |  | 2
+cmd 2>/dev/null | Hide error messages |  | 2
+cmd \| tee out.txt | Show output and save it too |  | 2
+mkdir -p project/{src,docs,tests} | Brace expansion: make several folders at once |  | 2
+cp file{,.bak} | Quick backup copy (makes file.bak) |  | 2
+echo {1..10} | Number ranges |  | 2
+$(command) | Use a command's output inside another command | echo "Today is $(date +%A)" | 2
+export VAR=value | Set an environment variable for this session |  | 1
+echo 'alias ll="ls -lah"' >> ~/.bashrc | Save an alias permanently |  | 2
+source ~/.bashrc | Reload your shell settings |  | 1
+history \| grep ssh | Search command history |  | 1
+type ll | Is it an alias, function or program? |  | 2
+#!/usr/bin/env bash | First line of a Bash script |  | 2
+for f in *.jpg; do echo "$f"; done | Loop over files |  | 2
+if [ -f file ]; then echo yes; fi | Test whether a file exists (-d for folders) |  | 2
+read -p "Name: " name | Ask for input in a script |  | 2
+$?  | Exit code of the last command (0 = success) |  | 2
+tmux | Terminal multiplexer: split panes, detach with Ctrl+B then D, reattach with tmux a |  | 2
+screen -S work | Named screen session (Ctrl+A then D detaches, screen -r returns) |  | 3
+script session.log | Record everything in the terminal to a file (exit stops) |  | 3
+## gnomemore | GNOME: more keyboard shortcuts | sys | l | k | Extra GNOME keys (Ubuntu, Fedora). Settings > Keyboard > View and Customize Shortcuts lists them all.
+Show the app grid | Super+A | 1
+Switch to workspace on the left or right | Super+Page Up / Super+Page Down | 2
+Move window to the next workspace | Super+Shift+Page Down | 2
+Switch windows of the same app | Alt+` | 2
+Switch apps directly (no popup) | Alt+Esc | 3
+Show notifications and calendar | Super+V | 1
+Focus the top bar | Ctrl+Alt+Tab | 3
+Open the app in the dock at position 1 | Super+1 | 2
+Open a new window of dock app 1 | Super+Shift+1 | 3
+Record the screen | Ctrl+Alt+Shift+R | 2
+Screenshot tool | Print | 1
+Screenshot of a window | Alt+Print | 1
+Screenshot of the whole screen | Shift+Print | 1
+Toggle maximize | Super+Up / Super+Down | 1
+Snap window left or right | Super+Left / Super+Right | 1
+Move window with the keyboard | Alt+F7 | 3
+Resize window with the keyboard | Alt+F8 | 3
+Window menu | Alt+Space | 2
+Restart GNOME on X11 (not Wayland) | Alt+F2 then r then Enter | 3
+Accessibility zoom on or off | Super+Alt+8 | 3
+Screen reader on or off | Super+Alt+S | 3
+Switch input source (keyboard layout) | Super+Space | 2
+Lock the screen | Super+L | 1
+Power off / log out menu | Ctrl+Alt+Delete | 2
+## kdemore | KDE Plasma: more keyboard shortcuts | sys | l | k | Extra Plasma keys. System Settings > Keyboard > Shortcuts lists and changes them.
+Open the application launcher | Super | 1
+KRunner (search and run anything) | Alt+Space / Alt+F2 | 1
+Overview | Super+W | 1
+Show the desktop | Super+D | 1
+Switch to desktop 1 to 4 | Ctrl+F1 / Ctrl+F2 / Ctrl+F3 / Ctrl+F4 | 2
+Next or previous virtual desktop | Ctrl+Super+Right / Ctrl+Super+Left | 2
+Snap window left or right | Super+Left / Super+Right | 1
+Maximize | Super+Up | 1
+Minimize | Super+Down / Super+PgDown | 1
+Close window | Alt+F4 | 1
+Kill a frozen window (click it) | Ctrl+Alt+Esc | 2
+Window actions menu | Alt+F3 | 2
+Spectacle: screenshot tool | Print | 1
+Spectacle: rectangle region | Super+Shift+Print | 2
+Spectacle: active window | Super+Print | 2
+Clipboard history | Super+V | 1
+Lock the screen | Super+L / Ctrl+Alt+L | 1
+Log out menu | Ctrl+Alt+Delete | 2
+Zoom in or out (desktop effect) | Super+= / Super+- | 3
+Open System Monitor | Ctrl+Esc | 2
+Dolphin: show hidden files | Ctrl+H | 1
+Dolphin: split view | F3 | 2
+Dolphin: built-in terminal | F4 | 2
+Konsole: new tab | Ctrl+Shift+T | 1
+Konsole: split view | Ctrl+( | 3
