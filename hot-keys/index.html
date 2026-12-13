@@ -243,12 +243,31 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 :root[data-theme=hot] footer{padding-bottom:110px}
 @media(prefers-reduced-motion:reduce){.flames i,.ember{animation:none}}
 @media print{.flames{display:none!important}.card,.sheet .row{background:none!important;border-left:0!important}header,nav,.tools,.fav,.copy,footer,.navtoggle,.group button,.more{display:none!important}.wrap{display:block;padding:0}body{background:#fff;color:#000}.sheet{columns:2}kbd{box-shadow:none}}
+/* ---------- walkthrough tour ---------- */
+.theme.help{padding:0 12px}
+#tour{position:fixed;inset:0;z-index:1000;display:none}
+#tour.on{display:block}
+#tour .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.66);outline:3px solid #ffd23f;outline-offset:2px;transition:all .25s ease;pointer-events:none}
+#tour .hole.none{left:50%!important;top:40%!important;width:0!important;height:0!important;outline:0}
+#tour .tbub{position:fixed;width:min(92vw,380px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.45);transition:top .25s ease,left .25s ease}
+#tour .tstep{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cob)}
+:root[data-theme=hot] #tour .tstep{color:#ff7a00}
+#tour h3{font-size:21px;margin:4px 0 6px}
+#tour p{margin:0 0 6px;line-height:1.5}
+#tour ul{margin:4px 0 6px 18px;padding:0;line-height:1.5}
+#tour .tdots{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}
+#tour .tdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+#tour .tdots i.on{background:var(--cob);width:18px;border-radius:4px}
+:root[data-theme=hot] #tour .tdots i.on{background:#ff5a1f}
+#tour .tbtns{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+#tour .tbtns .skip{margin-right:auto;background:none;border:0;color:var(--mute);font-weight:600;min-height:44px;padding:0 4px;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){#tour .hole,#tour .tbub{transition:none}}
 </style>
 </head>
 <body>
 <header>
  <div class="top">
-  <div class="brand"><h1>Hot Keys</h1><button class="theme" id="theme" aria-label="Change theme">◐ Auto</button><p id="tag">Shortcuts, commands and tricks for every computer</p></div>
+  <div class="brand"><h1>Hot Keys</h1><button class="theme" id="theme" aria-label="Change theme">◐ Auto</button><button class="theme help" id="help" aria-label="Help: take the tour">? Help</button><p id="tag">Shortcuts, commands and tricks for every computer</p></div>
   <div class="sbox"><input id="q" type="search" placeholder="Search anything: screenshot, undo, vlan, ipconfig…" aria-label="Search all shortcuts and commands" autocomplete="off"><kbd>/</kbd></div>
   <div class="seg" role="group" aria-label="Platform" id="plat">
    <button data-p="all" aria-pressed="true">All</button><button data-p="w" aria-pressed="false">Windows</button><button data-p="m" aria-pressed="false">Mac</button><button data-p="l" aria-pressed="false">Linux</button>
@@ -268,7 +287,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  <main id="main"><p>Loading the shortcut library…</p></main>
 </div>
 <div class="flames" aria-hidden="true" id="flames"></div>
-<footer><p class="fbrow"><button class="btn" id="fbopen">Suggest something or send feedback</button></p><a href="privacy.html" style="color:inherit">Privacy policy</a> · Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise. App shortcuts change between versions, so if one doesn't work, check the app's own Help menu. Favorites and quiz scores are saved on this device only.</footer>
+<footer><p class="fbrow"><button class="btn" id="fbopen">Suggest something or send feedback</button> <button class="btn ghost" id="tourfoot">Take the tour</button></p><a href="privacy.html" style="color:inherit">Privacy policy</a> · Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise. App shortcuts change between versions, so if one doesn't work, check the app's own Help menu. Favorites and quiz scores are saved on this device only.</footer>
 <dialog id="fb" aria-labelledby="fbh">
  <h3 id="fbh">Suggest something</h3>
  <p>Missing an app, a shortcut or a command? Found a mistake? Write it here and send it to us.</p>
@@ -277,6 +296,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  <div class="fbbtns"><a class="btn" id="fbmail" href="mailto:imissyoujobe@gmail.com?subject=Hot%20Keys%20suggestion">Open my email app</a><button type="button" class="btn ghost" id="fbcopy">Copy my message</button><button type="button" class="btn ghost" id="fbclose">Close</button></div>
 </dialog>
 <dialog id="xp" aria-labelledby="xph"><div id="xpbody"></div><div class="fbbtns"><button type="button" class="btn ghost" id="xpclose">Close</button></div></dialog>
+<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tourh"><div class="hole"></div><div class="tbub"><div class="tstep" id="tourn"></div><h3 id="tourh"></h3><div id="tourb"></div><div class="tdots" id="tourd"></div><div class="tbtns"><button type="button" class="skip" id="tourskip">Skip tour</button><button type="button" class="btn ghost" id="tourback">Back</button><button type="button" class="btn" id="tournext">Next</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
@@ -613,6 +633,7 @@ document.addEventListener('keydown',ev=>{
 addEventListener('hashchange',()=>{fromHash();render()});
 /* Android back button: the app asks the page first, and closes only when this returns false */
 window.hkBack=()=>{
+ if($('#tour').classList.contains('on')){tourEnd();return true}
  if($('#xp').open){$('#xp').close();return true}
  if($('#fb').open){$('#fb').close();return true}
  if(st.q){$('#q').value='';st.q='';render();return true}
@@ -624,6 +645,83 @@ window.hkBack=()=>{
  return false;
 };
 
+/* ---------- walkthrough tour (first launch, and the ? Help button) ---------- */
+const tVis=el=>el&&el.offsetParent!==null&&el.getBoundingClientRect().width>0;
+const tFirst=sel=>[...document.querySelectorAll(sel)].find(tVis);
+const TOUR=[
+ {t:'Welcome to Hot Keys',b:()=>'<p>'+D.e.length.toLocaleString()+' keyboard shortcuts, commands and tricks for Windows, Mac, Linux and '+D.secs.length+' apps and tools, all in one place and all working offline.</p><p>This quick tour shows you everything the app can do. You can open it again any time with the <b>? Help</b> button at the top.</p>'},
+ {el:'#q',t:'Search everything',b:()=>'<p>Type what you want to do, like <i>screenshot</i>, <i>undo</i>, <i>ipconfig</i> or <i>new tab</i>. Results come from every section at once.</p>'+(matchMedia('(pointer:fine)').matches?'<p>On a computer, press <kbd>/</kbd> to jump here and <kbd>Esc</kbd> to clear it.</p>':'')},
+ {el:'#plat',t:'Pick your computer',b:()=>'<p>Choose <b>Windows</b>, <b>Mac</b> or <b>Linux</b> to see only the keys for your system, or <b>All</b> to compare them side by side. The app remembers your choice.</p>'},
+ {el:()=>tFirst('#app')||tFirst('#nav'),t:'Jump to an app or topic',b:()=>'<p>Every app and tool has its own section: Windows, Excel, Chrome, PowerShell, nmap, Photoshop and many more, grouped by category.</p><p>'+(tVis($('#app'))?'Use this list to jump straight to one.':'Use this list to jump straight to one. Tap a group name to open or close it.')+'</p>'},
+ {el:'#tabs [data-v=browse]',t:'Browse',b:()=>'<p>The main view: every shortcut and command in the section you picked, with a colored card for each one.</p>'},
+ {el:'#tabs [data-v=learn]',t:'Courses',b:()=>'<p>Learn a section step by step. Each course is split into short lessons from beginner to pro, with a practice quiz for every lesson. Lessons you pass get a check mark, so you can see your progress.</p>'},
+ {el:'#tabs [data-v=cheat]',t:'Cheat sheet',b:()=>'<p>A compact one-page list of the section. Copy it as text to paste anywhere, or print it on a computer.</p>'},
+ {el:'#tabs [data-v=quiz]',t:'Quiz',b:()=>'<p>Test yourself: pick the right keys or command from four answers. Quiz one section, a whole category, everything, or just your favorites, and try to beat your best streak.</p>'+(matchMedia('(pointer:fine)').matches?'<p>Keys <kbd>1</kbd> to <kbd>4</kbd> answer, <kbd>Enter</kbd> moves on.</p>':'')},
+ {el:'#tabs [data-v=favorites]',t:'Favorites',b:()=>'<p>Everything you star ends up here, your own personal cheat sheet. You can copy it as text or quiz yourself on it.</p>'},
+ {prep:()=>go('browse','cmd'),el:'main .card',t:'Reading a card',b:()=>'<p>Each card shows what it does, then the keys to press or the command to type. The dots at the bottom show the level: <b>Beginner</b>, <b>Intermediate</b> or <b>Pro</b>.</p>'},
+ {el:'main .card .fav',t:'Star your favorites',b:()=>'<p>Tap the star to save a card to Favorites. Tap it again to remove it.</p>'},
+ {el:'main .card .copy',t:'Copy commands',b:()=>'<p>Commands have a <b>Copy</b> button so you can paste them straight into Command Prompt, PowerShell or a terminal.</p>'},
+ {el:'main .xpbtn',t:'💡 Explain',b:()=>'<p>Not sure what a command does? Tap <b>Explain</b> for the full story:</p><ul><li>what it does</li><li>what you will see when you run it</li><li>when and why to use it</li><li>an example you can copy</li></ul>'},
+ {el:()=>tFirst('main .chip[data-lv]'),t:'Filter by level',b:()=>'<p>Show only <b>Beginner</b>, <b>Intermediate</b> or <b>Pro</b> items, or all of them. Handy when a section is long.</p>'},
+ {el:'#theme',t:'Themes',b:()=>'<p>Tap to switch between <b>Auto</b> (follows your device), <b>Light</b>, <b>Dark</b> and the fiery <b>Hot</b> mode 🔥.</p>'},
+ {el:'#fbopen',t:'Tell us what to add',b:()=>'<p>Missing an app, a shortcut or a command, or found a mistake? Send a suggestion from here.</p>'},
+ {el:'#help',t:"You're all set",b:()=>'<p>Tap <b>? Help</b> whenever you want this tour again. Have fun, and may your fingers never touch the mouse. ⌨️</p>'}
+];
+let tourI=0,tourPrev=null;
+function tourTarget(s){const t=typeof s.el==='function'?s.el():s.el?tFirst(s.el):null;return tVis(t)?t:null}
+function tourPlace(){
+ const s=TOUR[tourI],hole=$('#tour .hole'),bub=$('#tour .tbub'),t=tourTarget(s),W=innerWidth,H=innerHeight,m=10;
+ const bw=bub.offsetWidth,bh=bub.offsetHeight;
+ if(!t){hole.classList.add('none');bub.style.left=Math.max(m,(W-bw)/2)+'px';bub.style.top=Math.max(m,(H-bh)/2)+'px';return}
+ hole.classList.remove('none');
+ const r=t.getBoundingClientRect(),p=6;
+ const top=Math.max(4,r.top-p),bottom=Math.min(H-4,r.bottom+p);
+ Object.assign(hole.style,{left:(r.left-p)+'px',top:top+'px',width:(r.width+2*p)+'px',height:Math.max(0,bottom-top)+'px'});
+ let y=bottom+12;if(y+bh>H-m)y=top-12-bh;if(y<m)y=Math.min(H-bh-m,Math.max(m,bottom+12));
+ let x=r.left+r.width/2-bw/2;x=Math.max(m,Math.min(W-bw-m,x));
+ bub.style.left=x+'px';bub.style.top=y+'px';
+}
+function tourShow(i){
+ tourI=Math.max(0,Math.min(TOUR.length-1,i));const s=TOUR[tourI];
+ if(s.prep)s.prep();
+ $('#tourn').textContent=(tourI+1)+' of '+TOUR.length;
+ $('#tourh').textContent=s.t;$('#tourb').innerHTML=s.b();
+ $('#tourd').innerHTML=TOUR.map((_,j)=>'<i class="'+(j===tourI?'on':'')+'"></i>').join('');
+ $('#tourback').style.visibility=tourI?'visible':'hidden';
+ $('#tournext').textContent=tourI===TOUR.length-1?'Done':'Next';
+ $('#tourskip').style.visibility=tourI===TOUR.length-1?'hidden':'visible';
+ const t=tourTarget(s);
+ if(t){const r=t.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-220)t.scrollIntoView({block:'center'})}
+ requestAnimationFrame(tourPlace);setTimeout(tourPlace,350);
+ $('#tournext').focus({preventScroll:true});
+}
+function tourStart(){
+ if(!D)return;
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ tourPrev={view:st.view,sec:st.sec,course:st.course};
+ if(innerWidth<=900)$('#nav').classList.add('closed');
+ $('#tour').classList.add('on');document.body.style.overflow='hidden';tourShow(0);
+}
+function tourEnd(){
+ $('#tour').classList.remove('on');document.body.style.overflow='';store.set('toured',1);
+ if(tourPrev){const p=tourPrev;tourPrev=null;if(p.view!==st.view||p.sec!==st.sec){go(p.view,p.view==='learn'?p.course:p.sec)}}
+ $('#help').focus({preventScroll:true});
+}
+$('#help').addEventListener('click',tourStart);
+$('#tourfoot').addEventListener('click',tourStart);
+$('#tournext').addEventListener('click',()=>tourI===TOUR.length-1?tourEnd():tourShow(tourI+1));
+$('#tourback').addEventListener('click',()=>tourShow(tourI-1));
+$('#tourskip').addEventListener('click',tourEnd);
+addEventListener('resize',()=>{if($('#tour').classList.contains('on'))tourPlace()});
+addEventListener('scroll',()=>{if($('#tour').classList.contains('on'))tourPlace()},{passive:true});
+document.addEventListener('keydown',ev=>{
+ if(!$('#tour').classList.contains('on'))return;
+ if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();tourEnd()}
+ else if(ev.key==='ArrowRight'){ev.preventDefault();ev.stopImmediatePropagation();$('#tournext').click()}
+ else if(ev.key==='ArrowLeft'&&tourI){ev.preventDefault();ev.stopImmediatePropagation();tourShow(tourI-1)}
+ else if(!['Tab','Enter',' '].includes(ev.key))ev.stopImmediatePropagation();
+},true);
+
 /* ---------- boot ---------- */
 function start(data){
  D=data;D.secs.forEach(s=>SEC[s.id]=s);D.cats.forEach(c=>CAT[c.id]=c.t);D.e.forEach(e=>byId[e.id]=e);
@@ -631,6 +729,7 @@ function start(data){
  fromHash();
  if(innerWidth<=900)$('#nav').classList.add('closed');
  render();
+ if(!store.get('toured',0))setTimeout(tourStart,500);
 }
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(start).catch(err=>{$('#main').innerHTML='<div class="empty"><h3>The library did not load</h3><p>Reload the page to try again. ('+esc(err.message)+')</p></div>'});
 }
