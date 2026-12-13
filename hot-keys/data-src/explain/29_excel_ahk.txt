@@ -1,0 +1,369 @@
+// Excel formulas (also work in Google Sheets unless noted) and AutoHotkey v2.
+
+@@ excelfx | =SUM(A1:A10)
+w: Adds up every number in the range A1 to A10. Text and empty cells are ignored. You can list several ranges: =SUM(A1:A10,C1:C10).
+y: Totals of anything. Alt+= (Cmd+Shift+T on Mac) inserts a SUM for the cells above automatically.
+ex: =SUM(B2:B5)
+o:
+   A        B
+1  Item     Cost
+2  Rent     1200
+3  Power      85
+4  Phone      40
+5  Food      310
+6  Total   =SUM(B2:B5)  →  1635
+
+@@ excelfx | =AVERAGE(A1:A10)
+w: The mean of the numbers in the range: their total divided by how many there are. Empty cells and text are skipped, but zeros count.
+y: Average score, price, time. MEDIAN gives the middle value, which is better when a few huge values would skew the average.
+ex: =AVERAGE(B2:B5)
+o:
+Scores 80, 90, 70, 100  →  85
+
+@@ excelfx | =COUNT(A:A)
+w: Counts the cells in column A that contain numbers (dates count, because Excel stores them as numbers). Text and blanks are not counted.
+y: How many numeric entries there are, such as how many orders have an amount.
+ex: =COUNT(B2:B10)
+o:
+B2:B10 holds 5 numbers, 2 text cells and 2 blanks  →  5
+
+@@ excelfx | =COUNTA(A:A)
+w: Counts every cell that isn't empty: numbers, text, errors, even a formula that returns "". COUNTBLANK counts the empty ones.
+y: How many rows of data you have, how many people replied.
+ex: =COUNTA(A2:A100)
+o:
+42   (42 names entered in A2:A100)
+
+@@ excelfx | =COUNTIF(A:A,"Yes")
+w: Counts the cells in a range that meet one condition. The condition can be exact text ("Yes"), a comparison in quotes (">100"), a wildcard ("*road*") or a cell reference.
+y: Count replies, how many sales were over a target, how many tasks are Done. COUNTIFS takes several conditions.
+ex: =COUNTIF(C:C,">100")
+o:
+C2:C6 holds 50, 120, 300, 90, 101  →  3
+
+@@ excelfx | =SUMIF(A:A,"East",B:B)
+w: Adds the numbers in B:B only on rows where column A equals "East". The first range is checked, the last range is added.
+y: Totals by category: sales per region, spending per type.
+ex: =SUMIF(A2:A6,"East",B2:B6)
+o:
+   A      B
+2  East   100
+3  West   200
+4  East    50
+5  North   75
+6  East    25   →  175
+
+@@ excelfx | =SUMIFS(C:C,A:A,"East",B:B,">100")
+w: Adds the values in C:C on rows where every condition is true: column A is "East" AND column B is more than 100. Note the sum range comes first here, unlike SUMIF.
+y: Totals with several filters, such as one region in one month above a minimum. COUNTIFS and AVERAGEIFS work the same way.
+ex: =SUMIFS(C2:C5,A2:A5,"East",B2:B5,">100")
+o:
+   A     B    C
+2  East  150  10
+3  East   80  20
+4  West  200  30
+5  East  120  40   →  50 (rows 2 and 5)
+
+@@ excelfx | =IF(A1>50,"Pass","Fail")
+w: Tests a condition and returns the second argument if it's true, the third if it's false. Tests use =, <>, <, >, <=, >=; combine them with AND() and OR().
+y: Labels, flags and decisions in a sheet. For many outcomes, IFS() is easier to read than nested IFs.
+ex: =IF(B2>=50,"Pass","Fail")
+o:
+B2 = 72  →  Pass
+B3 = 41  →  Fail
+
+@@ excelfx | =IFERROR(formula,"")
+w: Returns the result of the formula, unless it produces an error (#DIV/0!, #N/A, #VALUE! and so on), in which case it returns the second argument instead.
+y: Keep sheets tidy when some rows have missing data. Don't hide errors you haven't understood, though: they can mean real problems.
+ex: =IFERROR(A2/B2,0)
+o:
+A2 = 10, B2 = 0  →  0   (instead of #DIV/0!)
+
+@@ excelfx | =XLOOKUP(value,lookup_range,return_range)
+w: Looks for value in lookup_range and returns the item in the same position from return_range. Exact match by default; an optional 4th argument sets what to show when nothing matches. Excel 365 and 2021+, and Google Sheets.
+y: The modern replacement for VLOOKUP: it can look left, doesn't break when you insert columns, and is easier to read.
+ex: =XLOOKUP(E2,A:A,C:C,"Not found")
+o:
+   A      B       C
+1  ID     Name    Price
+2  P01    Pen     1.50
+3  P02    Pad     3.20
+E2 = P02  →  3.20
+
+@@ excelfx | =VLOOKUP(value,table,col,FALSE)
+w: Looks for value in the first column of table, then returns the value from column number col of that row. FALSE means exact match; always use it unless you know you want an approximate (sorted) match.
+y: The classic lookup, found in countless existing sheets. Its limits: it can only look right, and the column number breaks if columns are inserted.
+ex: =VLOOKUP(E2,A:D,3,FALSE)
+o:
+E2 = P02, column 3 of A:D is Price  →  3.20
+E2 = P99 (missing)  →  #N/A
+
+@@ excelfx | =INDEX(range,MATCH(value,lookup,0))
+w: MATCH finds the position of value in lookup (0 = exact match); INDEX returns the item at that position from range. Together they look up in any direction.
+y: The flexible lookup that works in every Excel version, including older ones without XLOOKUP.
+ex: =INDEX(A2:A3,MATCH(3.2,C2:C3,0))
+o:
+Finds 3.20 in the Price column (position 2) and returns the ID from position 2  →  P02
+
+@@ excelfx | =TEXTJOIN(", ",TRUE,A1:A5)
+w: Joins all the text in a range, with the separator between each piece. TRUE skips empty cells.
+y: Make a comma-separated list from a column, such as email addresses to paste into the To box.
+ex: =TEXTJOIN("; ",TRUE,B2:B5)
+o:
+ann@x.com, (blank), bo@x.com, cid@x.com  →  ann@x.com; bo@x.com; cid@x.com
+
+@@ excelfx | =CONCAT(A1," ",B1)
+w: Joins text pieces into one string. The & operator does the same: =A1&" "&B1. Remember to add spaces yourself.
+y: Build full names, labels or codes from separate columns.
+ex: =A2&" "&B2
+o:
+A2 = Ann, B2 = Lee  →  Ann Lee
+
+@@ excelfx | =LEFT(A1,3) / =RIGHT(A1,3) / =MID(A1,2,4)
+w: LEFT takes characters from the start, RIGHT from the end, MID from the middle: MID(text, start position, how many).
+y: Split codes, extract area codes, years from IDs, or file extensions.
+ex: =MID("INV-2026-0042",5,4)
+o:
+=LEFT("INV-2026-0042",3)   →  INV
+=MID("INV-2026-0042",5,4)  →  2026
+=RIGHT("INV-2026-0042",4)  →  0042
+
+@@ excelfx | =LEN(A1)
+w: Returns the number of characters in a cell, including spaces.
+y: Check lengths (IDs, phone numbers, tweet-length text), or spot hidden extra spaces.
+ex: =LEN("Hot Keys")
+o:
+8
+
+@@ excelfx | =TRIM(A1)
+w: Removes spaces from the start and end of text and turns runs of spaces between words into single spaces.
+y: Clean data pasted from websites or other systems, where stray spaces stop lookups and duplicates from matching.
+ex: =TRIM("   Ann    Lee  ")
+o:
+Ann Lee
+
+@@ excelfx | =UPPER(A1) / =LOWER(A1) / =PROPER(A1)
+w: Change the case of text: UPPER makes every letter capital, LOWER makes them small, PROPER capitalises the first letter of each word.
+y: Tidy names and codes typed inconsistently.
+ex: =PROPER("aNN lEE")
+o:
+=UPPER("ann lee")   →  ANN LEE
+=PROPER("aNN lEE")  →  Ann Lee
+
+@@ excelfx | =TODAY() / =NOW()
+w: TODAY returns today's date; NOW returns the date and current time. Both recalculate every time the sheet changes or reopens.
+y: Ages, days until a deadline, overdue flags. To stamp a fixed date that won't change, press Ctrl+; instead (Ctrl+Shift+; for the time).
+ex: =B2-TODAY()
+o:
+B2 = 12/25/2026, today 12/13/2026  →  12   (days left)
+
+@@ excelfx | =DATEDIF(A1,B1,"y")
+w: The number of complete years ("y"), months ("m") or days ("d") between a start date and an end date. It isn't listed in Excel's function menu but works; the start must be earlier than the end.
+y: Ages and lengths of service.
+ex: =DATEDIF(A2,TODAY(),"y")
+o:
+A2 = 3/15/1990, today 12/13/2026  →  36
+
+@@ excelfx | =NETWORKDAYS(start,end)
+w: Counts working days (Monday to Friday) between two dates, including both ends. An optional third argument is a range of holiday dates to skip. NETWORKDAYS.INTL lets you choose which days are weekends.
+y: Project timelines and SLAs measured in business days.
+ex: =NETWORKDAYS("12/1/2026","12/31/2026")
+o:
+23
+
+@@ excelfx | =UNIQUE(A2:A100)
+w: Returns each distinct value from the range once, spilling the results down into as many cells as needed. Excel 365 and 2021+, and Google Sheets.
+y: Make a list of categories, customers or names without duplicates, which updates when the data changes.
+ex: =UNIQUE(A2:A7)
+o:
+A2:A7 = East, West, East, North, West, East
+→ East
+  West
+  North
+
+@@ excelfx | =SORT(A2:C100,2,-1)
+w: Returns a sorted copy of the range, spilling into the cells below: here by the 2nd column, descending (-1; use 1 for ascending). The original data is untouched. Excel 365 and 2021+.
+y: Live leaderboards and ranked lists that re-sort themselves.
+ex: =SORT(A2:B4,2,-1)
+o:
+Ann 72, Bo 91, Cid 85  →  Bo 91
+                          Cid 85
+                          Ann 72
+
+@@ excelfx | =FILTER(A2:C100,C2:C100>100)
+w: Returns only the rows of the range where the condition is true, spilling the results. Combine conditions with * (AND) and + (OR): (C2:C100>100)*(A2:A100="East"). Excel 365 and 2021+, and Google Sheets.
+y: Live filtered views of data on another sheet, without copying or using the filter buttons.
+ex: =FILTER(A2:C5,C2:C5>100,"None")
+o:
+Rows with a value over 100 in column C appear, e.g.
+East  150  120
+West  200  130
+(or None if no row matches)
+
+@@ excelfx | =ROUND(A1,2)
+w: Rounds a number to the given number of decimal places (halves round away from zero). 0 rounds to a whole number; -1 to the nearest 10. ROUNDUP and ROUNDDOWN always go one way.
+y: Money and measurements. Unlike changing the cell format, it changes the actual value used in other calculations.
+ex: =ROUND(3.14159,2)
+o:
+3.14
+
+@@ excelfx | =RAND() / =RANDBETWEEN(1,100)
+w: RAND gives a random decimal from 0 up to (not including) 1. RANDBETWEEN gives a random whole number between the two values, inclusive. Both change every time the sheet recalculates (F9 forces it).
+y: Sample data, random picks and simulations. Copy and Paste Values to freeze the results.
+ex: =RANDBETWEEN(1,6)
+o:
+4   (a new number each recalculation)
+
+@@ excelfx | =SUBTOTAL(9,A2:A100)
+w: Calculates a total that ignores rows hidden by a filter. The first number picks the function: 9 SUM, 1 AVERAGE, 2 COUNT, 3 COUNTA. Use 109, 101 and so on to also ignore rows hidden by hand.
+y: Totals that follow your filters, so the figure matches what's on screen.
+ex: =SUBTOTAL(9,B2:B100)
+o:
+Unfiltered: 1635    Filtered to "East": 175
+
+@@ excelfx | =TEXT(A1,"mm/dd/yyyy")
+w: Converts a number or date into text in the format you give. Common codes: yyyy year, mm month, dd day, dddd weekday, mmmm month name, 0.00 two decimals, #,##0 thousands separators.
+y: Put a nicely formatted date or number inside a sentence: ="Due "&TEXT(B2,"dddd, mmmm d").
+ex: ="Due "&TEXT(B2,"dddd, mmmm d")
+o:
+B2 = 12/25/2026  →  Due Friday, December 25
+
+@@ excelfx | =LET(x,A1*2,x+1)
+w: Gives names to values or calculations inside a formula, then uses them in the final expression. Each pair is a name and its value; the last argument is the result. Excel 365 and 2021+, and Google Sheets.
+y: Long formulas become shorter, easier to read, and faster, because a repeated calculation runs once.
+ex: =LET(total,SUM(B2:B5),tax,total*0.08,total+tax)
+o:
+SUM is 1635  →  1765.8
+
+@@ ahk | # ! ^ +
+w: In AutoHotkey, modifier keys are written as symbols in front of a key: # is Win, ! is Alt, ^ is Ctrl, + is Shift. They can be combined in any order, so ^!t means Ctrl+Alt+T. :: separates the hotkey from what it does.
+y: Every AutoHotkey hotkey is built from these. Prefix < or > for the left or right key only, such as <^ for left Ctrl.
+ex: ^!t::Run "wt"
+o:
+(pressing Ctrl+Alt+T opens Windows Terminal)
+
+@@ ahk | ^j::Send "Hello"
+w: A hotkey: pressing Ctrl+J types the text Hello into whatever window is active, as if you typed it.
+y: Type email signatures, addresses or code snippets with one key combo. SendText types the text exactly, without treating ^ ! + # as keys.
+ex: ^j::SendText "Kind regards,`nSam"
+t: `n is a new line in AutoHotkey strings.
+o:
+(Ctrl+J in any app types:)
+Kind regards,
+Sam
+
+@@ ahk | #n::Run "notepad"
+w: Win+N runs Notepad. Run can open programs, files, folders and web addresses.
+y: Launch your most-used apps, folders and sites from the keyboard.
+ex: #g::Run "https://github.com"
+o:
+(Win+G opens GitHub in your default browser)
+
+@@ ahk | ::btw::by the way
+w: A hotstring: when you type btw followed by a space, Enter or punctuation, AutoHotkey erases it and types "by the way". Options go between the first colons: :*: fires without needing the ending space.
+y: Text expansion for phrases, email addresses and common typos (::teh::the) in every program.
+ex: ::@@::sam@example.com
+o:
+(typing @@ then space becomes sam@example.com)
+
+@@ ahk | CapsLock::Esc
+w: Remaps a key: Caps Lock now acts as Escape everywhere while the script runs. Any key can be remapped to another.
+y: Make a rarely used key useful. Very popular with vim users; others remap Caps Lock to Ctrl.
+ex: CapsLock::Ctrl
+o:
+(Caps Lock now works as a Ctrl key; Caps Lock itself no longer toggles)
+
+@@ ahk | ^!r::Reload
+w: Ctrl+Alt+R restarts the script, loading any changes you saved.
+y: Put it in every script so you can edit and test quickly without hunting for the tray icon.
+ex: ^!r::Reload
+o:
+(the green H tray icon flickers and your edits take effect)
+
+@@ ahk | MsgBox "Done"
+w: Shows a simple message box with the text and an OK button. The script waits until it's closed. Options add Yes/No buttons and icons, and the return value tells you which was clicked.
+y: Notify yourself when a task finishes, or check a value while debugging.
+ex: if MsgBox("Delete temp files?", "Cleanup", "YesNo") = "Yes"
+    MsgBox "Deleting..."
+o:
+┌ Cleanup ──────────────┐
+│ Delete temp files?    │
+│      [Yes]  [No]      │
+└───────────────────────┘
+
+@@ ahk | Sleep 1000
+w: Pauses the script for 1000 milliseconds (1 second).
+y: Give a window or program time to open before sending keys to it.
+ex: Run "notepad"
+Sleep 1000
+Send "Hello from AHK"
+o:
+(Notepad opens, and after a second Hello from AHK is typed in it)
+
+@@ ahk | Send "^c"
+w: Sends keystrokes using the same symbols as hotkeys: ^c is Ctrl+C. Keys with names go in braces: {Enter}, {Tab}, {Down 3} (press Down three times).
+y: Automate keyboard steps in any program, such as copying selected text before working with it.
+ex: ^+u::
+{
+    Send "^c"
+    Sleep 100
+    A_Clipboard := StrUpper(A_Clipboard)
+    Send "^v"
+}
+o:
+(select text, press Ctrl+Shift+U, and it is replaced with the same text in CAPITALS)
+
+@@ ahk | A_Clipboard
+w: A built-in variable holding the clipboard contents. Read it to get what was copied; assign to it with := to put text on the clipboard. ClipWait waits for new content to arrive.
+y: Clean up, transform or reuse copied text automatically.
+ex: A_Clipboard := "copied!"
+o:
+(Ctrl+V anywhere now pastes: copied!)
+
+@@ ahk | #HotIf WinActive("ahk_exe chrome.exe")
+w: Makes the hotkeys after it work only when the condition is true, here when Chrome is the active window. #HotIf on its own line ends the section. (AutoHotkey v1 used #IfWinActive.)
+y: Give the same key different jobs in different apps, or app-specific shortcuts that don't affect anything else.
+ex: #HotIf WinActive("ahk_exe chrome.exe")
+F1::Send "^t"
+#HotIf
+o:
+(in Chrome, F1 opens a new tab; in other apps F1 works as normal)
+
+@@ ahk | WinActivate "Untitled - Notepad"
+w: Brings the window with that title to the front and gives it focus. You can also target windows by program, as "ahk_exe notepad.exe".
+y: Switch to a specific app before sending keys, or make a hotkey that jumps to a window.
+ex: #t::
+{
+    if WinExist("ahk_exe WindowsTerminal.exe")
+        WinActivate
+    else
+        Run "wt"
+}
+o:
+(Win+T switches to Terminal if it's open, or starts it if not)
+
+@@ ahk | SetCapsLockState "AlwaysOff"
+w: Forces Caps Lock to stay off while the script runs; pressing it does nothing. "AlwaysOn" does the opposite.
+y: Stop accidental CAPITALS, or free Caps Lock for your own hotkeys.
+ex: SetCapsLockState "AlwaysOff"
+o:
+(Caps Lock no longer turns on)
+
+@@ ahk | Esc::ExitApp
+w: Pressing Esc closes the script completely.
+y: An emergency stop while testing scripts that send keys or loop. Use a rarer combo like ^Esc in everyday scripts, because Esc is needed everywhere.
+ex: ^Esc::ExitApp
+o:
+(Ctrl+Esc ends the script and its tray icon disappears)
+
+@@ ahk | Window Spy
+w: A tool that comes with AutoHotkey (right-click the tray icon > Window Spy). As you click on windows it shows their title, class, ahk_exe (program name), mouse position and control names.
+y: Get the exact names to use in WinActive, WinActivate and #HotIf.
+ex: Window Spy
+o:
+Window Title, Class and Process
+Untitled - Notepad
+ahk_class Notepad
+ahk_exe Notepad.exe
+Mouse Position
+Screen: 812, 344
