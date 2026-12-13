@@ -427,3 +427,63 @@ TCP three-way handshake | SYN, SYN-ACK, ACK. The client asks, the server agrees,
 Broadcast and collision domains | Every switch port is its own collision domain. Every VLAN (or router interface) is its own broadcast domain. Routers stop broadcasts, switches do not. | 2
 Spanning Tree (STP) | Stops loops between switches by blocking redundant links until they are needed. Without it, broadcasts would loop forever. | 3
 Ping and traceroute | Ping sends ICMP echo requests to test reachability and time. Traceroute shows each router along the path by raising the TTL one hop at a time. | 1
+## nessus | Nessus: getting started | net | a | i | Tenable's vulnerability scanner. It checks hosts for missing patches, weak settings and known CVEs. Only scan systems you own or have written permission to test.
+What it does | Nessus runs thousands of checks called plugins against your targets and lists every weakness it finds, rated by severity, with a fix for each one. | 1
+Editions | Nessus Essentials is free for up to 16 IP addresses (good for home labs and learning). Nessus Professional is the paid single-user version. Nessus Manager and Tenable Vulnerability Management / Security Center are for teams and companies. | 1
+Open the web interface | Nessus runs as a service and you use it in a browser at https://localhost:8834. Accept the self-signed certificate warning the first time. | 1
+First run | After install it asks for an activation code, creates your admin account, then downloads and compiles plugins. The first plugin compile can take a long while; let it finish. | 1
+Create a scan | Scans > New Scan, pick a template, give it a name and targets (IPs, ranges like 192.168.1.1-50, CIDR like 192.168.1.0/24, or hostnames), then Save and Launch. | 1
+Severity levels | Critical, High, Medium, Low and Info. Ratings come from CVSS scores; newer versions also show VPR (Tenable's Vulnerability Priority Rating), which weighs how likely the flaw is to be exploited. | 1
+Plugins and families | Each check is a plugin with an ID. Plugins are grouped into families (Windows, Ubuntu Local Security Checks, Web Servers, etc.). Click any finding to see its plugin ID, description, solution, references and the evidence (plugin output). | 2
+Update plugins | New checks come out daily. Settings > Software Update sets automatic updates, or run nessuscli update from the command line. | 2
+## nessusscans | Nessus scan templates | net | a | i | Which template to pick in Scans > New Scan. The exact list depends on your edition and version.
+Host Discovery | Quick sweep that finds which hosts are alive and which ports are open. Run it first to see what is out there. | 1
+Basic Network Scan | Full scan with sensible defaults for any host. The usual starting point. | 1
+Advanced Scan | Same engine with every setting exposed, so you choose plugins, ports and timing yourself. | 2
+Advanced Dynamic Scan | Picks plugins by filter (for example CVE, plugin name or date) instead of by family, so new matching plugins are included automatically. | 3
+Credentialed Patch Audit | Logs in to hosts to list missing patches and installed software. | 2
+Web Application Tests | Looks for common web flaws such as XSS, SQL injection and outdated web components. | 2
+Malware Scan | Looks for malware on Windows and Unix hosts; works best with credentials. | 2
+Policy Compliance Auditing | Checks systems against a configuration baseline (audit files such as CIS benchmarks). Professional and higher. | 3
+SCAP and OVAL Auditing | Audits against SCAP and OVAL content. | 3
+Internal PCI Network Scan | Internal scan for PCI DSS requirements. | 3
+Active Directory Starter Scan | Looks for common Active Directory misconfigurations. | 3
+Vulnerability-specific templates | Ready-made scans for big named flaws (for example Log4Shell) appear as Tenable adds them. | 2
+## nessusfeatures | Nessus settings, policies & results | net | a | i | Where things are and how to get better results.
+Credentialed vs non-credentialed | Without credentials Nessus only sees what is exposed on the network. Add SSH (Linux/Mac) or Windows/SMB credentials in the scan's Credentials tab and it can read installed software and patches, which finds far more, with fewer false positives. | 1
+Policies | Policies (in the left menu, Resources > Policies in some versions) save a template's settings so you can reuse them for many scans. Make a policy, then choose it under User Defined when creating a scan. | 2
+Settings tabs | A scan's Settings tab has Basic (name, targets, schedule, notifications), Discovery (host discovery and port scanning), Assessment (how deep to test, brute force, web apps), Report and Advanced (speed and performance). | 2
+Port range | Discovery > Port Scanning. "default" scans a list of common ports; enter 1-65535 to scan every TCP port (much slower). | 2
+Performance | Advanced settings control how many hosts and checks run at the same time. Lower them on fragile networks or older devices. | 3
+Safe checks | Leave "safe checks" on (the default) so plugins that could crash a service are skipped. Turn it off only in a lab. | 2
+Schedule a scan | Basic > Schedule in the scan's settings runs it once, daily, weekly or monthly. | 2
+Results views | Open a finished scan to see Hosts, Vulnerabilities, Remediations (the patches that fix the most issues), Notes and History. | 1
+Filter results | Use the Filter button on the Vulnerabilities tab to narrow by severity, plugin ID, CVE, port, exploit available and more. | 2
+Group similar findings | Related plugins are grouped into one row by default; click the row to expand it. | 2
+Export a report | Export (or Report) on a finished scan saves Nessus (.nessus XML, best for importing into other tools), CSV, HTML or PDF, depending on your version. | 1
+Import a scan | On the Scans page, Import loads a .nessus file from another scanner. | 2
+Pause, resume, stop | Long scans can be paused and resumed from the scan's page; Stop ends it and keeps what was found so far. | 2
+Rescan to verify a fix | After patching, launch the same scan again (or a scan of just that host) and check the finding is gone. | 1
+Tip: start small | Try a single host or a small range first, check the results make sense, then widen the targets. | 1
+Tip: false positives | Read the plugin output (the evidence). If a finding doesn't apply, you can recast its severity or accept the risk with a reason. | 3
+## nessuscli | Nessus command line (nessuscli) | net | a | c | Admin commands for the Nessus server. Run as admin/root. The tool lives at C:\Program Files\Tenable\Nessus\nessuscli.exe (Windows), /opt/nessus/sbin/nessuscli (Linux) and /Library/Nessus/run/sbin/nessuscli (Mac).
+nessuscli fetch --register CODE | Activate Nessus with your activation code and download plugins | | 1
+nessuscli fetch --challenge | Show the challenge code for offline activation | | 3
+nessuscli fetch --register-offline nessus.license | Activate an offline Nessus from a license file | | 3
+nessuscli fetch --code-in-use | Show the activation code currently in use | | 2
+nessuscli update | Update plugins and software as your settings allow | | 1
+nessuscli update --plugins-only | Update only the plugins | | 2
+nessuscli update --all | Force a full update of plugins and Nessus itself | | 2
+nessuscli adduser NAME | Create a new Nessus user (asks for the password and admin rights) | | 2
+nessuscli rmuser NAME | Delete a Nessus user | | 2
+nessuscli chpasswd NAME | Reset a user's password, handy when you're locked out | | 1
+nessuscli lsuser | List Nessus users | | 2
+nessuscli fix --list | Show the server's advanced settings | | 3
+nessuscli fix --get SETTING | Show one advanced setting | | 3
+nessuscli fix --set SETTING=VALUE | Change an advanced setting | | 3
+nessuscli bug-report-generator | Collect logs and system info for Tenable support | | 3
+nessuscli -v | Show the Nessus version | | 2
+systemctl start nessusd | Linux: start the Nessus service (stop, restart and status work too) | sudo systemctl restart nessusd | 1
+net start "Tenable Nessus" | Windows: start the Nessus service (net stop to stop it); run CMD as admin | | 1
+launchctl start com.tenablesecurity.nessusd | Mac: start the Nessus service | sudo launchctl start com.tenablesecurity.nessusd | 2
+https://localhost:8834 | Default address of the Nessus web interface (port 8834) | | 1

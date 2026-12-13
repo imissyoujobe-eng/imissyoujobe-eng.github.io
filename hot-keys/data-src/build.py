@@ -2,7 +2,7 @@ import re, json, glob, hashlib, sys, os
 CATS=[("sys","System"),("office","Office & apps"),("web","Browsers & web"),("dev","Developer & coding"),("media","Design, video & audio"),("mobile","iPhone & iPad"),("automation","Automation tools"),("cli","Command line"),("net","Networking & security"),("tricks","Tricks & hidden features")]
 secs=[];ents=[];errs=[]
 def split(line):
-    parts=line.split(' | ')
+    parts=re.split(r' \|(?= |$)',line)
     return [p.replace('\\|','|').strip() for p in parts]
 cur=None
 for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'*.txt'))):
