@@ -833,7 +833,7 @@ document.addEventListener('keydown',ev=>{
 
 /* ---------- boot ---------- */
 function start(data){
- D=data;D.secs.forEach(s=>SEC[s.id]=s);D.cats.forEach(c=>CAT[c.id]=c.t);D.e.forEach(e=>byId[e.id]=e);
+ D=data;D.secs.sort((a,b)=>a.t.localeCompare(b.t,'en',{sensitivity:'base'}));/* list apps/programs A–Z (within each category in the nav + picker) */D.secs.forEach(s=>SEC[s.id]=s);D.cats.forEach(c=>CAT[c.id]=c.t);D.e.forEach(e=>byId[e.id]=e);
  $('#tag').textContent=D.e.length.toLocaleString()+' shortcuts, commands and tricks across '+D.secs.length+' apps and tools';
  fromHash();
  if(innerWidth<=900)$('#nav').classList.add('closed');
