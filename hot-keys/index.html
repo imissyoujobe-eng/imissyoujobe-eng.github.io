@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest"><!--PWAMANIFEST-->
 <meta name="theme-color" content="#1240e0">
 <script>try{var t=JSON.parse(localStorage.getItem("hk.theme"));if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
@@ -123,7 +124,9 @@ header kbd{background:#eef2ff;color:#1240e0;border-color:#c9d3fb;box-shadow:none
 .gplay .tri{width:0;height:0;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff}
 .gplay small{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;opacity:.92;line-height:1.15}
 .gplay b{display:block;font-size:19px;font-weight:600;line-height:1.15;letter-spacing:.01em}
-body.inapp .getapp{display:none}
+body.inapp .getapp,body:not(.playlive) .getapp{display:none}
+body:not(.canrate) #rateapp,body:not(.canrate) #aboutrate{display:none}
+body:not(.canmore) #moreapps,body:not(.canmore) #aboutmore{display:none}
 .promo.gone{display:none}
 @media(max-width:600px){.promo{font-size:13.5px;margin-top:10px;padding:8px 14px}}
 .txt{font-size:14px}
@@ -309,7 +312,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  <main id="main"><p>Loading the shortcut library…</p></main>
 </div>
 <div class="flames" aria-hidden="true" id="flames"></div>
-<footer><p class="fbrow"><button class="btn" id="fbopen">Suggest something or send feedback</button> <button class="btn ghost" id="shareapp">Share with a friend</button> <button class="btn ghost" id="rateapp">Rate this app</button> <button class="btn ghost" id="tourfoot">Take the tour</button></p><a href="privacy.html" style="color:inherit">Privacy policy</a> · Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise. App shortcuts change between versions, so if one doesn't work, check the app's own Help menu. Favorites and quiz scores are saved on this device only.</footer>
+<footer><p class="fbrow"><button class="btn" id="fbopen">Suggest something or send feedback</button> <button class="btn ghost" id="shareapp">Share with a friend</button> <button class="btn ghost" id="rateapp">Rate this app</button> <button class="btn ghost" id="moreapps">More apps by us</button> <button class="btn ghost" id="tourfoot">Take the tour</button></p><a href="privacy.html" style="color:inherit">Privacy policy</a> · Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise. App shortcuts change between versions, so if one doesn't work, check the app's own Help menu. Favorites and quiz scores are saved on this device only.</footer>
 <dialog id="fb" aria-labelledby="fbh">
  <h3 id="fbh">Suggest something</h3>
  <p>Missing an app, a shortcut or a command? Found a mistake? Write it here and send it to us.</p>
@@ -322,7 +325,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  <p><b>Hot Keys is free</b> — no ads, no accounts, no sign-up. It's a growing, community-built library of keyboard shortcuts, commands and tricks for Windows, Mac and Linux.</p>
  <p>It gets better because people like you suggest what to add. Missing a command or spotted a mistake? Send it over and we'll add it.</p>
  <p class="note">Favorites and quiz scores are saved on your device only. Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise.</p>
- <div class="fbbtns"><button type="button" class="btn" id="aboutsuggest">Suggest a shortcut</button><button type="button" class="btn ghost" id="aboutshare">Share with a friend</button><button type="button" class="btn ghost" id="aboutrate">Rate this app</button><a class="btn ghost" href="privacy.html">Privacy policy</a><button type="button" class="btn ghost" id="aboutclose">Close</button></div>
+ <div class="fbbtns"><button type="button" class="btn" id="aboutsuggest">Suggest a shortcut</button><button type="button" class="btn ghost" id="aboutshare">Share with a friend</button><button type="button" class="btn ghost" id="aboutrate">Rate this app</button><button type="button" class="btn ghost" id="aboutmore">More apps by us</button><a class="btn ghost" href="privacy.html">Privacy policy</a><button type="button" class="btn ghost" id="aboutclose">Close</button></div>
 </dialog>
 <dialog id="rate" aria-labelledby="rateh">
  <h3 id="rateh">Enjoying Hot Keys?</h3>
@@ -636,17 +639,34 @@ setTheme(store.get('theme','auto'));
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeAu5I5UGMG7hk5pj5qpuddkaJmhaVKOFggeRMzfhLMjpThPw/viewform';
 /* Open an external link. In the Android app (WebView shell) a full navigation is caught by the native code and handed to the system browser, so the app stays put; in a normal browser we open a new tab. */
 function openExternal(u){if(/HotKeysApp/.test(navigator.userAgent)){location.href=u}else{window.open(u,'_blank','noopener')}}
+/* ---- Store switches. Each flips to true only when that store listing is actually live. ----
+   Play goes live after testing; the Microsoft Store (the installed Windows PWA) likely goes live first. */
 const PLAY='https://play.google.com/store/apps/details?id=io.github.imissyoujobe.hotkeys';
-/* Share the whole app: native share sheet (app/mobile) or copy (desktop), with a short pitch + links. */
-function shareApp(){shareText('Hot Keys — a free, no-ads library of thousands of keyboard shortcuts, commands and tricks for Windows, Mac, Linux and phones.\n\nGet it on Google Play:\n'+PLAY+'\n\nOr use it free in your browser:\n'+HKURL,'Hot Keys');}
-/* Rate: open the Play listing, where the review option lives. */
-function rateApp(){openExternal(PLAY);}
-const INAPP=/HotKeysApp/.test(navigator.userAgent);
-if(INAPP)document.body.classList.add('inapp'); // hide the Play badge inside the Android app
+const PLAY_LIVE=false;                 // set true when Hot Keys is live on Google Play
+const MSSTORE='';                      // set to the Microsoft Store listing URL when it exists
+const MS_LIVE=false;                   // set true when the Microsoft Store listing is live
+const PLAYDEV='';                      // our Google Play developer page, e.g. https://play.google.com/store/apps/developer?id=...
+const MSPUB='';                        // our Microsoft Store publisher page
+const INAPP=/HotKeysApp/.test(navigator.userAgent);                                   // the Android WebView app
+const ISPWA=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true; // installed PWA (e.g. from the Microsoft Store)
+/* Which store page this particular install should send people to for Rate / Share (empty = none live yet). */
+function storeURL(){if(ISPWA&&MS_LIVE&&MSSTORE)return MSSTORE;if(PLAY_LIVE)return PLAY;return '';}
+/* "More apps by us": our developer/publisher page for this build's store (empty until that page is live). */
+function moreAppsURL(){if(ISPWA&&MS_LIVE&&MSPUB)return MSPUB;if(PLAY_LIVE&&PLAYDEV)return PLAYDEV;return '';}
+/* Share the whole app: native share sheet (app/mobile) or copy (desktop), with a short pitch + link(s). */
+function shareApp(){const s=storeURL();const links=(s?'Get it here:\n'+s+'\n\nOr use it free in your browser:\n':'Use it free in your browser:\n')+HKURL;shareText('Hot Keys — a free, no-ads library of thousands of keyboard shortcuts, commands and tricks for Windows, Mac, Linux and phones.\n\n'+links,'Hot Keys');}
+/* Rate: open the relevant store listing, where the review option lives. */
+function rateApp(){const s=storeURL();if(s)openExternal(s);}
+if(INAPP||ISPWA)document.body.classList.add('inapp'); // hide the "Get it on Google Play" web badge inside any installed build
+if(PLAY_LIVE&&!INAPP&&!ISPWA)document.body.classList.add('playlive'); // show the Play badge only on the open web, once Play is live
+if(storeURL())document.body.classList.add('canrate'); // show Rate only when a store listing is live for this build
+if(moreAppsURL())document.body.classList.add('canmore'); // show "More apps by us" only when our dev page is live for this build
 if(store.get('promohid',0))$('#promo').classList.add('gone');
-/* Gentle one-at-a-time nudge to rate, only inside the installed app and only after a few opens. */
+/* Offline support for the web + Microsoft Store (PWA) build. The Android app bundles its own files, so skip it there. */
+if(!INAPP&&'serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}/*PWASW*/
+/* Gentle one-at-a-time nudge to rate, only in an installed build, only once its store is live, after a few opens. */
 (function(){
- if(!INAPP||store.get('ratedone',0))return;
+ if(!storeURL()||!(INAPP||ISPWA)||store.get('ratedone',0))return;
  const uses=store.get('uses',0)+1;store.set('uses',uses);
  if(uses>=4&&uses-store.get('rateask',0)>=4){store.set('rateask',uses);setTimeout(()=>{try{$('#rate').showModal()}catch(e){}},1500);}
 })();
@@ -655,6 +675,7 @@ document.addEventListener('click',ev=>{
  if(b.id==='suggesttop'||b.id==='aboutsuggest'||b.id==='fbform'){openExternal(FORM);return}
  if(b.id==='shareapp'||b.id==='aboutshare'){shareApp();return}
  if(b.id==='rateapp'||b.id==='aboutrate'){rateApp();return}
+ if(b.id==='moreapps'||b.id==='aboutmore'){const u=moreAppsURL();if(u)openExternal(u);return}
  if(b.id==='ratego'){store.set('ratedone',1);$('#rate').close();rateApp();return}
  if(b.id==='ratelater'){$('#rate').close();return}
  if(b.id==='ratenever'){store.set('ratedone',1);$('#rate').close();return}
@@ -751,7 +772,7 @@ const TOUR=[
  {el:()=>tFirst('main .chip[data-lv]'),t:'Filter by level',b:()=>'<p>Show only <b>Beginner</b>, <b>Intermediate</b> or <b>Pro</b> items, or all of them. Handy when a section is long.</p>'},
  {el:'#theme',t:'Themes',b:()=>'<p>Tap to switch between <b>Auto</b> (follows your device), <b>Light</b>, <b>Dark</b> and the fiery <b>Hot</b> mode 🔥.</p>'},
  {el:()=>tFirst('#suggesttop')||tFirst('#fbopen'),t:'Suggest a shortcut',b:()=>'<p>Hot Keys is <b>free, with no ads</b>, and community-built. Missing an app, a shortcut or a command, or found a mistake? Suggest it and we\'ll add it.</p>'},
- {el:()=>tFirst('#shareapp')||tFirst('#aboutbtn'),t:'📣 Share &amp; rate',b:()=>'<p>Like Hot Keys? <b>Share it with a friend</b> or <b>rate it</b> — both are down in the footer and in About. It\'s the best way to help it grow.</p>'},
+ {el:()=>tFirst('#shareapp')||tFirst('#aboutbtn'),t:'📣 Spread the word',b:()=>'<p>Like Hot Keys? <b>Share it with a friend</b> from the footer or the About box — it\'s the best way to help it grow.</p>'},
  {el:'#aboutbtn',t:'About & free',b:()=>'<p>Tap <b>About</b> any time for what Hot Keys is, the free + community promise, and the suggestion link.</p>'},
  {el:'#help',t:"You're all set",b:()=>'<p>Tap <b>? Help</b> whenever you want this tour again. Have fun, and may your fingers never touch the mouse. ⌨️</p>'}
 ];
