@@ -309,7 +309,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  <main id="main"><p>Loading the shortcut library…</p></main>
 </div>
 <div class="flames" aria-hidden="true" id="flames"></div>
-<footer><p class="fbrow"><button class="btn" id="fbopen">Suggest something or send feedback</button> <button class="btn ghost" id="tourfoot">Take the tour</button></p><a href="privacy.html" style="color:inherit">Privacy policy</a> · Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise. App shortcuts change between versions, so if one doesn't work, check the app's own Help menu. Favorites and quiz scores are saved on this device only.</footer>
+<footer><p class="fbrow"><button class="btn" id="fbopen">Suggest something or send feedback</button> <button class="btn ghost" id="shareapp">Share with a friend</button> <button class="btn ghost" id="rateapp">Rate this app</button> <button class="btn ghost" id="tourfoot">Take the tour</button></p><a href="privacy.html" style="color:inherit">Privacy policy</a> · Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise. App shortcuts change between versions, so if one doesn't work, check the app's own Help menu. Favorites and quiz scores are saved on this device only.</footer>
 <dialog id="fb" aria-labelledby="fbh">
  <h3 id="fbh">Suggest something</h3>
  <p>Missing an app, a shortcut or a command? Found a mistake? Write it here and send it to us.</p>
@@ -322,7 +322,12 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
  <p><b>Hot Keys is free</b> — no ads, no accounts, no sign-up. It's a growing, community-built library of keyboard shortcuts, commands and tricks for Windows, Mac and Linux.</p>
  <p>It gets better because people like you suggest what to add. Missing a command or spotted a mistake? Send it over and we'll add it.</p>
  <p class="note">Favorites and quiz scores are saved on your device only. Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise.</p>
- <div class="fbbtns"><button type="button" class="btn" id="aboutsuggest">Suggest a shortcut</button><a class="btn ghost" href="privacy.html">Privacy policy</a><button type="button" class="btn ghost" id="aboutclose">Close</button></div>
+ <div class="fbbtns"><button type="button" class="btn" id="aboutsuggest">Suggest a shortcut</button><button type="button" class="btn ghost" id="aboutshare">Share with a friend</button><button type="button" class="btn ghost" id="aboutrate">Rate this app</button><a class="btn ghost" href="privacy.html">Privacy policy</a><button type="button" class="btn ghost" id="aboutclose">Close</button></div>
+</dialog>
+<dialog id="rate" aria-labelledby="rateh">
+ <h3 id="rateh">Enjoying Hot Keys?</h3>
+ <p>It's free, with no ads, and built by one person. A quick rating on Google Play helps other people find it — and it really does mean a lot.</p>
+ <div class="fbbtns"><button type="button" class="btn" id="ratego">Rate it on Google Play</button><button type="button" class="btn ghost" id="ratelater">Maybe later</button><button type="button" class="btn ghost" id="ratenever">No thanks</button></div>
 </dialog>
 <dialog id="xp" aria-labelledby="xph"><div id="xpbody"></div><div class="fbbtns"><button type="button" class="btn ghost" id="xpclose">Close</button></div></dialog>
 <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tourh"><div class="hole"></div><div class="tbub"><div class="tstep" id="tourn"></div><h3 id="tourh"></h3><div id="tourb"></div><div class="tdots" id="tourd"></div><div class="tbtns"><button type="button" class="skip" id="tourskip">Skip tour</button><button type="button" class="btn ghost" id="tourback">Back</button><button type="button" class="btn" id="tournext">Next</button></div></div></div>
@@ -631,11 +636,28 @@ setTheme(store.get('theme','auto'));
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeAu5I5UGMG7hk5pj5qpuddkaJmhaVKOFggeRMzfhLMjpThPw/viewform';
 /* Open an external link. In the Android app (WebView shell) a full navigation is caught by the native code and handed to the system browser, so the app stays put; in a normal browser we open a new tab. */
 function openExternal(u){if(/HotKeysApp/.test(navigator.userAgent)){location.href=u}else{window.open(u,'_blank','noopener')}}
-if(/HotKeysApp/.test(navigator.userAgent))document.body.classList.add('inapp'); // hide the Play badge inside the Android app
+const PLAY='https://play.google.com/store/apps/details?id=io.github.imissyoujobe.hotkeys';
+/* Share the whole app: native share sheet (app/mobile) or copy (desktop), with a short pitch + links. */
+function shareApp(){shareText('Hot Keys — a free, no-ads library of thousands of keyboard shortcuts, commands and tricks for Windows, Mac, Linux and phones.\n\nGet it on Google Play:\n'+PLAY+'\n\nOr use it free in your browser:\n'+HKURL,'Hot Keys');}
+/* Rate: open the Play listing, where the review option lives. */
+function rateApp(){openExternal(PLAY);}
+const INAPP=/HotKeysApp/.test(navigator.userAgent);
+if(INAPP)document.body.classList.add('inapp'); // hide the Play badge inside the Android app
 if(store.get('promohid',0))$('#promo').classList.add('gone');
+/* Gentle one-at-a-time nudge to rate, only inside the installed app and only after a few opens. */
+(function(){
+ if(!INAPP||store.get('ratedone',0))return;
+ const uses=store.get('uses',0)+1;store.set('uses',uses);
+ if(uses>=4&&uses-store.get('rateask',0)>=4){store.set('rateask',uses);setTimeout(()=>{try{$('#rate').showModal()}catch(e){}},1500);}
+})();
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;
  if(b.id==='suggesttop'||b.id==='aboutsuggest'||b.id==='fbform'){openExternal(FORM);return}
+ if(b.id==='shareapp'||b.id==='aboutshare'){shareApp();return}
+ if(b.id==='rateapp'||b.id==='aboutrate'){rateApp();return}
+ if(b.id==='ratego'){store.set('ratedone',1);$('#rate').close();rateApp();return}
+ if(b.id==='ratelater'){$('#rate').close();return}
+ if(b.id==='ratenever'){store.set('ratedone',1);$('#rate').close();return}
  if(b.id==='promox'){$('#promo').classList.add('gone');store.set('promohid',1);return}
  if(b.id==='aboutbtn'){try{$('#about').showModal()}catch(e){$('#about').setAttribute('open','')}return}
  if(b.id==='aboutclose'){$('#about').close();return}
@@ -729,6 +751,7 @@ const TOUR=[
  {el:()=>tFirst('main .chip[data-lv]'),t:'Filter by level',b:()=>'<p>Show only <b>Beginner</b>, <b>Intermediate</b> or <b>Pro</b> items, or all of them. Handy when a section is long.</p>'},
  {el:'#theme',t:'Themes',b:()=>'<p>Tap to switch between <b>Auto</b> (follows your device), <b>Light</b>, <b>Dark</b> and the fiery <b>Hot</b> mode 🔥.</p>'},
  {el:()=>tFirst('#suggesttop')||tFirst('#fbopen'),t:'Suggest a shortcut',b:()=>'<p>Hot Keys is <b>free, with no ads</b>, and community-built. Missing an app, a shortcut or a command, or found a mistake? Suggest it and we\'ll add it.</p>'},
+ {el:()=>tFirst('#shareapp')||tFirst('#aboutbtn'),t:'📣 Share &amp; rate',b:()=>'<p>Like Hot Keys? <b>Share it with a friend</b> or <b>rate it</b> — both are down in the footer and in About. It\'s the best way to help it grow.</p>'},
  {el:'#aboutbtn',t:'About & free',b:()=>'<p>Tap <b>About</b> any time for what Hot Keys is, the free + community promise, and the suggestion link.</p>'},
  {el:'#help',t:"You're all set",b:()=>'<p>Tap <b>? Help</b> whenever you want this tour again. Have fun, and may your fingers never touch the mouse. ⌨️</p>'}
 ];
