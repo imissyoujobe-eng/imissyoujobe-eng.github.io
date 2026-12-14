@@ -139,3 +139,37 @@ Sources: save edits (Workspaces) | Ctrl+S | Cmd+S | Ctrl+S | 3
 Network: start or stop recording | Ctrl+E | Cmd+E | Ctrl+E | 2
 Performance: start or stop recording | Ctrl+E | Cmd+E | Ctrl+E | 3
 Screenshot (via Command menu) | Ctrl+Shift+P then type screenshot | Cmd+Shift+P then type screenshot | Ctrl+Shift+P then type screenshot | 2
+
+## devtoolstour | DevTools: what each tool does | dev | wml | i | What every tool in Edge and Chrome DevTools is for (both browsers share the same engine, so these match). Open DevTools with F12. The keyboard shortcuts live in the "Chrome DevTools shortcuts" section and work in Edge too.
+Inspect | Hover the inspect arrow over anything on the page to see what it is, with a highlight overlay plus box-model and grid guides. The fastest way to jump from something on screen to its code. | 1
+Device emulation | Preview how the page looks and behaves on a phone or tablet: screen size, touch, and device type. Also called Device Mode. | 1
+Elements | Inspect and live-edit the page's HTML and CSS. Change styles, the DOM and the layout and see it update instantly. | 1
+Console | A JavaScript command line for the current page. Run code, read logged messages and errors, and poke at the page's objects. | 1
+Sources | View, edit and debug the page's JavaScript, HTML and CSS. Set breakpoints and step through code line by line. | 2
+Network | Watch every request the page makes: what loads, how big it is, how long it takes, and the headers and responses. | 1
+Performance | Record what the page does while it runs and find what makes it slow: long tasks, rendering work and dropped frames. | 2
+Memory | Track down memory problems such as leaks and bloat by taking and comparing heap snapshots. | 3
+Application | Inspect and manage what the site stores: cookies, local storage, cache, service workers and the web app manifest. | 2
+Welcome | The tab that opens the first time you launch DevTools, with links to docs, new features and release notes. | 3
+3D View | See the page's layers and z-index stacking in 3D, and explore the DOM in space. | 3
+Animations | Inspect, slow down and tweak CSS animations and transitions. | 3
+Changes | A running list of the CSS and JavaScript edits you have made in DevTools, so you can copy them back into your files. | 2
+Coverage | Show which JavaScript and CSS actually ran, so you can strip unused code and load the page faster. | 2
+CSS overview | A summary of the page's colors, fonts, contrast problems and unused rules, with suggested clean-ups. | 2
+Issues | Automatic warnings about the page, grouped by type, each linking to how to fix it. | 2
+Lighthouse | Audit the page for performance, accessibility, SEO and best practices, and get a scored report with fixes. | 1
+Rendering | Force display options to test the page: dark mode, reduced motion, print view, and color-vision deficiencies. | 2
+Search | Search across all of the page's source files (HTML, CSS, JavaScript) at once. | 2
+Security | Check the page's HTTPS certificate and whether any content on it is insecure. | 2
+Network conditions | Turn off the cache, throttle the connection speed, and change the user-agent string to test different conditions. | 3
+Network request blocking | Block requests that match a pattern to see how the page copes when something fails to load. | 3
+Performance monitor | A live dashboard of CPU, memory, DOM nodes, listeners and layout work as you use the page. | 3
+Media | Inspect and debug the audio and video players on the page. | 3
+Sensors | Fake the device's location, orientation and idle state, and force touch events. | 3
+Recorder | Record a click-through of the page and replay it, handy for testing and measuring a user flow. | 2
+Quick source | Edit a source file in a small panel while you work in another tool. | 3
+Crash analyzer | Paste a production stack trace and apply source maps to see the real code behind a crash. | 3
+Developer resources | List the resource URLs the page loaded, including source maps. | 3
+Memory inspector | Look inside a JavaScript ArrayBuffer byte by byte. | 3
+WebAudio | Watch Web Audio API activity on the page. | 3
+WebAuthn | Create virtual security keys to test passkey and sign-in flows without real hardware. | 3
