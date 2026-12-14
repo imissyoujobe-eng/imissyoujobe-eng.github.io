@@ -111,6 +111,8 @@ Three-finger screenshot | Many phones (Xiaomi, OnePlus, Motorola) take a screens
 *#*#1472365#*#* | Runs a GPS / location test. | | 3
 *#*#426#*#* | Shows Google Play Services and push-notification diagnostics. | | 3
 *#21# | Shows whether call forwarding is switched on (a network code). | | 2
+*#*#0228#*#* | Samsung: shows battery voltage, temperature and status (a quick health read). | | 2
+*#67# | Shows the number your calls forward to when your line is busy. | | 3
 ##002# | Turns off all call forwarding — a fix for a phone that isn't receiving calls. | | 2
 
 ## chatgptkeys | ChatGPT shortcuts | office | wm | k | Keys on chatgpt.com and the desktop app. Press Ctrl+/ (Cmd+/) to see the current list.
