@@ -1,0 +1,247 @@
+## cmdfiles2 | CMD: files & folders (complete) | cli | w | c | More file and folder commands for Command Prompt, with the switches people actually use. Run "command /?" for every option.
+dir /s /b *.pdf | Find files by name in this folder and every subfolder, one full path per line |  | 1
+dir /a | Include hidden and system files |  | 1
+dir /o:-d | Sort newest first (/o:s by size, /o:n by name) |  | 2
+dir /q | Show who owns each file |  | 3
+dir /t:c | Show creation dates instead of modified dates |  | 3
+copy a.txt + b.txt all.txt | Join several text files into one |  | 2
+copy /y src dest | Copy and overwrite without asking |  | 2
+xcopy src dest /e /i /h /y | Copy a folder tree including empty and hidden folders |  | 2
+robocopy src dest /mir | Make dest an exact mirror of src (deletes extras in dest!) |  | 2
+robocopy src dest /e /z /mt:16 /log:copy.log | Fast, restartable copy of a big folder with 16 threads and a log |  | 3
+robocopy src dest /e /xd node_modules .git | Copy a folder but skip some subfolders |  | 3
+del /s /q *.tmp | Delete matching files in all subfolders without asking |  | 2
+del /f /a:h file | Delete a read-only or hidden file |  | 2
+rd /s /q folder | Delete a folder and everything inside it |  | 2
+forfiles /p C:\logs /s /m *.log /d -30 /c "cmd /c del @path" | Delete .log files older than 30 days |  | 3
+forfiles /p . /m *.jpg /c "cmd /c echo @file @fdate" | Run a command for each matching file |  | 3
+expand file.cab -F:* C:\out | Extract files from a .cab archive |  | 3
+tar -xf archive.zip | Extract a .zip or .tar archive (built into Windows 10/11) |  | 2
+tar -a -cf out.zip folder | Create a .zip archive |  | 2
+fc /b file1 file2 | Compare two files byte by byte |  | 3
+comp file1 file2 | Compare two files and show the first differences |  | 3
+find /c /i "error" log.txt | Count lines containing a word, ignoring case |  | 2
+findstr /s /i /n "password" *.config | Search text in all matching files below this folder, with line numbers |  | 2
+findstr /r "^[0-9][0-9]*$" file.txt | Search with a regular expression (limited regex) |  | 3
+sort /r names.txt | Sort lines in reverse order |  | 2
+more +20 file.txt | Show a file starting at line 20 |  | 3
+where /r C:\ notepad.exe | Search a whole drive for a program |  | 2
+mklink /d link target | Make a folder symbolic link (needs admin or Developer Mode) |  | 3
+mklink /j link target | Make a junction (folder link that works without admin) |  | 3
+mklink /h link target | Make a hard link to a file |  | 3
+pushd \\server\share | Go into a network folder (maps a temporary drive letter); popd goes back |  | 3
+attrib +h +s file | Hide a file as a system file (-h -s to unhide) |  | 2
+attrib -r /s /d * | Remove read-only from everything in a folder tree |  | 3
+icacls folder /grant jdoe:(OI)(CI)M | Give a user Modify rights on a folder and everything in it |  | 3
+icacls folder /reset /t | Reset permissions to inherited defaults for a whole tree |  | 3
+icacls folder /save perms.txt /t | Back up permissions to a file (restore with /restore) |  | 3
+takeown /f folder /r /d y | Take ownership of a folder tree |  | 3
+compact /c /s:folder | Compress a folder with NTFS compression to save space |  | 3
+cipher /w:C:\ | Wipe free space so deleted files can't be recovered |  | 3
+certutil -hashfile file SHA256 | Checksum a file (MD5, SHA1 and SHA256 work too) |  | 2
+type nul > empty.txt | Create an empty file |  | 2
+echo text >> file.txt | Append a line to a file |  | 1
+## cmddisk | CMD: disks & drives | cli | w | c | Disk tools for an admin Command Prompt. Careful: diskpart clean and format erase data.
+diskpart | Open the disk partitioning tool (then type the commands below) |  | 2
+list disk | diskpart: show all disks |  | 2
+select disk 1 | diskpart: pick disk 1 (check the size first!) |  | 2
+list partition | diskpart: show partitions on the selected disk |  | 2
+list volume | diskpart: show all volumes and letters |  | 2
+clean | diskpart: wipe the selected disk's partition table (erases everything) |  | 3
+create partition primary | diskpart: make a partition using all free space |  | 3
+format fs=ntfs quick label=Data | diskpart: quick-format the selected partition |  | 3
+assign letter=E | diskpart: give the selected volume a drive letter |  | 3
+convert gpt | diskpart: convert an empty disk to GPT (convert mbr for MBR) |  | 3
+extend | diskpart: grow the selected volume into free space after it |  | 3
+chkdsk C: /f | Fix file system errors (runs at next restart for C:) |  | 2
+chkdsk D: /r | Find bad sectors and recover readable data (slow) |  | 3
+chkdsk C: /scan | Online scan without taking the drive offline |  | 3
+defrag C: /o | Optimize a drive (TRIM for SSDs, defrag for hard drives) |  | 2
+defrag /c /u /v | Optimize every drive with progress |  | 3
+fsutil fsinfo drives | List all drive letters |  | 2
+fsutil volume diskfree C: | Free and total space on a drive |  | 2
+fsutil fsinfo ntfsinfo C: | NTFS details such as cluster size |  | 3
+fsutil behavior query DisableDeleteNotify | Check TRIM: 0 means TRIM is on |  | 3
+fsutil file createnew test.bin 1073741824 | Create a 1 GB empty file for testing |  | 3
+fsutil dirty query C: | Check whether the drive is flagged for a disk check |  | 3
+mountvol | List volume GUIDs and mount points |  | 3
+vssadmin list shadows | List shadow copies (restore points and backups) |  | 3
+vssadmin list shadowstorage | How much space shadow copies use |  | 3
+wbadmin get versions | List Windows Server Backup / system image backups |  | 3
+manage-bde -status | BitLocker status for every drive |  | 2
+label D: Backup | Rename a drive |  | 1
+vol C: | Show a drive's label and serial number |  | 2
+subst X: C:\long\path | Make a fake drive letter for a folder (subst X: /d removes it) |  | 2
+format E: /fs:exfat /q | Quick-format a USB drive as exFAT (erases it) |  | 2
+convert E: /fs:ntfs | Change a FAT32 drive to NTFS without losing files |  | 3
+chkntfs C: | Check whether a drive is scheduled for a disk check |  | 3
+## cmdsys2 | CMD: system, processes & services | cli | w | c | Admin and troubleshooting commands. Most need an elevated (Run as administrator) prompt.
+tasklist /svc | Show which services run inside each process |  | 2
+tasklist /fi "memusage gt 500000" | Processes using more than about 500 MB |  | 3
+tasklist /m chrome.exe | Show the DLLs a program has loaded |  | 3
+taskkill /f /im chrome.exe /t | Force-close a program and everything it started |  | 1
+taskkill /pid 1234 /f | Force-close by process ID |  | 2
+sc query state= all | List every service (note the space after =) |  | 2
+sc qc spooler | Show a service's settings |  | 2
+sc config spooler start= auto | Set a service to start automatically (demand = manual, disabled = off) |  | 3
+sc stop spooler | Stop a service (sc start starts it) |  | 2
+net start | List running services |  | 2
+net stop spooler && net start spooler | Restart a service (here the print spooler) |  | 1
+systeminfo \| findstr /c:"OS Name" /c:"Boot Time" | Windows version and last boot time |  | 2
+msinfo32 /report C:\info.txt | Save a full System Information report |  | 3
+driverquery /v | Detailed list of installed drivers |  | 3
+pnputil /enum-devices /problem | Devices with problems (yellow ! in Device Manager) |  | 3
+pnputil /enum-drivers | List third-party driver packages |  | 3
+pnputil /add-driver *.inf /subdirs /install | Install all drivers from a folder |  | 3
+pnputil /scan-devices | Rescan for new hardware |  | 2
+bcdedit /enum | Show boot entries |  | 3
+bcdedit /set {current} safeboot minimal | Boot into Safe Mode next time (bcdedit /deletevalue {current} safeboot to undo) |  | 3
+reagentc /info | Check Windows Recovery Environment status |  | 3
+shutdown /r /o /t 0 | Restart into Advanced Startup options |  | 2
+shutdown /r /fw /t 0 | Restart straight into the BIOS/UEFI setup |  | 2
+shutdown /s /t 3600 | Shut down in one hour (shutdown /a cancels) |  | 1
+shutdown /l | Sign out |  | 1
+shutdown /h | Hibernate now |  | 2
+powercfg /batteryreport | Save a laptop battery health report (battery-report.html) |  | 1
+powercfg /energy | Find power and sleep problems (energy-report.html) |  | 3
+powercfg /sleepstudy | Report on what happened during sleep (Modern Standby PCs) |  | 3
+powercfg /requests | What is keeping the PC awake right now |  | 2
+powercfg /lastwake | What woke the PC last |  | 2
+powercfg /a | Which sleep states this PC supports |  | 3
+powercfg /h off | Turn hibernation off and free disk space |  | 2
+w32tm /resync | Sync the clock with the time server now |  | 2
+w32tm /query /status | Show time sync status and source |  | 3
+tzutil /g | Show the current time zone (tzutil /l lists all, /s sets one) |  | 2
+query user | Who is signed in (quser is the same) |  | 2
+qprocess | Processes by signed-in user |  | 3
+msg * "Back in 5 minutes" | Pop up a message to everyone signed in to this PC |  | 3
+runas /user:Administrator cmd | Run a program as another user |  | 2
+cmdkey /list | Show saved Windows credentials (Credential Manager) |  | 2
+cmdkey /delete:TERMSRV/PC01 | Delete a saved credential |  | 3
+klist | Show your Kerberos tickets (domain PCs); klist purge clears them |  | 3
+wusa /uninstall /kb:5034441 | Uninstall a Windows update by its KB number |  | 3
+eventcreate /t information /id 100 /l application /d "Backup done" | Write your own entry to the event log |  | 3
+typeperf "\Processor(_Total)\% Processor Time" | Live CPU usage in the terminal |  | 3
+perfmon /report | Run a 60-second system health report |  | 2
+auditpol /get /category:* | Show the audit policy (what Windows logs) |  | 3
+winsat formal | Re-run the Windows performance assessment |  | 3
+wmic bios get serialnumber | PC serial number (wmic is being removed; PowerShell alternative: Get-CimInstance Win32_BIOS) |  | 2
+setx PATH "%PATH%;C:\tools" | Add a folder to your PATH permanently (watch the 1024-character limit) |  | 3
+bcdboot C:\Windows | Rebuild the boot files from a Windows folder (repairs startup) | bcdboot C:\Windows /s S: /f UEFI | 3
+bootrec /rebuildbcd | Repair startup from Windows Recovery's Command Prompt (also /fixmbr, /fixboot, /scanos) | | 3
+bitsadmin /list /allusers | List Background Intelligent Transfer (BITS) download jobs (old tool; PowerShell Get-BitsTransfer replaces it) | | 3
+certreq -new request.inf request.csr | Create a certificate request to send to a certificate authority | | 3
+change logon /query | Remote Desktop host: are new sign-ins allowed? (also change user /install for installing apps) | | 3
+diskshadow | Windows Server: script and manage Volume Shadow Copy snapshots | | 3
+explorer . | Open File Explorer in the current folder | explorer /select,C:\Windows\notepad.exe | 1
+fltmc | List file system filter drivers (antivirus, backup, encryption) | fltmc instances | 3
+fondue /enable-feature:NetFx3 | Install an optional Windows feature on demand (here .NET Framework 3.5) | | 3
+iexpress | Wizard that builds a simple self-extracting installer | | 3
+lodctr /r | Rebuild broken performance counters | | 3
+logman query | List performance and trace data collectors | | 3
+makecab notes.txt | Compress a file into a .cab archive (expand unpacks it) | | 3
+pktmon start --capture | Built-in packet capture, no install needed (pktmon stop to finish) | pktmon etl2pcap PktMon.etl -o capture.pcapng | 3
+printbrm -b -f C:\backup\printers.printerExport | Back up printers, drivers and ports (lives in C:\Windows\System32\spool\tools) | | 3
+rasdial "Work VPN" | Connect a saved VPN connection from the command line | rasdial "Work VPN" /disconnect | 2
+regsvr32 file.dll | Register a COM DLL so programs can find it (/u unregisters) | | 3
+rundll32 sysdm.cpl,EditEnvironmentVariables | Run a function inside a DLL; this one opens Environment Variables directly | | 3
+slmgr /xpr | Is Windows activated, and permanently? | slmgr /dli | 2
+tskill notepad | End a process by name or ID (simpler, older taskkill) | | 2
+waitfor MySignal /t 60 | Wait for a signal from another script or PC (waitfor /si MySignal sends it) | | 3
+wecutil es | Event collector: list event-forwarding subscriptions | | 3
+winrm quickconfig | Turn on WinRM so the PC accepts PowerShell remoting | | 3
+winrs -r:PC01 ipconfig | Run a command on another PC over WinRM | | 3
+## cmdusers | CMD: users, shares & permissions | cli | w | c | Local accounts, groups and network shares with the net command. Run as administrator.
+net user | List local accounts |  | 1
+net user jdoe * | Set a user's password (asks for it, hidden) |  | 2
+net user jdoe /add | Create a local account |  | 2
+net user jdoe /active:no | Disable an account (/active:yes enables) |  | 2
+net user jdoe /delete | Delete a local account |  | 2
+net user jdoe /expires:never | Make an account never expire |  | 3
+net localgroup | List local groups |  | 2
+net localgroup administrators | Who has admin rights on this PC |  | 1
+net localgroup administrators jdoe /add | Make a user an administrator (/delete removes) |  | 2
+net accounts | Password and lockout policy |  | 3
+net share | List shared folders |  | 2
+net share Docs=C:\Docs /grant:everyone,read | Share a folder read-only |  | 3
+net share Docs /delete | Stop sharing a folder |  | 3
+net use | List mapped network drives |  | 1
+net use Z: \\server\share /persistent:yes | Map a network drive that comes back after restart |  | 1
+net use Z: /delete | Remove a mapped drive (net use * /delete removes all) |  | 2
+net session | Who is connected to your shares |  | 3
+net view \\server | List the shares on a computer |  | 2
+whoami /all | Your user, groups and privileges |  | 2
+whoami /priv | Your privileges and whether they are enabled |  | 3
+lusrmgr.msc | Local Users and Groups window (Pro and higher) |  | 2
+netplwiz | User Accounts window, including automatic sign-in |  | 2
+## cmdnet2 | CMD: network repair & firewall | cli | w | c | Fix connections and manage the firewall from CMD. Run as administrator.
+ipconfig /flushdns | Clear the DNS cache |  | 1
+ipconfig /displaydns | Show the DNS cache |  | 3
+ipconfig /release && ipconfig /renew | Get a fresh IP address from the router |  | 1
+netsh winsock reset | Reset the network stack (fixes many "no internet" problems; restart after) |  | 2
+netsh int ip reset | Reset TCP/IP settings (restart after) |  | 2
+netsh wlan show interfaces | Wi-Fi signal strength, speed and channel |  | 1
+netsh wlan show profiles | Wi-Fi networks this PC has saved |  | 1
+netsh wlan show profile name="HomeWiFi" key=clear | Show the saved password for your own Wi-Fi network |  | 1
+netsh wlan delete profile name="OldWiFi" | Forget a saved Wi-Fi network |  | 2
+netsh wlan show wlanreport | Wi-Fi history report with disconnects (wlan-report-latest.html) |  | 2
+netsh interface show interface | List network adapters and whether they are connected |  | 2
+netsh interface ip set address "Ethernet" static 192.168.1.50 255.255.255.0 192.168.1.1 | Set a static IP address |  | 3
+netsh interface ip set address "Ethernet" dhcp | Go back to automatic (DHCP) addressing |  | 3
+netsh interface ip set dns "Ethernet" static 1.1.1.1 | Set a DNS server |  | 3
+netsh advfirewall show allprofiles | Firewall on/off state for each profile |  | 2
+netsh advfirewall set allprofiles state on | Turn the firewall on (off turns it off) |  | 2
+netsh advfirewall firewall add rule name="Web" dir=in action=allow protocol=TCP localport=8080 | Allow an incoming port |  | 3
+netsh advfirewall firewall delete rule name="Web" | Remove a firewall rule |  | 3
+netsh advfirewall reset | Reset the firewall to defaults |  | 3
+netstat -ano \| findstr :443 | Which process is using a port |  | 2
+netstat -b | Connections with the program behind each (admin) |  | 2
+netstat -s | Network statistics per protocol |  | 3
+route print | Routing table |  | 2
+arp -a | Devices your PC has talked to on the local network |  | 2
+arp -d * | Clear the ARP cache |  | 3
+nslookup -type=mx example.com | Look up a domain's mail servers |  | 2
+nslookup example.com 8.8.8.8 | Ask a specific DNS server |  | 2
+ping -t 8.8.8.8 | Ping until you press Ctrl+C (watch for drops) |  | 1
+ping -n 10 -l 1472 -f 8.8.8.8 | Test the largest packet that fits without splitting (MTU) |  | 3
+pathping 8.8.8.8 | Traceroute plus packet loss at every hop |  | 2
+telnet host 25 | Test whether a port is open (turn on the Telnet Client feature first) |  | 3
+curl -I https://example.com | Show only a website's response headers |  | 2
+ftp host | Built-in FTP client (unencrypted; prefer sftp) |  | 3
+## batch | CMD: batch scripting | cli | w | c | Write .bat and .cmd scripts. Save as script.bat and double-click or run it from CMD.
+@echo off | First line: hide the commands, show only output |  | 1
+rem comment | A comment line (:: also works outside blocks) |  | 1
+set name=Sam | Set a variable (no spaces around =) |  | 1
+echo %name% | Use a variable |  | 1
+set /p name=Your name:  | Ask the user to type something |  | 1
+set /a total=5*4+2 | Integer math |  | 2
+%1 %2 %* | The first, second and all command-line arguments |  | 2
+%~dp0 | The folder the script itself is in |  | 2
+%~n1 %~x1 | Name and extension of the first argument |  | 3
+if exist file.txt echo found | Run something only if a file exists |  | 1
+if "%name%"=="Sam" (echo hi) else (echo who?) | If / else |  | 2
+if %errorlevel% neq 0 goto fail | Check whether the last command failed |  | 2
+cmd1 && cmd2 | Run cmd2 only if cmd1 worked (\|\| runs it only if cmd1 failed) |  | 2
+for %%f in (*.txt) do echo %%f | Loop over files (use %f when typing at the prompt, %%f in a script) |  | 2
+for /l %%i in (1,1,10) do echo %%i | Count from 1 to 10 |  | 2
+for /r %%f in (*.log) do echo %%f | Loop over files in all subfolders |  | 3
+for /d %%d in (*) do echo %%d | Loop over folders |  | 3
+for /f "tokens=1,2 delims=," %%a in (data.csv) do echo %%a %%b | Read a file line by line and split each line |  | 3
+for /f %%i in ('hostname') do set pc=%%i | Save a command's output in a variable |  | 3
+setlocal enabledelayedexpansion | Allow !var! to read a variable that changes inside a loop |  | 3
+call :sub arg | Call a label like a function; end it with goto :eof |  | 3
+goto label | Jump to :label |  | 2
+exit /b 1 | Leave the script with an error code |  | 2
+choice /c YN /m "Continue?" | Ask Y/N; the answer is in %errorlevel% (1 = Y) |  | 2
+timeout /t 10 /nobreak | Wait 10 seconds |  | 1
+pause | Wait for a key press |  | 1
+start "" /wait setup.exe | Start a program and wait until it closes |  | 2
+command > out.txt 2>&1 | Send output and errors to a file |  | 2
+command > nul 2>&1 | Hide all output |  | 2
+title My Script | Set the window title |  | 1
+color 0a | Green text on black (color /? lists colors) |  | 1
+echo. | Print a blank line |  | 1
+chcp 65001 | Switch to UTF-8 so accented characters and emoji show correctly |  | 3
+%date% %time% | Current date and time in a script |  | 2
+%random% | A random number from 0 to 32767 |  | 2
+%username% %computername% | Your user name and the PC name |  | 1

@@ -1,0 +1,263 @@
+// PowerShell registry and networking.
+
+@@ netwin | Test-NetConnection host -Port 443
++@ psnet | Test-NetConnection example.com -Port 443
+@@ netwin | Get-NetIPAddress / Get-NetIPConfiguration
++@ psnet | Get-NetIPConfiguration
+@@ netwin | Get-NetAdapter
++@ psnet | Get-NetAdapter | Select-Object Name, Status, LinkSpeed
+@@ netwin | Get-NetTCPConnection -State Listen
++@ psnet | Get-NetTCPConnection -State Listen | Sort-Object LocalPort
+@@ netwin | netstat -r / route print
++@ psnet | Get-NetRoute
+@@ powershell | Invoke-WebRequest (iwr)
++@ psnet | Invoke-WebRequest https://example.com/file.zip -OutFile file.zip
+@@ powershell | Invoke-RestMethod (irm)
++@ psnet | Invoke-RestMethod https://api.github.com/repos/PowerShell/PowerShell
+@@ netwin | ipconfig /flushdns
++@ psnet | Clear-DnsClientCache
+@@ netwin | ipconfig /displaydns
++@ psnet | Get-DnsClientCache
+@@ cmd | reg query
++@ psreg | reg export HKCU\Software\MyApp backup.reg
+
+@@ psreg | Set-Location HKCU:\Software
+w: PowerShell shows the registry as drives: HKCU: (your user's settings) and HKLM: (settings for the whole machine). You can cd into keys and use dir to list subkeys, just like folders.
+y: Exploring the registry from the command line or a remote session, where regedit isn't available.
+ex: cd HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion; dir
+o:
+    Hive: HKEY_CURRENT_USER\Software
+
+Name                           Property
+----                           --------
+Google
+Microsoft
+Mozilla
+
+@@ psreg | Get-ItemProperty "HKCU:\Control Panel\Desktop"
+w: Reads every value stored in a registry key and shows them as properties.
+y: Checking settings such as wallpaper, screen saver or app configuration, or confirming a change worked.
+ex: Get-ItemProperty "HKCU:\Control Panel\Desktop" | Select-Object WallPaper, ScreenSaveTimeOut
+o:
+WallPaper          : C:\Users\James\Pictures\lava.jpg
+ScreenSaveTimeOut  : 600
+MenuShowDelay      : 400
+
+@@ psreg | Get-ItemPropertyValue HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion -Name DisplayVersion
+w: Reads just one value from a key and returns the plain value, not an object.
+y: Grabbing a single setting cleanly in scripts, such as the Windows feature version (23H2, 24H2).
+ex: Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name DisplayVersion
+t: The path has spaces, so in practice put it in quotes.
+o:
+24H2
+
+@@ psreg | New-Item HKCU:\Software\MyApp
+w: Creates a new registry key (like a folder). -Force also creates missing parent keys and doesn't fail if it exists.
+y: Setting up a place for an app's settings or a policy before adding values.
+ex: New-Item -Path HKCU:\Software\MyApp -Force
+o:
+    Hive: HKEY_CURRENT_USER\Software
+
+Name                           Property
+----                           --------
+MyApp
+
+@@ psreg | New-ItemProperty HKCU:\Software\MyApp -Name Enabled -Value 1 -PropertyType DWord
+w: Adds a value to a key with a type: String, ExpandString, DWord (32-bit number), QWord, Binary or MultiString.
+y: Applying a tweak or policy setting from a script. Most on/off settings are DWord 0 or 1.
+ex: New-ItemProperty HKCU:\Software\MyApp -Name Server -Value "db01" -PropertyType String
+o:
+Enabled      : 1
+PSPath       : Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\MyApp
+
+@@ psreg | Set-ItemProperty HKCU:\Software\MyApp -Name Enabled -Value 0
+w: Changes the data of an existing value (and creates it as a string if it doesn't exist).
+y: Flipping a setting on or off.
+ex: Set-ItemProperty "HKCU:\Control Panel\Desktop" -Name MenuShowDelay -Value 100
+o:
+(no output when it works)
+
+@@ psreg | Remove-ItemProperty HKCU:\Software\MyApp -Name Enabled
+w: Deletes one value from a key, leaving the key and its other values.
+y: Undoing a tweak, or removing a leftover setting.
+ex: Remove-ItemProperty HKCU:\Software\MyApp -Name Enabled
+o:
+(no output when it works)
+
+@@ psreg | Remove-Item HKCU:\Software\MyApp -Recurse
+w: Deletes a registry key and every subkey and value under it.
+y: Cleaning up after uninstalled software. Export the key first, because there's no undo.
+ex: reg export HKCU\Software\MyApp C:\Backup\myapp.reg; Remove-Item HKCU:\Software\MyApp -Recurse
+o:
+(no output when it works)
+
+@@ psreg | Test-Path HKLM:\SOFTWARE\Policies\Microsoft\Windows
+w: Returns True if the registry key exists, False if not.
+y: In scripts, create a key only if it's missing, or check whether a policy has been applied.
+ex: if (-not (Test-Path HKCU:\Software\MyApp)) { New-Item HKCU:\Software\MyApp }
+o:
+True
+
+@@ psnet | Test-Connection 8.8.8.8 -Count 4
+w: PowerShell's ping. Returns an object for each reply with the address, latency and status. -Quiet just returns True or False.
+y: Checking whether hosts are reachable in scripts, for example pinging a list of computers.
+ex: 'PC01','PC02' | ForEach-Object { [PSCustomObject]@{PC=$_; Up=(Test-Connection $_ -Count 1 -Quiet)} }
+o:
+   Destination: 8.8.8.8
+
+Ping Source           Address                   Latency BufferSize Status
+                                                   (ms)        (B)
+---- ------           -------                   ------- ---------- ------
+   1 DESKTOP-7Q2LM4K  8.8.8.8                        14         32 Success
+   2 DESKTOP-7Q2LM4K  8.8.8.8                        13         32 Success
+
+@@ psnet | Test-NetConnection example.com -TraceRoute
+w: Traces the path to a host and lists each router hop's address, like tracert.
+y: Finding where traffic stops, in a form you can use in scripts.
+ex: (Test-NetConnection example.com -TraceRoute).TraceRoute
+o:
+ComputerName           : example.com
+RemoteAddress          : 93.184.215.14
+PingSucceeded          : True
+TraceRoute             : 192.168.1.1
+                         10.20.0.1
+                         93.184.215.14
+
+@@ psnet | Restart-NetAdapter -Name "Wi-Fi"
+w: Disables and re-enables a network adapter, the same as unplugging and replugging it. Needs admin.
+y: A fast fix for a stuck connection, without restarting the PC.
+ex: Restart-NetAdapter -Name "Ethernet"
+o:
+(no output; the connection drops for a few seconds)
+
+@@ psnet | Disable-NetAdapter -Name "Ethernet" -Confirm:$false
+w: Turns a network adapter off. -Confirm:$false skips the "are you sure" question. Enable-NetAdapter turns it back on.
+y: Forcing traffic over a specific adapter, or turning off one you don't use.
+ex: Enable-NetAdapter -Name "Ethernet"
+t: Don't disable the adapter you're connected through on a remote session.
+o:
+(no output when it works)
+
+@@ psnet | New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.1.50 -PrefixLength 24 -DefaultGateway 192.168.1.1
+w: Gives an adapter a static IP address. PrefixLength 24 is the same as subnet mask 255.255.255.0. Needs admin.
+y: Fixed addresses for servers, printers and lab machines. Then set DNS with Set-DnsClientServerAddress.
+ex: New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 10.0.0.20 -PrefixLength 24 -DefaultGateway 10.0.0.1
+t: If the adapter is on DHCP, run Set-NetIPInterface -InterfaceAlias Ethernet -Dhcp Disabled first.
+o:
+IPAddress         : 192.168.1.50
+InterfaceAlias    : Ethernet
+AddressFamily     : IPv4
+PrefixLength      : 24
+PrefixOrigin      : Manual
+
+@@ psnet | Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 1.1.1.1,8.8.8.8
+w: Sets the DNS servers an adapter uses, in order of preference.
+y: Switching to faster, more private or filtering DNS, or pointing domain PCs at the domain controller.
+ex: Set-DnsClientServerAddress -InterfaceAlias "Wi-Fi" -ServerAddresses 9.9.9.9,149.112.112.112
+o:
+(no output; check with Get-DnsClientServerAddress)
+
+@@ psnet | Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses
+w: Removes the manually set DNS servers so the adapter uses the ones DHCP (your router) provides again.
+y: Undoing a custom DNS setting.
+ex: Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses
+o:
+(no output when it works)
+
+@@ psnet | Get-NetTCPConnection -LocalPort 443 | Select-Object OwningProcess
+w: Finds the connections on a port and shows the process ID that owns them. Pipe the ID to Get-Process to get the program's name.
+y: Solving "port already in use" errors and finding which app is talking on a port.
+ex: Get-Process -Id (Get-NetTCPConnection -LocalPort 8080).OwningProcess
+o:
+OwningProcess
+-------------
+        10432
+
+@@ psnet | Get-NetFirewallProfile | Select-Object Name, Enabled
+w: Shows whether Windows Firewall is on for the Domain, Private and Public profiles.
+y: A quick security check, or the first step when something can't connect.
+ex: Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction
+o:
+Name    Enabled
+----    -------
+Domain     True
+Private    True
+Public     True
+
+@@ psnet | Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
+w: Turns the firewall on (or off with False) for the listed profiles. Needs admin.
+y: Making sure the firewall is on everywhere after troubleshooting or on a new machine.
+ex: Set-NetFirewallProfile -All -Enabled True
+o:
+(no output when it works)
+
+@@ psnet | New-NetFirewallRule -DisplayName "Web 8080" -Direction Inbound -LocalPort 8080 -Protocol TCP -Action Allow
+w: Creates a firewall rule. This one lets other devices connect to TCP port 8080. -RemoteAddress and -Program narrow a rule down.
+y: Opening exactly the port a service needs instead of turning the firewall off.
+ex: New-NetFirewallRule -DisplayName "Plex LAN" -Direction Inbound -LocalPort 32400 -Protocol TCP -RemoteAddress LocalSubnet -Action Allow
+o:
+Name          : {8b6f...}
+DisplayName   : Web 8080
+Enabled       : True
+Direction     : Inbound
+Action        : Allow
+
+@@ psnet | Get-NetFirewallRule -DisplayName "Web 8080" | Remove-NetFirewallRule
+w: Finds a firewall rule by name and deletes it.
+y: Closing a port when you're done testing.
+ex: Get-NetFirewallRule -DisplayName "Web*" | Remove-NetFirewallRule -WhatIf
+o:
+(no output when it works)
+
+@@ psnet | Get-NetConnectionProfile
+w: Shows each connected network's name and category: Public (locked down) or Private (trusted, allows sharing and discovery), or DomainAuthenticated.
+y: If file sharing or Remote Desktop won't work on your home network, it's often marked Public by mistake.
+ex: Get-NetConnectionProfile
+o:
+Name             : HomeWifi
+InterfaceAlias   : Wi-Fi
+NetworkCategory  : Public
+IPv4Connectivity : Internet
+
+@@ psnet | Set-NetConnectionProfile -InterfaceAlias Ethernet -NetworkCategory Private
+w: Changes a network to Private or Public. Needs admin.
+y: Marking your home network Private so sharing works. Keep public Wi-Fi on Public.
+ex: Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
+o:
+(no output when it works)
+
+@@ psnet | Start-BitsTransfer -Source https://example.com/big.iso -Destination C:\Downloads
+w: Downloads (or uploads) using BITS, Windows' background transfer service. It uses idle bandwidth, survives network drops and can resume after a restart with -Asynchronous.
+y: Reliable downloads of big files over a flaky connection, from scripts.
+ex: Start-BitsTransfer -Source https://example.com/big.iso -Destination C:\Downloads -Asynchronous
+o:
+(a progress bar while it downloads)
+
+@@ psnet | Get-SmbShare
+w: Lists the folders this PC shares on the network, including hidden admin shares (C$, ADMIN$).
+y: Auditing what this computer exposes.
+ex: Get-SmbShare
+o:
+Name   ScopeName Path        Description
+----   --------- ----        -----------
+ADMIN$ *         C:\WINDOWS  Remote Admin
+C$     *         C:\         Default share
+Photos *         D:\Photos
+
+@@ psnet | New-SmbShare -Name Docs -Path C:\Docs -ReadAccess Everyone
+w: Shares a folder on the network with share permissions: -ReadAccess, -ChangeAccess or -FullAccess for users or groups. NTFS permissions also apply.
+y: Sharing folders from scripts or on servers without a desktop.
+ex: New-SmbShare -Name Projects -Path D:\Projects -ChangeAccess "OFFICE\Staff"
+o:
+Name ScopeName Path    Description
+---- --------- ----    -----------
+Docs *         C:\Docs
+
+@@ psnet | Get-SmbConnection
+w: Lists the network shares this PC is connected to right now, with the server, user and SMB version.
+y: Checking which account you're connected as, and that connections use a modern SMB version (3.x).
+ex: Get-SmbConnection
+o:
+ServerName ShareName UserName            Credential          Dialect NumOpens
+---------- --------- --------            ----------          ------- --------
+nas        photos    DESKTOP-7Q2LM4K\... nas\james           3.1.1   2

@@ -1,0 +1,118 @@
+## runcmds | Windows Run commands | tricks | w | c | Press Win+R, type one of these and press Enter. Fastest way to reach hidden settings.
+control | Classic Control Panel
+ms-settings: | Settings app (add a page, like ms-settings:windowsupdate) | ms-settings:network-status | 2
+appwiz.cpl | Uninstall programs
+ncpa.cpl | Network adapters
+sysdm.cpl | System Properties (computer name, environment variables, remote) | | 2
+inetcpl.cpl | Internet Options | | 2
+mmsys.cpl | Sound devices | | 1
+powercfg.cpl | Power options | | 1
+firewall.cpl | Windows Defender Firewall | | 2
+main.cpl | Mouse settings | | 1
+timedate.cpl | Date and time | | 1
+devmgmt.msc | Device Manager (drivers)
+diskmgmt.msc | Disk Management (partitions) | | 2
+compmgmt.msc | Computer Management (all-in-one admin) | | 2
+services.msc | Services | | 2
+eventvwr.msc | Event Viewer (error logs) | | 2
+taskschd.msc | Task Scheduler | | 2
+gpedit.msc | Group Policy Editor (Pro and above) | | 3
+secpol.msc | Local Security Policy (Pro and above) | | 3
+lusrmgr.msc | Local Users and Groups (Pro and above) | | 3
+certmgr.msc | Certificates | | 3
+wf.msc | Firewall with advanced rules | | 3
+perfmon | Performance Monitor | | 3
+resmon | Resource Monitor (what is using disk, network, CPU) | | 2
+msconfig | Boot options and safe mode | | 2
+msinfo32 | Full system information | | 1
+dxdiag | DirectX and graphics info | | 2
+winver | Exact Windows version and build
+regedit | Registry Editor (careful) | | 3
+cleanmgr | Disk Cleanup | | 1
+optionalfeatures | Turn Windows features on or off | | 2
+netplwiz | User accounts (auto sign-in settings) | | 3
+mstsc | Remote Desktop | | 2
+osk | On-screen keyboard
+magnify | Magnifier
+charmap | Character Map (special symbols) | | 2
+snippingtool | Snipping Tool
+calc / notepad / mspaint / write | Calculator, Notepad, Paint, WordPad
+cmd / powershell | Open a terminal (Ctrl+Shift+Enter runs it as admin) | | 1
+%temp% | Temporary files folder (safe to clean) | | 1
+%appdata% | App settings folder | | 2
+shell:startup | Programs that start when you sign in | | 2
+shell:appsfolder | Every installed app in one folder | | 3
+shell:sendto | Customize the Send To menu | | 3
+wsreset | Reset the Microsoft Store cache | | 2
+mrt | Malicious Software Removal Tool | | 2
+. | Open your user folder | | 2
+
+## wintricks | Windows tricks | tricks | w | i | Hidden features and power-user moves.
+God Mode folder | Create a new folder and name it GodMode.{ED7BA470-8E54-465E-825C-99712043E01C}. It becomes a list of every Control Panel setting in one place. | 2
+Fix a black or frozen screen | Press Win+Ctrl+Shift+B. The screen blinks and beeps as Windows restarts the graphics driver, without closing your apps. | 2
+Turn on clipboard history | Press Win+V once and click Turn on. From then on Win+V shows the last 25 things you copied, and you can pin favorites. | 1
+Rename many files at once | Select the files, press F2, type a name and press Enter. Windows names them name (1), name (2) and so on. | 1
+Open a terminal in any folder | Click the File Explorer address bar, type cmd, powershell or wt and press Enter. It opens right in that folder. | 1
+Copy a file's full path | Select it and press Ctrl+Shift+C (Windows 11), or Shift+Right-click and choose Copy as path. | 1
+Restart into recovery options | Hold Shift while you click Restart. You get Safe Mode, System Restore, Startup Repair and the UEFI settings. | 2
+Find what is slowing startup | Ctrl+Shift+Esc, then the Startup apps page. Disable anything with High impact you do not need. | 1
+See your saved Wi-Fi password | In CMD: netsh wlan show profile name="YourWifi" key=clear. The password is next to Key Content. | 2
+Battery health report | In CMD run powercfg /batteryreport. Open the HTML file it saves to compare design capacity with full charge capacity. | 2
+Pin any window on top | Install PowerToys and press Win+Ctrl+T. | 2
+Shake to minimize | Grab a window's title bar and shake it to minimize everything else. On Windows 11 turn on Title bar window shake under Settings > System > Multitasking. | 2
+Snap groups | Hover over a taskbar app to bring back a whole snapped layout at once. | 2
+Quick admin menu | Win+X opens Device Manager, Disk Management, Terminal (Admin), Task Manager and more. | 1
+Run as admin from Start | Type the app name in Start, then press Ctrl+Shift+Enter. | 2
+Kill a frozen app fast | Click it, press Alt+F4. If that fails, Ctrl+Shift+Esc, select it, press Delete (End task). | 1
+Hidden extended right-click menu | Shift+Right-click a file or folder for extra options like Copy as path and Open PowerShell window here. | 2
+Check system files | Admin CMD: DISM /Online /Cleanup-Image /RestoreHealth, then sfc /scannow. Fixes many weird Windows problems. | 2
+Show file extensions | In File Explorer: View > Show > File name extensions. Helps spot fake files such as invoice.pdf.exe. | 1
+Make Windows explain errors | Event Viewer (eventvwr.msc) > Windows Logs > System shows what crashed and when. | 3
+
+## mactricks | Mac tricks | tricks | m | i | Hidden features on macOS.
+Option-click the menu bar | Hold Option and click Wi-Fi for your IP, router and signal details. Option-click the volume or Bluetooth icons for more detail too. | 2
+Fine volume and brightness steps | Hold Option+Shift while pressing the volume or brightness keys to change them in quarter steps. | 2
+Jump to the settings of a key | Hold Option and press a brightness, volume or Mission Control key to open its settings. | 2
+Resize from both sides | Hold Option while dragging a window edge to resize both sides at once. | 2
+Show the Library folder | In Finder, hold Option and click the Go menu. Library appears. | 2
+Rearrange menu bar icons | Hold Cmd and drag menu bar icons. Drag one off the bar to remove it. | 2
+Spotlight is a calculator | Cmd+Space, then type 45*12, 30 usd in eur or 10 miles in km. | 1
+Screenshot without the shadow | Cmd+Shift+4, Space, then hold Option while you click the window. | 3
+See a file's full path | Cmd+click the window title in Finder, or turn on View > Show Path Bar. | 2
+Drag a file into Terminal | Its full path is typed for you. | 2
+Hot corners | System Settings > Desktop & Dock > Hot Corners. Move the mouse to a corner to lock, show the desktop and more. | 2
+Text replacements | System Settings > Keyboard > Text Replacements. Type a short code and it expands everywhere. | 2
+Special characters | Option+G ©, Option+2 ™, Option+R ®, Option+8 •, Option+Shift+Minus em dash, Option+E then a letter for an accent (é). Or hold a letter key down to pick an accent. | 2
+Startup keys (Apple silicon) | Hold the power button until you see Loading startup options for Recovery, safe mode (hold Shift on a disk) and other disks. | 3
+Startup keys (Intel Macs) | Cmd+R Recovery, Shift safe mode, Option startup disk, D diagnostics, Option+Cmd+P+R reset NVRAM, T target disk mode. | 3
+Force quit everything stuck | Cmd+Option+Esc, select the app, Force Quit. | 1
+Universal Clipboard | Copy on your iPhone, paste on your Mac (same Apple Account, Bluetooth and Wi-Fi on). | 2
+Sign a PDF | Open it in Preview, click the markup pen, then the signature button. Sign with the trackpad or your iPhone. | 2
+
+## linuxtricks | Linux tricks | tricks | lm | i | Power-user moves for Linux (and many for Mac terminals).
+Forgot sudo? | Type sudo !! to run the last command again as root. | 1
+Go back to the last folder | cd - flips between your current and previous folder. | 1
+Fix a typo in the last command | ^old^new reruns the last command with old replaced by new. | 3
+Back up a file in one move | cp config.yml{,.bak} copies config.yml to config.yml.bak using brace expansion. | 3
+Make many folders at once | mkdir -p project/{src,docs,tests} | 2
+Middle-click paste | On Linux (X11 and most Wayland desktops), selecting text copies it, and a middle click pastes it. | 2
+Escape a frozen desktop | Ctrl+Alt+F3 switches to a text console where you can log in and kill the problem. Ctrl+Alt+F1 or F2 returns. | 3
+Safe reboot of a frozen system (REISUB) | Hold Alt+SysRq and slowly type R E I S U B. It syncs disks and reboots safely. May need kernel.sysrq enabled. | 3
+Search history as you type | Ctrl+R, start typing, press Ctrl+R again for older matches. | 1
+Quick help in plain English | Install tldr and run tldr tar for short examples instead of the full manual. | 2
+Find a command you forgot | apropos keyword (or man -k keyword) searches every manual page. | 3
+Keep a command running after logout | nohup long_job & or run it inside tmux or screen. | 3
+Watch something change | watch -n 1 'ls -l' reruns a command every second. | 2
+Which distro am I on? | cat /etc/os-release | 1
+
+## biosboot | BIOS and boot menu keys | tricks | a | k | Press repeatedly right after powering on. Keys vary by model, so try the second one if the first does not work.
+Dell: BIOS setup / boot menu | F2 / F12 | 2
+HP: BIOS setup / boot menu | Esc then F10 / Esc then F9 | 2
+Lenovo ThinkPad: BIOS setup / boot menu | F1 / F12 | 2
+Lenovo IdeaPad: BIOS setup / boot menu | F2 / F12 (or the Novo pinhole button) | 2
+ASUS: BIOS setup / boot menu | F2 or Delete / F8 or Esc | 2
+Acer: BIOS setup / boot menu | F2 / F12 | 2
+MSI: BIOS setup / boot menu | Delete / F11 | 2
+Gigabyte: BIOS setup / boot menu | Delete / F12 | 2
+Microsoft Surface: UEFI | Hold Volume Up while pressing Power | 2
+Any Windows PC: UEFI from Windows | Shift+Restart then Troubleshoot > Advanced options > UEFI Firmware Settings | 2

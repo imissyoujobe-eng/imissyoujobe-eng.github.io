@@ -1,0 +1,399 @@
+// Sysinternals, Event Viewer, Task Scheduler. All are free Microsoft tools for looking after Windows PCs.
+
+@@ sysinternals | procexp
+w: Starts Process Explorer, a much more detailed Task Manager. It shows every process as a tree under its parent, with CPU, memory, company name and the full command line. The lower pane can list the DLLs or open handles of the selected process, and Options > VirusTotal.com checks each file's hash against VirusTotal.
+y: When something is hogging the PC or looks suspicious and Task Manager doesn't tell you enough: which program started it, where its file lives, and whether it is signed.
+ex: procexp
+t: Run it as administrator to see details of every process. Options > Replace Task Manager makes Ctrl+Shift+Esc open it instead.
+o:
+Process                CPU   Private Bytes  PID   Description              Company Name
+System Idle Process    96.1        60 K      0
+  explorer.exe          0.4     48,212 K   5124   Windows Explorer         Microsoft Corporation
+    chrome.exe          1.2    212,640 K   8820   Google Chrome            Google LLC
+    notepad.exe               3,104 K   9340   Notepad                  Microsoft Corporation
+
+@@ sysinternals | procmon
+w: Starts Process Monitor, which records every file, registry, process and network action on the PC as it happens, with the process that did it and the result (SUCCESS, ACCESS DENIED, NAME NOT FOUND and so on).
+y: Troubleshooting "it just doesn't work" problems: a program that can't find a setting, a file it isn't allowed to open, or what an installer changes. Filter on the process name first, because it captures hundreds of thousands of events a minute.
+ex: procmon
+t: Ctrl+L opens the filter, Ctrl+E pauses capturing. A good start is "Process Name is app.exe" plus "Result is not SUCCESS".
+o:
+Time         Process Name  PID   Operation     Path                                         Result
+10:41:02.11  app.exe       6612  CreateFile    C:\Users\sam\AppData\Roaming\App\config.ini  NAME NOT FOUND
+10:41:02.11  app.exe       6612  RegOpenKey    HKCU\Software\App\Settings                   SUCCESS
+10:41:02.12  app.exe       6612  CreateFile    C:\Program Files\App\data.db                 ACCESS DENIED
+
+@@ sysinternals | autoruns
+w: Starts Autoruns, which lists everything that runs automatically: Run keys, startup folders, services, scheduled tasks, drivers, Explorer add-ons, browser helpers and more. Each entry shows its publisher and file path, and you can untick it to disable it without deleting it.
+y: Slow startup, unwanted programs that keep coming back, or checking a PC for something that shouldn't be there. Entries highlighted in pink have no verified publisher; yellow ones point to a file that no longer exists.
+ex: autoruns
+t: Options > Hide Microsoft Entries cuts the list down to third-party items. Untick rather than delete so you can undo.
+o:
+Autorun Entry        Description                 Publisher               Image Path
+HKCU\...\Run
+  OneDrive           Microsoft OneDrive          (Verified) Microsoft    C:\Users\sam\AppData\Local\Microsoft\OneDrive\OneDrive.exe
+  Updater            (none)                      (Not verified)          C:\Users\sam\AppData\Roaming\upd\upd.exe
+Task Scheduler
+  \GoogleUpdateTaskMachineCore  Google Installer  (Verified) Google LLC  C:\Program Files (x86)\Google\Update\GoogleUpdate.exe
+
+@@ sysinternals | tcpview
+w: Starts TCPView, a live table of every TCP and UDP connection and listening port on the PC, with the process that owns it. New connections flash green and closing ones red.
+y: Seeing which program is talking to the internet, what is listening on a port, or which app is behind an unknown connection. A friendlier, live version of netstat -ano.
+ex: tcpview
+o:
+Process        PID   Protocol  Local Address   Local Port  Remote Address   Remote Port  State
+chrome.exe     8820  TCP       192.168.1.20    52114       142.250.80.46    443          Established
+svchost.exe    1180  TCP       0.0.0.0         135         0.0.0.0          0            Listen
+Teams.exe      7712  UDP       192.168.1.20    50020       *                *
+
+@@ sysinternals | sigcheck -u -e C:\Windows\System32
+w: Sigcheck checks the digital signatures of files. -e looks only at executable files and -u shows only the ones that are unsigned (or fail the check), so you get a short list of files nobody vouches for.
+y: A quick sanity check of a folder: on a healthy PC almost everything in System32 is signed by Microsoft, so an unsigned program there is worth a closer look.
+ex: sigcheck -u -e C:\Windows\System32
+t: Add -s to search subfolders, and -v to check the hashes against VirusTotal.
+o:
+Sigcheck v2.90 - File version and signature viewer
+
+c:\windows\system32\helper.exe:
+        Verified:       Unsigned
+        Link date:      9:14 AM 3/2/2026
+        Publisher:      n/a
+        Description:    n/a
+
+@@ sysinternals | psexec \\PC01 cmd
+w: PsExec runs a program on another Windows PC over the network. With cmd it gives you a command prompt on PC01, running under your account, as if you were sitting there. It needs admin rights on the target and the admin share (ADMIN$) reachable.
+y: Admin work on a PC you manage without remoting into its desktop: running gpupdate, checking ipconfig, restarting a service. Add -s to run as SYSTEM.
+ex: psexec \\PC01 ipconfig
+t: Security tools often flag PsExec because attackers use it too, so only use it on machines you administer. Modern alternative: Enter-PSSession PC01.
+o:
+PsExec v2.43 - Execute processes remotely
+
+Windows IP Configuration
+
+Ethernet adapter Ethernet:
+   IPv4 Address. . . . . . . . . . . : 192.168.1.31
+   Default Gateway . . . . . . . . . : 192.168.1.1
+ipconfig exited on PC01 with error code 0.
+
+@@ sysinternals | pslist -t
+w: PsList lists running processes; -t shows them as a tree so you can see which process started which. It can also query another PC with \\name.
+y: A text version of Process Explorer's tree, good for scripts, remote checks or pasting into a ticket.
+ex: pslist -t
+o:
+Name                             Pid Pri Thd  Hnd      VM      WS    Priv
+Idle                               0   0   8    0       8       8      60
+  System                           4   8 182 3820   37480    1920     196
+explorer                        5124   8  84 3102 4194304  132880   48212
+  chrome                        8820   8  38  980 4194304  301420  212640
+
+@@ sysinternals | pskill notepad
+w: PsKill ends a process by name or by process ID, locally or on another PC with \\name. Every process with that name is ended.
+y: Closing a frozen program from the command line or a script, or on a remote PC you manage. Add -t to end the whole tree (the process and everything it started).
+ex: pskill notepad
+o:
+PsKill v1.17 - Terminates processes on local or remote systems
+
+Process notepad killed.
+
+@@ sysinternals | psloggedon \\PC01
+w: PsLoggedOn shows who is signed in on PC01, both at the keyboard (locally) and through network connections such as file shares.
+y: Before restarting a PC or pushing an update, check nobody is working on it; or find out who is using a machine.
+ex: psloggedon \\PC01
+o:
+Users logged on locally:
+     12/13/2026 8:02:11 AM      CONTOSO\sam
+
+Users logged on via resource shares:
+     12/13/2026 10:15:40 AM     CONTOSO\admin
+
+@@ sysinternals | psinfo
+w: PsInfo prints a quick summary of the PC: Windows version and build, uptime, install date, processor, memory and more.
+y: Fast facts for a support ticket or inventory, or to check how long a PC has been running without a restart. Works remotely with \\name.
+ex: psinfo
+o:
+System information for \\PC01:
+Uptime:                    3 days 4 hours 12 minutes 9 seconds
+Kernel version:            Windows 11 Pro, Multiprocessor Free
+Product type:              Professional
+Product version:           6.3
+Kernel build number:       26100
+Install date:              3/1/2026, 9:20:44 AM
+Processors:                8
+Processor speed:           2.9 GHz
+Physical memory:           16384 MB
+
+@@ sysinternals | handle file.txt
+w: Handle lists which processes have open handles to files or folders whose names match the text you give it. Here it finds whatever has file.txt open.
+y: The fix for "The action can't be completed because the file is open in another program": it names the program so you can close it.
+ex: handle file.txt
+t: Run as administrator. handle -c can close a handle, but closing one inside a running program can crash it, so closing the program is safer.
+o:
+Nthandle v5.0 - Handle viewer
+
+WINWORD.EXE        pid: 4412   type: File           1F4: C:\Users\sam\Documents\file.txt
+
+@@ sysinternals | strings program.exe
+w: Strings pulls every run of readable characters (3 or more by default) out of any file, including programs and data files.
+y: A first look inside an unknown file without running it: you may see web addresses, file paths, error messages or version text. Add -n 8 to ignore short junk.
+ex: strings -n 8 program.exe
+o:
+!This program cannot be run in DOS mode.
+C:\build\program\Release\program.pdb
+https://updates.example.com/check
+Failed to open configuration file
+KERNEL32.dll
+
+@@ sysinternals | sysmon -accepteula -i config.xml
+w: Installs Sysmon as a Windows service and driver, using the rules in config.xml. From then on it writes detailed events (process creation with full command lines and hashes, network connections, file creation and more) to its own log in Event Viewer.
+y: Gives you far better evidence than the built-in logs when you need to see what ran on a PC and what it connected to. Usually paired with a well-known community config and a SIEM such as Splunk.
+ex: sysmon -accepteula -i config.xml
+t: Event ID 1 is process creation and 3 is a network connection. Update the rules later with sysmon -c newconfig.xml; remove it with sysmon -u.
+o:
+System Monitor v15.15 - System activity monitor
+
+Loading configuration file with schema version 4.90
+Configuration file validated.
+Sysmon installed.
+SysmonDrv installed.
+Starting SysmonDrv.
+SysmonDrv started.
+Starting Sysmon..
+Sysmon started.
+
+@@ sysinternals | sysmon -c
+w: With nothing after -c, Sysmon prints the configuration it is currently running: hashing algorithms, options and every rule. With a file name after it, it loads that file as the new configuration.
+y: Check which rules a PC is actually using before you trust (or troubleshoot) its Sysmon logs.
+ex: sysmon -c
+o:
+Current configuration:
+ - Service name:                  Sysmon
+ - Driver name:                   SysmonDrv
+ - HashingAlgorithms:             SHA256
+ - Network connection:            enabled
+
+Rule configuration (version 4.90):
+ - ProcessCreate                      onmatch: exclude   combine rules using 'Or'
+
+@@ sysinternals | rammap
+w: Starts RAMMap, which shows how physical memory is really used: by programs, the file cache, drivers, the standby list and more, down to individual files.
+y: When Task Manager says memory is nearly full but no program seems to be using it. Empty > Empty Standby List frees cached memory for testing.
+ex: rammap
+o:
+Usage            Active      Standby     Modified    Total
+Process Private  3,912,440 K     2,110 K    18,204 K  3,932,754 K
+Mapped File      1,204,332 K 4,880,120 K     6,412 K  6,090,864 K
+Driver Locked      312,004 K           0           0    312,004 K
+
+@@ sysinternals | bginfo
+w: BgInfo draws system details (computer name, IP address, user, OS version, boot time and more) onto the desktop wallpaper. Run it once with no options to choose fields, or with a saved .bgi file and /timer:0 to apply it silently.
+y: On servers, lab machines and help-desk PCs you instantly know which machine you are on, which matters when you have several remote sessions open.
+ex: bginfo settings.bgi /timer:0 /silent /nolicprompt
+t: Put that command in a sign-in script or the Startup folder so the wallpaper stays current.
+o:
+(no text output; the wallpaper now shows, for example)
+Host Name:   PC01
+User Name:   sam
+IP Address:  192.168.1.31
+OS Version:  Windows 11 Pro
+Boot Time:   12/13/2026 8:01 AM
+
+@@ sysinternals | zoomit
+w: Starts ZoomIt, which sits in the notification area and adds presenter hotkeys: Ctrl+1 zooms in (move the mouse to pan, scroll to change zoom), Ctrl+2 lets you draw on the screen, Ctrl+3 shows a break timer, Ctrl+4 is live zoom.
+y: Demos, training and screen-sharing, so people can actually read small text and you can circle things.
+ex: zoomit
+t: While drawing, hold Ctrl to draw a straight line, press R or G or B to change colour and E to erase everything. Esc exits.
+o:
+(no window; a magnifier icon appears in the notification area and the hotkeys work right away)
+
+@@ eventviewer | eventvwr.msc
+w: Opens Event Viewer, where Windows and many programs record what happened: errors, warnings, sign-ins, crashes, service starts and more. The most useful logs are Windows Logs > System, Application and Security.
+y: The first place to look after a crash, a blue screen, a failed update, a service that won't start, or to check sign-in activity.
+ex: eventvwr.msc
+t: The Security log needs admin rights. Each event has an ID that you can search the web for, for example 4625 is a failed sign-in.
+o:
+Event Viewer (Local)
+  Custom Views
+  Windows Logs
+    Application    Error      12/13/2026 9:41:10 AM  Application Error  1000
+    System         Critical   12/13/2026 7:58:02 AM  Kernel-Power       41
+    Security       Audit Failure  12/13/2026 9:12:55 AM  Microsoft Windows security auditing.  4625
+  Applications and Services Logs
+
+@@ eventviewer | wevtutil el
+w: Lists the names of every event log on the PC, one per line. There are usually several hundred, because many Windows features have their own log under Applications and Services Logs.
+y: Find the exact name of a log (for example Microsoft-Windows-PowerShell/Operational) so you can query or export it with wevtutil or Get-WinEvent.
+ex: wevtutil el
+t: Pipe it to findstr to search: wevtutil el | findstr /i powershell
+o:
+Application
+HardwareEvents
+Microsoft-Windows-PowerShell/Operational
+Microsoft-Windows-TaskScheduler/Operational
+Security
+System
+Windows PowerShell
+
+@@ eventviewer | wevtutil qe System /c:10 /rd:true /f:text
+w: Queries (qe) the System log and prints events as readable text. /c:10 limits it to 10 events and /rd:true reads in reverse, so you get the newest first.
+y: Check recent system events from a command prompt, over a remote session, or in a script, without opening Event Viewer.
+ex: wevtutil qe System /c:10 /rd:true /f:text
+t: Add /q:"*[System[(EventID=41)]]" to filter for one event ID.
+o:
+Event[0]:
+  Log Name: System
+  Source: Service Control Manager
+  Date: 2026-12-13T09:40:12.4410000Z
+  Event ID: 7036
+  Level: Information
+  Computer: PC01
+  Description:
+The Windows Update service entered the running state.
+
+@@ eventviewer | wevtutil epl Security C:\logs\sec.evtx
+w: Exports (epl, export-log) the whole Security log to an .evtx file. The file opens in Event Viewer on any PC (Action > Open Saved Log) and can be read with Get-WinEvent -Path.
+y: Keep evidence before the log wraps around and overwrites old events, or send it to someone else to investigate. Needs an admin prompt, and the folder must already exist.
+ex: wevtutil epl Security C:\logs\sec.evtx
+o:
+(no output when it succeeds; C:\logs\sec.evtx now exists)
+
+@@ eventviewer | Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625}
+w: PowerShell. Gets every event in the Security log with ID 4625, which Windows writes each time a sign-in fails. FilterHashtable makes Windows do the filtering, which is much faster than piping everything to Where-Object.
+y: Spot password guessing, a locked-out user, or a service using an old password. Look at the account name and source address in each event's message.
+ex: Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 5
+t: Add StartTime=(Get-Date).AddDays(-1) inside the braces to see only the last day. Needs an admin PowerShell.
+o:
+   ProviderName: Microsoft-Windows-Security-Auditing
+
+TimeCreated            Id LevelDisplayName Message
+-----------            -- ---------------- -------
+12/13/2026 9:12:55 AM 4625 Information      An account failed to log on....
+12/13/2026 9:12:51 AM 4625 Information      An account failed to log on....
+
+@@ eventviewer | Get-WinEvent -FilterHashtable @{LogName='System';Id=41,6008}
+w: PowerShell. Gets System log events 41 (Kernel-Power: the PC restarted without shutting down cleanly) and 6008 (the previous shutdown was unexpected).
+y: Find out when a PC crashed, lost power or was forced off, which helps match crashes to updates, drivers or overheating.
+ex: Get-WinEvent -FilterHashtable @{LogName='System';Id=41,6008}
+o:
+   ProviderName: Microsoft-Windows-Kernel-Power
+
+TimeCreated            Id LevelDisplayName Message
+-----------            -- ---------------- -------
+12/13/2026 7:58:02 AM   41 Critical         The system has rebooted without cleanly shutting down first....
+
+   ProviderName: EventLog
+
+12/13/2026 7:58:10 AM 6008 Error            The previous system shutdown at 7:41:17 AM on 12/13/2026 was unexpected.
+
+@@ eventviewer | Get-WinEvent -ListLog *
+w: PowerShell. Lists every event log with its mode, maximum size and how many records it holds right now.
+y: See which logs actually contain data and whether an important log (such as Security) is too small and losing history.
+ex: Get-WinEvent -ListLog * | Where-Object RecordCount -gt 0
+o:
+LogMode   MaximumSizeInBytes RecordCount LogName
+-------   ------------------ ----------- -------
+Circular            20971520       31205 Application
+Circular            20971520       48810 Security
+Circular            20971520       22940 System
+Circular            15728640        1204 Windows PowerShell
+
+@@ eventviewer | Get-WinEvent -Path C:\logs\sec.evtx
+w: PowerShell. Reads events from a saved .evtx file instead of a live log, so you can investigate a log exported from another PC.
+y: Analyse exported logs offline. Combine with Where-Object or Group-Object to find patterns, for example counting events by ID.
+ex: Get-WinEvent -Path C:\logs\sec.evtx -MaxEvents 3
+o:
+   ProviderName: Microsoft-Windows-Security-Auditing
+
+TimeCreated            Id LevelDisplayName Message
+-----------            -- ---------------- -------
+12/13/2026 9:12:55 AM 4625 Information      An account failed to log on....
+12/13/2026 9:10:02 AM 4624 Information      An account was successfully logged on....
+12/13/2026 9:05:44 AM 4672 Information      Special privileges assigned to new logon....
+
+@@ taskscheduler | taskschd.msc
+w: Opens Task Scheduler, where Windows and programs keep jobs that run on a schedule or when something happens (at startup, at sign-in, on an event). Create Basic Task is a step-by-step wizard; Create Task gives every option.
+y: Automate a backup or cleanup script, start a program at sign-in, or check what runs in the background (updaters, maintenance and anything unexpected).
+ex: taskschd.msc
+t: Your own tasks are easiest to find if you make a folder for them in the Task Scheduler Library.
+o:
+Task Scheduler Library
+Name            Status   Triggers                         Next Run Time         Last Run Result
+Backup          Ready    At 2:00 AM every day             12/14/2026 2:00:00 AM The operation completed successfully. (0x0)
+OneDrive Update Ready    At 6:00 PM on 12/1/2026...       12/13/2026 6:00:00 PM The operation completed successfully. (0x0)
+
+@@ taskscheduler | schtasks /create /tn "Backup" /tr "C:\Scripts\backup.bat" /sc daily /st 02:00
+w: Creates a task named Backup (/tn) that runs C:\Scripts\backup.bat (/tr) on a daily schedule (/sc daily) starting at 2:00 AM (/st, 24-hour time).
+y: Automate jobs without clicking through the wizard, or create the same task on many PCs from a script.
+ex: schtasks /create /tn "Backup" /tr "C:\Scripts\backup.bat" /sc daily /st 02:00
+t: By default it only runs while you are signed in. Add /ru SYSTEM to run it whether anyone is signed in or not (needs an admin prompt).
+o:
+SUCCESS: The scheduled task "Backup" has successfully been created.
+
+@@ taskscheduler | schtasks /create /tn "Hello" /tr notepad.exe /sc onlogon
+w: Creates a task that runs notepad.exe whenever a user signs in (/sc onlogon).
+y: Start a tool or script automatically at sign-in with more control than the Startup folder, for example with a delay (/delay 0001:00 waits a minute) or with highest privileges (/rl highest).
+ex: schtasks /create /tn "Hello" /tr notepad.exe /sc onlogon
+t: Creating an onlogon task needs an administrator prompt.
+o:
+SUCCESS: The scheduled task "Hello" has successfully been created.
+
+@@ taskscheduler | schtasks /create /tn "Weekly" /tr app.exe /sc weekly /d MON /st 09:00
+w: Creates a weekly task (/sc weekly) that runs app.exe on Mondays (/d MON) at 9:00 AM. /d takes several days separated by commas, such as MON,WED,FRI.
+y: Weekly reports, cleanups or reminders.
+ex: schtasks /create /tn "Weekly" /tr app.exe /sc weekly /d MON /st 09:00
+o:
+SUCCESS: The scheduled task "Weekly" has successfully been created.
+
+@@ taskscheduler | schtasks /query /fo list /v
+w: Lists every scheduled task in list format (/fo list) with all details (/v): what it runs, as which user, its schedule, last run time and last result.
+y: Audit what runs automatically on a PC, or find why a task isn't working (look at Last Result: 0 means success).
+ex: schtasks /query /tn "Backup" /fo list /v
+t: Without /tn the list is long; save it with > tasks.txt or filter with findstr.
+o:
+Folder: \
+HostName:                             PC01
+TaskName:                             \Backup
+Next Run Time:                        12/14/2026 2:00:00 AM
+Status:                               Ready
+Last Run Time:                        12/13/2026 2:00:01 AM
+Last Result:                          0
+Task To Run:                          C:\Scripts\backup.bat
+Run As User:                          sam
+Schedule Type:                        Daily
+
+@@ taskscheduler | schtasks /run /tn "Backup"
+w: Starts the task named Backup right now, regardless of its schedule. The task still runs under its own settings and account.
+y: Test a new task straight away instead of waiting for 2 AM.
+ex: schtasks /run /tn "Backup"
+o:
+SUCCESS: Attempted to run the scheduled task "Backup".
+
+@@ taskscheduler | schtasks /end /tn "Backup"
+w: Stops the running instance of the task named Backup. The task stays scheduled and runs again next time.
+y: A task is stuck or taking too long.
+ex: schtasks /end /tn "Backup"
+o:
+SUCCESS: The scheduled task "Backup" has been terminated successfully.
+
+@@ taskscheduler | schtasks /delete /tn "Backup" /f
+w: Deletes the task named Backup. /f skips the "Are you sure?" question.
+y: Remove tasks you no longer need, or clean up in a script.
+ex: schtasks /delete /tn "Backup" /f
+o:
+SUCCESS: The scheduled task "Backup" was successfully deleted.
+
+@@ taskscheduler | Register-ScheduledTask
+w: PowerShell's way to create a task. You build the parts with New-ScheduledTaskAction (what to run) and New-ScheduledTaskTrigger (when), then register them under a name.
+y: Clearer and more flexible than schtasks in scripts, for example for tasks that run PowerShell scripts.
+ex: Register-ScheduledTask -TaskName "Backup" -Action (New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-File C:\Scripts\backup.ps1") -Trigger (New-ScheduledTaskTrigger -Daily -At 2am)
+t: Get-ScheduledTask lists tasks, Start-ScheduledTask runs one, Unregister-ScheduledTask deletes one.
+o:
+TaskPath                                       TaskName                          State
+--------                                       --------                          -----
+\                                              Backup                            Ready
+
+@@ taskscheduler | shell:startup
+w: Typed into Run (Win+R) or the File Explorer address bar, opens your personal Startup folder. Anything you put there, usually a shortcut, opens every time you sign in. shell:common startup opens the folder for all users.
+y: The simplest way to start a program or script at sign-in, with no Task Scheduler needed.
+ex: shell:startup
+o:
+(File Explorer opens C:\Users\sam\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup)

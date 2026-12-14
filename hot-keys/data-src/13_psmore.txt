@@ -1,0 +1,270 @@
+## psfiles | PowerShell: files & folders | cli | w | c | File and folder cmdlets with real examples. Short aliases in brackets work too.
+Get-ChildItem -Recurse -Filter *.pdf | Find files by name in all subfolders (alias: ls, dir, gci) |  | 1
+Get-ChildItem -File \| Sort-Object Length -Descending \| Select-Object -First 10 | The 10 biggest files here |  | 2
+Get-ChildItem -Recurse \| Where-Object LastWriteTime -gt (Get-Date).AddDays(-7) | Files changed in the last 7 days |  | 2
+Get-ChildItem -Force | Include hidden files |  | 1
+Get-Item file.txt \| Format-List * | Every property of a file |  | 2
+New-Item -ItemType Directory -Path C:\Temp\New | Make a folder (alias: mkdir) |  | 1
+New-Item notes.txt | Make an empty file |  | 1
+Copy-Item src dest -Recurse | Copy a folder and its contents (alias: cp) |  | 1
+Move-Item *.jpg Photos\ | Move files (alias: mv) |  | 1
+Remove-Item folder -Recurse -Force | Delete a folder and everything inside (alias: rm) |  | 2
+Rename-Item old.txt new.txt | Rename a file (alias: ren) |  | 1
+Get-ChildItem *.jpeg \| Rename-Item -NewName { $_.Name -replace ".jpeg",".jpg" } | Bulk-rename files |  | 3
+Test-Path C:\file.txt | True or False: does it exist? |  | 1
+Get-Content log.txt -Tail 20 -Wait | Show the last 20 lines and keep following new ones (like tail -f) |  | 2
+Get-Content file.txt \| Measure-Object -Line -Word | Count lines and words |  | 2
+Add-Content log.txt "New line" | Append a line |  | 1
+"text" \| Out-File out.txt -Encoding utf8 | Write output to a file |  | 2
+Set-Content file.txt "Replace everything" | Overwrite a file's contents |  | 2
+(Get-Content f.txt) -replace "old","new" \| Set-Content f.txt | Find and replace inside a file |  | 3
+Compress-Archive -Path folder -DestinationPath out.zip | Zip a folder |  | 1
+Expand-Archive out.zip -DestinationPath folder | Unzip |  | 1
+Get-FileHash file.iso -Algorithm SHA256 | Checksum a download |  | 2
+Resolve-Path .\*.txt | Full paths of matching files |  | 3
+Split-Path C:\a\b\file.txt -Leaf | Just the file name from a path (-Parent for the folder) |  | 3
+Join-Path C:\a file.txt | Build a path safely |  | 3
+Get-PSDrive -PSProvider FileSystem | Drives with used and free space |  | 2
+New-PSDrive -Name Z -PSProvider FileSystem -Root \\server\share -Persist | Map a network drive |  | 3
+Get-Acl folder \| Format-List | Show permissions |  | 2
+Unblock-File .\script.ps1 | Remove the "downloaded from the internet" block on a file |  | 2
+Import-Csv data.csv \| Where-Object Country -eq "US" | Read a CSV and filter rows |  | 2
+Get-Process \| Export-Csv procs.csv -NoTypeInformation | Save any output as CSV |  | 2
+Get-Content data.json \| ConvertFrom-Json | Read JSON into objects |  | 2
+Invoke-Item . | Open the current folder in File Explorer (alias: ii) |  | 1
+Clear-Content | Empty a file but keep it |  | 2
+Set-Acl | Apply permissions to a file or folder |  | 3
+Get-AuthenticodeSignature | Check a file's digital signature |  | 2
+## pssys | PowerShell: system, processes & services | cli | w | c | Look at and control Windows itself. Run PowerShell as administrator for changes.
+Get-CimInstance Win32_OperatingSystem \| Select-Object Caption, Version, LastBootUpTime | Windows version and last boot time |  | 1
+Get-CimInstance Win32_BIOS | BIOS version and the PC's serial number |  | 1
+Get-CimInstance Win32_Processor \| Select-Object Name, NumberOfCores | CPU model and cores |  | 2
+Get-CimInstance Win32_PhysicalMemory \| Measure-Object Capacity -Sum | Total installed RAM in bytes |  | 3
+Get-CimInstance Win32_LogicalDisk \| Select-Object DeviceID, Size, FreeSpace | Drive sizes and free space |  | 2
+(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime | How long since the last restart (Get-Uptime in PowerShell 7) |  | 2
+Get-Process \| Sort-Object CPU -Descending \| Select-Object -First 10 | Top 10 processes by CPU time |  | 1
+Get-Process \| Sort-Object WorkingSet -Descending \| Select-Object -First 10 Name, WorkingSet | Top memory users |  | 2
+Stop-Process -Name notepad -Force | Close a program by name (alias: kill) |  | 1
+Start-Process powershell -Verb RunAs | Open an admin PowerShell window |  | 1
+Start-Process notepad -Wait | Start a program and wait for it to close |  | 2
+Get-Service \| Where-Object Status -eq Running | Running services |  | 1
+Restart-Service Spooler | Restart a service |  | 1
+Stop-Service wuauserv | Stop a service |  | 2
+Set-Service Spooler -StartupType Automatic | Change how a service starts (Manual, Disabled) |  | 2
+Get-Service -Name *print* | Find a service by part of its name |  | 1
+Rename-Computer -NewName PC01 -Restart | Rename this PC |  | 2
+Add-Computer -DomainName company.local -Restart | Join a domain |  | 3
+Stop-Computer | Shut down (Restart-Computer restarts) |  | 1
+Get-TimeZone | Current time zone (Set-TimeZone -Id "Eastern Standard Time" changes it) |  | 2
+Get-WindowsOptionalFeature -Online \| Where-Object State -eq Enabled | Turned-on Windows features |  | 3
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux | Turn on a Windows feature |  | 3
+Get-AppxPackage *xbox* \| Remove-AppxPackage | Remove a built-in Store app for this user |  | 3
+Get-Package \| Sort-Object Name | Installed programs |  | 2
+Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* \| Select-Object DisplayName, DisplayVersion | Installed programs from the registry (more complete) |  | 3
+Get-PnpDevice -Status ERROR | Devices with driver problems |  | 2
+Get-Printer | Installed printers (Get-PrintJob -PrinterName X shows its queue) |  | 2
+Get-ScheduledTask \| Where-Object State -eq Ready | Scheduled tasks |  | 2
+Start-ScheduledTask -TaskName "Backup" | Run a scheduled task now |  | 2
+Checkpoint-Computer -Description "Before update" | Create a restore point |  | 2
+Get-ComputerRestorePoint | List restore points |  | 2
+Update-MpSignature | Update Microsoft Defender definitions |  | 2
+Get-MpThreatDetection | Threats Defender has found |  | 3
+Get-WindowsUpdateLog | Build a readable Windows Update log on the desktop |  | 3
+Get-EventLog -LogName System -EntryType Error -Newest 20 | Recent system errors (Windows PowerShell 5.1) |  | 2
+Get-Counter "\Processor(_Total)\% Processor Time" -Continuous | Live CPU usage |  | 3
+New-Service | Create a Windows service |  | 3
+Suspend-Service / Resume-Service | Pause and resume a service |  | 3
+Wait-Process | Wait until a program closes |  | 2
+Get-WmiObject | Query WMI (older; use Get-CimInstance) |  | 2
+Invoke-CimMethod | Run a WMI/CIM method |  | 3
+Set-Date | Change the system date and time |  | 3
+Restore-Computer | Roll back to a System Restore point |  | 3
+Get-WindowsFeature / Install-WindowsFeature | Windows Server: list and add roles and features |  | 3
+Send-MailMessage | Send an email (obsolete; still in many scripts) |  | 3
+Get-InstalledModule / Update-Module | Modules installed from the Gallery, and updating them |  | 2
+Uninstall-Module | Remove a module installed from the Gallery |  | 2
+Remove-Module | Unload a module from this session |  | 3
+Save-Module | Download a module without installing it |  | 3
+Get-PSRepository / Set-PSRepository | Module sources and whether they are trusted |  | 3
+## psdisk | PowerShell: disks & storage | cli | w | c | Storage cmdlets. Commands that format or clear a disk erase it, so check the disk number first.
+Get-Disk | List disks with number, size and partition style |  | 1
+Get-Partition | List partitions |  | 2
+Get-Volume | List volumes with free space and health |  | 1
+Get-PhysicalDisk \| Select-Object FriendlyName, MediaType, HealthStatus | SSD or HDD, and health |  | 2
+Get-PhysicalDisk \| Get-StorageReliabilityCounter \| Select-Object Temperature, Wear | Drive temperature and wear |  | 3
+Optimize-Volume -DriveLetter C -Verbose | Optimize (TRIM or defrag) a drive |  | 2
+Repair-Volume -DriveLetter D -Scan | Scan a drive for errors (-OfflineScanAndFix to fix) |  | 3
+Initialize-Disk -Number 2 -PartitionStyle GPT | Prepare a brand-new disk |  | 3
+New-Partition -DiskNumber 2 -UseMaximumSize -AssignDriveLetter | Make a partition with all the space |  | 3
+Format-Volume -DriveLetter E -FileSystem NTFS -NewFileSystemLabel Data | Format a volume (erases it) |  | 3
+Resize-Partition -DriveLetter D -Size 200GB | Shrink or grow a partition |  | 3
+Clear-Disk -Number 2 -RemoveData | Wipe a whole disk (careful!) |  | 3
+Mount-DiskImage -ImagePath C:\iso\win.iso | Mount an ISO (Dismount-DiskImage to eject) |  | 2
+Get-BitLockerVolume | BitLocker status (admin) |  | 2
+## psusers | PowerShell: users & groups | cli | w | c | Local accounts and groups. For domain accounts see the Active Directory section.
+Get-LocalUser | List local accounts |  | 1
+New-LocalUser -Name jdoe -Password (Read-Host -AsSecureString) | Create a local account |  | 2
+Set-LocalUser -Name jdoe -Password (Read-Host -AsSecureString) | Change a password |  | 2
+Disable-LocalUser -Name jdoe | Disable an account (Enable-LocalUser turns it back on) |  | 2
+Remove-LocalUser -Name jdoe | Delete an account |  | 2
+Rename-LocalUser -Name old -NewName new | Rename an account |  | 3
+Get-LocalGroup | List local groups |  | 2
+Get-LocalGroupMember Administrators | Who is an admin on this PC |  | 1
+Add-LocalGroupMember -Group Administrators -Member jdoe | Make someone an admin (Remove-LocalGroupMember undoes it) |  | 2
+[Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole("Administrators") | True if this window is running as admin |  | 3
+$cred = Get-Credential | Ask for a user name and password to use with other commands |  | 2
+## psreg | PowerShell: registry | cli | w | c | The registry works like a drive: HKCU: is your user, HKLM: is the whole machine. Back up before editing.
+Set-Location HKCU:\Software | Browse the registry like folders (alias: cd) |  | 2
+Get-ItemProperty "HKCU:\Control Panel\Desktop" | Read all values in a key |  | 2
+Get-ItemPropertyValue HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion -Name DisplayVersion | Read one value (here the Windows version, like 24H2) |  | 2
+New-Item HKCU:\Software\MyApp | Create a key |  | 3
+New-ItemProperty HKCU:\Software\MyApp -Name Enabled -Value 1 -PropertyType DWord | Create a DWORD value |  | 3
+Set-ItemProperty HKCU:\Software\MyApp -Name Enabled -Value 0 | Change a value |  | 3
+Remove-ItemProperty HKCU:\Software\MyApp -Name Enabled | Delete a value |  | 3
+Remove-Item HKCU:\Software\MyApp -Recurse | Delete a key and everything under it |  | 3
+reg export HKCU\Software\MyApp backup.reg | Back up a key to a .reg file (works in PowerShell and CMD) |  | 2
+Test-Path HKLM:\SOFTWARE\Policies\Microsoft\Windows | Check whether a key exists |  | 3
+## psnet | PowerShell: networking | cli | w | c | Network cmdlets for Windows. Many need an admin window to change settings.
+Test-Connection 8.8.8.8 -Count 4 | Ping |  | 1
+Test-NetConnection example.com -Port 443 | Is this port reachable? |  | 1
+Test-NetConnection example.com -TraceRoute | Traceroute |  | 2
+Get-NetIPConfiguration | IP, gateway and DNS for each adapter |  | 1
+Get-NetAdapter \| Select-Object Name, Status, LinkSpeed | Adapters, status and speed |  | 1
+Restart-NetAdapter -Name "Wi-Fi" | Turn an adapter off and on |  | 2
+Disable-NetAdapter -Name "Ethernet" -Confirm:$false | Disable an adapter (Enable-NetAdapter turns it on) |  | 2
+New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.1.50 -PrefixLength 24 -DefaultGateway 192.168.1.1 | Set a static IP |  | 3
+Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 1.1.1.1,8.8.8.8 | Set DNS servers |  | 2
+Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses | Go back to automatic DNS |  | 3
+Clear-DnsClientCache | Flush DNS |  | 1
+Get-DnsClientCache | Show the DNS cache |  | 3
+Get-NetTCPConnection -State Listen \| Sort-Object LocalPort | Ports listening on this PC |  | 2
+Get-NetTCPConnection -LocalPort 443 \| Select-Object OwningProcess | Which process owns a port |  | 2
+Get-NetRoute | Routing table |  | 3
+Get-NetFirewallProfile \| Select-Object Name, Enabled | Is the firewall on for each profile? |  | 2
+Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True | Turn the firewall on |  | 2
+New-NetFirewallRule -DisplayName "Web 8080" -Direction Inbound -LocalPort 8080 -Protocol TCP -Action Allow | Allow an incoming port |  | 3
+Get-NetFirewallRule -DisplayName "Web 8080" \| Remove-NetFirewallRule | Remove a firewall rule |  | 3
+Get-NetConnectionProfile | Is this network Public or Private? |  | 2
+Set-NetConnectionProfile -InterfaceAlias Ethernet -NetworkCategory Private | Mark a network as Private |  | 2
+Invoke-WebRequest https://example.com/file.zip -OutFile file.zip | Download a file |  | 1
+Invoke-RestMethod https://api.github.com/repos/PowerShell/PowerShell | Call a web API and get objects back |  | 2
+Start-BitsTransfer -Source https://example.com/big.iso -Destination C:\Downloads | Resumable download |  | 3
+Get-SmbShare | Shared folders on this PC |  | 2
+New-SmbShare -Name Docs -Path C:\Docs -ReadAccess Everyone | Share a folder |  | 3
+Get-SmbConnection | Shares this PC is connected to |  | 3
+Enable-PSRemoting | Allow this PC to be managed with PowerShell remoting |  | 3
+Disable-PSRemoting | Stop PowerShell remoting connections to this PC |  | 3
+Test-WSMan | Check that remoting (WinRM) answers on a PC |  | 2
+New-PSSession | Open a lasting remote session |  | 3
+Get-PSSession | List open remote sessions |  | 3
+Remove-PSSession | Close remote sessions |  | 3
+Exit-PSSession | Leave an interactive remote session |  | 2
+Connect-PSSession | Reconnect to a disconnected remote session |  | 3
+Get-DnsClientServerAddress | Which DNS servers each adapter uses |  | 1
+Get-NetIPInterface | IP settings per adapter: DHCP, metric, MTU |  | 3
+Get-NetAdapterAdvancedProperty | Driver settings of a network adapter |  | 3
+Get-NetAdapterStatistics | Bytes and packets sent and received per adapter |  | 2
+Get-NetNeighbor | The ARP cache: IP addresses and their MAC addresses |  | 2
+Get-NetUDPEndpoint | Open UDP ports and the programs using them |  | 3
+Find-NetRoute | Which route and source address Windows will use for a destination |  | 3
+Get-SmbSession | Who is connected to this PC's shared folders |  | 3
+Get-SmbOpenFile / Close-SmbOpenFile | Files open over the network, and closing them |  | 3
+Add-VpnConnection / Get-VpnConnection | Create and list Windows built-in VPN connections |  | 3
+## psscript | PowerShell: scripting basics | cli | w | c | The language itself: variables, loops, conditions and functions. Save scripts as .ps1.
+$name = "Sam" | Make a variable |  | 1
+"Hello $name" | Put a variable in text (double quotes only) |  | 1
+"Total: $($order.Total)" | Put a property or expression in text |  | 2
+"{0} has {1} files" -f $dir, $n | Format a string |  | 2
+$list = @(1, 2, 3) | An array |  | 1
+$user = @{ Name = "Sam"; Age = 30 } | A hashtable (key/value pairs) |  | 2
+[PSCustomObject]@{ Name = "Sam"; Age = 30 } | Make your own object (great for CSV output) |  | 2
+if ($x -gt 5) { "big" } elseif ($x -eq 5) { "five" } else { "small" } | If / elseif / else |  | 1
+-eq -ne -gt -ge -lt -le | Comparison: equal, not equal, greater, greater or equal, less, less or equal |  | 1
+-like "*.txt"   -match "^\d+$" | Wildcard and regex matching |  | 2
+-contains   -in | Is a value in a list? |  | 2
+-and -or -not | Combine conditions |  | 1
+switch ($day) { "Sat" { "weekend" } default { "weekday" } } | Pick from several cases |  | 2
+foreach ($f in Get-ChildItem) { $f.Name } | Loop over items |  | 1
+1..10 \| ForEach-Object { $_ * 2 } | Loop in a pipeline; $_ is the current item (alias: %) |  | 1
+Get-Process \| Where-Object { $_.CPU -gt 100 } | Filter in a pipeline (alias: ?) |  | 1
+for ($i = 0; $i -lt 5; $i++) { $i } | Counting loop |  | 2
+while ($true) { Start-Sleep 5 } | Loop until you break out (break / continue work too) |  | 2
+function Get-Greeting { param([string]$Name = "World") "Hello $Name" } | A function with a parameter |  | 2
+try { Get-Item nope -ErrorAction Stop } catch { Write-Warning $_ } finally { "done" } | Handle errors |  | 2
+$ErrorActionPreference = "Stop" | Make every error stop the script |  | 3
+-ErrorAction SilentlyContinue | Ignore errors from one command |  | 2
+Read-Host "Your name" | Ask the user for input |  | 1
+Write-Host "Done" -ForegroundColor Green | Print colored text |  | 1
+Write-Output $x | Send a value down the pipeline (what a function returns) |  | 2
+Start-Sleep -Seconds 10 | Wait |  | 1
+$env:PATH | Read an environment variable ($env:USERNAME, $env:TEMP) |  | 1
+$LASTEXITCODE | Exit code of the last program (.exe) you ran |  | 3
+$PSScriptRoot | The folder the running script is in |  | 2
+.\script.ps1 -Name Sam | Run a script with a parameter |  | 1
+# comment   <# block comment #> | Comments |  | 1
+$text = @" ... "@ | Here-string: multi-line text. Put @" at the end of a line, the text on the lines below, and "@ at the start of its own line | | 3
+$params = @{ Path = "C:\x"; Recurse = $true }; Get-ChildItem @params | Splatting: pass many parameters from a hashtable |  | 3
+Start-Job { Get-ChildItem C:\ -Recurse } | Run something in the background (Get-Job, Receive-Job) |  | 3
+1..5 \| ForEach-Object -Parallel { $_ } -ThrottleLimit 5 | Run in parallel (PowerShell 7) |  | 3
+Start-Transcript log.txt | Record everything in this session to a file (Stop-Transcript ends) |  | 2
+Install-Module PSReadLine -Scope CurrentUser | Install a module from the PowerShell Gallery |  | 2
+Get-Module -ListAvailable | Modules you can load |  | 2
+Find-Module *azure* | Search the PowerShell Gallery |  | 3
+Compare-Object (Get-Content a.txt) (Get-Content b.txt) | Show differences between two lists or files |  | 2
+Get-Process \| Select-Object -ExpandProperty Name | Just the values, not objects |  | 2
+Get-Process \| Out-GridView -PassThru \| Stop-Process | Pick processes in a window, then act on them |  | 3
+Get-Service \| ConvertTo-Html \| Out-File services.html | Make an HTML report |  | 2
+Write-Progress -Activity "Copying" -PercentComplete 50 | Show a progress bar |  | 3
+Get-Random -Minimum 1 -Maximum 101 | Random number from 1 to 100 |  | 1
+Set-StrictMode -Version Latest | Catch typos and undefined variables |  | 3
+Add-Member | Add a property or method to an object |  | 3
+Add-Type | Load .NET code or assemblies into the session |  | 3
+Clear-Host | Clear the console screen (aliases cls, clear) |  | 1
+Get-Variable | List variables, or show one |  | 2
+New-Variable | Create a variable, optionally read-only or constant |  | 3
+Set-Variable | Set a variable by name |  | 3
+Remove-Variable | Delete a variable |  | 2
+Clear-Variable | Empty a variable but keep it |  | 3
+New-Object | Create a .NET or COM object |  | 3
+Invoke-Expression | Run text as a command (use with great care) |  | 3
+Out-Null | Throw output away |  | 2
+Out-String | Turn objects into plain text |  | 2
+Out-Host | Send output straight to the console, page by page |  | 2
+Tee-Object | Save output to a file and keep passing it on |  | 2
+Format-Wide | Show one property in several columns |  | 2
+Get-Unique | Remove duplicates from a sorted list |  | 2
+New-TimeSpan | Work out the time between two dates |  | 2
+Write-Verbose | Optional detail messages for scripts |  | 3
+Write-Error | Report an error without stopping the script |  | 3
+Start-Job / Receive-Job | Run a command in the background, then collect the results |  | 3
+Get-Job | List background jobs and their state |  | 3
+Wait-Job | Wait until jobs finish |  | 3
+Stop-Job / Remove-Job | Stop running jobs, delete finished ones |  | 3
+Push-Location / Pop-Location | Remember the current folder, then jump back to it |  | 2
+Set-Alias | Create a short name for a command |  | 2
+Export-Clixml / Import-Clixml | Save objects to a file and load them back exactly |  | 3
+ConvertTo-Csv / ConvertFrom-Csv | Turn objects into CSV text and back, without files |  | 2
+ConvertTo-SecureString / ConvertFrom-SecureString | Handle passwords as encrypted strings |  | 3
+Get-Culture | Show the language and number/date formats in use |  | 2
+Get-Host | Show PowerShell host and version information |  | 2
+Set-PSReadLineOption | Customize editing, history and colors in the console |  | 3
+## psadmin | PowerShell: security, updates & devices | cli | w | c | Defender, BitLocker, TPM, Windows features, apps, printers, languages and certificates. Most need an administrator window.
+Get-MpPreference | Microsoft Defender settings |  | 2
+Set-MpPreference | Change Microsoft Defender settings |  | 3
+Add-MpPreference | Add a Defender exclusion |  | 3
+Get-MpThreatDetection / Remove-MpThreat | What Defender found, and cleaning it up |  | 2
+Update-MpSignature | Download the latest Defender definitions |  | 1
+Get-BitLockerVolume | BitLocker encryption status for each drive |  | 2
+Enable-BitLocker | Turn on BitLocker for a drive |  | 3
+Suspend-BitLocker | Pause BitLocker for a BIOS update or reboot |  | 3
+Get-Tpm | Is the TPM security chip present and ready? |  | 2
+Get-WindowsCapability / Add-WindowsCapability | Optional extras like OpenSSH, RSAT and language features |  | 3
+Repair-WindowsImage | Repair Windows system files (PowerShell DISM) |  | 3
+Get-AppxProvisionedPackage | Store apps pre-installed for every new user |  | 3
+Get-PrintJob / Remove-PrintJob | See and clear stuck print jobs |  | 2
+Add-Printer / Get-PrinterDriver | Add a printer and check installed drivers |  | 3
+Get-WinUserLanguageList / Set-WinUserLanguageList | Keyboard and display languages for your account |  | 2
+Set-WinSystemLocale | Language for non-Unicode programs |  | 3
+New-SelfSignedCertificate | Make a self-signed certificate for testing |  | 3
+Get-BitsTransfer | Background (BITS) downloads in progress |  | 3
+Disable-ScheduledTask / Unregister-ScheduledTask | Turn off or delete a scheduled task |  | 2

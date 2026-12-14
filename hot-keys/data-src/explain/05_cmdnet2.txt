@@ -1,0 +1,141 @@
+// CMD network repair & firewall. Entries that match netwin/cmd commands exactly reuse those explanations automatically; "+@" lines reuse one for slightly different wording.
+
+@@ netwin | ipconfig /release then ipconfig /renew
++@ cmdnet2 | ipconfig /release && ipconfig /renew
+
+@@ netwin | netsh int ip reset / netsh winsock reset
++@ cmdnet2 | netsh winsock reset
++@ cmdnet2 | netsh int ip reset
+
+@@ netwin | netsh wlan show profile name="MyWifi" key=clear
++@ cmdnet2 | netsh wlan show profile name="HomeWiFi" key=clear
+
+@@ netwin | netstat -ano
++@ cmdnet2 | netstat -ano | findstr :443
+
+@@ netwin | netstat -r / route print
++@ cmdnet2 | route print
+
+@@ netwin | nslookup -type=mx domain
++@ cmdnet2 | nslookup -type=mx example.com
+
+@@ netwin | nslookup domain
++@ cmdnet2 | nslookup example.com 8.8.8.8
+
+@@ netwin | ping -t host
++@ cmdnet2 | ping -t 8.8.8.8
+
+@@ netwin | ping -n 10 -l 1400 host
++@ cmdnet2 | ping -n 10 -l 1472 -f 8.8.8.8
+
+@@ netwin | pathping host
++@ cmdnet2 | pathping 8.8.8.8
+
+@@ netwin | curl -I https://site
++@ cmdnet2 | curl -I https://example.com
+
+@@ netwin | netsh advfirewall set allprofiles state off
++@ cmdnet2 | netsh advfirewall set allprofiles state on
+
+@@ cmdnet2 | netsh wlan delete profile name="OldWiFi"
+w: Deletes a saved Wi-Fi network, so Windows stops joining it automatically and forgets its password. name="*" deletes them all.
+y: Cleaning out old hotspots, or fixing a network that keeps failing because the saved password is wrong.
+ex: netsh wlan delete profile name="Airport_Free_WiFi"
+o:
+Profile "Airport_Free_WiFi" is deleted from interface "Wi-Fi".
+
+@@ cmdnet2 | netsh wlan show wlanreport
+w: Builds an HTML report of the last three days of Wi-Fi activity: every connect, disconnect and the reason, plus errors and a timeline chart. Needs admin.
+y: The best way to prove "my Wi-Fi keeps dropping" and see why: weak signal, driver resets or the router kicking you off.
+ex: netsh wlan show wlanreport
+o:
+Generating report ...
+Report written to: C:\ProgramData\Microsoft\Windows\WlanReport\wlan-report-latest.html
+
+@@ cmdnet2 | netsh interface show interface
+w: Lists the network adapters with whether each is enabled and connected. The names shown are the ones other netsh commands need.
+y: Getting the exact adapter name (like "Ethernet 2") before setting an address, or checking whether an adapter is disabled.
+ex: netsh interface show interface
+o:
+Admin State    State          Type             Interface Name
+-------------------------------------------------------------------------
+Enabled        Connected      Dedicated        Wi-Fi
+Enabled        Disconnected   Dedicated        Ethernet
+
+@@ cmdnet2 | netsh interface ip set address "Ethernet" static 192.168.1.50 255.255.255.0 192.168.1.1
+w: Gives an adapter a fixed (static) IP address: the address, then the subnet mask, then the default gateway. Needs admin.
+y: Printers, servers, cameras and lab machines need an address that never changes. Pick one outside your router's DHCP range so nothing else gets it.
+ex: netsh interface ip set address "Ethernet" static 192.168.1.50 255.255.255.0 192.168.1.1
+t: Set DNS too (next command), or names won't resolve.
+o:
+(no output when it works; check with ipconfig)
+
+@@ cmdnet2 | netsh interface ip set address "Ethernet" dhcp
+w: Switches an adapter back to getting its address automatically from the router (DHCP).
+y: Undoing a static address, for example when taking a laptop from the lab back to home Wi-Fi.
+ex: netsh interface ip set address "Ethernet" dhcp
+o:
+(no output when it works)
+
+@@ cmdnet2 | netsh interface ip set dns "Ethernet" static 1.1.1.1
+w: Sets the DNS server an adapter uses. "add dns" adds a second one; "set dns ... dhcp" goes back to the router's DNS.
+y: Switching to a faster or filtering DNS service (1.1.1.1, 8.8.8.8, 9.9.9.9) or fixing a broken DNS setting.
+ex: netsh interface ip add dns "Ethernet" 8.8.8.8 index=2
+o:
+(no output when it works; check with ipconfig /all)
+
+@@ cmdnet2 | netsh advfirewall firewall add rule name="Web" dir=in action=allow protocol=TCP localport=8080
+w: Adds a Windows Firewall rule. This one allows incoming TCP connections on port 8080. You can also limit rules to a program (program="C:\app.exe") or to addresses (remoteip=192.168.1.0/24).
+y: Letting other devices reach a game server, web server or file share you're running, without turning the firewall off.
+ex: netsh advfirewall firewall add rule name="Plex" dir=in action=allow protocol=TCP localport=32400 remoteip=localsubnet
+o:
+Ok.
+
+@@ cmdnet2 | netsh advfirewall firewall delete rule name="Web"
+w: Deletes every firewall rule with that name.
+y: Closing a port you opened for testing once you're done.
+ex: netsh advfirewall firewall delete rule name="Web"
+o:
+Deleted 1 rule(s).
+Ok.
+
+@@ cmdnet2 | netsh advfirewall reset
+w: Puts Windows Firewall back to its default settings and removes every custom rule.
+y: When firewall rules have become a mess, or something is blocked and you can't find the rule doing it.
+ex: netsh advfirewall export C:\fw-backup.wfw && netsh advfirewall reset
+t: Export first so you can import the old rules back if you need them.
+o:
+Ok.
+
+@@ cmdnet2 | netstat -s
+w: Shows totals for each protocol (IPv4, IPv6, TCP, UDP, ICMP): packets received, errors, discarded packets, failed connections and resets.
+y: Spotting network trouble that isn't obvious, such as rising errors, lots of retransmissions or many failed connection attempts.
+ex: netstat -s -p tcp
+o:
+TCP Statistics for IPv4
+
+  Active Opens                        = 18342
+  Passive Opens                       = 412
+  Failed Connection Attempts          = 230
+  Reset Connections                   = 1194
+  Current Connections                 = 46
+  Segments Retransmitted              = 3210
+
+@@ cmdnet2 | telnet host 25
+w: Opens a raw TCP connection to a port. If the screen goes blank or shows a banner, the port is open; "Could not open connection" means it's closed or blocked. Turn it on first in Windows Features (Telnet Client).
+y: A classic quick test that a mail, web or custom service port is reachable. Test-NetConnection does the same in PowerShell without installing anything.
+ex: telnet mail.example.com 25
+t: Telnet sends everything unencrypted. Never use it to log in to anything.
+o:
+220 mail.example.com ESMTP Postfix
+
+@@ cmdnet2 | ftp host
+w: The old built-in FTP client. It logs in to an FTP server and lets you list, upload (put) and download (get) files with commands.
+y: Talking to old devices and servers that only speak FTP. For anything else use sftp or scp, which encrypt your password and data.
+ex: ftp ftp.example.com
+o:
+Connected to ftp.example.com.
+220 Welcome to the FTP service.
+User (ftp.example.com:(none)): anonymous
+230 Login successful.
+ftp> ls

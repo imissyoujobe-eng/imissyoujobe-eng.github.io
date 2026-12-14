@@ -1,0 +1,360 @@
+// Run box (Win+R) commands. Most open a window, so "output" describes what appears.
+
+@@ runcmds | control
+w: Opens the classic Control Panel, which still holds many settings the newer Settings app doesn't, such as Credential Manager, older device settings and full Programs and Features.
+y: When you can't find an option in Settings, or a guide tells you to go through Control Panel.
+ex: control
+t: control /name Microsoft.CredentialManager jumps straight to one page. Switch "View by" to Large icons to see everything at once.
+o:
+(the Control Panel window: System and Security, Network and Internet, Hardware and Sound, Programs, User Accounts...)
+
+@@ runcmds | ms-settings:
+w: Opens the Settings app. Add a page name after the colon to jump straight to that page, for example ms-settings:windowsupdate, ms-settings:display, ms-settings:bluetooth or ms-settings:network-status.
+y: Skip the clicking. The same links work in shortcuts, scripts (start ms-settings:display) and the browser.
+ex: ms-settings:network-status
+o:
+(Settings opens on Network and internet, showing your connection status and data usage)
+
+@@ runcmds | appwiz.cpl
+w: Opens Programs and Features, the classic list of installed desktop programs with their publisher, install date, size and version.
+y: Uninstall or repair a program, or see when something was installed. "Turn Windows features on or off" is linked on the left.
+ex: appwiz.cpl
+o:
+(Programs and Features: Name, Publisher, Installed On, Size, Version; right-click an entry to Uninstall or Change)
+
+@@ runcmds | sysdm.cpl
+w: Opens System Properties: change the computer name and workgroup or domain (Computer Name tab), driver and performance settings plus Environment Variables (Advanced tab), System Restore (System Protection tab) and Remote Desktop and Remote Assistance (Remote tab).
+y: Rename a PC, join a domain, edit the PATH, or turn on Remote Desktop, all from one place.
+ex: sysdm.cpl
+o:
+(System Properties with the tabs Computer Name, Hardware, Advanced, System Protection and Remote)
+
+@@ runcmds | inetcpl.cpl
+w: Opens Internet Options, the Windows-wide internet settings: proxy (Connections > LAN settings), security zones, certificates and some cache settings. Several programs besides browsers still use them.
+y: Fix proxy problems that stop apps getting online, or check certificate settings.
+ex: inetcpl.cpl
+o:
+(Internet Properties with the tabs General, Security, Privacy, Content, Connections, Programs and Advanced)
+
+@@ runcmds | mmsys.cpl
+w: Opens the classic Sound window with tabs for playback devices, recording devices, system sounds and communications behaviour.
+y: Set the default speaker or microphone, fix "no sound" problems (right-click a device > Properties > Advanced to change format), or stop Windows lowering volume during calls.
+ex: mmsys.cpl
+o:
+(Sound: Playback, Recording, Sounds and Communications tabs listing each audio device with a level meter)
+
+@@ runcmds | powercfg.cpl
+w: Opens Power Options: choose a power plan and change what the power button and lid do, when the screen turns off and when the PC sleeps.
+y: Stop a laptop sleeping during a long job, or make the power button shut down instead of sleep.
+ex: powercfg.cpl
+o:
+(Power Options: Balanced or other plans, with links on the left for Choose what the power buttons do and Change when the computer sleeps)
+
+@@ runcmds | firewall.cpl
+w: Opens the Windows Defender Firewall overview, showing whether it is on for each network type (domain, private, public) and links to allow apps through it.
+y: Check the firewall is on, or let a program accept connections.
+ex: firewall.cpl
+o:
+(Windows Defender Firewall: Private networks Connected / Guest or public networks Not connected, each with its firewall state)
+
+@@ runcmds | main.cpl
+w: Opens Mouse Properties: button swap, double-click speed, pointer schemes and size, pointer speed and "Enhance pointer precision" (acceleration), and scroll lines.
+y: Turn off pointer acceleration for gaming or design work, or change pointers for accessibility.
+ex: main.cpl
+o:
+(Mouse Properties: Buttons, Pointers, Pointer Options, Wheel and Hardware tabs)
+
+@@ runcmds | timedate.cpl
+w: Opens the classic Date and Time window, including the Internet Time tab where you can pick the time server and sync now.
+y: Fix a clock that drifts or is wrong (wrong time breaks secure websites and sign-ins), or add extra clocks.
+ex: timedate.cpl
+o:
+(Date and Time: Date and Time, Additional Clocks and Internet Time tabs)
+
+@@ runcmds | devmgmt.msc
+w: Opens Device Manager, a tree of every piece of hardware Windows knows about, grouped by type. Devices with problems show a yellow warning mark.
+y: Update, roll back or reinstall drivers, find unknown devices, or disable a misbehaving device.
+ex: devmgmt.msc
+t: Right-click a device > Properties > Details > Hardware Ids gives the ID to search for the right driver.
+o:
+PC01
+  > Audio inputs and outputs
+  > Display adapters
+  > Network adapters
+  > Other devices
+      ⚠ Unknown device
+
+@@ runcmds | diskmgmt.msc
+w: Opens Disk Management, which shows every disk and partition with its size, file system, drive letter and health.
+y: Set up a new drive (initialise, create a volume, format), change a drive letter, or extend or shrink a partition.
+ex: diskmgmt.msc
+t: Be careful: deleting or formatting a volume here wipes it.
+o:
+Volume    Layout  Type   File System  Status                   Capacity   Free Space
+(C:)      Simple  Basic  NTFS         Healthy (Boot, Page File) 475.6 GB   212.3 GB
+Data (D:) Simple  Basic  NTFS         Healthy (Primary Partition) 931.5 GB 640.0 GB
+
+@@ runcmds | compmgmt.msc
+w: Opens Computer Management, which puts several admin tools in one window: Task Scheduler, Event Viewer, Shared Folders, Local Users and Groups, Performance, Device Manager, Disk Management and Services.
+y: One window for most PC admin jobs. Right-click the top item to connect to another computer you manage.
+ex: compmgmt.msc
+o:
+Computer Management (Local)
+  System Tools
+    Task Scheduler / Event Viewer / Shared Folders / Local Users and Groups / Performance / Device Manager
+  Storage
+    Disk Management
+  Services and Applications
+
+@@ runcmds | services.msc
+w: Opens Services, the list of background programs Windows runs, with each one's status, startup type (Automatic, Manual, Disabled) and the account it runs as.
+y: Restart a stuck service (such as Print Spooler), stop something from starting at boot, or check why a feature isn't working.
+ex: services.msc
+t: Don't disable services you don't recognise; set them to Manual instead if you must.
+o:
+Name               Description                     Status    Startup Type  Log On As
+Print Spooler      This service spools print jobs  Running   Automatic     Local System
+Windows Update     Enables the detection, downl... Running   Manual (Trigger Start)  Local System
+
+@@ runcmds | secpol.msc
+w: Opens Local Security Policy: password and lockout rules, audit policy, user rights (who can sign in locally or through Remote Desktop) and security options. Only on Pro, Enterprise and Education editions.
+y: Lock down a standalone PC, for example set account lockout after failed passwords or turn on auditing of sign-ins. On a domain, Group Policy usually overrides these.
+ex: secpol.msc
+o:
+Security Settings
+  > Account Policies (Password Policy, Account Lockout Policy)
+  > Local Policies (Audit Policy, User Rights Assignment, Security Options)
+  > Windows Defender Firewall with Advanced Security
+
+@@ runcmds | certmgr.msc
+w: Opens the certificate store for your user account: your personal certificates, the root authorities you trust, and more. certlm.msc opens the computer's store instead (needs admin).
+y: Check or remove a trusted root certificate, export your personal certificate, or fix certificate errors.
+ex: certmgr.msc
+o:
+Certificates - Current User
+  > Personal
+  > Trusted Root Certification Authorities
+  > Intermediate Certification Authorities
+  > Untrusted Certificates
+
+@@ runcmds | wf.msc
+w: Opens Windows Defender Firewall with Advanced Security, where you can see and edit every inbound and outbound rule (by program, port, address and network type) and turn on firewall logging.
+y: Open a specific port for a server, block a program from the internet, or audit what's allowed in.
+ex: wf.msc
+o:
+Inbound Rules
+Name                         Group             Profile  Enabled  Action  Local Port
+Remote Desktop - User Mode   Remote Desktop    All      Yes      Allow   3389
+File and Printer Sharing...  File and Printer  Private  No       Allow   445
+
+@@ runcmds | perfmon
+w: Opens Performance Monitor, which graphs hundreds of counters (CPU, memory, disk queue, network and per-program values) and can record them over time with Data Collector Sets. perfmon /report runs a 60-second system health report.
+y: Track down slowness that comes and goes by recording counters for hours, then reviewing them.
+ex: perfmon /report
+o:
+System Diagnostics Report
+  Warning: Symptom: The Security Center has not recorded an anti-virus product.
+  Basic System Checks   OS Checks: Passed   Disk Checks: Passed   Hardware Device and Driver Checks: Passed
+  Resource Overview     CPU: Normal 12%   Disk: Normal 3 /sec   Memory: Normal 48 %
+
+@@ runcmds | resmon
+w: Opens Resource Monitor, which shows per-program CPU, memory, disk and network use in detail: which files each program is reading and writing, and which addresses it's connected to.
+y: Find out what's thrashing the disk, using the network, or holding a file open (CPU tab > Associated Handles search box).
+ex: resmon
+o:
+Disk tab > Processes with Disk Activity
+Image          PID   Read (B/sec)  Write (B/sec)  Total (B/sec)
+MsMpEng.exe    3120     4,812,004        12,040      4,824,044
+OneDrive.exe   6712       102,400       512,000        614,400
+
+@@ runcmds | msconfig
+w: Opens System Configuration: choose a normal, diagnostic or selective startup, set Safe Mode for the next boot (Boot tab), and hide Microsoft services to find a conflicting program.
+y: Boot into Safe Mode easily, or do a "clean boot" to find which program is causing problems.
+ex: msconfig
+t: Remember to untick Safe boot afterwards, or the PC keeps starting in Safe Mode.
+o:
+(System Configuration: General, Boot, Services, Startup and Tools tabs; Boot tab has Safe boot with Minimal / Network options)
+
+@@ runcmds | msinfo32
+w: Opens System Information, a complete report of the PC: model, BIOS version and mode (UEFI or Legacy), Secure Boot state, memory, components, drivers and software environment.
+y: Answer "what's in this PC?" for support or upgrades, check Secure Boot and BIOS details, or save a report (File > Export).
+ex: msinfo32
+o:
+OS Name             Microsoft Windows 11 Pro
+Version             10.0.26100 Build 26100
+System Model        OptiPlex 7090
+BIOS Version/Date   Dell Inc. 1.24.0, 5/2/2026
+BIOS Mode           UEFI
+Secure Boot State   On
+Installed Physical Memory (RAM)  16.0 GB
+
+@@ runcmds | dxdiag
+w: Opens the DirectX Diagnostic Tool: graphics card name, memory and driver version, DirectX version, sound devices and input devices, with any problems found.
+y: Check graphics details for games and video apps, or Save All Information to a text file for support.
+ex: dxdiag
+o:
+System: Windows 11 Pro 64-bit, Processor: Intel(R) Core(TM) i7-11700, Memory: 16384MB RAM, DirectX Version: DirectX 12
+Display 1: Name: NVIDIA GeForce RTX 3060, Display Memory: 19820 MB, Driver Version: 32.0.15.6614
+Notes: No problems found.
+
+@@ runcmds | winver
+w: Shows a small About Windows window with the exact edition, version (such as 24H2) and OS build number.
+y: Support and update questions often depend on the exact build. It's the fastest way to see it.
+ex: winver
+o:
+Microsoft Windows
+Version 24H2 (OS Build 26100.2605)
+Windows 11 Pro
+
+@@ runcmds | regedit
+w: Opens Registry Editor, which shows and edits the Windows registry, the database that holds settings for Windows and most programs. Main areas: HKEY_CURRENT_USER (your settings) and HKEY_LOCAL_MACHINE (settings for the whole PC).
+y: Apply a fix a trusted guide describes, or check a setting that has no other place to change it.
+ex: regedit
+t: A wrong change can stop Windows working. Right-click a key > Export to back it up before editing. Ctrl+F searches, and you can paste a path into the address bar.
+o:
+Computer\HKEY_CURRENT_USER\Control Panel\Desktop
+Name           Type    Data
+WallPaper      REG_SZ  C:\Users\sam\Pictures\bg.jpg
+MenuShowDelay  REG_SZ  400
+
+@@ runcmds | cleanmgr
+w: Opens Disk Cleanup, which calculates how much space it can free (temporary files, Recycle Bin, thumbnails, Windows Update leftovers) and deletes what you tick.
+y: Free disk space quickly. Click "Clean up system files" to include old update files, often several gigabytes.
+ex: cleanmgr
+o:
+Disk Cleanup for (C:)
+You can use Disk Cleanup to free up to 4.21 GB of disk space on (C:).
+☑ Temporary Internet Files   312 MB
+☑ Recycle Bin                1.20 GB
+☐ Windows Update Cleanup     2.48 GB
+
+@@ runcmds | optionalfeatures
+w: Opens "Turn Windows features on or off": a checklist of optional built-in components such as Hyper-V, Windows Subsystem for Linux, Windows Sandbox, .NET Framework 3.5, Telnet Client and SMB 1.0.
+y: Add features a program or lab needs (Hyper-V, WSL, Sandbox), or remove old risky ones such as SMB 1.0. Most changes need a restart.
+ex: optionalfeatures
+o:
+☑ .NET Framework 4.8 Advanced Services
+☐ Hyper-V
+☐ Telnet Client
+☐ Windows Sandbox
+☐ Windows Subsystem for Linux
+
+@@ runcmds | osk
+w: Opens the On-Screen Keyboard, a full keyboard you click or tap. It includes keys a touch keyboard may lack, such as Print Screen, Scroll Lock and the Windows key combos.
+y: A broken keyboard, a touch-screen PC, accessibility, or typing where you'd rather not use a physical keyboard.
+ex: osk
+o:
+(a resizable on-screen keyboard window that stays on top of other windows)
+
+@@ runcmds | magnify
+w: Starts Magnifier, which enlarges part of the screen. Win+Plus also starts it, Win+Minus zooms out, Win+Esc closes it.
+y: Reading small text, accessibility, or zooming in during a demo.
+ex: magnify
+o:
+(the screen zooms to 200% and a small Magnifier toolbar appears)
+
+@@ runcmds | charmap
+w: Opens Character Map, which shows every character in a font. Select characters, copy them, and paste them anywhere. The status bar shows each character's Alt code.
+y: Type symbols that aren't on the keyboard (©, °, €, ½, arrows). Win+Period (emoji panel) is quicker for common ones.
+ex: charmap
+o:
+(a grid of characters for the chosen font; status bar: U+00A9: Copyright Sign   Keystroke: Alt+0169)
+
+@@ runcmds | snippingtool
+w: Opens Snipping Tool for screenshots (rectangle, window, full screen or freeform) and screen recordings. Win+Shift+S goes straight into a snip.
+y: Capture and mark up part of the screen, or record a short video of a problem.
+ex: snippingtool
+o:
+(the Snipping Tool window with + New, a mode menu and a delay timer)
+
+@@ runcmds | calc / notepad / mspaint / write
+w: Quick launchers for built-in apps: calc (Calculator, which also has scientific, programmer and unit-conversion modes), notepad (plain text editor), mspaint (Paint). write opened WordPad, which recent Windows 11 versions have removed.
+y: The fastest way to open these from the keyboard.
+ex: calc
+o:
+(the app opens straight away)
+
+@@ runcmds | cmd / powershell
+w: Opens a Command Prompt (cmd) or Windows PowerShell window. In the Run box, pressing Ctrl+Shift+Enter instead of Enter opens it as administrator. wt opens Windows Terminal.
+y: Get to a command line in two keystrokes, with admin rights when a command needs them.
+ex: cmd
+o:
+Microsoft Windows [Version 10.0.26100.2605]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\sam>
+
+@@ runcmds | %temp%
+w: Opens your temporary files folder (C:\Users\you\AppData\Local\Temp). Programs and installers leave files there and often forget to clean them up.
+y: Free space by deleting what's inside (Ctrl+A, Delete). Files still in use are skipped, which is fine.
+ex: %temp%
+o:
+(File Explorer opens C:\Users\sam\AppData\Local\Temp)
+
+@@ runcmds | %appdata%
+w: Opens your Roaming application data folder (C:\Users\you\AppData\Roaming), where many programs keep settings, profiles and saves.
+y: Back up or reset an app's settings, or find config files a guide mentions. %localappdata% opens the Local folder next to it.
+ex: %appdata%
+o:
+(File Explorer opens C:\Users\sam\AppData\Roaming)
+
+@@ runcmds | shell:appsfolder
+w: Opens a special folder showing every installed app, both Store apps and desktop programs, with their icons.
+y: Make a desktop shortcut for a Store app (drag it to the desktop), or see everything installed in one view.
+ex: shell:appsfolder
+o:
+(File Explorer shows the Applications folder with an icon for every installed app)
+
+@@ runcmds | shell:sendto
+w: Opens the folder behind the right-click Send to menu. Shortcuts you put there (to a folder, program or drive) appear in that menu.
+y: Add "Send to > Backup folder" or "Send to > Notepad++" to speed up everyday file handling.
+ex: shell:sendto
+o:
+(File Explorer opens C:\Users\sam\AppData\Roaming\Microsoft\Windows\SendTo)
+
+@@ runcmds | wsreset
+w: Clears the Microsoft Store's cache. A blank Command Prompt window appears for a few seconds, then the Store opens.
+y: First fix when the Store won't open, won't download or shows errors.
+ex: wsreset
+o:
+(an empty console window for a few seconds, then the Microsoft Store opens)
+
+@@ runcmds | mrt
+w: Runs the Malicious Software Removal Tool, which Windows Update refreshes monthly. It scans for specific widespread malware families and removes them. It is not a replacement for antivirus.
+y: A second opinion if you suspect a common infection. Results are logged in C:\Windows\debug\mrt.log.
+ex: mrt
+o:
+(a wizard: choose Quick, Full or Customized scan; at the end: "No malicious software was detected.")
+
+@@ runcmds | .
+w: A single dot opens your user folder (C:\Users\you) in File Explorer. Two dots (..) opens C:\Users.
+y: The fastest way to your home folder from the Run box.
+ex: .
+o:
+(File Explorer opens C:\Users\sam)
+
+@@ powershell | Ctrl+R
+w: Searches your command history backwards as you type (a PSReadLine feature). Press Ctrl+R again for older matches, Enter to run, or an arrow key to edit it first.
+y: Find a long command you typed yesterday without retyping it. PSReadLine keeps history between sessions.
+ex: Ctrl+R
+o:
+bck-i-search: get-adu_
+PS C:\> Get-ADUser sam -Properties LastLogonDate
+
+@@ powershell | Ctrl+Space
+w: Shows every possible completion for what you've typed so far (commands, parameters, file names) as a menu. Use the arrow keys to pick one.
+y: Discover a cmdlet's parameters without opening the help, e.g. type Get-Process - then Ctrl+Space.
+ex: Ctrl+Space
+o:
+PS C:\> Get-Process -
+Name              FileVersionInfo   Module            ComputerName
+Id                IncludeUserName   InputObject       Verbose
+
+@@ powershell | F2
+w: Switches PSReadLine's prediction view between inline (a grey suggestion after the cursor, accept with Right Arrow) and list (a dropdown of matching commands from your history).
+y: List view shows several suggestions at once, handy when you often run similar commands. Needs PSReadLine 2.2 or later.
+ex: F2
+o:
+PS C:\> get-ch
+> Get-ChildItem -Recurse -Filter *.log                     [History]
+> Get-Childitem C:\Scripts                                 [History]

@@ -1,0 +1,62 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.imissyoujobe.hotkeys'
+    compileSdk 36
+
+    defaultConfig {
+        // Raise versionCode for every upload to Play (1 = 1.0.0, the first release).
+        applicationId 'io.github.imissyoujobe.hotkeys'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        resValue 'string', 'app_name', 'Hot Keys'
+    }
+
+    // Fixed test key (written by the CI workflow from the HOTKEYS_TEST_KEYSTORE secret).
+    // Without it, test builds use Android's normal debug key.
+    def testKeystore = file("${rootDir}/test.keystore")
+    if (testKeystore.exists()) {
+        signingConfigs {
+            fixedTest {
+                storeFile testKeystore
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+        debug {
+            // side-by-side test copy: installs next to the Play version
+            applicationIdSuffix '.preview'
+            versionNameSuffix '-preview'
+            resValue 'string', 'app_name', 'Hot Keys test'
+            if (testKeystore.exists()) signingConfig signingConfigs.fixedTest
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// The whole web app (page, shortcut data, fonts) is built into the app, so it works fully offline.
+// Files are copied from hot-keys/ at build time; nothing is duplicated in git.
+def siteAssets = layout.buildDirectory.dir('generated/site-assets')
+tasks.register('copySite', Copy) {
+    from("${rootDir}/..") {
+        include 'index.html', 'data.json', 'privacy.html', 'fonts.css', 'fonts/**', 'icon-192.png'
+    }
+    into siteAssets.map { it.dir('www') }
+}
+android.sourceSets.main.assets.srcDir siteAssets
+tasks.named('preBuild') { dependsOn 'copySite' }

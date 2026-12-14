@@ -1,0 +1,506 @@
+// Linux: files & text, archives, permissions.
+
+@@ bash | cp -r src dest
++@ lxfiles | cp -r src/ dest/
+@@ bash | mv old new
++@ lxfiles | mv -i a b
+@@ bash | rm -rf folder
++@ lxfiles | rm -ri folder
+@@ bash | find . -size +100M
++@ lxfiles | find . -type f -size +100M
+@@ bash | locate name
++@ lxfiles | locate filename
+@@ bash | grep -rni "text" .
++@ lxfiles | grep -rni "todo" .
+@@ bash | sort / uniq -c
++@ lxfiles | uniq -c
+@@ bash | cut -d, -f1
++@ lxfiles | cut -d: -f1 /etc/passwd
+@@ bash | sed 's/old/new/g' file
++@ lxfiles | sed -i "s/old/new/g" file
+@@ bash | awk '{print $1}'
++@ lxfiles | awk "{print $1}" file
+@@ bash | diff a b
++@ lxfiles | diff -u old new
+@@ bash | xargs
++@ lxfiles | xargs -n 1
+@@ bash | tar -czvf out.tar.gz folder
++@ lxarchive | tar -czvf out.tar.gz folder/
+@@ bash | zip -r out.zip folder / unzip file.zip
++@ lxarchive | zip -r out.zip folder
++@ lxarchive | unzip file.zip -d folder
+@@ bash | chmod 755 file
++@ lxperm | chmod 755 script.sh
+@@ bash | chmod +x script.sh
++@ lxperm | chmod u+x file
+@@ bash | chown user:group file
++@ lxperm | chown -R www-data: /var/www
+@@ bash | whoami / id
++@ lxperm | id
+@@ linuxadmin | sudo useradd -m name / sudo passwd name
++@ lxperm | sudo useradd -m -s /bin/bash sam
++@ lxperm | sudo passwd sam
+@@ linuxadmin | sudo usermod -aG sudo name
++@ lxperm | sudo usermod -aG sudo sam
++@ lxperm | sudo usermod -aG docker $USER
+@@ linuxadmin | su - / sudo -i
++@ lxperm | sudo -i
+@@ linuxadmin | umask
++@ lxperm | umask 022
+
+@@ lxfiles | ls -lt | head
+w: -t sorts by modification time, newest first; head keeps the top 10.
+y: "What did I just download or save?" or "which log was written last?".
+ex: ls -lt ~/Downloads | head
+o:
+total 2216
+-rw-r--r-- 1 james james    1204 Dec 13 09:40 notes.txt
+-rw-r--r-- 1 james james 2201416 Dec 13 08:12 report.pdf
+
+@@ lxfiles | ls -lS
+w: Sorts the listing by size, largest first. Add -h for readable sizes and -r to reverse.
+y: Spotting the biggest files in a folder.
+ex: ls -lSh | head
+o:
+-rw-r--r-- 1 james james 2.1G Dec 12 18:40 ubuntu.iso
+-rw-r--r-- 1 james james  45M Dec 10 14:22 photos.zip
+-rw-r--r-- 1 james james 1.2K Dec 13 09:40 notes.txt
+
+@@ lxfiles | tree -L 2
+w: Draws folders and files as a tree. -L limits the depth, -d shows folders only, -a includes hidden files. Install with your package manager.
+y: Understanding a project's layout at a glance, or pasting it into documentation.
+ex: tree -L 2
+o:
+.
+├── index.html
+├── css
+│   └── style.css
+└── js
+    └── app.js
+
+2 directories, 3 files
+
+@@ lxfiles | cp -a src/ dest/
+w: Archive mode: copies recursively and keeps permissions, owners, timestamps and symbolic links exactly as they were.
+y: Backups and moving data where you need an exact copy, such as a website or home folder.
+ex: sudo cp -a /var/www/ /backup/www/
+o:
+(no output when it works)
+
+@@ lxfiles | rmdir empty
+w: Removes a folder only if it's empty. -p also removes empty parent folders.
+y: A safe delete: it refuses if anything is inside, so you can't wipe files by accident.
+ex: rmdir -p a/b/c
+o:
+(no output; "Directory not empty" if it isn't)
+
+@@ lxfiles | stat file
+w: Shows everything about a file: size, blocks, permissions in both forms, owner, inode, and three times: access (last read), modify (content changed) and change (metadata changed).
+y: Checking exactly when a file was changed, or its numeric permissions.
+ex: stat notes.txt
+o:
+  File: notes.txt
+  Size: 1204      	Blocks: 8          IO Block: 4096   regular file
+Access: (0644/-rw-r--r--)  Uid: ( 1000/   james)   Gid: ( 1000/   james)
+Modify: 2026-12-13 09:40:11.000000000 -0800
+Change: 2026-12-13 09:40:11.000000000 -0800
+
+@@ lxfiles | file mystery.bin
+w: Looks at a file's content (not its name) and says what kind of file it really is.
+y: Identifying files with no or wrong extensions, or checking a download is what it claims to be.
+ex: file ~/Downloads/*
+o:
+mystery.bin: PNG image data, 1920 x 1080, 8-bit/color RGBA, non-interlaced
+
+@@ lxfiles | realpath file
+w: Prints the full absolute path of a file, following any symbolic links.
+y: Getting a path to paste into a config file or another command.
+ex: realpath index.html
+o:
+/home/james/projects/site/index.html
+
+@@ lxfiles | basename /a/b/file.txt
+w: basename strips the folders and leaves the file name (and can strip a suffix too). dirname does the opposite and leaves the folder.
+y: Building new file names in scripts.
+ex: basename /a/b/file.txt
+o:
+file.txt
+
+@@ lxfiles | find . -name "*.log" -mtime +30 -delete
+w: Finds files named *.log last modified more than 30 days ago and deletes them. -mtime -1 would mean "changed in the last day".
+y: Automatic log cleanup, often run from cron.
+ex: find /var/log/myapp -name "*.log" -mtime +30 -print
+t: Run it with -print instead of -delete first to see what would go. -delete must come last.
+o:
+(no output; the old files are gone)
+
+@@ lxfiles | find . -type d -name node_modules -prune
+w: Finds folders (-type d) by name. -prune stops find from searching inside each match, which is much faster for huge folders.
+y: Finding (and sizing or deleting) bulky folders like node_modules across many projects.
+ex: find ~/projects -type d -name node_modules -prune -exec du -sh {} +
+o:
+./site/node_modules
+./api/node_modules
+
+@@ lxfiles | find . -name "*.sh" -exec chmod +x {} +
+w: Runs a command on every file find matches. {} stands for the file names, and + passes many at once (\; runs the command once per file).
+y: Bulk actions: fixing permissions, converting files, moving matches.
+ex: find . -name "*.jpg" -exec mv {} ~/Pictures/ \;
+o:
+(no output; every .sh file is now executable)
+
+@@ lxfiles | find . -newer ref.txt
+w: Finds files changed more recently than a reference file.
+y: "What changed since I last deployed or backed up?" Touch a marker file at backup time and compare later.
+ex: touch /tmp/marker; sleep 60; find /etc -newer /tmp/marker
+o:
+./config/app.yml
+./src/main.py
+
+@@ lxfiles | grep -v "^#" file
+w: -v inverts the match and shows lines that don't match. "^#" means lines starting with #, so this hides comment lines.
+y: Reading config files without all the comments. Add | grep -v "^$" to hide blank lines too.
+ex: grep -v "^#" /etc/ssh/sshd_config | grep -v "^$"
+o:
+Include /etc/ssh/sshd_config.d/*.conf
+KbdInteractiveAuthentication no
+UsePAM yes
+X11Forwarding yes
+
+@@ lxfiles | grep -c error log
+w: Counts matching lines instead of printing them.
+y: Quick numbers: how many errors today, how many failed logins.
+ex: grep -c "Failed password" /var/log/auth.log
+o:
+37
+
+@@ lxfiles | grep -E "cat|dog" file
+w: -E enables extended regular expressions, where | means OR, + means one or more, ? means optional and () groups.
+y: Searching for several words at once, or more complex patterns.
+ex: grep -E "cat|dog" pets.txt
+o:
+The cat sat on the mat.
+My dog likes walks.
+
+@@ lxfiles | grep -o "[0-9]\+" file
+w: -o prints only the part of each line that matched, each on its own line, instead of the whole line.
+y: Extracting values like numbers, IPs or email addresses from text.
+ex: grep -o "[0-9]\+" notes.txt
+o:
+42
+1007
+2026
+
+@@ lxfiles | grep -A 3 -B 2 error log
+w: Shows context around each match: -A lines after, -B lines before, -C both.
+y: Errors make more sense with the lines that led up to them.
+ex: grep -C 5 "Traceback" app.log
+o:
+09:58:00 INFO Starting job
+09:58:01 INFO Connecting to db01
+09:58:04 ERROR Connection refused
+09:58:04 INFO Retrying in 5s
+09:58:09 INFO Connected
+--
+
+@@ lxfiles | zgrep error log.gz
+w: Searches inside gzip-compressed files without extracting them. zcat and zless work the same way.
+y: Searching rotated logs, which are usually compressed (syslog.2.gz).
+ex: zgrep "Failed password" /var/log/auth.log.*.gz
+o:
+Dec  6 03:12:44 pc app[812]: error: disk quota exceeded
+
+@@ lxfiles | less +F log
+w: Opens a file in less in "follow" mode, like tail -f. Ctrl+C stops following so you can scroll and search; F starts following again.
+y: Better than tail -f when you need to pause and look back through a live log.
+ex: less +F /var/log/syslog
+o:
+Waiting for data... (interrupt to abort)
+
+@@ lxfiles | nl file
+w: Prints a file with line numbers. -ba numbers blank lines too.
+y: Referring to exact line numbers when discussing or editing a file.
+ex: nl -ba script.sh
+o:
+     1	#!/usr/bin/env bash
+     2	echo "hello"
+
+@@ lxfiles | sort -u file
+w: Sorts lines and removes duplicates in one step.
+y: Making clean, unique lists of names, IPs or packages.
+ex: cut -d' ' -f1 access.log | sort -u
+o:
+alex
+james
+sam
+
+@@ lxfiles | sort -k2 -n file
+w: Sorts by a specific column (-k2 = second field) and compares as numbers (-n) so 10 comes after 9. -t sets the separator; -r reverses.
+y: Sorting tables and command output by the right column.
+ex: sort -k2 -n fruit.txt
+o:
+apples 3
+pears 12
+plums 40
+
+@@ lxfiles | paste a.txt b.txt
+w: Joins files side by side, line 1 with line 1 and so on, separated by tabs (-d sets another separator). paste -s joins all lines of one file into one line.
+y: Combining lists, like names in one file and emails in another.
+ex: paste -d, names.txt emails.txt > contacts.csv
+o:
+Alex	alex@example.com
+Sam	sam@example.com
+
+@@ lxfiles | column -t -s,
+w: Lines text up into neat columns. -t makes a table, -s sets the separator.
+y: Making CSV files and messy command output readable in the terminal.
+ex: cat data.csv | column -t -s,
+o:
+id  name  email
+1   Alex  alex@example.com
+2   Sam   sam@example.com
+
+@@ lxfiles | sed -n "10,20p" file
+w: -n stops sed printing every line, and 10,20p prints only lines 10 to 20.
+y: Pulling a section out of a big file, such as the lines around an error.
+ex: sed -n "100,120p" app.log
+o:
+(lines 10 to 20 of the file)
+
+@@ lxfiles | sed "/^$/d" file
+w: Deletes lines matching a pattern. ^$ matches empty lines. Add -i to change the file itself.
+y: Cleaning up files and command output.
+ex: sed -i "/^#/d" config.txt
+o:
+(the file's text without blank lines)
+
+@@ lxfiles | awk -F, "{sum+=$3} END {print sum}" data.csv
+w: Splits each line on commas (-F,), adds the third column to a running total, then prints the total at the end.
+y: Quick totals from CSV files and logs without a spreadsheet.
+ex: awk -F, 'NR>1 {sum+=$3} END {print sum}' sales.csv
+t: In real use, put awk programs in single quotes so the shell doesn't replace $3.
+o:
+15230
+
+@@ lxfiles | cmp a b
+w: Compares two files byte by byte and reports the first difference, or nothing if they're identical. -s gives just an exit code.
+y: Checking whether two copies of a binary file are exactly the same.
+ex: cmp backup.img original.img && echo identical
+o:
+a b differ: byte 1025, line 4
+
+@@ lxfiles | split -b 100M big.iso part_
+w: Cuts a file into pieces of a given size (-b) or number of lines (-l), named part_aa, part_ab and so on. cat part_* > big.iso joins them back.
+y: Getting a big file onto a FAT32 drive (4 GB limit) or through an upload size limit.
+ex: split -b 1G backup.tar.gz backup.part_
+o:
+(no output; part_aa, part_ab, part_ac... appear)
+
+@@ lxfiles | rev file
+w: Reverses the characters on each line.
+y: A neat trick for grabbing the last field: rev | cut -d/ -f1 | rev gives the file name from a path.
+ex: echo hello | rev
+o:
+olleh
+
+@@ lxfiles | shuf -n 1 file
+w: Shuffles lines into random order; -n 1 keeps just one, so it picks a random line.
+y: Random picks: a winner, a test sample, a quote of the day.
+ex: shuf -n 3 names.txt
+o:
+Sam
+
+@@ lxfiles | iconv -f latin1 -t utf-8 in.txt > out.txt
+w: Converts text from one character encoding to another. iconv -l lists encodings.
+y: Fixing garbled accents (Ã© instead of é) in files from old systems or Windows programs.
+ex: iconv -f windows-1252 -t utf-8 export.csv > export-utf8.csv
+o:
+(no output; out.txt is the converted file)
+
+@@ lxfiles | dos2unix file
+w: Converts Windows line endings (CRLF) to Linux ones (LF) in place. unix2dos does the reverse. May need installing.
+y: Fixes scripts written on Windows that fail with "bad interpreter" or "\r: command not found".
+ex: dos2unix deploy.sh
+o:
+dos2unix: converting file deploy.sh to Unix format...
+
+@@ lxfiles | jq ".items[].name" data.json
+w: A command-line JSON processor. It pretty-prints JSON (jq .) and pulls out, filters and reshapes values with a small query language.
+y: Working with API responses and JSON config files in the terminal and in scripts.
+ex: jq ".items[].name" data.json
+o:
+"alpha"
+"beta"
+
+@@ lxarchive | tar -xJf file.tar.xz
+w: Extracts a .tar.xz archive. J is for xz compression (z is gzip, j is bzip2). Modern tar detects the type automatically with just -xf.
+y: Many Linux downloads, like the kernel source, come as .tar.xz.
+ex: tar -xf linux-6.12.tar.xz
+o:
+(no output; add -v to list files)
+
+@@ lxarchive | tar -tzf file.tar.gz
+w: Lists the files inside an archive (-t) without extracting anything.
+y: Checking what's in an archive and whether it will create a folder or spill files everywhere.
+ex: tar -tzf backup.tar.gz | head
+o:
+site/
+site/index.html
+site/css/style.css
+
+@@ lxarchive | tar -xzf file.tar.gz -C /opt
+w: -C changes into a folder first, so the files are extracted there instead of the current folder.
+y: Installing tools to /opt or extracting backups to the right place.
+ex: sudo tar -xzf node-v22-linux-x64.tar.gz -C /opt
+o:
+(no output when it works)
+
+@@ lxarchive | unzip -l file.zip
+w: Lists a zip file's contents with sizes and dates, without extracting.
+y: Checking what's inside before unpacking.
+ex: unzip -l photos.zip
+o:
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     1204  2026-12-13 09:40   notes.txt
+  2201416  2026-12-13 08:12   report.pdf
+---------                     -------
+  2202620                     2 files
+
+@@ lxarchive | gzip file
+w: Compresses a single file, replacing it with file.gz. gunzip (or gzip -d) restores it. -k keeps the original.
+y: Shrinking logs and SQL dumps. To compress folders, use tar -czf.
+ex: gzip -k database.sql
+o:
+(no output; file becomes file.gz)
+
+@@ lxarchive | xz -9 file
+w: Compresses a file with xz, which makes smaller files than gzip but is slower. -9 is maximum compression; -T0 uses all CPU cores. unxz restores it.
+y: Archiving data you'll keep for a long time, where size matters more than speed.
+ex: xz -9 -T0 -k disk.img
+o:
+(no output; file becomes file.xz)
+
+@@ lxarchive | 7z x file.7z
+w: Extracts a 7-Zip archive keeping its folder structure (e extracts everything flat). 7z also handles zip, rar (with p7zip-rar) and many more. 7z a creates archives.
+y: Opening .7z files from Windows users.
+ex: 7z x file.7z
+o:
+Extracting archive: file.7z
+Everything is Ok
+Files: 42
+Size:       98212334
+
+@@ lxarchive | zcat file.gz
+w: Prints the uncompressed contents of a .gz file without extracting it to disk.
+y: Reading or piping rotated, compressed logs.
+ex: zcat /var/log/syslog.2.gz | grep -i error
+o:
+(the file's text)
+
+@@ lxperm | chmod -R g+w folder
+w: Adds write permission for the file's group (g+w) on a folder and everything inside it (-R). Letters: u user (owner), g group, o others, a all; + adds, - removes.
+y: Letting a team edit files in a shared folder.
+ex: sudo chmod -R g+w /srv/shared
+o:
+(no output when it works)
+
+@@ lxperm | groups user
+w: Lists the groups a user belongs to (your own if no name is given).
+y: Checking someone has access through groups like sudo, docker or www-data.
+ex: groups james
+o:
+james : james adm cdrom sudo dip plugdev docker
+
+@@ lxperm | sudo adduser sam
+w: Debian and Ubuntu's friendly way to create a user: it makes the home folder, asks for a password and optional details, all interactively.
+y: The easiest way to add a person to a Debian/Ubuntu machine.
+ex: sudo adduser sam
+o:
+Adding user `sam' ...
+Creating home directory `/home/sam' ...
+New password:
+Retype new password:
+passwd: password updated successfully
+Full Name []: Sam Lee
+Is the information correct? [Y/n] y
+
+@@ lxperm | sudo deluser sam
+w: Removes a user account on Debian/Ubuntu. --remove-home also deletes their home folder. On other distros use userdel -r sam.
+y: Cleaning up when someone no longer needs access.
+ex: sudo deluser --remove-home sam
+o:
+Removing user `sam' ...
+Done.
+
+@@ lxperm | sudo passwd -l sam
+w: Locks an account's password so it can't be used to log in (passwd -u unlocks). SSH keys may still work, so for a full lock also expire the account: usermod --expiredate 1.
+y: Temporarily disabling an account without deleting anything.
+ex: sudo passwd -l sam
+o:
+passwd: password changed.
+
+@@ lxperm | sudo chage -l sam
+w: Shows password aging for a user: last change, when it expires, and when the account expires. chage -M 90 sam forces a change every 90 days.
+y: Checking or enforcing password policies.
+ex: sudo chage -l sam
+o:
+Last password change                : Dec 13, 2026
+Password expires                    : never
+Account expires                     : never
+Maximum number of days between password change : 99999
+
+@@ lxperm | su - sam
+w: Switches to another user's account and loads their full environment (the - matters). Needs their password, or use sudo su - sam with sudo rights.
+y: Testing what another user can see and do, or running something as a service account.
+ex: su - sam
+o:
+Password:
+sam@pc:~$
+
+@@ lxperm | w
+w: Shows who is logged in, from where, since when, how long they've been idle and what they're running, plus the system load.
+y: Checking who's on a server before rebooting it.
+ex: w
+o:
+ 10:02:11 up 6 days,  2:35,  2 users,  load average: 0.31, 0.40, 0.45
+USER     TTY      FROM             LOGIN@   IDLE   WHAT
+james    pts/0    192.168.1.42     09:41    0.00s  w
+sam      pts/1    192.168.1.23     09:55    3:12   vim notes.txt
+
+@@ lxperm | last
+w: Lists recent logins and reboots from the login history, newest first, with where each came from and how long it lasted. lastb (with sudo) shows failed logins.
+y: Security checks: unexpected logins, or logins from unknown IP addresses.
+ex: last -n 10
+o:
+james    pts/0        192.168.1.42     Sat Dec 13 09:41   still logged in
+sam      pts/1        192.168.1.23     Fri Dec 12 16:02 - 17:30  (01:28)
+reboot   system boot  6.8.0-49-generic Sun Dec  7 07:42   still running
+
+@@ lxperm | getfacl file
+w: Shows a file's access control list: the normal owner, group and other permissions plus any extra per-user or per-group entries. A + at the end of ls -l permissions means an ACL exists.
+y: Understanding who really has access when normal permissions don't explain it.
+ex: getfacl /srv/shared
+o:
+# file: report.txt
+# owner: james
+# group: james
+user::rw-
+user:sam:rw-
+group::r--
+mask::rw-
+other::r--
+
+@@ lxperm | setfacl -m u:sam:rw file
+w: Adds or changes an ACL entry (-m), here giving user sam read and write access without changing the owner or group. -x removes an entry; -R applies to a folder tree; -d sets defaults for new files.
+y: Giving one extra person access without creating a new group.
+ex: setfacl -R -m u:sam:rwX /srv/shared
+o:
+(no output when it works)
+
+@@ lxperm | sudo chattr +i file
+w: Sets the immutable attribute: nobody, not even root, can modify, delete or rename the file until it's removed with chattr -i. lsattr shows attributes.
+y: Protecting critical config files from accidental or malicious changes.
+ex: sudo chattr +i /etc/resolv.conf
+o:
+(no output; trying to edit gives "Operation not permitted")

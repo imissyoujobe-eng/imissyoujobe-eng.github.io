@@ -1,0 +1,218 @@
+## gcal | Google Calendar | office | a | k | Google Calendar on the web. Shortcuts are on by default (Settings > Keyboard shortcuts).
+Create an event | C
+Go to a date | G
+Jump to today | T
+Day view | D
+Week view | W
+Month view | M
+Year view | Y | 2
+Schedule (agenda) view | A | 2
+Custom view | X | 3
+Next period | J / N
+Previous period | K / P
+Search | /
+Open event details | E | 2
+Delete the event | Delete / Backspace | 2
+Save the event (editing) | Ctrl+S / Cmd+S | 2
+Back to the calendar | Esc
+Settings | S | 2
+Show all shortcuts | ?
+
+## trello | Trello | office | a | k | Trello boards in the browser or app. Hover over a card first for card shortcuts.
+Add a new card | N
+Quick edit the card | E
+Edit the card title | T | 2
+Open the card | Enter
+Close the card or menu | Esc
+Assign yourself | Space
+Add or remove labels | L | 2
+Set the due date | D | 2
+Archive the card | C | 2
+Filter cards | F | 2
+Show only my cards | Q | 2
+Toggle the board menu | W | 2
+Open the boards list | B
+Search | /
+Move between cards | J / K / Arrow keys | 2
+Save text (comments, descriptions) | Ctrl+Enter / Cmd+Return | 2
+Show all shortcuts | ?
+
+## logic | Logic Pro | media | m | k | Apple's music production app. Key commands are customizable under Logic Pro > Key Commands > Edit (Option+K).
+Play or stop | Space
+Record | R
+Go to the beginning | Return
+Move back or forward one bar | , / .
+Cycle (loop) on or off | C
+Metronome on or off | K
+Open the Tools menu | T
+Show or hide the Mixer | X
+Show or hide the Editor | E
+Piano Roll | P
+Show or hide the Library | Y | 2
+Show or hide the Inspector | I | 2
+Smart Controls | B | 2
+Musical Typing (play notes on your keyboard) | Cmd+K | 2
+Mute the region or track | M
+Solo | S
+Quantize selected notes | Q | 2
+Split region at the playhead | Cmd+T | 2
+Join regions | Cmd+J | 2
+Repeat region | Cmd+R | 2
+Set locators to the selected region | Cmd+U | 3
+New tracks dialog | Option+Cmd+N
+Global tracks | G | 3
+Zoom to fit the selection | Z | 2
+Key commands editor | Option+K | 3
+Save | Cmd+S
+Undo | Cmd+Z
+
+## ahk | AutoHotkey | automation | w | c | Free Windows tool for hotkeys, text expansion and macros (version 2 syntax). Save as a .ahk file and double-click to run.
+# ! ^ + | Modifier symbols: # Win, ! Alt, ^ Ctrl, + Shift | ^!t:: = Ctrl+Alt+T | 1
+^j::Send "Hello" | Ctrl+J types Hello | | 1
+#n::Run "notepad" | Win+N opens Notepad | | 1
+::btw::by the way | Hotstring: type btw and a space, it expands | | 1
+CapsLock::Esc | Remap a key (Caps Lock becomes Escape) | | 2
+^!r::Reload | Ctrl+Alt+R reloads the script after you edit it | | 2
+MsgBox "Done" | Show a message box | | 1
+Sleep 1000 | Wait 1 second | | 1
+Send "^c" | Send keystrokes (here Ctrl+C) | | 2
+A_Clipboard | Read or set the clipboard | A_Clipboard := "copied!" | 2
+#HotIf WinActive("ahk_exe chrome.exe") | Make the hotkeys below work only in one app | | 3
+WinActivate "Untitled - Notepad" | Bring a window to the front | | 2
+SetCapsLockState "AlwaysOff" | Keep Caps Lock off | | 3
+Esc::ExitApp | Press Esc to stop the script | | 1
+Window Spy | Tray icon > Window Spy: shows window titles and ahk_exe names to target | | 2
+
+## alfred | Alfred | automation | m | k | Mac launcher and productivity app. Some features need the Powerpack.
+Open Alfred | Option+Space
+Open the top result or a numbered result | Return / Cmd+1-9
+Reveal the result in Finder | Cmd+Return | 2
+Quick Look preview of a file result | Shift | 2
+Show actions for a file | Right / Ctrl | 2
+Search files by name | Space then the name / find name | 2
+Search inside files | in then the text | 2
+Run a Terminal command | > then the command | 3
+Calculator | Type a sum, like 12*7
+Clipboard history (Powerpack) | Cmd+Option+C | 2
+Web search | google then the words
+
+## obsidian | Obsidian | office | wm>l | k | Notes app for Windows, Mac and Linux. Every command can be rebound in Settings > Hotkeys.
+Quick switcher (open any note) | Ctrl+O | Cmd+O
+Command palette | Ctrl+P | Cmd+P
+New note | Ctrl+N | Cmd+N
+Switch between editing and reading view | Ctrl+E | Cmd+E
+Search all notes | Ctrl+Shift+F | Cmd+Shift+F
+Find in the note | Ctrl+F | Cmd+F
+Graph view | Ctrl+G | Cmd+G | 2
+Insert a Markdown link | Ctrl+K | Cmd+K
+Link to another note | [[ | [[
+Toggle a checkbox | Ctrl+L | Cmd+L | 2
+Bold or italic | Ctrl+B / Ctrl+I | Cmd+B / Cmd+I
+Open a link in a new tab | Ctrl+Click | Cmd+Click | 2
+Close the tab | Ctrl+W | Cmd+W
+Go back or forward | Ctrl+Alt+Left / Ctrl+Alt+Right | Cmd+Option+Left / Cmd+Option+Right | 2
+Settings | Ctrl+, | Cmd+,
+
+## things | Things 3 | office | m | k | Task manager for Mac, iPhone and iPad (keys are for the Mac).
+Quick Entry from any app | Ctrl+Space
+New to-do | Cmd+N
+New project | Cmd+Option+N | 2
+New heading in a project | Cmd+Shift+N | 2
+Complete the to-do | Cmd+K
+Start Today | Cmd+T
+This Evening | Cmd+E | 2
+When (pick a date) | Cmd+S | 2
+Add a deadline | Cmd+Shift+D | 2
+Add a checklist | Cmd+Shift+C | 2
+Move to another list | Cmd+Shift+M | 2
+Inbox | Cmd+1
+Today | Cmd+2
+Upcoming | Cmd+3
+Anytime | Cmd+4
+Someday | Cmd+5
+Logbook | Cmd+6 | 2
+Quick Find | Start typing
+
+## fantastical | Fantastical | office | m | k | Calendar app for Mac and iPhone. Its best trick is natural language: type "Lunch with Sam Friday at noon" and it fills in the event.
+New event | Cmd+N
+Go to today | Cmd+T
+Day view | Cmd+1
+Week view | Cmd+2
+Month view | Cmd+3
+Year view | Cmd+4 | 2
+Previous or next period | Cmd+Left / Cmd+Right
+Search | Cmd+F
+
+## appleshortcuts | Apple Shortcuts & automation | automation | m | i | Apple's Shortcuts app chains actions together on iPhone, iPad and Mac. Apps like Things, Fantastical, Drafts, Pocket Casts, Obsidian and Toolbox Pro add their own actions.
+What a shortcut is | A list of actions that run in order, such as: get the clipboard, format it, add it to a note. Build them in the Shortcuts app by dragging in actions; tap the play button to run. | 1
+Run one with a keyboard shortcut (Mac) | Open the shortcut, click the info (i) button, then Add Keyboard Shortcut and press the keys you want. | 1
+Run from the menu bar or Spotlight (Mac) | In the shortcut's details turn on Pin in Menu Bar, or just search its name with Cmd+Space. | 1
+Run with your voice | Say "Hey Siri" (or "Siri") and the shortcut's name. | 1
+Back Tap (iPhone) | Settings > Accessibility > Touch > Back Tap. Double- or triple-tap the back of the phone to run a shortcut. | 2
+Action Button (newer iPhones) | Settings > Action Button > Shortcut, to run one with a press. | 2
+Automations | In the Automation tab, run shortcuts on a trigger: a time of day, arriving home, connecting CarPlay, opening an app, low battery. | 2
+Share sheet shortcuts | Turn on Show in Share Sheet so a shortcut can receive a link, photo or text from any app. | 2
+Starter ideas | Text "On my way" with your ETA; resize photos; turn on Do Not Disturb plus a playlist for focus time; save the clipboard to a note in Drafts or Obsidian; add a task to Things from a shared link. | 1
+Gallery | The Gallery tab has ready-made shortcuts to copy and change. | 1
+## mstodo | Microsoft To Do | office | a | i | Microsoft's free to-do app for Windows, Mac, iPhone, Android and the web. Tasks sync with Outlook.
+Add a task fast | Ctrl+N (Windows) jumps to the add-a-task box. | 1
+New list | Ctrl+L (Windows) makes a new list. | 2
+Search | Ctrl+F (Windows) searches every list. | 1
+My Day | A fresh daily list. Add tasks to it each morning from Suggestions (the light bulb); it clears itself overnight. | 1
+Important and Planned | Star a task to put it in Important; give it a due date and it shows up in Planned. | 1
+Steps | Open a task and add steps to break it into smaller pieces. | 1
+Reminders and repeats | Open a task to set a reminder time or make it repeat daily, weekly or on custom days. | 1
+Flagged email | Turn on the Flagged email list in settings and flagged Outlook emails become tasks. | 2
+Share a list | Share a list by link so family or coworkers can add and tick off tasks. | 2
+Groups | Right-click a list (or use the new group button) to group related lists together. | 3
+## aoe2 | Age of Empires II: DE tips | games | a | i | Default hotkeys and habits that make a big difference. Settings > Hotkeys lets you change any key or switch to the grid layout.
+Find your Town Center | H selects your Town Center; press it again to cycle through all of them. | 1
+Find idle villagers | . (period) jumps to the next idle villager. Idle villagers are the most common beginner mistake. | 1
+Find idle army | , (comma) jumps to the next idle military unit. | 2
+Control groups | Select units and press Ctrl+1 to Ctrl+9 to save a group; press the number to select it, twice to jump the camera to it. | 1
+Add to a selection | Shift+click adds or removes units from what you have selected. | 1
+Queue commands | Hold Shift while giving orders to queue them, such as several buildings in a row or a patrol route. | 2
+Pause | F3 pauses the game (single player, or when the lobby allows it). | 1
+Never stop making villagers | Keep your Town Center producing villagers non-stop in the early game. It's the single biggest habit that separates new and good players. | 1
+Scout early | Send your scout to find sheep, boar, berries and your opponent's base in the first minutes. | 1
+Learn a build order | Practice one opening (for example a "scouts" or "archers" build) against the AI until it's automatic. | 2
+Use the grid layout | The grid hotkey layout puts every building and unit on the same keys in the same place, so you never look away from the action. | 3
+## devsnippets | Developer text snippets | dev | a | c | Small things developers type all the time. Pair them with a text expander (Alfred, Raycast, AutoHotkey or your IDE's live templates).
+console.log() | JavaScript: print to the browser console | console.log('value', x) | 1
+print(f"{x=}") | Python 3.8+: print a variable with its name | | 2
+if __name__ == "__main__": | Python: run code only when the file is run directly | | 2
+<!DOCTYPE html> | First line of every HTML5 page | | 1
+<meta name="viewport" content="width=device-width, initial-scale=1"> | Makes a web page fit phone screens | | 2
+#!/usr/bin/env bash | Shebang: first line of a Bash script | | 2
+#!/usr/bin/env python3 | Shebang: first line of a Python script | | 2
+set -euo pipefail | Bash: stop on errors, unset variables and failed pipes | | 3
+.gitignore: node_modules/ .env __pycache__/ | Folders and secret files to keep out of Git | | 1
+git commit -m "fix: short summary" | Conventional commit message style (feat:, fix:, docs:, chore:) | | 2
+SELECT * FROM table WHERE id = ?; | SQL with a placeholder: always pass values as parameters | | 2
+{"key": "value"} | JSON: double quotes only, no trailing commas, no comments | | 1
+TODO: / FIXME: | Comment tags most IDEs list for you (TODO tool window in JetBrains) | | 1
+lorem ipsum | Placeholder text; in VS Code type lorem and press Tab (Emmet) | | 1
+! then Tab | VS Code Emmet: full HTML page skeleton in an .html file | | 1
+ul>li*5 then Tab | Emmet: a list with five items | | 2
+YYYY-MM-DD | ISO date format: sorts correctly and isn't ambiguous | | 1
+## todoist | Todoist | office | a | i | Popular to-do app for every platform. Press ? in the web or desktop app to see the full shortcut list.
+Quick add from anywhere | Q opens Quick Add. Type naturally, such as "Pay rent every 1st #Home p1", and Todoist sets the date, project and priority. | 1
+Dates in plain words | tomorrow, next Friday, every weekday at 9am, every 2 weeks: Todoist understands them as you type. | 1
+Projects and labels | # picks a project and @ adds a label while you type a task. | 1
+Priorities | p1 to p4 sets priority (p1 = most urgent, shown in red). | 1
+Filters | Build views such as "today & #Work" or "overdue" under Filters & Labels. | 2
+Sections and subtasks | Split a project into sections, and drag a task to the right to make it a subtask. | 2
+Templates | Start a project from Todoist's templates or save your own to reuse. | 3
+## gkeep | Google Keep | office | a | i | Google's quick notes app. On the web, press ? (Shift+/) to see its keyboard shortcuts.
+New note | Press c on keep.google.com to start a new note. | 1
+Search | Press / to jump to the search box. | 1
+Move between notes | j and k go to the next and previous note. | 2
+Checklists | Use the checkbox button for a tick-off list; ticked items drop to the bottom. | 1
+Reminders | The bell icon adds a time reminder (or a place reminder on your phone). | 1
+Labels and colors | Color-code notes and add labels to find them faster. | 1
+Copy to Google Docs | The three-dot menu sends a note straight into a Google Doc. | 2
+Grab text from images | Add a photo, then choose Grab image text from the menu to copy the words out of it. | 2
+## linear | Linear | office | wm | k | Issue tracker for software teams. Press Ctrl+/ (Cmd+/) in Linear for every shortcut.
+Command menu (do anything) | Ctrl+K | Cmd+K | 1
+Create a new issue | C | C | 1
+Show all shortcuts | Ctrl+/ | Cmd+/ | 1

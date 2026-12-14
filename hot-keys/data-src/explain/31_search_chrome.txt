@@ -1,0 +1,368 @@
+// Google search operators and chrome:// pages. Most operators also work in Bing and DuckDuckGo.
+
+@@ search | "exact phrase"
+w: Quotes make Google match those words together, in that exact order, and stop it swapping in synonyms or dropping words.
+y: Find error messages, quotes, product model numbers and specific phrases. Paste an error message in quotes to find others who had it.
+ex: "keyboard shortcuts for excel"
+o:
+(only pages containing that exact phrase; far fewer, more relevant results)
+
+@@ search | -word
+w: A minus sign directly in front of a word (no space) removes results containing it. Works with phrases and operators too: -"used cars", -site:pinterest.com.
+y: Filter out a meaning you don't want or a site that clutters results.
+ex: jaguar -car
+o:
+(results about the animal, not the car brand)
+
+@@ search | site:example.com
+w: Only shows results from one website or domain. site:.gov or site:.edu limits to a whole domain ending; site:docs.microsoft.com to a subdomain.
+y: Search a site that has a poor search box of its own, or find official documentation.
+ex: site:microsoft.com powershell
+o:
+(only microsoft.com pages about PowerShell)
+
+@@ search | filetype:pdf
+w: Only returns files of that type: pdf, docx, xlsx, pptx, txt and more. ext: works the same way.
+y: Find manuals, cheat sheets, datasheets and reports rather than web pages.
+ex: cisco vlan cheat sheet filetype:pdf
+o:
+(results are all PDF files, marked [PDF] next to the title)
+
+@@ search | intitle:word
+w: The word must appear in the page title. Combine with normal words for the rest of the page.
+y: Pages whose main topic is that word tend to have it in the title, so results are more focused.
+ex: intitle:nmap tutorial
+o:
+(pages with nmap in the title that also mention tutorial)
+
+@@ search | allintitle:words
+w: Every word after it must appear in the title. Don't mix it with other operators; it applies to everything that follows.
+y: Very focused results when you know what a page would be called.
+ex: allintitle:linux commands
+o:
+(pages whose titles contain both linux and commands)
+
+@@ search | inurl:word
+w: The word must appear in the page's web address.
+y: Find a specific kind of page, such as docs, download or support pages, on any site: inurl:download vlc.
+ex: inurl:docs python venv
+o:
+(results with docs in the address, usually official documentation)
+
+@@ search | intext:word
+w: The word must appear in the body text of the page, not just in links or titles.
+y: Make sure a page really mentions a specific command or term.
+ex: intext:"ipconfig /all"
+o:
+(pages whose text contains ipconfig /all)
+
+@@ search | OR
+w: Matches pages containing either term. It must be in capitals; the pipe | does the same. Use brackets to combine with other words.
+y: Cover synonyms, alternative names or versions in one search.
+ex: ccna OR ccent study guide
+o:
+(results about either certification)
+
+@@ search | *
+w: An asterisk inside a quoted phrase stands for any word or words.
+y: Finish a quote or phrase you only half remember.
+ex: "the * of the rings"
+o:
+(results for "the lord of the rings", "the fellowship of the ring" and similar)
+
+@@ search | before:2024-01-01 / after:2023-06-01
+w: Limit results to pages dated before or after a date (YYYY-MM-DD). Combine both for a range. Tools > Any time in the results page does the same with menus.
+y: Get current information for fast-changing topics, or find older articles.
+ex: windows 11 tips after:2025-01-01
+o:
+(only results published from January 2025 on)
+
+@@ search | define:word
+w: Shows a dictionary card with the word's meanings, pronunciation and origin at the top of the results.
+y: Quick definitions without visiting a dictionary site. "word meaning" works too.
+ex: define:subnet
+o:
+subnet  /ˈsʌbnɛt/
+noun: a part of a network, especially a range of IP addresses grouped together...
+
+@@ search | 12 usd to eur
+w: Google converts currencies and units right in the results, with an interactive converter. Units include length, weight, temperature, speed, data size and more.
+y: Fast conversions without opening another app.
+ex: 5 miles in km
+o:
+5 miles = 8.04672 kilometres
+
+@@ search | timer 10 minutes
+w: Shows a working countdown timer in the results page, which sounds an alarm at zero. "stopwatch" shows a stopwatch.
+y: Quick timing without an app, as long as you keep the tab open.
+ex: timer 10 minutes
+o:
+10:00  [Start] [Reset]  (counting down)
+
+@@ search | weather city
+w: Shows the current conditions and forecast for a place at the top of the results.
+y: Weather in two seconds, for anywhere.
+ex: weather chicago
+o:
+Chicago, IL  29°F  Partly cloudy
+Precipitation: 10%  Humidity: 64%  Wind: 12 mph
+(hourly graph and 8-day forecast below)
+
+@@ chromepages | chrome://settings
+w: Opens Chrome's settings. Add a path to jump straight to a page: chrome://settings/passwords, /privacy, /autofill, /appearance, /downloads. There's a search box at the top.
+y: Typed into the address bar, it's quicker than going through the menu, and the exact address is easy to share with someone you're helping.
+ex: chrome://settings/privacy
+o:
+(Settings opens on Privacy and security)
+
+@@ chromepages | chrome://history
+w: Your full browsing history with a search box. Ctrl+H (Cmd+Y on Mac) opens it too. You can delete individual entries, and the Tabs from other devices tab shows synced tabs.
+y: Find a page you visited but can't remember.
+ex: chrome://history
+o:
+Today - Saturday, December 13, 2026
+10:41 AM   GitHub - imissyou...   github.com
+10:12 AM   Hot Keys               claude.ai
+
+@@ chromepages | chrome://downloads
+w: The list of downloads with their source addresses, plus Show in folder, retry and remove. Ctrl+J (Cmd+Shift+J on Mac) opens it.
+y: Find a file you downloaded, see where it came from, or retry a failed download.
+ex: chrome://downloads
+o:
+HotKeys-test-15.apk   github.com   Show in folder
+report.pdf            example.com  Show in folder
+
+@@ chromepages | chrome://bookmarks
+w: The bookmark manager: search, organise into folders, drag to reorder, and import or export bookmarks (⋮ menu). Ctrl+Shift+O (Cmd+Option+B on Mac).
+y: Tidy up a messy bookmark collection, or export it to move to another browser.
+ex: chrome://bookmarks
+o:
+Bookmarks bar
+  > Work
+  > Learning
+Other bookmarks
+
+@@ chromepages | chrome://extensions
+w: Lists your extensions with switches to turn them on or off, plus Details (permissions, site access) and Remove. Developer mode (top right) lets you load an unpacked extension from a folder.
+y: Disable extensions one by one when Chrome misbehaves, and remove any you don't recognise or need, since extensions can read the pages you visit.
+ex: chrome://extensions
+o:
+uBlock Origin Lite  2025.1.1   [Details] [Remove]  ●On
+Grammarly           14.1201.0  [Details] [Remove]  ○Off
+
+@@ chromepages | chrome://extensions/shortcuts
+w: Lets you give each extension its own keyboard shortcuts, and choose whether they work only in Chrome or everywhere (Global).
+y: Open your password manager, note taker or tab manager extension with a key combo.
+ex: chrome://extensions/shortcuts
+o:
+Bitwarden
+  Activate the extension      [ Ctrl+Shift+Y ]   In Chrome ▾
+
+@@ chromepages | chrome://password-manager
+w: Google Password Manager: every saved password, Checkup (finds compromised, reused and weak passwords) and settings such as on-device encryption and import or export.
+y: Review and fix weak or leaked passwords, or look up a saved password (you confirm with your device password first).
+ex: chrome://password-manager/checkup
+o:
+Checkup
+  2 compromised passwords   Change these now
+  5 reused passwords
+  3 weak passwords
+
+@@ chromepages | chrome://settings/clearBrowserData
+w: Opens the Delete browsing data dialog: choose a time range and what to clear (history, cookies and site data, cached images and files). Ctrl+Shift+Delete (Cmd+Shift+Delete) also opens it.
+y: Fix sites that behave strangely after an update (clear the cache), sign out everywhere (clear cookies), or protect privacy on a shared PC.
+ex: chrome://settings/clearBrowserData
+o:
+Delete browsing data
+Time range: Last hour ▾
+☑ Browsing history
+☑ Cookies and other site data   (signs you out of most sites)
+☑ Cached images and files        Frees up 312 MB
+
+@@ chromepages | chrome://settings/content
+w: Site settings: the default and per-site permissions for camera, microphone, location, notifications, pop-ups, downloads, clipboard and more.
+y: Stop notification spam, unblock your microphone for a meeting site, or see which sites have access to what.
+ex: chrome://settings/content/notifications
+o:
+Notifications
+  Default behavior: ○ Sites can ask  ● Don't allow sites to send notifications
+  Allowed to send notifications: calendar.google.com
+
+@@ chromepages | chrome://settings/searchEngines
+w: Manage search engines: set the default, and create site search shortcuts so typing a keyword in the address bar searches that site, such as yt then Tab for YouTube.
+y: Search Wikipedia, GitHub, Amazon or your company wiki directly from the address bar.
+ex: chrome://settings/searchEngines
+o:
+Site search   [Add]
+Name        Shortcut  URL
+YouTube     yt        https://www.youtube.com/results?search_query=%s
+
+@@ chromepages | chrome://settings/performance
+w: Performance settings: Memory Saver (puts inactive tabs to sleep to free memory, with a list of sites to keep always active), Energy Saver (limits background activity on battery) and preloading.
+y: Speed up a slow PC with lots of tabs, or stop a web app you rely on from being put to sleep.
+ex: chrome://settings/performance
+o:
+Memory
+  Memory Saver   ● On
+  Always keep these sites active: mail.google.com
+
+@@ chromepages | chrome://settings/reset
+w: Resets Chrome's settings to defaults: start page, new tab page, search engine, pinned tabs, and it turns off extensions and clears cookies. Bookmarks, history and saved passwords are kept.
+y: Fix a hijacked search engine or homepage, or a Chrome that's become unstable.
+ex: chrome://settings/reset
+o:
+Reset settings
+  Restore settings to their original defaults  ▸
+
+@@ chromepages | chrome://version
+w: Shows Chrome's exact version, operating system, JavaScript engine version, the command line it was started with, and the paths of the program and your profile folder.
+y: Support questions, finding your profile folder to back it up, or checking whether a command-line flag is active.
+ex: chrome://version
+o:
+Google Chrome   131.0.6778.140 (Official Build) (64-bit)
+OS              Windows 11 Version 24H2 (Build 26100.2605)
+Profile Path    C:\Users\sam\AppData\Local\Google\Chrome\User Data\Default
+
+@@ chromepages | chrome://settings/help
+w: About Chrome: shows the version, checks for an update straight away and offers Relaunch to install it.
+y: Chrome security fixes arrive often; this forces the update check instead of waiting.
+ex: chrome://settings/help
+o:
+About Chrome
+  ✓ Chrome is up to date
+  Version 131.0.6778.140 (Official Build) (64-bit)
+
+@@ chromepages | chrome://flags
+w: Experimental features you can turn on or off before they're finished. Search by name, change a setting, then click Relaunch.
+y: Try new features early or work around a bug. Flags can break things or disappear; Reset all at the top puts everything back.
+ex: chrome://flags/#enable-parallel-downloading
+o:
+Parallel downloading
+  Enables parallel downloading to accelerate download speed.   [ Default ▾ ]
+[ Relaunch ]
+
+@@ chromepages | chrome://gpu
+w: A detailed report on graphics acceleration: which features use the graphics card (hardware accelerated) and which fall back to software, plus driver information and problems.
+y: Troubleshoot slow video, laggy scrolling, or graphical glitches.
+ex: chrome://gpu
+o:
+Graphics Feature Status
+  Canvas: Hardware accelerated
+  Video Decode: Hardware accelerated
+  WebGL: Hardware accelerated
+  WebGPU: Hardware accelerated
+
+@@ chromepages | chrome://net-internals/#dns
+w: Chrome's DNS tool. Clear host cache throws away the IP addresses Chrome has remembered for sites.
+y: After moving a website to a new server or changing DNS, Chrome may keep using the old address; clearing this (plus ipconfig /flushdns) fixes it.
+ex: chrome://net-internals/#dns
+o:
+Host resolver cache
+[ Clear host cache ]
+
+@@ chromepages | chrome://net-internals/#sockets
+w: Shows Chrome's pools of open network connections and lets you close them all (Flush socket pools).
+y: Fix pages that hang loading after a network change, VPN switch or proxy change, without restarting Chrome. Often used together with clearing the DNS cache.
+ex: chrome://net-internals/#sockets
+o:
+[ Close idle sockets ]  [ Flush socket pools ]
+
+@@ chromepages | chrome://policy
+w: Lists every policy applied to Chrome by your organisation, school, or software on the PC, with its value and source. Reload policies fetches the latest.
+y: Understand why a setting is greyed out ("Managed by your organization"), or check whether unwanted software has set policies such as a forced search engine.
+ex: chrome://policy
+o:
+Chrome policies
+Policy name              Policy value          Source    Status
+DefaultSearchProviderName Contoso Search       Platform  OK
+PasswordManagerEnabled   false                 Cloud     OK
+
+@@ chromepages | chrome://management
+w: Says whether this browser (or profile) is managed by an organisation, which one, and what that means: which activity admins can see and which extensions they installed.
+y: Check what a work or school setup can see, or whether your personal PC has been set up as managed by some software.
+ex: chrome://management
+o:
+Your browser is managed by contoso.com
+  Your administrator can see:
+  • Your device name, OS and Chrome version
+  • Extensions installed by your administrator
+
+@@ chromepages | chrome://inspect
+w: Lists debuggable targets: pages on an Android phone connected over USB (with USB debugging on), other Chrome tabs, and service workers. Click inspect to open DevTools for one.
+y: Debug the mobile version of a web page or a WebView app (like the Hot Keys Android app in a debug build) running on a real phone.
+ex: chrome://inspect/#devices
+o:
+Remote Target   #Pixel 8
+  Chrome 131.0.6778.135
+  Hot Keys  https://appassets.androidplatform.net/index.html   inspect
+
+@@ chromepages | chrome://media-internals
+w: A live log of every audio and video player in open tabs: codecs, resolution, buffering, errors and your audio devices.
+y: Troubleshoot videos that won't play, stutter or have no sound, beyond what the site shows.
+ex: chrome://media-internals
+o:
+Players
+  https://www.youtube.com/watch?v=...
+    video_codec_name: vp9    resolution: 1920x1080
+    pipeline_state: kPlaying
+
+@@ chromepages | chrome://crashes
+w: Lists recent Chrome crashes, with crash IDs and dates, if crash reporting is enabled.
+y: Give a crash ID to support, or confirm Chrome really crashed rather than a page failing.
+ex: chrome://crashes
+o:
+Crashes (2)
+Crash ID 4b1f0e2a...   Crash time: Saturday, December 13, 2026 at 9:02 AM
+Status: Uploaded
+
+@@ chromepages | chrome://components
+w: Lists components Chrome updates separately from itself, such as Widevine (protected video), certificate lists and safety lists, each with Check for update.
+y: Fix Netflix or Spotify web refusing to play protected video: update Widevine here.
+ex: chrome://components
+o:
+Widevine Content Decryption Module - Version: 4.10.2830.0
+Status - Up-to-date   [Check for update]
+
+@@ chromepages | chrome://dino
+w: Opens Chrome's built-in dinosaur running game, the one that appears when you're offline. Space or Up jumps, Down ducks.
+y: A quick break. Your high score is kept for the session.
+ex: chrome://dino
+o:
+(the T-rex game; press Space to start)
+
+@@ chromepages | chrome://about
+w: Lists every chrome:// page available in your version, including debug pages.
+y: Discover tools you didn't know about. Many pages are for developers; read before changing anything.
+ex: chrome://about
+o:
+List of Chrome URLs
+chrome://about  chrome://accessibility  chrome://bookmarks  chrome://components ...
+List of chrome://internals pages ...
+
+@@ chromepages | chrome://restart
+w: Restarts Chrome immediately and reopens your windows and tabs.
+y: Apply a pending update, clear a glitch, or free memory, without losing your tabs. Unsaved form text on pages may be lost.
+ex: chrome://restart
+o:
+(Chrome closes and reopens with the same tabs)
+
+@@ chromepages | chrome://sync-internals
+w: Technical sync details: whether sync is on, which data types are syncing, last sync times and errors.
+y: Find out why bookmarks or passwords aren't appearing on another device.
+ex: chrome://sync-internals
+o:
+Summary
+  Sync Feature Enabled: true
+  Transport State: Active
+Type Info
+  Bookmarks: Running   Passwords: Running   History: Running
+
+@@ chromepages | chrome://site-engagement
+w: Shows an engagement score (0 to 100) for each site, based on how much you visit and interact with it. Chrome uses it for things like which sites can autoplay video.
+y: Curiosity, or understanding why one site gets autoplay and another doesn't.
+ex: chrome://site-engagement
+o:
+Origin                         Engagement score
+https://mail.google.com        62.4
+https://www.youtube.com        48.0
+https://github.com             31.7

@@ -1,0 +1,583 @@
+## netwin | Windows network commands | net | w | c | Troubleshoot networks from CMD or PowerShell.
+ipconfig | Show your IP address, subnet mask and gateway
+ipconfig /all | Full details: MAC address, DNS servers, DHCP lease
+ipconfig /release then ipconfig /renew | Drop and get a new IP from DHCP | | 2
+ipconfig /flushdns | Clear the DNS cache (fixes many "site won't load" issues)
+ipconfig /displaydns | Show cached DNS lookups | | 3
+ping host | Test if a host answers | ping 8.8.8.8
+ping -t host | Ping until you press Ctrl+C | | 2
+ping -n 10 -l 1400 host | 10 pings with 1400-byte packets | | 3
+tracert host | Show every router hop to a host | tracert google.com
+tracert -d host | Trace without name lookups (faster) | | 2
+pathping host | Trace plus packet loss per hop | | 3
+nslookup domain | Look up DNS records | nslookup example.com 1.1.1.1
+nslookup -type=mx domain | Look up mail servers | | 3
+netstat -ano | Every connection and listening port with process IDs | netstat -ano \| findstr :443 | 2
+netstat -b | Show which program owns each connection (admin) | | 3
+netstat -r / route print | Routing table | | 2
+route add | Add a static route (admin) | route add 10.0.0.0 mask 255.0.0.0 192.168.1.1 | 3
+arp -a | IP to MAC address table of nearby devices | | 2
+arp -d * | Clear the ARP cache (admin) | | 3
+getmac /v | MAC addresses of your adapters | | 2
+hostname | Your computer's name
+nbtstat -n | NetBIOS names | | 3
+net use Z: \\server\share | Map a network drive | | 2
+net use Z: /delete | Disconnect a mapped drive | | 2
+net share | List shared folders | | 3
+net view \\computer | See shares on another PC | | 3
+net user | List local user accounts | | 2
+net user name /add | Create a user (admin) | | 3
+net localgroup administrators | Who is an admin | | 3
+netsh wlan show profiles | Wi-Fi networks this PC has saved | | 2
+netsh wlan show profile name="MyWifi" key=clear | Show the saved password of your own Wi-Fi (Key Content) | | 2
+netsh wlan show interfaces | Wi-Fi signal, speed and channel | | 2
+netsh interface ip show config | IP settings for each adapter | | 3
+netsh int ip reset / netsh winsock reset | Reset the network stack (restart after) | | 3
+netsh advfirewall show allprofiles | Firewall status | | 3
+netsh advfirewall set allprofiles state off | Turn firewall off (on to turn back on) | | 3
+Test-NetConnection host -Port 443 | PowerShell: test if a port is open | Test-NetConnection google.com -Port 443 | 2
+Resolve-DnsName domain | PowerShell DNS lookup | | 2
+Get-NetIPAddress / Get-NetIPConfiguration | PowerShell IP details | | 2
+Get-NetAdapter | PowerShell: network adapters and speeds | | 2
+Get-NetTCPConnection -State Listen | PowerShell: listening ports | | 3
+curl -I https://site | Show web server response headers (built into Windows 10+) | | 2
+ssh user@host | SSH client built into Windows 10+ | | 2
+mstsc /v:host | Remote Desktop to a computer | | 2
+ncpa.cpl | Open Network Connections (adapters) | | 1
+
+## netnix | Linux & Mac network commands | net | lm | c | Network troubleshooting on Linux and macOS.
+ip a | Your IP addresses (Linux) | | 1
+ip route | Routing table and default gateway (Linux) | | 2
+ip link set eth0 up / down | Turn an interface on or off (Linux) | | 3
+ip neigh | ARP / neighbor table (Linux) | | 3
+ifconfig | Interfaces and IPs (Mac, older Linux) | | 1
+hostname -I | Just your IP address (Linux) | | 1
+ipconfig getifaddr en0 | Your Wi-Fi IP (Mac) | | 2
+ping -c 4 host | Send 4 pings | ping -c 4 8.8.8.8
+traceroute host | Every hop to a host | | 2
+tracepath host | Traceroute without root (Linux) | | 2
+mtr host | Live traceroute with packet loss | | 3
+dig domain | Detailed DNS lookup | dig example.com MX | 2
+dig +short domain | Just the IP address | | 2
+nslookup domain / host domain | Simple DNS lookup | | 1
+ss -tulpn | Listening ports and their programs (Linux) | | 2
+netstat -tulpn | Same, older tool | | 2
+lsof -i -P \| grep LISTEN | Listening ports (Mac and Linux) | | 3
+nmcli dev wifi list | Nearby Wi-Fi networks (Linux NetworkManager) | | 2
+nmcli dev wifi connect SSID password PASS | Connect to Wi-Fi (Linux) | | 3
+nmcli con show | Saved connections (Linux) | | 3
+iw dev / iwconfig | Wireless interface details (Linux) | | 3
+ethtool eth0 | Link speed and duplex (Linux) | | 3
+curl -I https://site | Response headers | | 2
+curl ifconfig.me | Your public IP address | | 1
+nc -zv host 22 | Test if a port is open (netcat) | nc -zv 192.168.1.1 80-443 | 3
+sudo ufw enable / sudo ufw allow 22 / sudo ufw status | Simple firewall (Ubuntu) | | 2
+sudo iptables -L -n -v | List firewall rules | | 3
+sudo firewall-cmd --list-all | Firewall rules on Fedora / RHEL | | 3
+whois domain | Who registered a domain | | 2
+ssh -L 8080:localhost:80 user@host | Forward a local port through SSH | | 3
+openssl s_client -connect site:443 | Inspect a site's TLS certificate | | 3
+sudo tcpdump -i eth0 port 80 | Capture packets on port 80 | | 3
+networksetup -setdnsservers Wi-Fi 1.1.1.1 | Set DNS servers (Mac) | | 3
+route -n get default | Default gateway (Mac) | | 2
+scutil --dns | DNS configuration (Mac) | | 3
+
+## nmap | Nmap scanning | net | a | c | Network scanner. Only scan networks you own or have written permission to test.
+nmap target | Default scan: top 1,000 TCP ports (SYN scan when run as root/admin) | nmap 192.168.1.1
+nmap 192.168.1.0/24 | Scan a whole subnet | | 1
+nmap 192.168.1.1-50 | Scan a range of addresses | | 1
+nmap -iL hosts.txt | Scan targets listed in a file | | 2
+nmap -sL 192.168.1.0/24 | List targets without scanning | | 3
+nmap -sn target | Ping scan: find live hosts, no port scan | nmap -sn 192.168.1.0/24
+nmap -Pn target | Skip host discovery, treat all as online (firewalled hosts) | | 2
+nmap -PS22,80,443 target | Discovery with TCP SYN pings to those ports | | 3
+nmap -PE target | Discovery with ICMP echo | | 3
+nmap -sS target | Stealthy SYN scan, never completes the handshake (needs root) | | 2
+nmap -sT target | Full TCP connect scan, no root needed | | 2
+nmap -sU target | UDP scan (DNS, DHCP, SNMP) | nmap -sU -p 53,67,161 target | 2
+nmap -sA target | ACK scan to map firewall rules | | 3
+nmap -sN / -sF / -sX target | Null, FIN and Xmas scans | | 3
+nmap -p 22,80 target | Scan specific ports | nmap -p 22,80,443 target
+nmap -p 1-1000 target | Scan a port range | | 1
+nmap -p- target | Scan all 65,535 ports | | 2
+nmap -F target | Fast: top 100 ports | | 1
+nmap --top-ports 20 target | The N most common ports | | 2
+nmap -sV target | Detect service versions | | 2
+nmap -O target | Detect the operating system | | 2
+nmap -A target | Aggressive: OS, versions, scripts and traceroute | | 2
+nmap -sC target | Run the default safe scripts | | 2
+nmap --script vuln target | Check for known vulnerabilities | | 3
+nmap --script http-title target | Grab web page titles | | 3
+nmap --script-help scriptname | Help for a script | | 3
+nmap -T4 target | Faster timing (T0 slowest to T5 fastest) | | 2
+nmap -T0 / -T1 target | Slowest timing templates: light on fragile or busy networks | | 3
+nmap -T2 target | Polite timing: slows down to use less bandwidth | | 3
+nmap -T3 target | Default timing (same as leaving -T off) | | 3
+nmap -T5 target | Fastest timing: assumes a quick, reliable network | | 3
+nmap --scan-delay 1s target | Wait between probes (ease load on the target) | | 3
+nmap --min-rate 1000 target | Send at least 1000 packets per second | | 3
+nmap --open target | Only show open ports | | 2
+nmap --reason target | Explain why a port is in its state | | 3
+nmap -n target | Skip DNS resolution (faster) | | 2
+nmap -v / -vv target | More detail while scanning | | 1
+nmap -6 target | Scan IPv6 | | 3
+nmap --traceroute target | Trace the path to each host | | 3
+nmap -oN scan.txt target | Save normal output | | 2
+nmap -oX scan.xml target | Save XML output | | 3
+nmap -oG scan.gnmap target | Save grepable output | | 3
+nmap -oA scan target | Save all formats at once | | 2
+nmap --exclude 192.168.1.1 target | Skip a host | | 2
+nmap -f target | Fragment packets (firewall testing) | | 3
+nmap -D RND:5 target | Hide among decoy addresses (authorized tests only) | | 3
+nmap -PR target | ARP ping: discover hosts on your local network |  | 2
+nmap -PA80,443 target | Discovery with TCP ACK pings |  | 3
+nmap -PU53,161 target | Discovery with UDP pings |  | 3
+nmap -PP target | Discovery with ICMP timestamp requests |  | 3
+nmap -R target | Always look up host names (reverse DNS) |  | 3
+nmap --dns-servers 192.168.1.10 target | Use a specific DNS server for name lookups |  | 3
+nmap -sO target | IP protocol scan: which protocols the host supports |  | 3
+nmap -p U:53,161,T:22,80 target | Scan chosen TCP and UDP ports together |  | 2
+nmap -r target | Scan ports in order instead of random |  | 3
+nmap --exclude-ports 9100 target | Skip specific ports |  | 3
+nmap --excludefile skip.txt target | Skip every host listed in a file |  | 2
+nmap -sV --version-intensity 9 target | How hard version detection tries (0-9) |  | 3
+nmap -O --osscan-guess target | Guess the OS more aggressively |  | 3
+nmap --script ssl-enum-ciphers -p 443 target | Check a server's TLS versions and cipher strength |  | 2
+nmap --script ssl-cert -p 443 target | Show a server's TLS certificate details |  | 2
+nmap --script ssh2-enum-algos -p 22 target | List the SSH encryption algorithms a server allows |  | 3
+nmap --script smb-os-discovery -p 445 target | Windows name, domain and OS over SMB |  | 3
+nmap --script "default and safe" target | Run scripts by category |  | 3
+nmap --script-args key=value target | Give options to scripts |  | 3
+nmap --script-updatedb | Rebuild the script database |  | 3
+nmap --max-retries 1 target | Limit retries for faster scans |  | 3
+nmap --host-timeout 5m target | Give up on slow hosts after a time |  | 3
+nmap --max-rate 100 target | Cap the packets per second (be gentle) |  | 3
+nmap --stats-every 30s target | Print progress regularly |  | 2
+nmap -d target | Debug output |  | 3
+nmap --packet-trace target | Show every packet sent and received |  | 3
+nmap --iflist | List network interfaces and routes Nmap sees |  | 3
+nmap -e eth0 target | Scan through a specific network interface |  | 3
+nmap --append-output -oN scan.txt target | Add to an output file instead of overwriting |  | 3
+nmap --resume scan.gnmap | Continue an interrupted scan |  | 3
+nmap -oX scan.xml --webxml target | XML output that opens as a web page |  | 3
+ndiff old.xml new.xml | Compare two scans and show what changed |  | 2
+nmap -V | Show the Nmap version |  | 1
+nmap -h | Built-in summary of every option |  | 1
+
+## wskeys | Wireshark keyboard shortcuts | net | wml | k | Wireshark's default keys. On a Mac, Cmd replaces Ctrl and Option replaces Alt.
+Start or stop a capture | Ctrl+E | Cmd+E | Ctrl+E
+Restart the capture | Ctrl+R | Cmd+R | Ctrl+R
+Capture options (pick interface, capture filter) | Ctrl+K | Cmd+K | Ctrl+K | 2
+Open a capture file | Ctrl+O | Cmd+O | Ctrl+O
+Save the capture | Ctrl+S | Cmd+S | Ctrl+S
+Save as | Ctrl+Shift+S | Cmd+Shift+S | Ctrl+Shift+S
+Close the file | Ctrl+W | Cmd+W | Ctrl+W
+Quit | Ctrl+Q | Cmd+Q | Ctrl+Q
+Jump to the display filter bar | Ctrl+/ | Cmd+/ | Ctrl+/ | 2
+Find a packet (text, hex or filter) | Ctrl+F | Cmd+F | Ctrl+F
+Find next | Ctrl+N | Cmd+N | Ctrl+N | 2
+Find previous | Ctrl+B | Cmd+B | Ctrl+B | 2
+Go to packet number | Ctrl+G | Cmd+G | Ctrl+G
+Next packet (from any pane) | Ctrl+Down | Cmd+Down | Ctrl+Down | 2
+Previous packet (from any pane) | Ctrl+Up | Cmd+Up | Ctrl+Up | 2
+First packet | Ctrl+Home | Cmd+Home | Ctrl+Home
+Last packet | Ctrl+End | Cmd+End | Ctrl+End
+Next packet in this conversation | Ctrl+. | Cmd+. | Ctrl+. | 3
+Previous packet in this conversation | Ctrl+, | Cmd+, | Ctrl+, | 3
+Back or forward in packet history | Alt+Left / Alt+Right | Option+Left / Option+Right | Alt+Left / Alt+Right | 3
+Mark or unmark a packet | Ctrl+M | Cmd+M | Ctrl+M | 2
+Mark all displayed packets | Ctrl+Shift+M | Cmd+Shift+M | Ctrl+Shift+M | 3
+Unmark all packets | Ctrl+Alt+M | Cmd+Option+M | Ctrl+Alt+M | 3
+Next or previous marked packet | Ctrl+Shift+N / Ctrl+Shift+B | Cmd+Shift+N / Cmd+Shift+B | Ctrl+Shift+N / Ctrl+Shift+B | 3
+Ignore a packet (hide it from analysis) | Ctrl+D | Cmd+D | Ctrl+D | 3
+Un-ignore all packets | Ctrl+Alt+D | Cmd+Option+D | Ctrl+Alt+D | 3
+Set or clear a time reference on a packet | Ctrl+T | Cmd+T | Ctrl+T | 3
+Time shift packets | Ctrl+Shift+T | Cmd+Shift+T | Ctrl+Shift+T | 3
+Add a packet comment | Ctrl+Alt+C | Cmd+Option+C | Ctrl+Alt+C | 3
+Follow TCP stream | Ctrl+Alt+Shift+T | Cmd+Option+Shift+T | Ctrl+Alt+Shift+T | 2
+Follow UDP stream | Ctrl+Alt+Shift+U | Cmd+Option+Shift+U | Ctrl+Alt+Shift+U | 2
+Follow TLS stream | Ctrl+Alt+Shift+S | Cmd+Option+Shift+S | Ctrl+Alt+Shift+S | 3
+Follow HTTP stream | Ctrl+Alt+Shift+H | Cmd+Option+Shift+H | Ctrl+Alt+Shift+H | 2
+Apply the selected field as a column | Ctrl+Shift+I | Cmd+Shift+I | Ctrl+Shift+I | 2
+Enabled protocols | Ctrl+Shift+E | Cmd+Shift+E | Ctrl+Shift+E | 3
+Configuration profiles | Ctrl+Shift+A | Cmd+Shift+A | Ctrl+Shift+A | 3
+Export the selected packet bytes | Ctrl+Shift+X | Cmd+Shift+X | Ctrl+Shift+X | 3
+Print | Ctrl+P | Cmd+P | Ctrl+P
+Zoom in or out | Ctrl+Plus / Ctrl+Minus | Cmd+Plus / Cmd+Minus | Ctrl+Plus / Ctrl+Minus
+Normal text size | Ctrl+= | Cmd+= | Ctrl+=
+Resize all columns to fit | Ctrl+Shift+R | Cmd+Shift+R | Ctrl+Shift+R | 2
+Expand or collapse all details | Ctrl+Right / Ctrl+Left | Cmd+Right / Cmd+Left | Ctrl+Right / Ctrl+Left | 2
+Expand or collapse the selected item and its subtrees | Shift+Right / Shift+Left | Shift+Right / Shift+Left | Shift+Right / Shift+Left | 2
+Move between the packet list, details and bytes panes | Tab / Shift+Tab | Tab / Shift+Tab | Tab / Shift+Tab
+Full screen | F11 | F11 | F11
+Preferences | Ctrl+Shift+P | Cmd+, | Ctrl+Shift+P | 2
+Next or previous packet in the list | Down / Up | Down / Up | Down / Up
+Next or previous packet (alternative keys) | F8 / F7 | F8 / F7 | F8 / F7 | 3
+Expand or collapse the selected detail item | Right / Left | Right / Left | Right / Left | 2
+Jump to the parent item in the details tree | Backspace | Backspace | Backspace | 3
+Show the packet bytes in a new window | Ctrl+Shift+O | Cmd+Shift+O | Ctrl+Shift+O | 3
+Reload as File Format/Capture (see how the file itself is built) | Ctrl+Shift+F | Cmd+Shift+F | Ctrl+Shift+F | 3
+Ignore all displayed packets | Ctrl+Shift+D | Cmd+Shift+D | Ctrl+Shift+D | 3
+Clear all time references | Ctrl+Alt+T | Cmd+Option+T | Ctrl+Alt+T | 3
+Next or previous time reference | Ctrl+Alt+N / Ctrl+Alt+B | Cmd+Option+N / Cmd+Option+B | Ctrl+Alt+N / Ctrl+Alt+B | 3
+Copy the selected field as a display filter | Ctrl+Shift+C | Cmd+Shift+C | Ctrl+Shift+C | 2
+Copy the field's description | Ctrl+Shift+Alt+D | Cmd+Shift+Option+D | Ctrl+Shift+Alt+D | 3
+Copy the field name | Ctrl+Shift+Alt+F | Cmd+Shift+Option+F | Ctrl+Shift+Alt+F | 3
+Copy the field value | Ctrl+Shift+Alt+V | Cmd+Shift+Option+V | Ctrl+Shift+Alt+V | 3
+Copy all visible packet details as text | Ctrl+Shift+Alt+A | Cmd+Shift+Option+A | Ctrl+Shift+Alt+A | 3
+Decode As (treat a port as another protocol) | Ctrl+Shift+U | Cmd+Shift+U | Ctrl+Shift+U | 3
+Quick filter: start typing anywhere in the main window to fill the display filter bar | Just start typing | Just start typing | Just start typing | 2
+
+## wireshark | Wireshark display filters | net | a | c | Type these into the green filter bar at the top of Wireshark. The bar turns green when a filter is valid and red when it isn't.
+ip.addr == 192.168.1.10 | Traffic to or from one IP | | 1
+ip.src == x / ip.dst == x | Only from / only to an IP | | 2
+ip.addr == 192.168.1.0/24 | A whole subnet | | 2
+tcp.port == 443 | One TCP port | | 1
+tcp.dstport == 23 / tcp.srcport == 80 | Match a port by direction (destination or source) | | 2
+udp.port == 53 | One UDP port | | 1
+tcp.port in {80 443 8080} | Any port in a list | | 2
+http / dns / dhcp / arp / icmp / tls | Show only that protocol | | 1
+ssh / smb2 / ftp / sip / rtp / kerberos | More protocols to filter by name | | 2
+udp && !dns | UDP traffic except DNS (&& = and, \|\| = or, ! = not) | | 2
+!(arp or dns) | Hide noisy protocols | | 2
+!(ip.addr == 10.0.0.5) | Exclude an IP. Use this form, not ip.addr != x, which still matches mixed traffic | | 3
+http.request | Only HTTP requests | | 1
+http.request.method == "POST" | Only HTTP POST requests | | 2
+http.response.code == 404 | HTTP "not found" responses | | 2
+http.response.code >= 400 | All HTTP errors | | 2
+http.host contains "example" | Requests to a site | | 2
+http.user_agent contains "curl" | Requests from a certain client | | 3
+dns.qry.name contains "google" | DNS lookups for a name | | 2
+dns.flags.rcode != 0 | Failed DNS lookups | | 3
+tls.handshake.type == 1 | TLS Client Hello packets | | 3
+tls.handshake.extensions_server_name contains "bank" | HTTPS connections by site name (SNI) | | 3
+tcp.flags.syn == 1 && tcp.flags.ack == 0 | New connection attempts (SYN only), useful for spotting port scans | | 3
+tcp.flags.reset == 1 | Connections being reset (refused or killed) | | 2
+tcp.analysis.flags | Every TCP problem Wireshark noticed | | 2
+tcp.analysis.retransmission | Retransmitted packets (sign of loss) | | 3
+tcp.analysis.zero_window | Receiver can't keep up | | 3
+tcp.stream eq 5 | One single TCP conversation | | 2
+tcp.len > 0 | TCP packets that carry data | | 3
+frame contains "password" | Packets containing a text string | | 3
+frame matches "(?i)login" | Regular-expression match, case-insensitive | | 3
+frame.len > 1000 | Big packets | | 2
+frame.number == 100 | One packet by number | | 1
+frame.time_delta > 1 | Packets after a pause of more than 1 second | | 3
+frame.time >= "2019-06-02 18:04:00" | Packets at or after a date and time | | 3
+eth.addr == aa:bb:cc:dd:ee:ff | One MAC address | | 2
+eth.dst == ff:ff:ff:ff:ff:ff | Broadcast frames | | 2
+eth.dst[0] & 1 | All multicast frames (first byte's low bit set) | | 3
+vlan.id == 10 | Frames tagged for VLAN 10 | | 2
+arp.opcode == 1 | ARP requests (2 = replies) | | 2
+arp.duplicate-address-detected | Possible IP conflict or ARP spoofing | | 3
+icmp.type == 8 | Ping requests (0 = replies) | | 2
+dhcp.option.dhcp == 1 | DHCP Discover (2 Offer, 3 Request, 5 ACK) | | 3
+dhcp.option.hostname | DHCP packets that carry a hostname | | 3
+ip.ttl < 10 | Packets with a low TTL | | 3
+tcp.window_size < 1000 | Small TCP windows (slow transfers) | | 3
+wlan.fc.type_subtype == 0x08 | Wi-Fi beacon frames (monitor mode) | | 3
+
+## wscapture | Wireshark capture filters | net | a | c | Capture filters (BPF syntax) go in Capture Options before you start. They decide what gets recorded at all, so the file stays small. Also used by tcpdump and tshark -f.
+host 10.0.0.5 | Only traffic to or from one host | | 1
+net 192.168.1.0/24 | One subnet | | 2
+port 53 | One port (TCP or UDP) | | 1
+not port 22 | Everything except SSH (handy when capturing over SSH) | | 2
+src host 10.0.0.5 / dst host 10.0.0.5 | Only from / only to a host | | 2
+dst port 443 | Traffic headed to port 443 | | 2
+tcp portrange 1-1024 | A range of TCP ports | | 2
+tcp / udp / icmp / arp | Only one protocol | | 1
+host 10.0.0.5 and port 80 | Combine with and, or, not | | 2
+host 10.0.0.5 and not port 443 | One host, minus its HTTPS traffic | | 2
+ether host aa:bb:cc:dd:ee:ff | One MAC address | | 2
+not broadcast and not multicast | Skip broadcast and multicast noise | | 2
+vlan 10 | Tagged traffic for VLAN 10 | | 3
+tcp[tcpflags] & (tcp-syn) != 0 | Only packets with SYN set | | 3
+greater 1000 / less 64 | Packets bigger or smaller than a size | | 3
+
+## wsfeatures | Wireshark features & how to use them | net | a | i | Where things are in the menus and what they are for.
+The three panes | Top: packet list, one line per packet. Middle: packet details, every protocol layer you can expand. Bottom: packet bytes in hex and ASCII. Click a field in the middle and its bytes light up below. | 1
+Start your first capture | Open Wireshark, double-click the interface with the moving activity line (usually Wi-Fi or Ethernet), browse a site, then press the red square to stop. | 1
+Follow stream | Right-click a packet > Follow > TCP Stream (or UDP, TLS, HTTP). Shows the whole conversation as text, client in red and server in blue, and sets a filter for that stream. | 2
+Apply as filter | Right-click any field in the details pane > Apply as Filter > Selected. Prepare as Filter puts it in the bar without running it so you can edit it first. | 1
+Apply as column | Right-click a field > Apply as Column. Great for adding things like http.host or dns.qry.name to the packet list. | 2
+Coloring rules | View > Coloring Rules. Wireshark colors packets by rules: by default TCP problems and errors show dark with red or yellow text. Add your own rule, for example color everything from one IP. Turn colors on or off with View > Colorize Packet List. | 2
+Conversations | Statistics > Conversations. Every pair of hosts and how much they sent, per protocol tab. Sort by bytes to find who is using the bandwidth. | 2
+Endpoints | Statistics > Endpoints. Every single host seen, with packets and bytes. | 2
+Protocol hierarchy | Statistics > Protocol Hierarchy. A breakdown of the capture by protocol, in percent. A quick way to see what is on the network. | 2
+I/O graph | Statistics > I/O Graphs. Traffic over time. Add a graph line with a filter like tcp.analysis.retransmission to see when problems happen. | 3
+Flow graph | Statistics > Flow Graph. A ladder diagram of who talked to whom and when, great for seeing the TCP handshake. | 3
+HTTP statistics | Statistics > HTTP > Requests or Packet Counter. Every site and page requested. | 3
+Expert Information | Analyze > Expert Information, or the colored dot at the bottom-left. Lists warnings and errors Wireshark found: retransmissions, resets, malformed packets. Start troubleshooting here. | 2
+Export Objects | File > Export Objects > HTTP (also SMB, TFTP, IMF). Pull files such as images and downloads out of unencrypted traffic. | 3
+Export Specified Packets | File > Export Specified Packets > All displayed. Saves only what your filter shows, to share a small file. | 2
+Decode As | Right-click > Decode As. Tell Wireshark a protocol runs on a non-standard port, such as HTTP on 8081. | 3
+Name resolution | View > Name Resolution. Show host names instead of IPs, or turn it off to keep captures fast. | 2
+Time display format | View > Time Display Format. Switch between seconds since capture start, time of day, or time since the previous packet. | 2
+Profiles | Edit > Configuration Profiles, or click the profile name at the bottom-right. Save separate columns, colors and filters for different jobs. | 3
+Filter buttons | Click the + at the right end of the display filter bar to save a filter as a one-click button. | 2
+Decrypt HTTPS from your own browser | Set an environment variable SSLKEYLOGFILE to a file path, restart the browser, then in Wireshark go to Preferences > Protocols > TLS and set that file as the (Pre)-Master-Secret log filename. | 3
+Wi-Fi monitor mode | To see other devices' Wi-Fi frames (beacons, probes), the adapter must be in monitor mode. Easiest on Linux or Mac; most Windows adapters can't do it. | 3
+Install notes | Windows needs Npcap, which the installer includes. On Linux, add yourself to the wireshark group (sudo usermod -aG wireshark $USER, then log out and in) to capture without root. | 2
+Stay legal | Only capture on networks you own or have permission to monitor. Captures can contain passwords and private data, so store and share them carefully. | 1
+## tshark | tshark & command-line tools | net | a | c | Wireshark's terminal tools. On Windows they live in C:\Program Files\Wireshark.
+tshark -D | List interfaces you can capture on | | 1
+tshark -i 1 | Capture on interface 1 and print live | tshark -i eth0 | 1
+tshark -i 1 -c 100 | Stop after 100 packets | | 1
+tshark -i 1 -w capture.pcapng | Save a capture to a file | | 1
+tshark -i 1 -f "port 53" | Capture with a capture filter | | 2
+tshark -r capture.pcapng | Read a saved capture | | 1
+tshark -r capture.pcapng -Y "http.request" | Read with a display filter | | 2
+tshark -r file -T fields -e ip.src -e ip.dst -e tcp.dstport | Print just the fields you want | | 3
+tshark -r file -T fields -e dns.qry.name -Y dns.flags.response==0 | List every domain looked up | | 3
+tshark -r file -q -z io,phs | Protocol hierarchy summary | | 3
+tshark -r file -q -z conv,tcp | TCP conversations table | | 3
+tshark -r file -q -z endpoints,ip | Every IP and how much it sent | | 3
+tshark -r file -q -z http,tree | HTTP request and response stats | | 3
+tshark -r file -q -z follow,tcp,ascii,0 | Follow TCP stream 0 in text | | 3
+tshark -i 1 -a duration:60 -w out.pcapng | Capture for 60 seconds then stop | | 2
+tshark -i 1 -b filesize:100000 -b files:5 -w ring.pcapng | Ring buffer: keep the last 5 files of about 100 MB | | 3
+tshark -r file -V | Full packet details | | 2
+tshark -r file -x | Show hex and ASCII bytes | | 3
+tshark -r file -O http | Expand only one protocol's details | | 3
+dumpcap -i 1 -w out.pcapng | Lightweight capture for long runs | | 3
+capinfos capture.pcapng | File summary: packets, duration, size | | 2
+editcap -c 10000 big.pcapng small.pcapng | Split a huge file into chunks | | 3
+editcap -A "2026-01-01 10:00:00" -B "2026-01-01 10:05:00" in out | Keep only a time window | | 3
+mergecap -w all.pcapng a.pcapng b.pcapng | Merge captures | | 3
+
+## tcpdump | tcpdump | net | lm | c | The classic packet capture command on Linux and Mac. Needs sudo. Save with -w and open the file in Wireshark.
+tcpdump -i eth0 | Capture on an interface | | 2
+tcpdump -n host 10.0.0.5 | Capture one host, no name lookups | | 2
+tcpdump port 53 | Capture DNS | | 2
+tcpdump -w capture.pcap | Save to a file for Wireshark | | 2
+tcpdump -r capture.pcap | Read a saved capture | | 3
+tcpdump -c 100 -A | Stop after 100 packets, print as text | | 3
+
+## security | Security & hashing tools | net | a | c | Verify downloads and check your own system.
+certutil -hashfile file SHA256 | Windows: file checksum | certutil -hashfile setup.exe SHA256 | 2
+Get-FileHash file | PowerShell: file checksum | | 2
+sha256sum file | Linux: file checksum | | 2
+shasum -a 256 file | Mac: file checksum | | 2
+gpg --verify file.sig file | Verify a signed download | | 3
+openssl rand -base64 24 | Generate a random password | | 2
+ssh-keygen -t ed25519 | Make an SSH key pair | | 2
+sudo lastb / last | Failed and successful logins (Linux) | | 3
+sudo grep "Failed password" /var/log/auth.log | Failed SSH logins (Debian/Ubuntu) | | 3
+whoami /priv | Windows: your privileges | | 3
+Get-MpComputerStatus | Windows Defender status | | 2
+Start-MpScan -ScanType QuickScan | Run a Defender quick scan | | 2
+manage-bde -status | BitLocker status (admin) | | 3
+fdesetup status | FileVault status (Mac) | | 3
+sudo ss -tunap | All connections with programs (Linux) | | 3
+
+## cisco | Cisco IOS commands | net | a | c | Router and switch commands (CCNA). Type ? at any prompt for help and Tab to complete.
+enable | Enter privileged EXEC mode (Router#)
+configure terminal | Enter global config mode (conf t) | conf t
+exit / end | Back one level / straight back to privileged mode (Ctrl+Z)
+do show ... | Run a show command from config mode | do show ip int brief | 2
+show running-config | Current configuration (sh run) | show run \| section interface | 1
+show startup-config | Saved configuration | | 1
+copy running-config startup-config | Save the configuration (or: write memory, wr) | | 1
+show ip interface brief | Every interface, its IP and up/down status | | 1
+show interfaces status | Switch ports: VLAN, speed, duplex | | 2
+show version | Model, IOS version, uptime | | 1
+hostname R1 | Name the device | | 1
+enable secret Pa55word | Encrypted privileged password | | 1
+service password-encryption | Hide plain-text passwords in the config | | 2
+banner motd #Authorized only# | Login banner | | 2
+no ip domain-lookup | Stop typos turning into DNS lookups | | 2
+line console 0 then password x then login | Console password | | 1
+line vty 0 15 then transport input ssh | Allow only SSH for remote access | | 2
+interface g0/0 | Configure an interface | interface fa0/1 | 1
+interface range fa0/1 - 24 | Configure many ports at once | | 2
+ip address 192.168.1.1 255.255.255.0 | Set an IP and mask | | 1
+no shutdown | Turn the interface on | | 1
+description Link to Core | Label an interface | | 1
+vlan 10 then name HR | Create a VLAN and name it | | 1
+show vlan brief | VLANs and their ports | | 1
+switchport mode access | Make a port an access port (one VLAN) | | 1
+switchport access vlan 10 | Put the access port in VLAN 10 | | 1
+switchport mode trunk | Make a port a trunk (carries many VLANs) | | 2
+switchport trunk allowed vlan 10,20,99 | Limit which VLANs cross the trunk | | 2
+switchport trunk native vlan 99 | Set the native (untagged) VLAN | | 2
+show interfaces trunk | Trunk ports, allowed and native VLANs | | 2
+interface g0/0.10 then encapsulation dot1Q 10 | Router-on-a-stick subinterface for VLAN 10 | | 3
+ip routing | Turn on routing on a Layer 3 switch | | 3
+interface vlan 10 | SVI: a VLAN's gateway on a Layer 3 switch | | 3
+ip default-gateway 192.168.1.1 | Gateway for a Layer 2 switch's management | | 2
+ip route 0.0.0.0 0.0.0.0 203.0.113.1 | Default static route | | 2
+show ip route | Routing table | | 1
+router ospf 1 then network 10.0.0.0 0.0.0.255 area 0 | Basic OSPF | | 3
+show ip ospf neighbor | OSPF neighbors | | 3
+ip dhcp pool LAN | Create a DHCP pool (then network, default-router, dns-server) | | 3
+ip dhcp excluded-address 192.168.1.1 192.168.1.10 | Keep addresses out of DHCP | | 3
+show mac address-table | Which MAC is on which port | | 2
+show arp | IP to MAC table | | 2
+show cdp neighbors detail | Directly connected Cisco devices | | 2
+show spanning-tree | STP state per VLAN | | 3
+spanning-tree portfast | Skip STP wait on an access port | | 3
+switchport port-security maximum 2 | Allow at most 2 MACs on a port | | 3
+show port-security | Port security status | | 3
+crypto key generate rsa | Make keys for SSH | | 3
+ping / traceroute | Test connectivity from the device | | 1
+show logging | Recent log messages | | 2
+erase startup-config then reload | Factory reset | | 2
+Ctrl+Shift+6 | Break out of a running ping or traceroute | | 2
+
+## ports | Common port numbers | net | a | c | Ports every IT and security person should know.
+20, 21 | FTP data and control (TCP)
+22 | SSH, SCP, SFTP (TCP)
+23 | Telnet, unencrypted (TCP)
+25 | SMTP email sending (TCP)
+53 | DNS (UDP and TCP)
+67, 68 | DHCP server and client (UDP)
+69 | TFTP (UDP) | | 2
+80 | HTTP (TCP)
+110 | POP3 email (TCP) | | 2
+123 | NTP time (UDP) | | 2
+137-139 | NetBIOS (Windows) | | 3
+143 | IMAP email (TCP) | | 2
+161, 162 | SNMP and SNMP traps (UDP) | | 2
+389 | LDAP (TCP) | | 2
+443 | HTTPS (TCP)
+445 | SMB Windows file sharing (TCP) | | 2
+465, 587 | Secure email submission (TCP) | | 3
+514 | Syslog (UDP) | | 3
+636 | LDAPS (TCP) | | 3
+993 | IMAPS (TCP) | | 3
+995 | POP3S (TCP) | | 3
+1433 | Microsoft SQL Server | | 3
+3306 | MySQL / MariaDB | | 2
+3389 | Remote Desktop (RDP) | | 2
+5432 | PostgreSQL | | 3
+5900 | VNC | | 3
+8080 | Alternate HTTP / proxies | | 2
+
+## netconcepts | Networking explained | net | a | i | Short explainers for the ideas behind the commands.
+Network devices | Physical hardware that connects, manages and secures communication between computers and networks. Router, switch, hub, modem, firewall and access point each do one part of the job. | 1
+Router (Layer 3) | Connects separate networks together and forwards packets using IP addresses. Example: your home router links your Wi-Fi network to the internet. | 1
+Switch (Layer 2) | Connects devices inside one LAN and forwards frames using MAC addresses, sending each frame only to the port it is meant for. | 1
+Hub (Layer 1) | An old, simple device that repeats every signal out of every port (broadcasts to everyone). Replaced by switches. | 1
+Modem (Layer 1) | Connects your local network to your ISP. It modulates and demodulates signals over cable, DSL or fiber. | 1
+Firewall (Layer 3/4 and up) | Watches incoming and outgoing traffic and blocks what the rules do not allow. Next-generation firewalls also inspect applications (Layer 7). | 1
+Access point | Gives wireless devices access to a wired network. Home "routers" are usually a router, switch, access point and firewall in one box. | 1
+OSI model, 7 layers | 7 Application (HTTP, DNS)\n6 Presentation (encryption, formats)\n5 Session (keeps conversations open)\n4 Transport (TCP, UDP, ports)\n3 Network (IP, routers)\n2 Data link (MAC, switches)\n1 Physical (cables, signals, hubs)\nMemory trick, top down: All People Seem To Need Data Processing. | 1
+TCP/IP model | 4 layers: Application (OSI 5-7), Transport (4), Internet (3), Network access (1-2). It is the model the internet actually uses. | 2
+VLAN | Virtual LAN. One physical switch split into several logical networks. Each VLAN is its own broadcast domain, so HR and Sales can share a switch and still be separated. VLANs need a router or Layer 3 switch to talk to each other. | 1
+Access port | A switch port that belongs to exactly one VLAN and carries untagged traffic. Used for PCs, printers and phones. Cisco: switchport mode access, switchport access vlan 10. | 1
+Trunk port | A link that carries many VLANs at once between switches, or to a router, adding an 802.1Q tag to each frame so the other side knows which VLAN it belongs to. | 2
+Native VLAN | The one VLAN on a trunk whose frames travel untagged (VLAN 1 by default). Both ends must match. Best practice: change it to an unused VLAN such as 99 to prevent VLAN hopping. | 2
+802.1Q | The standard for VLAN tagging. It inserts a 4-byte tag into the Ethernet frame holding the VLAN ID (1 to 4094). | 2
+Inter-VLAN routing | Devices in different VLANs need Layer 3 routing to talk. Options: router-on-a-stick (one trunk to a router with subinterfaces), or SVIs on a Layer 3 switch. | 3
+IP address (IPv4) | A 32-bit address written as four numbers from 0 to 255, such as 192.168.1.25. Part identifies the network, part identifies the host. The subnet mask says where the split is. | 1
+IPv6 | A 128-bit address written in hexadecimal, such as 2001:db8::1. Created because IPv4 ran out. :: replaces one run of zero groups. | 2
+Private IP ranges | 10.0.0.0/8, 172.16.0.0/12 (172.16 to 172.31) and 192.168.0.0/16. Used inside networks and not routed on the internet. NAT translates them to a public IP. | 1
+Special addresses | 127.0.0.1 is loopback (this computer). 169.254.x.x is APIPA, meaning DHCP failed. 0.0.0.0 means any address or no address. 255.255.255.255 is a broadcast to the local network. | 2
+Subnet mask and CIDR | /24 = 255.255.255.0, 256 addresses, 254 hosts\n/25 = 255.255.255.128, 128 addresses, 126 hosts\n/26 = 255.255.255.192, 64 addresses, 62 hosts\n/27 = 255.255.255.224, 32 addresses, 30 hosts\n/28 = 255.255.255.240, 16 addresses, 14 hosts\n/29 = 255.255.255.248, 8 addresses, 6 hosts\n/30 = 255.255.255.252, 4 addresses, 2 hosts\n/16 = 255.255.0.0, 65,536 addresses\n/8 = 255.0.0.0, 16.7 million addresses\nUsable hosts = 2^(32 - prefix) - 2. | 2
+Default gateway | The router address your device sends traffic to when the destination is outside its own subnet. | 1
+DNS | The internet's phone book: turns names like example.com into IP addresses. Test with nslookup or dig. | 1
+DHCP | Hands out IP addresses automatically. The four steps are DORA: Discover, Offer, Request, Acknowledge. | 1
+MAC address | A 48-bit hardware address burned into a network card, written like aa:bb:cc:dd:ee:ff. Used by switches inside a LAN. | 1
+ARP | Finds the MAC address that goes with an IP address on the local network. View it with arp -a. | 2
+NAT | Network Address Translation. Lets many private addresses share one public IP. PAT (overload) uses port numbers to keep them apart. | 2
+TCP vs UDP | TCP is connection-based and reliable: it numbers, acknowledges and resends data (web, email, SSH). UDP is fast and connectionless with no guarantees (DNS, streaming, games, VoIP). | 1
+TCP three-way handshake | SYN, SYN-ACK, ACK. The client asks, the server agrees, the client confirms. A SYN scan in nmap stops after the second step. | 2
+Broadcast and collision domains | Every switch port is its own collision domain. Every VLAN (or router interface) is its own broadcast domain. Routers stop broadcasts, switches do not. | 2
+Spanning Tree (STP) | Stops loops between switches by blocking redundant links until they are needed. Without it, broadcasts would loop forever. | 3
+Ping and traceroute | Ping sends ICMP echo requests to test reachability and time. Traceroute shows each router along the path by raising the TTL one hop at a time. | 1
+## nessus | Nessus: getting started | net | a | i | Tenable's vulnerability scanner. It checks hosts for missing patches, weak settings and known CVEs. Only scan systems you own or have written permission to test.
+What it does | Nessus runs thousands of checks called plugins against your targets and lists every weakness it finds, rated by severity, with a fix for each one. | 1
+Editions | Nessus Essentials is free for up to 16 IP addresses (good for home labs and learning). Nessus Professional is the paid single-user version. Nessus Manager and Tenable Vulnerability Management / Security Center are for teams and companies. | 1
+Open the web interface | Nessus runs as a service and you use it in a browser at https://localhost:8834. Accept the self-signed certificate warning the first time. | 1
+First run | After install it asks for an activation code, creates your admin account, then downloads and compiles plugins. The first plugin compile can take a long while; let it finish. | 1
+Create a scan | Scans > New Scan, pick a template, give it a name and targets (IPs, ranges like 192.168.1.1-50, CIDR like 192.168.1.0/24, or hostnames), then Save and Launch. | 1
+Severity levels | Critical, High, Medium, Low and Info. Ratings come from CVSS scores; newer versions also show VPR (Tenable's Vulnerability Priority Rating), which weighs how likely the flaw is to be exploited. | 1
+Plugins and families | Each check is a plugin with an ID. Plugins are grouped into families (Windows, Ubuntu Local Security Checks, Web Servers, etc.). Click any finding to see its plugin ID, description, solution, references and the evidence (plugin output). | 2
+Update plugins | New checks come out daily. Settings > Software Update sets automatic updates, or run nessuscli update from the command line. | 2
+## nessusscans | Nessus scan templates | net | a | i | Which template to pick in Scans > New Scan. The exact list depends on your edition and version.
+Host Discovery | Quick sweep that finds which hosts are alive and which ports are open. Run it first to see what is out there. | 1
+Basic Network Scan | Full scan with sensible defaults for any host. The usual starting point. | 1
+Advanced Scan | Same engine with every setting exposed, so you choose plugins, ports and timing yourself. | 2
+Advanced Dynamic Scan | Picks plugins by filter (for example CVE, plugin name or date) instead of by family, so new matching plugins are included automatically. | 3
+Credentialed Patch Audit | Logs in to hosts to list missing patches and installed software. | 2
+Web Application Tests | Looks for common web flaws such as XSS, SQL injection and outdated web components. | 2
+Malware Scan | Looks for malware on Windows and Unix hosts; works best with credentials. | 2
+Policy Compliance Auditing | Checks systems against a configuration baseline (audit files such as CIS benchmarks). Professional and higher. | 3
+SCAP and OVAL Auditing | Audits against SCAP and OVAL content. | 3
+Internal PCI Network Scan | Internal scan for PCI DSS requirements. | 3
+Active Directory Starter Scan | Looks for common Active Directory misconfigurations. | 3
+Vulnerability-specific templates | Ready-made scans for big named flaws (for example Log4Shell) appear as Tenable adds them. | 2
+## nessusfeatures | Nessus settings, policies & results | net | a | i | Where things are and how to get better results.
+Credentialed vs non-credentialed | Without credentials Nessus only sees what is exposed on the network. Add SSH (Linux/Mac) or Windows/SMB credentials in the scan's Credentials tab and it can read installed software and patches, which finds far more, with fewer false positives. | 1
+Policies | Policies (in the left menu, Resources > Policies in some versions) save a template's settings so you can reuse them for many scans. Make a policy, then choose it under User Defined when creating a scan. | 2
+Settings tabs | A scan's Settings tab has Basic (name, targets, schedule, notifications), Discovery (host discovery and port scanning), Assessment (how deep to test, brute force, web apps), Report and Advanced (speed and performance). | 2
+Port range | Discovery > Port Scanning. "default" scans a list of common ports; enter 1-65535 to scan every TCP port (much slower). | 2
+Performance | Advanced settings control how many hosts and checks run at the same time. Lower them on fragile networks or older devices. | 3
+Safe checks | Leave "safe checks" on (the default) so plugins that could crash a service are skipped. Turn it off only in a lab. | 2
+Schedule a scan | Basic > Schedule in the scan's settings runs it once, daily, weekly or monthly. | 2
+Results views | Open a finished scan to see Hosts, Vulnerabilities, Remediations (the patches that fix the most issues), Notes and History. | 1
+Filter results | Use the Filter button on the Vulnerabilities tab to narrow by severity, plugin ID, CVE, port, exploit available and more. | 2
+Group similar findings | Related plugins are grouped into one row by default; click the row to expand it. | 2
+Export a report | Export (or Report) on a finished scan saves Nessus (.nessus XML, best for importing into other tools), CSV, HTML or PDF, depending on your version. | 1
+Import a scan | On the Scans page, Import loads a .nessus file from another scanner. | 2
+Pause, resume, stop | Long scans can be paused and resumed from the scan's page; Stop ends it and keeps what was found so far. | 2
+Rescan to verify a fix | After patching, launch the same scan again (or a scan of just that host) and check the finding is gone. | 1
+Tip: start small | Try a single host or a small range first, check the results make sense, then widen the targets. | 1
+Tip: false positives | Read the plugin output (the evidence). If a finding doesn't apply, you can recast its severity or accept the risk with a reason. | 3
+## nessuscli | Nessus command line (nessuscli) | net | a | c | Admin commands for the Nessus server. Run as admin/root. The tool lives at C:\Program Files\Tenable\Nessus\nessuscli.exe (Windows), /opt/nessus/sbin/nessuscli (Linux) and /Library/Nessus/run/sbin/nessuscli (Mac).
+nessuscli fetch --register CODE | Activate Nessus with your activation code and download plugins | | 1
+nessuscli fetch --challenge | Show the challenge code for offline activation | | 3
+nessuscli fetch --register-offline nessus.license | Activate an offline Nessus from a license file | | 3
+nessuscli fetch --code-in-use | Show the activation code currently in use | | 2
+nessuscli update | Update plugins and software as your settings allow | | 1
+nessuscli update --plugins-only | Update only the plugins | | 2
+nessuscli update --all | Force a full update of plugins and Nessus itself | | 2
+nessuscli adduser NAME | Create a new Nessus user (asks for the password and admin rights) | | 2
+nessuscli rmuser NAME | Delete a Nessus user | | 2
+nessuscli chpasswd NAME | Reset a user's password, handy when you're locked out | | 1
+nessuscli lsuser | List Nessus users | | 2
+nessuscli fix --list | Show the server's advanced settings | | 3
+nessuscli fix --get SETTING | Show one advanced setting | | 3
+nessuscli fix --set SETTING=VALUE | Change an advanced setting | | 3
+nessuscli bug-report-generator | Collect logs and system info for Tenable support | | 3
+nessuscli -v | Show the Nessus version | | 2
+systemctl start nessusd | Linux: start the Nessus service (stop, restart and status work too) | sudo systemctl restart nessusd | 1
+net start "Tenable Nessus" | Windows: start the Nessus service (net stop to stop it); run CMD as admin | | 1
+launchctl start com.tenablesecurity.nessusd | Mac: start the Nessus service | sudo launchctl start com.tenablesecurity.nessusd | 2
+https://localhost:8834 | Default address of the Nessus web interface (port 8834) | | 1
+
+## netcat | Netcat (nc) | net | a | c | The "TCP/IP Swiss army knife" for reading and writing data across network connections. Great for testing, moving files and troubleshooting on systems you own or are authorized to test. On Linux/Mac it is nc; on Windows use ncat (from Nmap) or the classic nc.exe.
+nc 10.0.0.5 1234 | Connect to a host and port as a client | | 1
+nc -l -p 1234 | Start a listener on a port and wait for a connection | | 2
+nc -lvp 1234 | Listen, verbose, so you see when a client connects | | 2
+nc -nv 10.0.0.5 80 | Connect without DNS lookups, verbose (quick service check) | | 2
+nc -u 10.0.0.5 53 | Use UDP instead of TCP | | 2
+nc -zv 10.0.0.5 20-80 | Check which ports are open in a range without sending data | | 2
+echo "" \| nc -nv -w1 10.0.0.5 80 | Grab a service's banner (what software and version it reports) | | 3
+nc -l -p 1234 > out.file | Receive a file: listen and save whatever arrives | | 3
+nc -w3 10.0.0.5 1234 < in.file | Send a file to a waiting listener | | 3
+nc -l -p 1234  /  nc host 1234 | Simple chat: one side listens, the other connects, then both type | | 2
+nc -L -p 1234 | Windows ncat: keep listening after each client disconnects | | 3
+ncat --ssl 10.0.0.5 443 | Modern ncat: connect with TLS encryption | | 3
+
+## reconng | Recon-ng (OSINT framework) | net | a | c | A modules-based OSINT framework for gathering open-source information, organised like Metasploit. Learning-level workflow below. Use only for authorized recon on targets you own or have written permission to assess. Commands are for Recon-ng 5.x.
+recon-ng | Start the framework | | 2
+marketplace search | List modules available in the marketplace | | 2
+marketplace search $regex | Search the marketplace by a pattern | | 3
+marketplace install all | Install all modules (none are installed by default) | | 2
+marketplace info $module | Show details about a marketplace module, including any API keys it needs | | 3
+workspaces create acme | Create a workspace to keep one project's data separate | | 2
+workspaces load acme | Switch into an existing workspace | | 2
+workspaces list | List your workspaces | | 3
+db insert companies | Add seed data (such as a company name) to the database | | 3
+db query select * from companies | Run a SQL query against the data you have collected | | 3
+modules search $regex | Find installed modules by name | | 2
+modules load recon/domains-hosts/hackertarget | Load a module so you can configure and run it | | 2
+options set SOURCE example.com | Set a module's input (option names are ALL CAPS) | | 2
+options list | Show the loaded module's options and current values | | 3
+run | Run the loaded module | | 1
+show hosts | Show a results table (hosts, contacts, companies and so on) | | 2
+dashboard | See which modules have been run in this workspace | | 3
+keys add shodan_api <yourkey> | Store an API key that some modules require | | 3
+spool start recon.txt | Save all output to a file until you spool stop | | 3
+!ls | Run an operating-system command from inside Recon-ng (or: shell ls) | | 3

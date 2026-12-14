@@ -1,0 +1,353 @@
+// PowerShell scripting basics.
+
+@@ powershell | ForEach-Object (%)
++@ psscript | 1..10 | ForEach-Object { $_ * 2 }
+@@ powershell | Where-Object (where, ?)
++@ psscript | Get-Process | Where-Object { $_.CPU -gt 100 }
+@@ powershell | Out-GridView
++@ psscript | Get-Process | Out-GridView -PassThru | Stop-Process
+
+@@ psscript | $name = "Sam"
+w: Creates a variable. Variable names start with $, and a variable can hold anything: text, numbers, lists, or whole objects like a process or a file.
+y: Storing values and results so you can reuse them, which is the base of every script.
+ex: $files = Get-ChildItem C:\Logs; $files.Count
+o:
+(no output; typing $name then shows)
+Sam
+
+@@ psscript | "Hello $name"
+w: Inside double quotes, PowerShell replaces $variables with their values. Single quotes keep the text exactly as typed.
+y: Building messages, file names and paths from variables.
+ex: "Report for $env:COMPUTERNAME on $(Get-Date -Format d)"
+o:
+Hello Sam
+
+@@ psscript | "Total: $($order.Total)"
+w: $( ) inside double quotes runs an expression and inserts the result. It's needed for properties ($user.Name) and calculations, because "$user.Name" would only insert $user.
+y: Putting object properties and math into text correctly.
+ex: "Free space: $([math]::Round((Get-PSDrive C).Free/1GB,1)) GB"
+o:
+Total: 49.95
+
+@@ psscript | "{0} has {1} files" -f $dir, $n
+w: The -f format operator fills numbered placeholders with values. Placeholders can also format numbers, such as {0:N2} for two decimals or {0:P0} for a percentage.
+y: Tidy, aligned output and number formatting without lots of string joining.
+ex: "{0} is {1:N1} GB" -f "C:", 182.44
+o:
+C:\Logs has 42 files
+
+@@ psscript | $list = @(1, 2, 3)
+w: Creates an array, an ordered list of items. $list[0] is the first item, $list[-1] the last, $list.Count the number of items, and += adds an item.
+y: Holding lists of computers, files or results to loop over.
+ex: $pcs = @('PC01','PC02','PC03'); $pcs[1]
+o:
+1
+2
+3
+
+@@ psscript | $user = @{ Name = "Sam"; Age = 30 }
+w: Creates a hashtable: a set of key = value pairs you look up by key ($user.Name or $user["Name"]).
+y: Settings, lookups (like a list of office codes to names) and splatting parameters.
+ex: $user.Age = 31; $user
+o:
+Name                           Value
+----                           -----
+Age                            30
+Name                           Sam
+
+@@ psscript | [PSCustomObject]@{ Name = "Sam"; Age = 30 }
+w: Turns a hashtable into a proper object with properties, in the order you wrote them. Objects work with Select-Object, Sort-Object, Export-Csv and Format-Table.
+y: Building your own reports: collect one object per computer or file, then export them all to CSV.
+ex: Get-ChildItem | ForEach-Object { [PSCustomObject]@{ File = $_.Name; KB = [int]($_.Length/1KB) } } | Export-Csv sizes.csv
+o:
+Name Age
+---- ---
+Sam   30
+
+@@ psscript | if ($x -gt 5) { "big" } elseif ($x -eq 5) { "five" } else { "small" }
+w: Runs the first block whose condition is true, checking each in order. else catches everything else.
+y: Making scripts make decisions: only act if a file exists, warn if disk space is low.
+ex: if ((Get-PSDrive C).Free -lt 10GB) { Write-Warning "Low disk space" }
+o:
+big
+
+@@ psscript | -eq -ne -gt -ge -lt -le
+w: PowerShell's comparison operators. It doesn't use = or > for comparing, because = assigns and > redirects to a file. They ignore upper and lower case by default; -ceq is the case-sensitive version.
+y: Every condition in Where-Object and if uses these.
+ex: Get-Service | Where-Object Status -ne Running
+o:
+PS> 5 -gt 3
+True
+PS> "abc" -eq "ABC"
+True
+
+@@ psscript | -like "*.txt"   -match "^\d+$"
+w: -like matches wildcards (* for anything, ? for one character). -match uses regular expressions and saves what it found in $Matches.
+y: Filtering names with simple patterns (-like), or pulling details out of text like IDs and dates (-match).
+ex: "Order 4512 shipped" -match "\d+"; $Matches[0]
+o:
+PS> "report.txt" -like "*.txt"
+True
+PS> "4512" -match "^\d+$"
+True
+
+@@ psscript | -contains   -in
+w: Check whether a value is in a list. $list -contains $value and $value -in $list do the same thing from opposite sides.
+y: Allow lists and block lists: "is this user in the admins list?" or "skip these services".
+ex: if ($env:USERNAME -in @('james','alex')) { "allowed" }
+o:
+PS> @('PC01','PC02') -contains 'PC02'
+True
+
+@@ psscript | -and -or -not
+w: Combine conditions: -and needs both to be true, -or needs either, -not (or !) flips true and false.
+y: Precise filters, like "running services that start automatically".
+ex: Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }
+o:
+PS> (5 -gt 3) -and (2 -gt 4)
+False
+
+@@ psscript | switch ($day) { "Sat" { "weekend" } default { "weekday" } }
+w: Compares one value against several cases and runs the matching block. default runs if nothing matched. -Wildcard and -Regex let cases be patterns.
+y: Cleaner than a long chain of elseif when you have many possible values.
+ex: switch -Wildcard ($file) { "*.jpg" { "photo" } "*.mp4" { "video" } default { "other" } }
+o:
+weekend
+
+@@ psscript | foreach ($f in Get-ChildItem) { $f.Name }
+w: Loops over a collection, putting each item in a variable you name. It loads the whole collection first, which is usually faster than ForEach-Object.
+y: Readable loops in scripts, where you want a named variable instead of $_.
+ex: foreach ($pc in Get-Content pcs.txt) { Test-Connection $pc -Count 1 -Quiet }
+o:
+budget.xlsx
+notes.txt
+Projects
+
+@@ psscript | for ($i = 0; $i -lt 5; $i++) { $i }
+w: A counting loop: start value; keep going while the condition is true; what to do after each pass.
+y: When you need the position number, such as processing every other item or numbering output.
+ex: for ($i = 1; $i -le 3; $i++) { "Attempt $i" }
+o:
+0
+1
+2
+3
+4
+
+@@ psscript | while ($true) { Start-Sleep 5 }
+w: Repeats the block as long as the condition is true. while ($true) runs forever until a break, or Ctrl+C. continue skips to the next pass.
+y: Waiting for something to happen, like a service coming up or a file appearing, or simple monitoring loops.
+ex: while (-not (Test-Path C:\Drop\ready.txt)) { Start-Sleep 5 }; "File arrived"
+o:
+(runs until you press Ctrl+C or the script hits break)
+
+@@ psscript | function Get-Greeting { param([string]$Name = "World") "Hello $Name" }
+w: Defines your own command. param() lists its parameters, with types and defaults. Anything the function outputs is its result.
+y: Reusing code. Name functions Verb-Noun like built-in commands so they're easy to find.
+ex: Get-Greeting -Name James
+o:
+Hello James
+
+@@ psscript | try { Get-Item nope -ErrorAction Stop } catch { Write-Warning $_ } finally { "done" }
+w: Runs code in try; if a terminating error happens, jumps to catch (where $_ is the error); finally always runs at the end. -ErrorAction Stop turns normal errors into ones catch can see.
+y: Handling failures gracefully: log them, retry, or clean up, instead of a wall of red text.
+ex: try { Copy-Item a.txt Z:\ -ErrorAction Stop } catch { "Copy failed: $($_.Exception.Message)" }
+o:
+WARNING: Cannot find path 'C:\Users\James\nope' because it does not exist.
+done
+
+@@ psscript | $ErrorActionPreference = "Stop"
+w: Changes what happens on errors for the rest of the script: "Stop" makes every error stop the script (or go to catch), instead of printing red text and continuing.
+y: Safer scripts: a failed step doesn't lead to later steps running on bad data.
+ex: $ErrorActionPreference = "Stop"
+o:
+(no output)
+
+@@ psscript | -ErrorAction SilentlyContinue
+w: A parameter every cmdlet accepts that hides its errors and carries on. Other values: Stop, Continue (default), Inquire and Ignore.
+y: Searching folders you can't all read, or checking for things that might not exist, without red noise.
+ex: Get-ChildItem C:\ -Recurse -Filter *.pst -ErrorAction SilentlyContinue
+o:
+(the results, without the "Access is denied" errors)
+
+@@ psscript | Read-Host "Your name"
+w: Shows a prompt and waits for the user to type a line. -AsSecureString hides what they type, for passwords.
+y: Interactive scripts that ask for a computer name, a choice or confirmation.
+ex: $pc = Read-Host "Which computer?"
+o:
+Your name: James
+
+@@ psscript | Write-Host "Done" -ForegroundColor Green
+w: Prints text straight to the screen with optional colors. It doesn't go down the pipeline, so it can't be saved or piped.
+y: Friendly, colored status messages for people running your script.
+ex: Write-Host "WARNING: low disk" -ForegroundColor Yellow -BackgroundColor DarkRed
+o:
+Done   (in green)
+
+@@ psscript | Write-Output $x
+w: Sends values down the pipeline, which is what a function "returns". Any value not captured is output automatically, so writing just $x does the same.
+y: Use it for data, and Write-Host only for messages, so your functions' output can be piped, saved and sorted.
+ex: function Get-Double($n) { Write-Output ($n * 2) }; Get-Double 21
+o:
+42
+
+@@ psscript | Start-Sleep -Seconds 10
+w: Pauses the script for a number of seconds (or -Milliseconds).
+y: Waiting between retries, polling loops, or giving a service time to start.
+ex: Restart-Service Spooler; Start-Sleep -Seconds 5; Get-Service Spooler
+o:
+(nothing for 10 seconds, then the prompt returns)
+
+@@ psscript | $env:PATH
+w: $env: reads and sets environment variables. Changes made this way last only for the current session.
+y: Getting paths and system info like $env:USERNAME, $env:COMPUTERNAME, $env:TEMP and $env:APPDATA.
+ex: $env:PATH -split ';'
+o:
+C:\WINDOWS\system32;C:\WINDOWS;C:\Program Files\Git\cmd;C:\Users\James\AppData\Local\Programs\Python\Python313\
+
+@@ psscript | $LASTEXITCODE
+w: Holds the exit code of the last normal program (.exe) you ran. 0 usually means success. ($? tells you whether the last command of any kind succeeded.)
+y: Checking whether tools like robocopy, git or msiexec worked inside a PowerShell script.
+ex: git pull; if ($LASTEXITCODE -ne 0) { throw "git pull failed" }
+o:
+0
+
+@@ psscript | $PSScriptRoot
+w: The folder the running script file is in. It's empty when you type it at the prompt.
+y: Letting a script find files next to it, wherever it's run from.
+ex: $config = Get-Content "$PSScriptRoot\config.json" | ConvertFrom-Json
+o:
+C:\Scripts
+
+@@ psscript | .\script.ps1 -Name Sam
+w: Runs a script in the current folder. The .\ is required: PowerShell won't run scripts from the current folder by name alone, as a safety measure. Script parameters come from its param() block.
+y: Running your saved scripts with different inputs.
+ex: .\backup.ps1 -Source C:\Data -Destination D:\Backup
+o:
+(whatever the script outputs)
+
+@@ psscript | # comment   <# block comment #>
+w: # makes the rest of a line a comment. <# ... #> comments out several lines. A block comment at the top of a script with .SYNOPSIS and .EXAMPLE becomes its Get-Help page.
+y: Explaining your script for later, and giving it built-in help.
+ex: <# .SYNOPSIS Backs up the Documents folder #>
+o:
+(comments don't run, so nothing)
+
+@@ psscript | $text = @" ... "@
+w: A here-string holds several lines of text exactly as written, including quotes. @" "@ inserts variables; @' '@ keeps everything literally. The closing "@ must be at the very start of its line.
+y: Email bodies, HTML, config file templates and long messages inside scripts.
+o:
+Hello Sam,
+Your report is attached.
+
+@@ psscript | $params = @{ Path = "C:\x"; Recurse = $true }; Get-ChildItem @params
+w: Splatting: put parameter names and values in a hashtable and pass it with @ instead of $. Switches like -Recurse are set to $true.
+y: Keeps long commands readable, and lets you build parameters step by step before calling a command.
+ex: $p = @{ Path = 'C:\Logs'; Filter = '*.log'; Recurse = $true }; Get-ChildItem @p
+o:
+(the same result as typing all the parameters out)
+
+@@ psscript | Start-Job { Get-ChildItem C:\ -Recurse }
+w: Runs a script block in the background so you can keep working. Get-Job shows its state, Receive-Job gets its output, Remove-Job cleans up.
+y: Long tasks like big searches or copies without blocking your window.
+ex: $j = Start-Job { Get-ChildItem C:\ -Recurse -Filter *.iso -ErrorAction SilentlyContinue }; Receive-Job $j -Wait
+o:
+Id     Name   PSJobTypeName   State     HasMoreData   Location   Command
+--     ----   -------------   -----     -----------   --------   -------
+1      Job1   BackgroundJob   Running   True          localhost  Get-ChildItem C:\ -Recurse
+
+@@ psscript | 1..5 | ForEach-Object -Parallel { $_ } -ThrottleLimit 5
+w: In PowerShell 7, runs the block for several items at the same time, up to ThrottleLimit at once. Use $using:var to read variables from outside.
+y: Speeding up slow, independent work like pinging 200 computers or downloading many files.
+ex: Get-Content pcs.txt | ForEach-Object -Parallel { [PSCustomObject]@{PC=$_; Up=(Test-Connection $_ -Count 1 -Quiet)} } -ThrottleLimit 20
+o:
+1
+3
+2
+5
+4
+
+@@ psscript | Start-Transcript log.txt
+w: Records everything you type and everything shown in the window to a text file, until Stop-Transcript.
+y: Keeping a record of an admin session or a script run, for troubleshooting or change records.
+ex: Start-Transcript -Path "C:\Logs\session-$(Get-Date -Format yyyyMMdd).txt" -Append
+o:
+Transcript started, output file is log.txt
+
+@@ psscript | Install-Module PSReadLine -Scope CurrentUser
+w: Downloads and installs a module (a package of extra commands) from the PowerShell Gallery. -Scope CurrentUser installs just for you without admin.
+y: Getting extra tools: ImportExcel, Az (Azure), Microsoft.Graph, PSWindowsUpdate and thousands more.
+ex: Install-Module ImportExcel -Scope CurrentUser
+o:
+Untrusted repository
+You are installing the modules from an untrusted repository. ... Are you sure you want to install the modules from 'PSGallery'?
+[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "N"): Y
+
+@@ psscript | Get-Module -ListAvailable
+w: Lists every module installed on the computer, with version and location. Without -ListAvailable it shows only the ones loaded now.
+y: Checking whether a module is installed and which version before using it.
+ex: Get-Module -ListAvailable PSReadLine
+o:
+    Directory: C:\Program Files\PowerShell\7\Modules
+
+ModuleType Version    Name                 ExportedCommands
+---------- -------    ----                 ----------------
+Script     2.3.6      PSReadLine           {Get-PSReadLineKeyHandler, Set-PSReadLineOption...}
+
+@@ psscript | Find-Module *azure*
+w: Searches the PowerShell Gallery online for modules by name, tag or command.
+y: Finding a ready-made module before writing your own.
+ex: Find-Module -Tag Excel
+o:
+Version    Name                 Repository  Description
+-------    ----                 ----------  -----------
+2.12.0     Az                   PSGallery   Microsoft Azure PowerShell
+7.8.9      ImportExcel          PSGallery   PowerShell module to import/export Excel spreadsheets
+
+@@ psscript | Compare-Object (Get-Content a.txt) (Get-Content b.txt)
+w: Compares two lists and shows items that are only in one of them. <= means only in the first, => only in the second. -IncludeEqual also shows matches.
+y: Spotting differences between config files, lists of installed software, or group members before and after a change.
+ex: Compare-Object (Get-Service).Name (Get-Content services-baseline.txt)
+o:
+InputObject SideIndicator
+----------- -------------
+timeout=60  =>
+timeout=30  <=
+
+@@ psscript | Get-Process | Select-Object -ExpandProperty Name
+w: -ExpandProperty pulls out just the values of one property as plain text or numbers, instead of objects with a header.
+y: Getting a clean list to pass to commands that expect plain values, or to save as a simple text file.
+ex: Get-ADUser -Filter * | Select-Object -ExpandProperty SamAccountName
+o:
+chrome
+Code
+explorer
+
+@@ psscript | Get-Service | ConvertTo-Html | Out-File services.html
+w: Turns objects into an HTML table and saves it as a web page. -Title, -PreContent and -CssUri make it look better.
+y: Simple reports you can open in a browser or attach to an email.
+ex: Get-Process | Select-Object Name, CPU | ConvertTo-Html -Title "Processes" | Out-File procs.html
+o:
+(no output; open services.html in a browser to see the table)
+
+@@ psscript | Write-Progress -Activity "Copying" -PercentComplete 50
+w: Shows a progress bar at the top of the window with an activity name, status text and percentage. -Completed removes it.
+y: Long-running scripts feel responsive and show how far along they are.
+ex: $i=0; foreach ($f in $files) { $i++; Write-Progress -Activity "Copying" -Status $f.Name -PercentComplete ($i/$files.Count*100) }
+o:
+Copying
+[ooooooooooooooooooooooooo                         ]
+
+@@ psscript | Get-Random -Minimum 1 -Maximum 101
+w: Returns a random number. -Maximum isn't included, so 101 gives 1 to 100. Piping a list to Get-Random picks a random item; -Count picks several.
+y: Test data, random picks and simple games.
+ex: Get-Content names.txt | Get-Random
+o:
+73
+
+@@ psscript | Set-StrictMode -Version Latest
+w: Turns on strict checks: using a variable that was never set, or a property that doesn't exist, becomes an error instead of silently being empty.
+y: Catches typos like $usrname instead of $username that would otherwise cause confusing bugs.
+ex: Set-StrictMode -Version Latest
+o:
+(no output; later mistakes show up as errors)

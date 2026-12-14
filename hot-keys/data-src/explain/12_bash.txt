@@ -1,0 +1,627 @@
+// Linux & Mac terminal commands (Bash and Zsh). Sample output is from Ubuntu unless it says Mac.
+
+@@ bash | pwd
+w: Prints the full path of the folder you're in ("print working directory").
+y: Knowing exactly where you are before running commands that create or delete files.
+ex: pwd
+o:
+/home/james/projects
+
+@@ bash | ls -lah
+w: Lists files. -l shows details (permissions, owner, size, date), -a includes hidden files (names starting with a dot), -h shows sizes as K, M and G.
+y: The everyday "what's in here?" command, and the way to check permissions and owners.
+ex: ls -lah ~/Downloads
+o:
+total 2.1G
+drwxr-xr-x  5 james james 4.0K Dec 13 09:14 .
+drwxr-x--- 22 james james 4.0K Dec 13 08:02 ..
+-rw-r--r--  1 james james  220 Dec  1 10:11 .bashrc
+-rw-r--r--  1 james james 2.1G Dec 12 18:40 ubuntu.iso
+drwxr-xr-x  2 james james 4.0K Dec 10 14:22 photos
+
+@@ bash | cd folder
+w: Changes the current folder. Paths can be absolute (/var/log) or relative to where you are (projects/site). ~ means your home folder.
+y: Moving to where your files are so commands stay short.
+ex: cd ~/Downloads
+t: Press Tab to complete folder names, and quote names with spaces: cd "My Files".
+o:
+james@pc:~/Downloads$
+
+@@ bash | cd .. / cd ~ / cd -
+w: cd .. goes up one folder, cd ~ (or just cd) goes to your home folder, and cd - jumps back to the folder you were in before.
+y: Fast navigation. cd - is great for flipping between two folders.
+ex: cd -
+o:
+/var/log
+james@pc:/var/log$
+
+@@ bash | mkdir -p a/b/c
+w: Creates a folder. -p creates any missing parent folders too and doesn't complain if the folder already exists.
+y: Setting up nested folder structures in one command, and in scripts that may run more than once.
+ex: mkdir -p ~/projects/site/{css,js,img}
+o:
+(no output when it works)
+
+@@ bash | touch file.txt
+w: Creates an empty file, or if the file exists, updates its "last modified" time to now.
+y: Making placeholder files, or nudging a file's timestamp so build tools notice it.
+ex: touch notes.md
+o:
+(no output when it works)
+
+@@ bash | cp -r src dest
+w: Copies files. -r (recursive) is needed for folders. -i asks before overwriting, -v shows each file, -p keeps permissions and dates.
+y: Backups and duplicating files or folders.
+ex: cp -rv ~/projects/site ~/backup/site-2026-12-13
+o:
+'/home/james/projects/site/index.html' -> '/home/james/backup/site-2026-12-13/index.html'
+'/home/james/projects/site/style.css' -> '/home/james/backup/site-2026-12-13/style.css'
+
+@@ bash | mv old new
+w: Moves files or folders, or renames them if the destination is a new name in the same place. -i asks before overwriting.
+y: Renaming and organizing files.
+ex: mv ~/Downloads/*.pdf ~/Documents/
+o:
+(no output when it works)
+
+@@ bash | rm file
+w: Deletes files permanently. There's no trash or recycle bin. -i asks for each file, -v lists what was deleted.
+y: Cleaning up files you don't need.
+ex: rm -i old-notes.txt
+o:
+rm: remove regular file 'old-notes.txt'? y
+
+@@ bash | rm -rf folder
+w: Deletes a folder and everything inside it (-r) without asking anything or stopping for errors (-f).
+y: Removing build folders and caches quickly.
+ex: rm -rf ./build
+t: Double-check the path. A typo or an empty variable in a script (rm -rf $DIR/) can delete far more than you meant, and there's no undo.
+o:
+(no output)
+
+@@ bash | ln -s target link
+w: Creates a symbolic link: a small file that points to another file or folder, like a shortcut that programs follow automatically.
+y: Keeping one copy of a config file in a dotfiles folder, or pointing a stable path at the current version of something.
+ex: ln -s ~/dotfiles/.vimrc ~/.vimrc
+o:
+(no output; ls -l then shows)
+lrwxrwxrwx 1 james james 28 Dec 13 09:40 .vimrc -> /home/james/dotfiles/.vimrc
+
+@@ bash | cat file
+w: Prints a file's whole contents to the screen. With several files it joins them ("concatenate"). -n numbers the lines.
+y: Quick look at short files, and feeding file contents into other commands.
+ex: cat /etc/os-release
+o:
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+
+@@ bash | less file
+w: Opens a file in a scrollable viewer. Arrow keys and Space scroll, / searches forward, n jumps to the next match, G goes to the end, q quits.
+y: Reading long files and logs without flooding the terminal.
+ex: less /var/log/syslog
+o:
+(the file fills the screen; a : prompt waits at the bottom)
+
+@@ bash | head -n 20 file
+w: Shows the first lines of a file (10 by default).
+y: Peeking at headers of CSV files or the start of logs.
+ex: head -n 5 data.csv
+o:
+id,name,email
+1,Alex,alex@example.com
+2,Sam,sam@example.com
+
+@@ bash | tail -n 20 file
+w: Shows the last lines of a file (10 by default).
+y: Checking the most recent entries in a log.
+ex: tail -n 50 /var/log/auth.log
+o:
+Dec 13 09:41:02 pc sshd[2211]: Accepted publickey for james from 192.168.1.42
+Dec 13 09:41:02 pc sshd[2211]: pam_unix(sshd:session): session opened for user james
+
+@@ bash | tail -f /var/log/syslog
+w: Shows the end of a file and keeps printing new lines as they're added, until you press Ctrl+C.
+y: Watching a log live while you reproduce a problem, restart a service or test a login.
+ex: sudo tail -f /var/log/nginx/error.log
+o:
+Dec 13 09:42:10 pc systemd[1]: Started nginx.service.
+Dec 13 09:42:15 pc kernel: usb 1-2: new high-speed USB device number 5
+(keeps waiting for more lines)
+
+@@ bash | wc -l file
+w: Counts lines (-l), words (-w) or characters (-c). Without options it shows all three.
+y: Counting things: lines in a log, matches from grep, users in a list.
+ex: wc -l /var/log/auth.log
+o:
+1204 /var/log/auth.log
+
+@@ bash | grep -rni "text" .
+w: Searches file contents for text. -r searches all files in folders below, -n shows line numbers, -i ignores case. -l shows only file names; -v shows lines that don't match.
+y: Finding where something is mentioned: a setting in configs, a function in code, an error in logs.
+ex: grep -rn "TODO" src/
+o:
+src/app.js:42:  // TODO: handle empty input
+src/utils/date.js:7:// TODO: timezone support
+
+@@ bash | find . -name "*.log"
+w: Searches folders for files by name, type, size, date and more, starting from the given folder (. means here). -iname ignores case.
+y: Locating files when you don't know where they are. 2>/dev/null hides "Permission denied" noise.
+ex: find / -name nginx.conf 2>/dev/null
+o:
+./logs/app.log
+./logs/old/app-2026-11.log
+
+@@ bash | find . -size +100M
+w: Finds files bigger than a size (+100M), smaller (-1k) or exact. Combine with -type f for files only.
+y: Tracking down what's filling your disk.
+ex: find ~ -type f -size +500M -exec ls -lh {} \;
+o:
+./Videos/holiday.mp4
+./Downloads/ubuntu.iso
+
+@@ bash | locate name
+w: Searches a prebuilt index of every file name on the system, so it's instant. The index updates daily; run sudo updatedb to refresh it. On some systems it's plocate or needs installing.
+y: Finding a file by name far faster than find.
+ex: locate sshd_config
+o:
+/etc/ssh/sshd_config
+/usr/share/man/man5/sshd_config.5.gz
+
+@@ bash | which cmd
+w: Shows the full path of the program that runs when you type a command.
+y: Checking which version runs when several are installed (system Python versus a virtual environment).
+ex: which python3
+o:
+/usr/bin/python3
+
+@@ bash | man cmd
+w: Opens the full manual page for a command: every option, with explanations and often examples. Navigate like less; / searches, q quits.
+y: The authoritative reference for any command, available offline.
+ex: man ls
+o:
+LS(1)                        User Commands                        LS(1)
+
+NAME
+       ls - list directory contents
+
+SYNOPSIS
+       ls [OPTION]... [FILE]...
+
+@@ bash | cmd --help
+w: Most commands print a short summary of their options with --help (some use -h).
+y: Faster than the man page when you just need to remember one option.
+ex: ls --help
+o:
+Usage: ls [OPTION]... [FILE]...
+List information about the FILEs (the current directory by default).
+  -a, --all                  do not ignore entries starting with .
+
+@@ bash | history
+w: Lists the commands you've typed, numbered. !N reruns command number N, and Ctrl+R searches backwards through history as you type.
+y: Finding and reusing a long command you ran before.
+ex: history | grep ssh
+o:
+  501  ssh pi@192.168.1.50
+  512  ssh -p 2222 admin@server.example.com
+
+@@ bash | !!
+w: Expands to your whole previous command.
+y: The famous use: you forgot sudo, so type sudo !! to rerun the last command as root.
+ex: sudo !!
+o:
+$ apt update
+E: Could not open lock file - open (13: Permission denied)
+$ sudo !!
+sudo apt update
+Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease
+
+@@ bash | !$
+w: Expands to the last argument of the previous command (usually a file or folder name). Alt+. inserts it too.
+y: Saves retyping long paths: mkdir a/long/path then cd !$.
+ex: mkdir -p ~/projects/new-site && cd !$
+o:
+$ cat /etc/nginx/sites-available/default
+$ sudo nano !$
+sudo nano /etc/nginx/sites-available/default
+
+@@ bash | ^old^new
+w: Reruns the previous command with the first occurrence of "old" replaced by "new".
+y: Fixing a typo in a long command without retyping it.
+ex: ^8080^8081
+o:
+$ ping -c 3 192.168.1.15
+$ ^15^16
+ping -c 3 192.168.1.16
+
+@@ bash | alias ll='ls -lah'
+w: Creates a short name for a longer command. It lasts until you close the terminal unless you add the line to ~/.bashrc or ~/.zshrc.
+y: Saving typing on commands you use all the time.
+ex: echo "alias ll='ls -lah'" >> ~/.bashrc && source ~/.bashrc
+o:
+(no output; typing ll now runs ls -lah)
+
+@@ bash | echo $PATH
+w: Shows PATH, the list of folders (separated by colons) the shell searches for programs when you type a name.
+y: Fixing "command not found" after installing something: its folder usually isn't in PATH.
+ex: echo $PATH | tr ':' '\n'
+o:
+/home/james/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin
+
+@@ bash | export VAR=value
+w: Sets an environment variable for this shell and every program started from it. No spaces around =. Add the line to ~/.bashrc or ~/.zshrc to keep it.
+y: Configuring tools that read settings from the environment (API keys, editor, proxy, PATH).
+ex: export PATH="$HOME/.local/bin:$PATH"
+o:
+(no output; echo $VAR then shows the value)
+
+@@ bash | source ~/.bashrc
+w: Runs a file's commands in your current shell, so changes to aliases, functions and variables take effect without opening a new terminal. On Mac (Zsh) the file is ~/.zshrc. A single dot (. ~/.bashrc) does the same.
+y: Applying edits to your shell settings straight away.
+ex: source ~/.zshrc
+o:
+(no output)
+
+@@ bash | chmod +x script.sh
+w: Adds execute permission to a file so it can be run as a program.
+y: Scripts you create or download won't run with ./script.sh until they're executable.
+ex: chmod +x deploy.sh && ./deploy.sh
+o:
+(no output; ls -l now shows -rwxr-xr-x)
+
+@@ bash | chmod 755 file
+w: Sets permissions with three digits: owner, group, everyone else. Each digit adds read (4), write (2) and execute (1). 755 = owner rwx, others r-x.
+y: The standard for scripts, programs and folders that others need to open but not change.
+ex: chmod 755 /var/www/html
+o:
+(no output; ls -l shows -rwxr-xr-x)
+
+@@ bash | chmod 644 file
+w: Owner can read and write (6 = 4+2); group and everyone else can only read (4).
+y: The standard for normal files like web pages and documents. Private files such as SSH keys use 600 (only the owner).
+ex: chmod 600 ~/.ssh/id_ed25519
+o:
+(no output; ls -l shows -rw-r--r--)
+
+@@ bash | chown user:group file
+w: Changes who owns a file and its group. -R applies to a folder and everything in it. Needs sudo for files you don't own.
+y: Fixing "permission denied" for web servers and services that run as their own user, such as www-data.
+ex: sudo chown -R www-data:www-data /var/www
+o:
+(no output when it works)
+
+@@ bash | ./script.sh
+w: Runs a program or script in the current folder. The ./ is required because the current folder isn't in PATH, which stops someone tricking you into running a planted file.
+y: Running scripts you wrote or downloaded (after reading them and making them executable).
+ex: ./backup.sh ~/Documents
+o:
+(whatever the script prints)
+
+@@ bash | sudo cmd
+w: Runs one command as root (the administrator), after asking for your own password. Your password is remembered for a few minutes.
+y: Installing software, editing system files and managing services all need root.
+ex: sudo apt update
+t: Only sudo commands you understand. A mistake as root can break the whole system.
+o:
+[sudo] password for james:
+Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease
+Reading package lists... Done
+
+@@ bash | sort / uniq -c
+w: sort puts lines in order (-n numeric, -r reverse). uniq -c then collapses identical neighboring lines and counts them, which is why sort comes first.
+y: Quick statistics from logs: the most common IPs, errors or URLs.
+ex: cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head
+o:
+   1532 192.168.1.42
+    411 192.168.1.23
+     27 203.0.113.9
+
+@@ bash | cut -d, -f1
+w: Pulls columns out of text. -d sets the separator (comma, colon, tab by default) and -f picks the field numbers.
+y: Grabbing one column from CSV files, /etc/passwd and command output.
+ex: cut -d: -f1 /etc/passwd
+o:
+root
+daemon
+james
+
+@@ bash | awk '{print $1}'
+w: A small text-processing language. By default it splits each line on spaces: $1 is the first column, $NF the last. It can filter, sum and format too.
+y: Pulling columns out of messy, space-aligned output like ps or df, and quick totals.
+ex: df -h | awk '$5+0 > 80 {print $6, $5}'
+o:
+(for "ps aux | awk '{print $1}'")
+USER
+root
+james
+
+@@ bash | sed 's/old/new/g' file
+w: Stream editor. s/old/new/g replaces every match on every line (without g, only the first per line). -i edits the file in place instead of printing.
+y: Find-and-replace in config files and scripts from the command line.
+ex: sed -i 's/listen 80/listen 8080/' /etc/nginx/sites-available/default
+t: On a Mac, -i needs an empty argument: sed -i '' 's/a/b/' file.
+o:
+(without -i, the changed text is printed; the file stays the same)
+
+@@ bash | tr a-z A-Z
+w: Translates characters from one set to another, or deletes them with -d.
+y: Changing case, swapping separators (tr ',' '\t'), or stripping characters like Windows line endings (tr -d '\r').
+ex: echo "hello" | tr a-z A-Z
+o:
+HELLO
+
+@@ bash | xargs
+w: Takes lines from its input and turns them into arguments for another command.
+y: Acting on a list of files from find or grep. Use -0 with find -print0 so names with spaces work.
+ex: find . -name "*.tmp" -print0 | xargs -0 rm
+o:
+(whatever the final command prints)
+
+@@ bash | tee file
+w: Passes its input through to the screen and also writes it to a file. -a appends instead of overwriting.
+y: Watching a long command's output while saving a log, or writing to root-owned files: echo "x" | sudo tee /etc/file.
+ex: ./build.sh 2>&1 | tee build.log
+o:
+(the output appears on screen and is also saved in the file)
+
+@@ bash | diff a b
+w: Compares two files line by line and shows what changed. -u gives the unified format used by git and patches, with - for removed and + for added lines.
+y: Seeing what changed between two versions of a config or script.
+ex: diff -u nginx.conf.bak nginx.conf
+o:
+--- a	2026-12-12 18:02:11
++++ b	2026-12-13 09:41:07
+@@ -12,1 +12,1 @@
+-timeout=30
++timeout=60
+
+@@ bash | tar -czvf out.tar.gz folder
+w: Creates (-c) a gzip-compressed (-z) archive file (-f name) from a folder, listing each file (-v). Remember it as "create zipped verbose file".
+y: Packaging folders for backup or sending, keeping Linux permissions intact.
+ex: tar -czvf backup-$(date +%F).tar.gz ~/Documents
+o:
+folder/
+folder/notes.txt
+folder/photos/cat.jpg
+
+@@ bash | tar -xzvf file.tar.gz
+w: Extracts (-x) a gzip-compressed archive. Add -C folder to extract somewhere else. tar -tzvf lists the contents without extracting.
+y: Unpacking downloaded software and backups.
+ex: tar -xzvf node-v22.tar.gz -C ~/tools
+o:
+folder/
+folder/notes.txt
+folder/photos/cat.jpg
+
+@@ bash | zip -r out.zip folder / unzip file.zip
+w: Makes .zip files (-r includes folders) and extracts them. unzip -l lists the contents.
+y: Zip is the format Windows and Mac open natively, so use it when sharing with non-Linux users.
+ex: unzip photos.zip -d ~/Pictures/trip
+o:
+  adding: folder/ (stored 0%)
+  adding: folder/notes.txt (deflated 52%)
+
+@@ bash | df -h
+w: Shows disk space for each mounted file system: size, used, available and percent used, in readable units.
+y: First check when something fails with "No space left on device".
+ex: df -h /
+o:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  468G  301G  144G  68% /
+/dev/nvme0n1p1  1.1G  6.2M  1.1G   1% /boot/efi
+
+@@ bash | du -sh *
+w: Shows how much space each file and folder here uses. -s gives one total per item, -h readable units.
+y: Finding which folder is eating your disk. Pipe to sort -h to rank them.
+ex: du -sh * | sort -h
+o:
+4.0K    notes.txt
+1.2G    Pictures
+18G     Videos
+
+@@ bash | free -h
+w: Shows RAM and swap: total, used, free, and "available" (what programs can actually still use, counting cache that can be freed). Linux only.
+y: Checking whether a slow machine is short on memory. A low "available" and heavy swap use are the signs.
+ex: free -h
+o:
+               total        used        free      shared  buff/cache   available
+Mem:            31Gi       9.2Gi       3.1Gi       1.1Gi        19Gi        21Gi
+Swap:          2.0Gi          0B       2.0Gi
+
+@@ bash | top / htop
+w: Live, updating list of processes sorted by CPU use, with total CPU, memory and load at the top. htop (install it) is friendlier, with colors, mouse support and F9 to kill.
+y: Finding what's slowing the machine down right now.
+ex: htop
+o:
+top - 09:45:12 up 6 days,  2:18,  1 user,  load average: 0.52, 0.61, 0.58
+Tasks: 312 total,   1 running, 311 sleeping
+%Cpu(s):  4.1 us,  1.2 sy, 94.3 id
+MiB Mem :  31862.4 total,   3204.1 free,   9421.0 used
+
+    PID USER      PR  NI    VIRT    RES  %CPU  %MEM  COMMAND
+   2211 james     20   0 4521884 812448  12.3   2.5  firefox
+
+@@ bash | ps aux
+w: Lists every process with its user, PID, CPU and memory use, start time and full command line.
+y: Finding a process's PID to stop it, or checking whether a program is running. Pipe to grep to search.
+ex: ps aux | grep nginx
+o:
+USER       PID %CPU %MEM    VSZ   RSS TTY  STAT START   TIME COMMAND
+root      1023  0.0  0.0  55220  1640 ?    Ss   Dec07   0:00 nginx: master process
+www-data  1024  0.0  0.1  55888  5520 ?    S    Dec07   0:12 nginx: worker process
+
+@@ bash | kill PID / kill -9 PID
+w: kill asks a process to stop politely (SIGTERM), so it can save and clean up. kill -9 (SIGKILL) ends it instantly with no cleanup.
+y: Stopping frozen or runaway programs. Try plain kill first; use -9 only if it ignores you.
+ex: kill 2211
+o:
+(no output when it works)
+
+@@ bash | killall name / pkill name
+w: Stop processes by name instead of PID. pkill matches part of the name (pkill -f matches the full command line); killall needs the exact name.
+y: Closing every copy of a program at once.
+ex: pkill firefox
+o:
+(no output when it works)
+
+@@ bash | jobs / fg / bg
+w: Job control for the current terminal. Ctrl+Z pauses the running program; jobs lists paused and background jobs; fg brings one back to the front; bg lets it keep running in the background.
+y: Pausing an editor to run a quick command, then going back to it.
+ex: fg %1
+o:
+[1]+  Stopped                 vim notes.txt
+[2]-  Running                 ./long-task.sh &
+
+@@ bash | command &
+w: Adding & runs a command in the background, giving you the prompt back straight away. The shell prints its job number and PID.
+y: Starting long tasks while you keep working in the same terminal.
+ex: ./long-task.sh > task.log 2>&1 &
+o:
+[1] 48213
+
+@@ bash | nohup command &
+w: Runs a command that keeps going after you close the terminal or log out. Output goes to nohup.out unless you redirect it.
+y: Long jobs on a server over SSH. tmux or screen are often better because you can reconnect and watch.
+ex: nohup ./backup.sh > backup.log 2>&1 &
+o:
+[1] 48230
+nohup: ignoring input and appending output to 'nohup.out'
+
+@@ bash | uname -a
+w: Prints system information: kernel name, host name, kernel version, build date, CPU architecture and OS.
+y: Checking the kernel version and whether a machine is x86_64 or ARM (arm64/aarch64) before downloading software.
+ex: uname -a
+o:
+Linux pc 6.8.0-49-generic #49-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux
+
+@@ bash | uptime
+w: Shows the current time, how long since the last boot, how many users are logged in, and the load average over the last 1, 5 and 15 minutes.
+y: Checking whether a server rebooted, and how busy it has been. A load higher than the number of CPU cores means work is queuing up.
+ex: uptime
+o:
+ 09:46:30 up 6 days,  2:19,  1 user,  load average: 0.48, 0.59, 0.57
+
+@@ bash | whoami / id
+w: whoami prints your user name. id shows your user ID, group ID and every group you're in.
+y: Checking which account you're using, and whether you're in groups like sudo, docker or wheel.
+ex: id
+o:
+uid=1000(james) gid=1000(james) groups=1000(james),4(adm),27(sudo),999(docker)
+
+@@ bash | date / cal
+w: date shows the current date and time, and can format it (date +%F gives 2026-12-13). cal shows a calendar for the month (may need installing).
+y: Timestamps in scripts and file names.
+ex: date +"%Y-%m-%d %H:%M"
+o:
+Sat Dec 13 09:47:01 AM PST 2026
+
+@@ bash | watch -n 2 cmd
+w: Reruns a command every few seconds and shows the latest output full-screen. -d highlights what changed. Ctrl+C to stop.
+y: Watching something change: disk filling, a file copying, a service coming up.
+ex: watch -n 1 df -h
+o:
+Every 2.0s: df -h                          pc: Sat Dec 13 09:47:20 2026
+
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  468G  301G  144G  68% /
+
+@@ bash | time cmd
+w: Runs a command and then reports how long it took: real (wall clock), user and sys (CPU time).
+y: Comparing the speed of two approaches, or seeing how long a backup or build takes.
+ex: time tar -czf backup.tar.gz ~/Documents
+o:
+real    0m12.402s
+user    0m10.118s
+sys     0m1.304s
+
+@@ bash | curl -O url
+w: Downloads a URL. -O saves it with its original file name; -L follows redirects; -o name picks a name. Without -O it prints to the screen.
+y: Downloading files and testing web servers and APIs from the terminal.
+ex: curl -LO https://example.com/tool.tar.gz
+o:
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100 12.4M  100 12.4M    0     0  18.2M      0 --:--:-- --:--:-- --:--:-- 18.2M
+
+@@ bash | wget url
+w: Downloads files. It's good at big downloads (-c resumes) and can mirror whole sites. Installed on most Linux systems but not on Mac by default.
+y: Reliable downloads, especially resuming interrupted ones.
+ex: wget -c https://example.com/big.iso
+o:
+--2026-12-13 09:48:02--  https://example.com/big.iso
+HTTP request sent, awaiting response... 200 OK
+Length: 6114656256 (5.7G) [application/octet-stream]
+big.iso            12%[=>                ] 712.40M  42.1MB/s    eta 2m 9s
+
+@@ bash | ssh user@host
+w: Opens an encrypted terminal session on another computer. -p sets the port, -i picks a key file. The first time, you're asked to confirm the server's fingerprint.
+y: Managing servers, Raspberry Pis and network devices remotely.
+ex: ssh -p 2222 admin@server.example.com
+o:
+The authenticity of host '192.168.1.50' can't be established.
+ED25519 key fingerprint is SHA256:Xq3...9fE.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+pi@raspberrypi:~ $
+
+@@ bash | scp file user@host:/path
+w: Copies files over SSH. Reverse the order to download. -r copies folders, -P sets the port.
+y: Moving files to and from servers securely.
+ex: scp -r ./site pi@192.168.1.50:/var/www/
+o:
+report.pdf                         100%  1204KB  11.2MB/s   00:00
+
+@@ bash | rsync -avz src/ user@host:dest/
+w: Syncs folders locally or over SSH, copying only what changed. -a keeps permissions and dates, -v lists files, -z compresses in transit. --delete removes files in dest that aren't in src.
+y: Fast, repeatable backups and deployments. Run it again and only changes are sent.
+ex: rsync -avz --delete ~/Documents/ /mnt/backup/Documents/
+t: The trailing slash matters: src/ copies the contents, src copies the folder itself. Try --dry-run first.
+o:
+sending incremental file list
+notes.txt
+photos/cat.jpg
+
+sent 1,240,118 bytes  received 64 bytes  826,788.00 bytes/sec
+total size is 98,212,334  speedup is 79.19
+
+@@ bash | ssh-keygen -t ed25519
+w: Creates an SSH key pair: a private key (keep it secret) and a .pub public key you put on servers. -C adds a label. You can protect it with a passphrase.
+y: Logging in with keys is more secure than passwords and needs no typing.
+ex: ssh-keygen -t ed25519 -C "james laptop"
+o:
+Generating public/private ed25519 key pair.
+Enter file in which to save the key (/home/james/.ssh/id_ed25519):
+Enter passphrase (empty for no passphrase):
+Your identification has been saved in /home/james/.ssh/id_ed25519
+Your public key has been saved in /home/james/.ssh/id_ed25519.pub
+
+@@ bash | ssh-copy-id user@host
+w: Adds your public key to the server's ~/.ssh/authorized_keys, so you can log in with your key from then on. Asks for your password one last time.
+y: The easy way to set up key login. After that you can turn off password login on the server.
+ex: ssh-copy-id pi@192.168.1.50
+o:
+/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed
+pi@192.168.1.50's password:
+Number of key(s) added: 1
+Now try logging into the machine, with:   "ssh 'pi@192.168.1.50'"
+
+@@ bash | screen / tmux
+w: Terminal multiplexers: sessions that keep running on the server when you disconnect, with multiple windows and split panes. In tmux, Ctrl+B then D detaches; tmux attach reconnects.
+y: Long jobs over SSH that must survive a dropped connection, and working in several terminals at once.
+ex: tmux new -s work
+o:
+(a new full-screen session with a green status bar at the bottom)
+
+@@ bash | clear
+w: Clears the terminal screen. Ctrl+L does the same.
+y: A clean screen before output you want to read or copy.
+ex: clear
+o:
+(the screen is empty except for the prompt)
+
+@@ bash | exit
+w: Closes the current shell. In an SSH session it logs you out of the remote machine; in a sudo -i or su shell it returns you to your own user. Ctrl+D does the same.
+y: Ending sessions cleanly.
+ex: exit
+o:
+logout
+Connection to 192.168.1.50 closed.

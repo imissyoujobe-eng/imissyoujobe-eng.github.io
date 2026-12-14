@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light theme by day and dark at night (values-night), so the page's own dark mode follows the phone. -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cobalt</item>
+        <item name="android:statusBarColor">@color/cobalt</item>
+        <item name="android:navigationBarColor">@color/page</item>
+        <item name="android:colorAccent">@color/cobalt</item>
+    </style>
+</resources>

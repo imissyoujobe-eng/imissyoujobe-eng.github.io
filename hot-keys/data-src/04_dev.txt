@@ -1,0 +1,203 @@
+## vscode | Visual Studio Code | dev | wml | k | VS Code's default keys. Press Ctrl+K Ctrl+S (Cmd+K Cmd+S) inside VS Code to see and change them.
+Command Palette (run any command) | Ctrl+Shift+P / F1 | Cmd+Shift+P / F1 | Ctrl+Shift+P / F1
+Quick Open a file by name | Ctrl+P | Cmd+P | Ctrl+P
+Open settings | Ctrl+, | Cmd+, | Ctrl+,
+Keyboard shortcuts editor | Ctrl+K Ctrl+S | Cmd+K Cmd+S | Ctrl+K Ctrl+S | 2
+Show or hide the terminal | Ctrl+` | Ctrl+` | Ctrl+`
+New terminal | Ctrl+Shift+` | Ctrl+Shift+` | Ctrl+Shift+`
+Show or hide the sidebar | Ctrl+B | Cmd+B | Ctrl+B
+Explorer | Ctrl+Shift+E | Cmd+Shift+E | Ctrl+Shift+E
+Search across files | Ctrl+Shift+F | Cmd+Shift+F | Ctrl+Shift+F
+Replace across files | Ctrl+Shift+H | Cmd+Shift+H | Ctrl+Shift+H | 2
+Source control (Git) | Ctrl+Shift+G | Ctrl+Shift+G | Ctrl+Shift+G
+Extensions | Ctrl+Shift+X | Cmd+Shift+X | Ctrl+Shift+X
+Run and debug | Ctrl+Shift+D | Cmd+Shift+D | Ctrl+Shift+D | 2
+Problems panel | Ctrl+Shift+M | Cmd+Shift+M | Ctrl+Shift+M | 2
+Go to line | Ctrl+G | Ctrl+G | Ctrl+G
+Go to a symbol in this file | Ctrl+Shift+O | Cmd+Shift+O | Ctrl+Shift+O | 2
+Go to a symbol in the workspace | Ctrl+T | Cmd+T | Ctrl+T | 2
+Go to definition | F12 | F12 | F12 | 2
+Peek definition | Alt+F12 | Option+F12 | Ctrl+Shift+F10 | 3
+Show all references | Shift+F12 | Shift+F12 | Shift+F12 | 2
+Rename a symbol everywhere | F2 | F2 | F2 | 2
+Format the document | Shift+Alt+F | Shift+Option+F | Ctrl+Shift+I | 2
+Comment or uncomment line | Ctrl+/ | Cmd+/ | Ctrl+/
+Block comment | Shift+Alt+A | Shift+Option+A | Ctrl+Shift+A | 2
+Move line up or down | Alt+Up / Alt+Down | Option+Up / Option+Down | Alt+Up / Alt+Down
+Copy line up or down | Shift+Alt+Up / Shift+Alt+Down | Shift+Option+Up / Shift+Option+Down | Ctrl+Shift+Alt+Up / Ctrl+Shift+Alt+Down | 2
+Delete the line | Ctrl+Shift+K | Cmd+Shift+K | Ctrl+Shift+K
+Insert a line below | Ctrl+Enter | Cmd+Return | Ctrl+Enter
+Insert a line above | Ctrl+Shift+Enter | Cmd+Shift+Return | Ctrl+Shift+Enter
+Select the current line | Ctrl+L | Cmd+L | Ctrl+L
+Select the next match (multi-cursor) | Ctrl+D | Cmd+D | Ctrl+D | 2
+Select every match | Ctrl+Shift+L | Cmd+Shift+L | Ctrl+Shift+L | 2
+Add a cursor above or below | Ctrl+Alt+Up / Ctrl+Alt+Down | Cmd+Option+Up / Cmd+Option+Down | Shift+Alt+Up / Shift+Alt+Down | 2
+Add a cursor where you click | Alt+Click | Option+Click | Alt+Click | 2
+Column (box) selection | Shift+Alt+Drag | Shift+Option+Drag | Shift+Alt+Drag | 3
+Undo the last cursor | Ctrl+U | Cmd+U | Ctrl+U | 3
+Expand the selection | Shift+Alt+Right | Ctrl+Shift+Cmd+Right | Shift+Alt+Right | 3
+Jump to the matching bracket | Ctrl+Shift+\ | Cmd+Shift+\ | Ctrl+Shift+\ | 2
+Indent or outdent line | Ctrl+] / Ctrl+[ | Cmd+] / Cmd+[ | Ctrl+] / Ctrl+[
+Fold or unfold a region | Ctrl+Shift+[ / Ctrl+Shift+] | Cmd+Option+[ / Cmd+Option+] | Ctrl+Shift+[ / Ctrl+Shift+] | 2
+Fold everything | Ctrl+K Ctrl+0 | Cmd+K Cmd+0 | Ctrl+K Ctrl+0 | 3
+Unfold everything | Ctrl+K Ctrl+J | Cmd+K Cmd+J | Ctrl+K Ctrl+J | 3
+Trigger suggestions | Ctrl+Space | Ctrl+Space | Ctrl+Space
+Quick fix (light bulb) | Ctrl+. | Cmd+. | Ctrl+. | 2
+Find | Ctrl+F | Cmd+F | Ctrl+F
+Replace | Ctrl+H | Cmd+Option+F | Ctrl+H
+Split the editor | Ctrl+\ | Cmd+\ | Ctrl+\ | 2
+Close the editor tab | Ctrl+W / Ctrl+F4 | Cmd+W | Ctrl+W
+Reopen the closed tab | Ctrl+Shift+T | Cmd+Shift+T | Ctrl+Shift+T
+Switch between open tabs | Ctrl+Tab | Ctrl+Tab | Ctrl+Tab
+Save all files | Ctrl+K S | Cmd+Option+S | Ctrl+K S | 2
+Toggle word wrap | Alt+Z | Option+Z | Alt+Z
+Zen mode | Ctrl+K Z | Cmd+K Z | Ctrl+K Z | 3
+Markdown preview | Ctrl+Shift+V | Cmd+Shift+V | Ctrl+Shift+V | 2
+Change the file's language mode | Ctrl+K M | Cmd+K M | Ctrl+K M | 3
+Trim trailing whitespace | Ctrl+K Ctrl+X | Cmd+K Cmd+X | Ctrl+K Ctrl+X | 3
+New window | Ctrl+Shift+N | Cmd+Shift+N | Ctrl+Shift+N
+Start or continue debugging | F5 | F5 | F5 | 2
+Stop debugging | Shift+F5 | Shift+F5 | Shift+F5 | 2
+Toggle a breakpoint | F9 | F9 | F9 | 2
+Step over | F10 | F10 | F10 | 2
+Step into | F11 | F11 | F11 | 3
+Step out | Shift+F11 | Shift+F11 | Shift+F11 | 3
+
+## vim | Vim | dev | a | c | Vim and Neovim. Press Esc to get back to Normal mode first, then type these.
+i | Insert text before the cursor
+a | Insert text after the cursor
+A | Insert at the end of the line
+I | Insert at the start of the line
+o / O | Open a new line below / above
+Esc | Back to Normal mode
+:w | Save
+:q | Quit
+:wq / ZZ | Save and quit
+:q! | Quit without saving
+h j k l | Left, down, up, right
+w / b / e | Next word / back a word / end of word
+0 / ^ / $ | Start of line / first character / end of line
+gg / G | Top / bottom of the file
+:42 / 42G | Go to line 42
+Ctrl+f / Ctrl+b | Page down / page up | | 2
+Ctrl+d / Ctrl+u | Half page down / up | | 2
+% | Jump to the matching bracket | | 2
+x | Delete one character
+dd | Delete (cut) the line
+dw | Delete a word | | 2
+D | Delete to end of line | | 2
+yy | Copy (yank) the line
+p / P | Paste after / before
+u | Undo
+Ctrl+r | Redo
+. | Repeat the last change | | 2
+r | Replace one character | | 2
+cw | Change a word | | 2
+ciw | Change the whole word under the cursor | | 3
+ci" | Change text inside quotes (works with ( [ { too) | | 3
+v / V / Ctrl+v | Select by character / line / block | | 2
+>> / << | Indent / outdent the line | | 2
+/text | Search forward
+?text | Search backward | | 2
+n / N | Next / previous match
+* | Search for the word under the cursor | | 2
+:%s/old/new/g | Replace every match in the file | :%s/http/https/g | 2
+:%s/old/new/gc | Replace, asking each time | | 3
+:noh | Clear search highlighting | | 2
+:set number | Show line numbers | | 2
+:e file | Open another file | | 2
+:sp / :vsp | Split the window horizontally / vertically | | 3
+Ctrl+w w | Move between split windows | | 3
+J | Join the next line onto this one | | 2
+~ | Switch the case of a character | | 2
+gg=G | Re-indent the whole file | | 3
+qa ... q then @a | Record a macro into a, then play it | | 3
+ma then 'a | Set a mark, then jump back to it | | 3
+:!command | Run a shell command | :!ls | 3
+Ctrl+a / Ctrl+x | Add / subtract 1 from the number under the cursor | | 3
+vimtutor | Built-in 30 minute lesson (type in a terminal) | | 1
+
+## nano | Nano editor | dev | a | k | The beginner-friendly Linux terminal editor. ^ means Ctrl and M- means Alt.
+Save | Ctrl+O
+Exit | Ctrl+X
+Search | Ctrl+W
+Search and replace | Ctrl+\ | 2
+Cut the line | Ctrl+K
+Paste | Ctrl+U
+Copy the line | Alt+6 | 2
+Undo | Alt+U
+Redo | Alt+E
+Go to a line number | Ctrl+_ | 2
+Show the cursor position | Ctrl+C | 2
+Start selecting text | Alt+A | 2
+Show line numbers | Alt+N | 2
+Help | Ctrl+G
+
+## git | Git | dev | a | c | Version control commands. Run them in a terminal inside your project folder.
+git init | Start a new repository in this folder
+git clone <url> | Download a repository | git clone https://github.com/user/repo.git
+git status | See what changed
+git add . | Stage all changes
+git add -p | Stage changes piece by piece | | 3
+git commit -m "message" | Save a snapshot with a message
+git commit --amend | Fix the last commit (message or files) | | 2
+git log --oneline --graph --all | Compact history with branches | | 2
+git diff | Show unstaged changes
+git diff --staged | Show staged changes | | 2
+git branch | List branches
+git switch -c <name> | Create and switch to a new branch | git switch -c feature/login
+git switch <name> | Switch branches | | 1
+git switch - | Go back to the previous branch | | 2
+git merge <branch> | Merge a branch into the current one | | 2
+git rebase main | Replay your commits on top of main | | 3
+git rebase -i HEAD~3 | Edit, squash or reorder the last 3 commits | | 3
+git pull | Fetch and merge from the remote
+git push | Upload your commits
+git push -u origin <branch> | Push a new branch and track it | | 2
+git fetch | Download remote changes without merging | | 2
+git stash | Put changes aside for later | | 2
+git stash pop | Bring the stashed changes back | | 2
+git restore <file> | Throw away changes to a file | | 2
+git restore --staged <file> | Unstage a file | | 2
+git reset --soft HEAD~1 | Undo the last commit, keep the changes | | 3
+git reset --hard HEAD | Throw away all local changes (careful) | | 3
+git revert <commit> | Make a new commit that undoes an old one | | 3
+git cherry-pick <commit> | Copy one commit onto this branch | | 3
+git blame <file> | See who last changed each line | | 2
+git reflog | History of where HEAD has been (rescue lost work) | | 3
+git bisect start | Binary-search for the commit that broke something | | 3
+git clean -fd | Delete untracked files and folders (careful) | | 3
+git remote -v | Show remote addresses | | 2
+git tag v1.0 | Tag a release | | 2
+git branch -d <name> | Delete a local branch | | 2
+git config --global user.name "Name" | Set your name for commits | | 1
+git shortlog -sn | Commit count per author | | 3
+
+## figma | Figma | media | wm>l | k | Figma design tool in the browser or desktop app.
+Move | V | V
+Frame | F / A | F / A
+Rectangle | R | R
+Ellipse | O | O
+Line | L | L
+Arrow | Shift+L | Shift+L
+Text | T | T
+Pen | P | P
+Pencil | Shift+P | Shift+P | 2
+Comment | C | C
+Hand (pan) | H / hold Space | H / hold Space
+Quick actions search | Ctrl+/ / Ctrl+P | Cmd+/ / Cmd+P | 2
+Group | Ctrl+G | Cmd+G
+Ungroup | Ctrl+Shift+G | Cmd+Shift+G
+Frame the selection | Ctrl+Alt+G | Cmd+Option+G | 2
+Add auto layout | Shift+A | Shift+A | 2
+Create a component | Ctrl+Alt+K | Cmd+Option+K | 2
+Duplicate | Ctrl+D | Cmd+D
+Rename the layer | Ctrl+R | Cmd+R | 2
+Zoom to fit everything | Shift+1 | Shift+1
+Zoom to the selection | Shift+2 | Shift+2
+Zoom to 100% | Shift+0 | Shift+0
+Show or hide the UI | Ctrl+\ | Cmd+\ | 2
+Copy as PNG | Ctrl+Shift+C | Cmd+Shift+C | 2
+Hide or show the layer | Ctrl+Shift+H | Cmd+Shift+H | 2
+Lock or unlock the layer | Ctrl+Shift+L | Cmd+Shift+L | 2
+Show the shortcuts panel | Ctrl+Shift+? | Ctrl+Shift+? | 2

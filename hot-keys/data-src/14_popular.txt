@@ -1,0 +1,139 @@
+## gdrive | Google Drive tips & search | office | a | i | Find files faster and use Drive like a pro. Press Ctrl+/ (Cmd+/ on Mac) in Drive to see its keyboard shortcuts.
+Search by type | type:pdf, type:document, type:spreadsheet, type:presentation, type:image, type:video or type:folder in the search box. | 1
+Search by owner | owner:me shows only your files; owner:name@example.com shows someone else's. | 1
+Search by date | before:2025-01-01 and after:2024-06-01 narrow by date modified. | 2
+Search by title | title:budget finds files with "budget" in the name only. | 2
+Starred and shared | is:starred shows starred files; the Shared with me page lists files others shared. | 1
+Make a new file instantly | Type docs.new, sheets.new, slides.new or forms.new in the address bar. | 1
+Upload by dragging | Drag files or whole folders from your computer into the Drive window. | 1
+Select several files | Ctrl+click (Cmd+click) to pick several; Shift+click to pick a range. | 1
+Version history | Right-click a file > File information > Manage versions (uploads) or File > Version history (Google Docs, Sheets, Slides) to go back to an older version. | 2
+Share safely | Share > General access controls who can open a link. "Restricted" means only people you add. | 1
+See what uses your space | Storage (in the left menu) lists files by size so you can delete the biggest. | 1
+Work offline | Settings > Offline lets you open and edit Docs, Sheets and Slides without internet (Chrome or Edge). | 2
+Drive for desktop | The Google Drive app puts Drive in File Explorer or Finder so files sync like a normal folder. | 2
+Trash | Deleted files stay in Trash for 30 days, then are gone for good. | 1
+## discordtips | Discord tricks for gamers | office | a | i | Settings and tricks that make Discord better while gaming. Settings are under the gear icon (User Settings) next to your name.
+Push to talk | Voice & Video > Input Mode > Push to Talk, then set a key. No more broadcasting your keyboard. | 1
+Noise suppression | Voice & Video > turn on Noise Suppression to cut fans, keyboards and background noise. | 1
+In-game overlay | Game Overlay settings show who is talking over your game; the overlay toggle key defaults to Shift+` on Windows. | 2
+Go Live | Share your game screen to a voice channel with the Go Live / screen share button. | 1
+Mark everything read | Right-click a server icon > Mark As Read, or press Shift+Esc to mark the whole server read. | 2
+Edit your last message | Press Up arrow in an empty message box. | 1
+Text formatting | **bold**, *italic*, __underline__, ~~strikethrough~~, `code`, ```code block```, > quote and # heading. | 1
+Spoilers | Wrap text in double bars: \|\|spoiler\|\| . It stays hidden until clicked. | 1
+Silent messages | Start a message with @silent to send it without notifying people. | 2
+Live timestamps | <t:1700000000:R> shows a time like "in 2 hours" in each reader's own time zone (replace the number with a Unix time). | 3
+Server folders | Drag one server icon onto another to make a folder. | 1
+Mute a noisy server | Right-click it > Mute Server, or change Notification Settings to Only @mentions. | 1
+Developer Mode | Settings > Advanced > Developer Mode adds Copy ID to right-click menus (useful for bots and reports). | 3
+## android | Android gestures & tricks | mobile | a | i | For recent Android phones with gesture navigation. Exact menus differ by maker (Samsung, Pixel, Motorola and others).
+Screenshot | Press Power + Volume Down together. | 1
+Go home | Swipe up from the bottom edge. | 1
+Recent apps | Swipe up from the bottom and hold, then let go. | 1
+Back | Swipe in from the left or right edge. | 1
+Switch to the last app | Swipe sideways along the bottom bar. | 2
+Quick Settings | Swipe down from the top twice (or once with two fingers). | 1
+Quick camera | Double-press the power button (most Pixel and Samsung phones). | 1
+Circle to Search | Long-press the bottom handle (or home button), then circle anything on screen to search it. Pixel, Samsung and other newer phones. | 2
+App shortcuts | Long-press an app icon for its shortcuts, such as a new message or a specific contact. | 1
+Split screen | Open Recents, tap the app's icon at the top of its card and choose split screen. | 2
+Pin a screen | Settings > Security > App pinning, then pin an app from Recents so a borrowed phone stays in one app. | 2
+Move the cursor | On Gboard and Samsung Keyboard, slide your finger along the space bar. | 1
+Clipboard history | Tap the clipboard icon on Gboard's toolbar. | 2
+Developer options | Settings > About phone > tap Build number 7 times. | 3
+Safe mode | Hold the power button, then long-press Power off and choose Safe mode. Third-party apps are paused so you can find a misbehaving one. | 3
+Find a lost phone | Use Google's Find Hub (formerly Find My Device) at google.com/android/find to ring, lock or erase it. | 1
+Share Wi-Fi | Settings > Network > Wi-Fi > tap your network > Share shows a QR code. | 1
+Edit Quick Settings | Pull the shade down fully and tap the pencil or edit button to add, remove and reorder the tiles. | 1
+Expand a Quick Settings tile | Touch and hold a tile (Wi-Fi, Bluetooth, Internet) to jump to its full settings. | 1
+Screen record | In Quick Settings tap Screen record (add the tile first if it's hidden). | 1
+Cast your screen | Quick Settings > Cast (or Screen cast) to send the screen to a Chromecast or TV. | 2
+Notification history | See notifications you swiped away: Settings > Notifications > Notification history (on Samsung, under Advanced settings). It only logs from when you turn it on. | 2
+Snooze or tune a notification | Drag a notification part way and tap the clock to snooze it, or the gear to change its alerts. | 2
+Scrolling screenshot | After a screenshot, tap "Capture more" to grab a long page in one image. | 2
+Translate or copy text with the camera | Open Google Lens (the camera icon in the search bar), point at text and tap Translate, or select it to copy to your computer. | 2
+Google Assistant or Gemini | Say "Hey Google", or hold the gesture bar or power button (set which in Settings). | 1
+One-handed mode | Swipe down on the gesture bar (turn on in Settings > System > Gestures), or on Samsung swipe down near the bottom centre. | 2
+Picture-in-picture | Many video and map apps keep playing in a small floating window when you go home. | 2
+Quick Share | Share > Quick Share sends files to nearby Android, Chromebook and Windows devices. | 1
+Emergency menu | Press the power button quickly five times, or hold Power + Volume up, to reach emergency call and info. | 2
+Battery Saver and Bedtime | Quick Settings has Battery Saver and Do Not Disturb to save power and silence alerts. | 1
+
+## androidacc | Android accessibility | mobile | a | i | Built-in helpers in Settings > Accessibility. Most can be started from a floating button or by holding both volume keys.
+TalkBack | Google's screen reader: swipe to move, double-tap to select. Turn on in Settings > Accessibility > TalkBack, or hold both volume keys. | 2
+Magnification | Zoom the screen: turn it on, then triple-tap or tap the shortcut button and drag with two fingers. | 2
+Select to Speak | Tap the shortcut, then tap text or drag over it to hear it read aloud. | 2
+Live Caption | Captions for any audio or video on the device: press a volume key, then tap the caption icon, or turn it on in Sound settings. | 2
+Bigger text and display | Settings > Display (or Accessibility) > Display size and text to enlarge everything. | 1
+Colour correction and Extra dim | For colour blindness and very dark rooms; Settings > Accessibility. | 2
+Sound Notifications | The phone watches for alarms, a doorbell or a baby and alerts you; Settings > Accessibility. | 3
+Voice Access | Control the phone by voice using numbered labels on the screen; Settings > Accessibility > Voice Access. | 3
+
+## gboard | Gboard & Android keyboard tricks | mobile | a | i | Gboard is Google's keyboard (the default on Pixel and many phones). Samsung Keyboard has most of the same tricks in a different spot.
+Glide typing | Slide your finger from letter to letter without lifting and Gboard builds the word. | 1
+Move the cursor | Slide your finger along the space bar, or tap the I-beam cursor tool in the toolbar. | 1
+Clipboard | Tap the clipboard icon to see recent copies and pin the ones you reuse. | 2
+Voice typing | Tap the microphone and talk; say "comma", "full stop" or "new line" for punctuation. | 1
+Translate as you type | Toolbar > Translate: type in one language and it sends another. | 2
+Emoji, GIFs and stickers | Tap the emoji key and search by word; Emoji Kitchen mixes two emoji into a sticker. | 2
+Resize or float the keyboard | Toolbar > Resize to make it taller, smaller or floating; the change applies everywhere. | 2
+Delete a whole word | Swipe left from the backspace key. | 2
+One-handed mode | Toolbar > One-handed shifts the keys to one side of the screen. | 2
+Number row and settings | Toolbar > Settings to switch on a permanent number row and other options. | 2
+
+## androidoem | Samsung, Pixel & maker extras | mobile | a | i | These vary a lot by maker and model; check the phone's own Settings to confirm. Grouped by brand.
+Samsung: palm swipe screenshot | Swipe the side of your hand across the screen (Settings > Advanced features > Motions and gestures). | 2
+Samsung: Edge panels | Pull the small handle on the screen edge for app and tool shortcuts. | 2
+Samsung: side key | Hold it for the power menu or Bixby; set which in Settings > Advanced features > Side key. | 2
+Samsung: one-handed mode | Swipe down in the centre of the bottom edge (turn on in Settings). | 2
+Samsung: Good Lock | A free Samsung app for deep customisation of the interface. | 3
+Pixel: Quick Tap | Double-tap the back of the phone to run an action; Settings > System > Gestures > Quick Tap. | 2
+Pixel: Now Playing | The lock screen quietly names music playing around you; Settings > Sound & vibration > Now Playing. | 2
+Pixel: Call Screen and Hold for Me | Google screens spam calls and waits on hold for you (where available). | 2
+Pixel: Flip to Shhh | Place the phone face down to turn on Do Not Disturb; Settings > System > Gestures. | 2
+At a Glance | The home-screen widget on Pixel and others shows weather, calendar and travel at a glance. | 1
+Motorola: Moto gestures | Chop twice for the torch, twist your wrist twice for the camera. | 2
+Three-finger screenshot | Many phones (Xiaomi, OnePlus, Motorola) take a screenshot when you swipe down with three fingers; turn it on in gesture settings. | 2
+
+## dialcodes | Android dialer codes | mobile | a | c | Type these in the Phone dialer; most show info or open a test menu the instant you finish. They vary by maker and Android version, and some are blocked on newer phones. HOW TO READ THEM (USSD/MMI codes): * usually turns a feature on, # turns it off, and *#…# (star, then hash at both ends) just checks its status without changing anything — for example *21*number# turns call forwarding on, #21# turns it off, and *#21# only shows whether it's on. SAFETY: a common scam asks you to dial a *21* code, which silently forwards your calls (including bank OTP calls) to the scammer — never dial a code someone gives you over the phone. If your calls stop coming through, dial ##002# to cancel all forwarding. Every code listed here only shows information or runs a hardware test; data-wiping and factory-reset codes are left out on purpose.
+*#06# | Shows your IMEI (and serial / MEID). Works on any phone, even with no SIM. | | 1
+*#07# | Shows the phone's SAR radiation rating and regulatory info, where supported. | | 2
+*#*#4636#*#* | Opens the Testing menu: phone, battery, usage and Wi-Fi info. Limited or removed on some newer phones. | | 2
+*#*#232338#*#* | Shows the Wi-Fi MAC address. | | 3
+*#*#232337#*#* | Shows the Bluetooth address. | | 3
+*#*#1234#*#* | Shows the firmware / build version (mainly Samsung). | | 3
+*#*#2663#*#* | Shows the touchscreen firmware version. | | 3
+*#0*# | Samsung: opens the hardware test menu (screen, colours, speaker, sensors, camera). | | 2
+*#*#0673#*#* | Runs the speaker and earpiece audio test (also *#*#0289#*#* on some phones). | | 3
+*#*#2664#*#* | Runs the touchscreen test. | | 3
+*#*#0842#*#* | Tests vibration and the screen backlight. | | 3
+*#*#1472365#*#* | Runs a GPS / location test. | | 3
+*#*#426#*#* | Shows Google Play Services and push-notification diagnostics. | | 3
+*#21# | Shows whether call forwarding is switched on (a network code). | | 2
+*#*#0228#*#* | Samsung: shows battery voltage, temperature and status (a quick health read). | | 2
+*#67# | Shows the number your calls forward to when your line is busy. | | 3
+##002# | Turns off all call forwarding — a fix for a phone that isn't receiving calls. | | 2
+
+## chatgptkeys | ChatGPT shortcuts | office | wm | k | Keys on chatgpt.com and the desktop app. Press Ctrl+/ (Cmd+/) to see the current list.
+Show all shortcuts | Ctrl+/ | Cmd+/ | 1
+New chat | Ctrl+Shift+O | Cmd+Shift+O | 1
+Focus the message box | Shift+Esc | Shift+Esc | 2
+Copy the last response | Ctrl+Shift+C | Cmd+Shift+C | 1
+Copy the last code block | Ctrl+Shift+; | Cmd+Shift+; | 2
+Toggle the sidebar | Ctrl+Shift+S | Cmd+Shift+S | 2
+Delete the chat | Ctrl+Shift+Backspace | Cmd+Shift+Backspace | 3
+New line without sending | Shift+Enter | Shift+Enter | 1
+## aitips | ChatGPT & Claude tips | office | a | i | Get better answers from AI assistants like ChatGPT and Claude.
+Give context | Say who you are, what it's for and who will read it. "Explain VLANs to a new help desk tech" beats "Explain VLANs". | 1
+Say the format | Ask for a table, bullet list, a 100-word summary, a step-by-step guide or code only. | 1
+Show an example | Paste a sample of the style or output you want. | 1
+New line without sending | Shift+Enter adds a line break in both ChatGPT and Claude. | 1
+Edit instead of re-asking | Edit your earlier message to fix the question; the answer below is replaced. | 1
+Ask it to ask you | "Ask me any questions you need before you start" gets better results on big tasks. | 2
+Upload files | Attach PDFs, screenshots, spreadsheets or code and ask about them directly. | 1
+Projects | Both ChatGPT and Claude have Projects: keep files and instructions together so you don't repeat them every chat. | 2
+Custom instructions and memory | Set your preferences once in settings (for example "I'm a network tech, keep answers short") so every chat uses them. | 2
+Break big jobs up | Do one step at a time and check each before moving on. | 2
+Check the facts | AI can be confidently wrong. Ask for sources and check anything important, especially commands you'll run. | 1
+Don't paste secrets | Leave passwords, API keys and private customer data out of chats. | 1

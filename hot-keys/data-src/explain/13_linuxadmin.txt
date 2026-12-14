@@ -1,0 +1,364 @@
+// Linux system admin.
+
+@@ linuxadmin | sudo apt update && sudo apt upgrade
+w: apt update downloads the latest list of available packages and versions; apt upgrade then installs newer versions of everything you have. && runs the second only if the first worked.
+y: Keeping Debian, Ubuntu and Mint patched against security holes. Do it regularly.
+ex: sudo apt update && sudo apt upgrade -y
+o:
+Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease
+Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+12 packages can be upgraded. Run 'apt list --upgradable' to see them.
+The following packages will be upgraded:
+  firefox libssl3t64 openssl ...
+Do you want to continue? [Y/n]
+
+@@ linuxadmin | sudo apt install pkg
+w: Downloads and installs a package and everything it depends on from your distribution's repositories. Several names can go in one command.
+y: The safe, standard way to install software on Debian-based systems.
+ex: sudo apt install htop curl git
+o:
+The following NEW packages will be installed:
+  htop
+0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+Need to get 171 kB of archives.
+Setting up htop (3.3.0-4build1) ...
+
+@@ linuxadmin | sudo apt remove pkg / sudo apt autoremove
+w: apt remove uninstalls a package but keeps its config files (apt purge removes those too). apt autoremove removes dependencies nothing needs any more, including old kernels.
+y: Uninstalling software and freeing disk space.
+ex: sudo apt purge apache2 && sudo apt autoremove
+o:
+The following packages will be REMOVED:
+  linux-image-6.8.0-45-generic linux-modules-6.8.0-45-generic
+After this operation, 160 MB disk space will be freed.
+
+@@ linuxadmin | apt search name
+w: Searches package names and descriptions in the repositories. apt show name gives full details about one package.
+y: Finding the right package name before installing.
+ex: apt search "image editor"
+o:
+gimp/noble 2.10.36-3 amd64
+  GNU Image Manipulation Program
+inkscape/noble 1.2.2-2 amd64
+  vector-based drawing program
+
+@@ linuxadmin | sudo dpkg -i file.deb
+w: Installs a .deb package file you downloaded. It doesn't fetch dependencies; sudo apt install ./file.deb does, so that's usually better.
+y: Installing apps distributed as .deb files, like Chrome, VS Code or Zoom.
+ex: sudo apt install ./google-chrome-stable_current_amd64.deb
+o:
+Selecting previously unselected package code.
+Unpacking code (1.96.0-1733888194) ...
+Setting up code (1.96.0-1733888194) ...
+
+@@ linuxadmin | sudo dnf install pkg
+w: Installs a package with dependencies on Fedora, RHEL, Rocky and AlmaLinux. dnf is their equivalent of apt.
+y: Installing software on Red Hat family systems.
+ex: sudo dnf install htop
+o:
+Dependencies resolved.
+ Package     Architecture   Version          Repository    Size
+ htop        x86_64         3.3.0-4.fc41     fedora        209 k
+Is this ok [y/N]: y
+Complete!
+
+@@ linuxadmin | sudo dnf upgrade
+w: Refreshes package information and upgrades every installed package on Fedora and RHEL-family systems.
+y: Keeping the system patched.
+ex: sudo dnf upgrade --refresh
+o:
+Upgrading:
+ firefox      x86_64   133.0-1.fc41    updates    68 M
+Transaction Summary
+Upgrade  14 Packages
+Is this ok [y/N]:
+
+@@ linuxadmin | sudo pacman -Syu
+w: On Arch Linux (and Manjaro, EndeavourOS): -S sync, -y refresh the package lists, -u upgrade everything. Arch expects full upgrades, not partial ones.
+y: Keeping an Arch system up to date.
+ex: sudo pacman -Syu
+o:
+:: Synchronizing package databases...
+ core is up to date
+:: Starting full system upgrade...
+Packages (6) firefox-133.0-1  linux-6.12.4.arch1-1 ...
+:: Proceed with installation? [Y/n]
+
+@@ linuxadmin | sudo pacman -S pkg
+w: Installs a package and its dependencies on Arch-based systems. pacman -Ss searches; pacman -R removes.
+y: Installing software on Arch.
+ex: sudo pacman -S htop
+o:
+resolving dependencies...
+Packages (1) htop-3.3.0-3
+:: Proceed with installation? [Y/n]
+
+@@ linuxadmin | sudo snap install pkg
+w: Installs a Snap package: a self-contained app with its own dependencies that updates automatically. --classic is needed for some developer tools.
+y: Getting newer app versions than your distro offers, on any distro with snapd (Ubuntu has it built in).
+ex: sudo snap install code --classic
+o:
+code 1.96.0 from Visual Studio Code (vscode✓) installed
+
+@@ linuxadmin | flatpak install flathub app
+w: Installs a Flatpak app from the Flathub store. Flatpaks run sandboxed and work on almost any distro.
+y: Installing desktop apps that aren't in your distro's repositories, or newer versions of them.
+ex: flatpak install flathub org.gimp.GIMP
+o:
+Looking for matches…
+        ID                  Branch   Op   Remote    Download
+ 1. [✓] org.gimp.GIMP       stable   i    flathub   112.4 MB
+Installation complete.
+
+@@ linuxadmin | systemctl status nginx
+w: Shows a service's state (active or failed), whether it starts at boot, its main process, memory use and the last few log lines.
+y: The first check when a service isn't working: the log lines at the bottom often show the exact error.
+ex: systemctl status nginx
+o:
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-12-13 09:42:10 PST; 8min ago
+   Main PID: 1023 (nginx)
+     Memory: 6.1M
+Dec 13 09:42:10 pc systemd[1]: Started nginx.service.
+
+@@ linuxadmin | sudo systemctl start / stop / restart nginx
+w: Starts, stops or restarts a systemd service. reload re-reads config without dropping connections, where the service supports it.
+y: Applying config changes or fixing a stuck service.
+ex: sudo systemctl restart nginx
+o:
+(no output when it works; check with systemctl status)
+
+@@ linuxadmin | sudo systemctl enable --now nginx
+w: enable makes a service start automatically at boot; --now also starts it immediately. disable --now does the opposite.
+y: The usual step after installing a server program.
+ex: sudo systemctl enable --now ssh
+o:
+Created symlink /etc/systemd/system/multi-user.target.wants/nginx.service → /usr/lib/systemd/system/nginx.service.
+
+@@ linuxadmin | systemctl list-units --type=service
+w: Lists loaded services with their state. --state=failed shows only failed ones.
+y: An overview of what's running, and a quick way to spot broken services.
+ex: systemctl list-units --type=service
+o:
+  UNIT                     LOAD   ACTIVE SUB     DESCRIPTION
+  cron.service             loaded active running Regular background program processing daemon
+  nginx.service            loaded active running A high performance web server
+  ssh.service              loaded active running OpenBSD Secure Shell server
+
+@@ linuxadmin | journalctl -u nginx -f
+w: Shows the systemd journal (log) for one service (-u) and follows new entries live (-f). --since "1 hour ago" limits the time range.
+y: Watching a service's log while you restart it or reproduce a problem.
+ex: journalctl -u nginx -f
+o:
+Dec 13 09:42:10 pc systemd[1]: Starting nginx.service...
+Dec 13 09:42:10 pc systemd[1]: Started nginx.service.
+(keeps waiting for new lines)
+
+@@ linuxadmin | journalctl -xe
+w: Jumps to the end of the journal (-e) and adds explanation text to entries where available (-x).
+y: Right after "Job for X failed. See journalctl -xe for details", this shows what went wrong.
+ex: journalctl -xe
+o:
+Dec 13 09:51:02 pc systemd[1]: nginx.service: Control process exited, code=exited, status=1/FAILURE
+░░ Subject: Unit failed
+░░ The unit nginx.service has entered the 'failed' state with result 'exit-code'.
+Dec 13 09:51:02 pc nginx[3120]: nginx: [emerg] unknown directive "listn" in /etc/nginx/sites-enabled/default:3
+
+@@ linuxadmin | journalctl -b -p err
+w: Shows log entries from this boot (-b) with priority error or worse (-p err). -b -1 shows the previous boot.
+y: A quick health check after startup, or investigating a crash on the last boot.
+ex: journalctl -b -1 -p warning
+o:
+Dec 13 07:42:15 pc kernel: ACPI BIOS Error (bug): Could not resolve symbol [\_SB.PC00...]
+Dec 13 07:42:18 pc bluetoothd[812]: Failed to set mode: Failed (0x03)
+
+@@ linuxadmin | dmesg | tail
+w: Shows kernel messages: hardware detection, drivers, USB devices, disk errors and out-of-memory kills. Recent systems need sudo. dmesg -w follows live.
+y: Seeing what happened when you plugged something in, or why a drive or program died.
+ex: sudo dmesg -w
+o:
+[ 5412.118] usb 1-2: new high-speed USB device number 5 using xhci_hcd
+[ 5412.301] usb-storage 1-2:1.0: USB Mass Storage device detected
+[ 5413.402] sd 2:0:0:0: [sdb] 60555264 512-byte logical blocks: (31.0 GB/28.9 GiB)
+[ 5413.420]  sdb: sdb1
+
+@@ linuxadmin | lsblk
+w: Lists block devices (disks, partitions, USB drives) as a tree with sizes and where they're mounted. -f adds file systems and UUIDs.
+y: Finding the right device name (like /dev/sdb1) before mounting or formatting.
+ex: lsblk -f
+o:
+NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+nvme0n1     259:0    0 476.9G  0 disk
+├─nvme0n1p1 259:1    0     1G  0 part /boot/efi
+└─nvme0n1p2 259:2    0 475.9G  0 part /
+sdb           8:16   1  28.9G  0 disk
+└─sdb1        8:17   1  28.9G  0 part
+
+@@ linuxadmin | sudo fdisk -l
+w: Lists every disk's partition table with sizes, sector counts and partition types. Run fdisk /dev/sdX to edit one interactively.
+y: Detailed disk info before partitioning.
+ex: sudo fdisk -l /dev/sdb
+o:
+Disk /dev/sdb: 28.9 GiB, 31004295168 bytes, 60555264 sectors
+Disk model: Ultra USB 3.0
+Disklabel type: dos
+Device     Boot Start      End  Sectors  Size Id Type
+/dev/sdb1        2048 60555263 60553216 28.9G  c W95 FAT32 (LBA)
+
+@@ linuxadmin | blkid
+w: Shows each partition's UUID, label and file system type.
+y: Getting the UUID to put in /etc/fstab, which is safer than /dev/sdb1 because device names can change.
+ex: sudo blkid /dev/sdb1
+o:
+/dev/nvme0n1p2: UUID="8c1e2b6f-..." BLOCK_SIZE="4096" TYPE="ext4" PARTUUID="..."
+/dev/sdb1: LABEL="USB" UUID="6C2A-91F0" TYPE="vfat"
+
+@@ linuxadmin | sudo mount /dev/sdb1 /mnt / sudo umount /mnt
+w: mount attaches a partition's file system to a folder (the mount point) so you can browse it. umount detaches it safely, writing pending data first.
+y: Using extra drives and USB sticks on servers or anywhere they aren't mounted automatically. Always umount before unplugging.
+ex: sudo mkdir -p /mnt/usb && sudo mount /dev/sdb1 /mnt/usb
+o:
+(no output when it works; "target is busy" from umount means a program still has files open there)
+
+@@ linuxadmin | sudo mkfs.ext4 /dev/sdb1
+w: Creates a new ext4 file system on a partition, erasing everything on it. mkfs.vfat, mkfs.exfat and mkfs.xfs make other types. -L sets a label.
+y: Preparing a new disk or partition for Linux. Use exFAT for drives shared with Windows and Mac.
+ex: sudo mkfs.ext4 -L data /dev/sdb1
+t: Check the device with lsblk first. Formatting the wrong one destroys its data.
+o:
+mke2fs 1.47.0 (5-Feb-2023)
+Creating filesystem with 7569152 4k blocks and 1892352 inodes
+Writing superblocks and filesystem accounting information: done
+
+@@ linuxadmin | lscpu / lsusb / lspci
+w: lscpu shows CPU details (model, cores, threads, virtualization support). lsusb lists USB devices. lspci lists PCI devices such as graphics, network and storage controllers.
+y: Identifying hardware to find the right driver, or checking specs.
+ex: lscpu
+o:
+Model name:            13th Gen Intel(R) Core(TM) i7-1365U
+CPU(s):                12
+Thread(s) per core:    2
+Virtualization:        VT-x
+
+@@ linuxadmin | cat /etc/os-release
+w: Prints which Linux distribution and version this is, in a standard format every modern distro has.
+y: Following the right install instructions for your system.
+ex: cat /etc/os-release
+o:
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+
+@@ linuxadmin | hostnamectl
+w: Shows the hostname, OS, kernel, hardware model and whether it's a virtual machine, all in one place.
+y: Quick system overview on systemd-based distros.
+ex: hostnamectl
+o:
+ Static hostname: pc
+Operating System: Ubuntu 24.04.1 LTS
+          Kernel: Linux 6.8.0-49-generic
+    Architecture: x86-64
+ Hardware Vendor: Dell Inc.
+  Hardware Model: Latitude 7440
+
+@@ linuxadmin | sudo hostnamectl set-hostname name
+w: Changes the computer's name permanently. Update /etc/hosts too so the old name doesn't cause sudo warnings.
+y: Naming new servers and Raspberry Pis so they're easy to find on the network.
+ex: sudo hostnamectl set-hostname web01
+o:
+(no output; open a new terminal to see the new name in the prompt)
+
+@@ linuxadmin | sudo useradd -m name / sudo passwd name
+w: useradd creates a user account; -m also creates their home folder and -s /bin/bash sets their shell. passwd sets their password. On Debian/Ubuntu, adduser is a friendlier interactive version.
+y: Giving each person their own account instead of sharing one.
+ex: sudo useradd -m -s /bin/bash alex && sudo passwd alex
+o:
+New password:
+Retype new password:
+passwd: password updated successfully
+
+@@ linuxadmin | sudo usermod -aG sudo name
+w: Adds a user to a supplementary group. -a (append) is essential: without it, -G replaces all their groups. The admin group is sudo on Debian/Ubuntu and wheel on Fedora/RHEL.
+y: Granting admin rights, or access like docker or dialout. The user must log out and back in.
+ex: sudo usermod -aG docker james
+o:
+(no output; check with id name after they log in again)
+
+@@ linuxadmin | su - / sudo -i
+w: Opens a shell as root. sudo -i uses your password and sudo rights; su - asks for the root password (often disabled on Ubuntu). Type exit to go back.
+y: When you need to run many root commands in a row. Be extra careful, since everything runs as root.
+ex: sudo -i
+o:
+[sudo] password for james:
+root@pc:~#
+
+@@ linuxadmin | sudo visudo
+w: Opens the sudo configuration file (/etc/sudoers) in an editor and checks the syntax before saving. A broken sudoers file can lock everyone out of sudo.
+y: Changing who can use sudo and how. Add rules in /etc/sudoers.d/ with sudo visudo -f /etc/sudoers.d/name.
+ex: sudo visudo -f /etc/sudoers.d/backup
+o:
+(the editor opens; on a mistake it says "syntax error" and offers to re-edit)
+
+@@ linuxadmin | crontab -e
+w: Edits your scheduled jobs. Each line is: minute hour day-of-month month day-of-week command. * means "every". crontab -l lists your jobs.
+y: Running backups, cleanups and reports automatically.
+ex: 0 2 * * * /home/james/backup.sh >> /home/james/backup.log 2>&1
+t: Cron runs with a minimal PATH, so use full paths in commands. crontab.guru explains any schedule.
+o:
+# m h  dom mon dow   command
+0 2 * * * /home/me/backup.sh
+(every day at 2:00 AM)
+
+@@ linuxadmin | sudo reboot / sudo shutdown -h now
+w: reboot restarts the machine; shutdown -h now powers it off immediately. shutdown -r +10 restarts in 10 minutes and warns logged-in users; shutdown -c cancels.
+y: Applying kernel updates and planned maintenance.
+ex: sudo shutdown -r +5 "Rebooting for updates"
+o:
+Broadcast message from root@pc:
+The system will reboot at Sat 2026-12-13 10:00:00 PST!
+
+@@ linuxadmin | lsof -i :80
+w: "List open files". On Linux everything is a file, including network sockets, so lsof -i :80 shows which process is using port 80. lsof /path shows who has a file open.
+y: Solving "address already in use", or finding why a drive won't unmount.
+ex: sudo lsof -i :80
+o:
+COMMAND  PID     USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+nginx   1023     root    6u  IPv4  21334      0t0  TCP *:http (LISTEN)
+nginx   1024 www-data    6u  IPv4  21334      0t0  TCP *:http (LISTEN)
+
+@@ linuxadmin | nice -n 10 cmd / renice
+w: nice starts a program with a lower CPU priority (10 to 19 is lower, negative is higher and needs root). renice changes the priority of a program already running.
+y: Running big compressions or builds without making the machine sluggish.
+ex: nice -n 19 tar -czf backup.tar.gz /home && sudo renice -n 10 -p 4821
+o:
+4821 (process ID) old priority 0, new priority 10
+
+@@ linuxadmin | umask
+w: Shows the permission bits removed from new files. 0022 (common default) means new files get 644 and folders 755; 0077 makes new files private to you.
+y: Understanding why new files get the permissions they do, and tightening them on shared systems.
+ex: umask 077
+o:
+0022
+
+@@ linuxadmin | update-alternatives --config editor
+w: On Debian/Ubuntu, picks which installed program is the system default for a role like editor, java or python, from a numbered list.
+y: Making crontab -e and visudo open your preferred editor, or switching Java versions.
+ex: sudo update-alternatives --config java
+o:
+There are 3 choices for the alternative editor (providing /usr/bin/editor).
+  Selection    Path                Priority   Status
+------------------------------------------------------------
+* 0            /bin/nano            40        auto mode
+  1            /usr/bin/vim.basic   30        manual mode
+Press <enter> to keep the current choice[*], or type selection number:
+
+@@ linuxadmin | xdg-open file
+w: Opens a file, folder or URL with the desktop's default app, like double-clicking it. xdg-open . opens the current folder in the file manager.
+y: Jumping from the terminal to the desktop.
+ex: xdg-open report.pdf
+o:
+(the file opens in its default app)

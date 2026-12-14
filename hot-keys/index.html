@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hot Keys</title>
+<meta name="claude:search" content="Hot Keys is a searchable library of keyboard shortcuts, terminal commands and computer tricks for Windows, macOS and Linux. Pick your platform, browse apps like Excel, Word, VS Code, CMD, PowerShell, Bash, nmap and Cisco IOS, star favorites, view cheat sheets and drill yourself with a flashcard quiz. Works like a shortcut cheat sheet app or keyboard reference.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1240e0">
+<script>try{var t=JSON.parse(localStorage.getItem("hk.theme"));if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf7);--mute:light-dark(#4a5164,#a3abc4);
+--pale:light-dark(#eef2ff,#121831);--line:light-dark(#d5dcf3,#252e52);--cob:#1240e0;--cobink:#ffffff;
+--card:light-dark(#ffffff,#0f1428);--key:light-dark(#ffffff,#1b2242);--keyb:light-dark(#b9c3e6,#3a4675);--keysh:light-dark(#9aa6d4,#05070f);
+--acc:light-dark(#1240e0,#7d9bff);--star:#ffb400;--good:light-dark(#0a7a3d,#4ad08a);--bad:light-dark(#c4231c,#ff7a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+
+header{background:var(--cob);color:var(--cobink);padding:18px max(4vw,16px) 0}
+.top{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 22px;align-items:center}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.theme{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-height:36px;padding:0 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.brand h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.02em}
+.brand p{margin:0;opacity:.85;font-size:14px}
+.sbox{position:relative}
+.sbox input{width:100%;height:52px;border-radius:12px;border:0;padding:0 48px 0 16px;font-size:17px;background:#fff;color:#0b0d12;box-shadow:0 3px 0 #0b2aa0}
+.sbox input::placeholder{color:#5c6584}
+.sbox kbd{position:absolute;right:12px;top:14px}
+@media(hover:none){.sbox kbd{display:none}.sbox input{padding-right:16px}}
+.seg{display:flex;background:#0b2aa0;border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:none;color:#fff;min-height:44px;padding:0 14px;border-radius:9px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--cob)}
+.pick{grid-column:1/-1}
+.pick select{width:100%;height:48px;border-radius:12px;border:0;padding:0 14px;font-size:16px;font-weight:600;background:#fff;color:#0b0d12;box-shadow:0 3px 0 #0b2aa0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,520px)}
+dialog::backdrop{background:#0009}
+dialog h3{font-size:24px;margin-bottom:6px}
+dialog p{margin:6px 0}
+dialog textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:inherit;margin-top:8px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.fbbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.xpbtn{align-self:flex-start;border:1.5px solid var(--cob);background:var(--card);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;font-weight:600;font-size:14px}
+.xpbtn::before{content:"💡 "}
+#xp{width:min(94vw,640px);max-height:88vh;overflow:auto}
+#xp .xc{display:block;background:var(--pale);border-radius:10px;padding:10px 12px;margin:8px 0 4px;font-size:15px}
+#xp h4{font-size:15px;margin:16px 0 4px;color:var(--cob)}
+#xp p{line-height:1.5}
+#xp pre{background:#0d1117;color:#e6edf3;border-radius:10px;padding:12px;overflow:auto;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.45;white-space:pre;margin:4px 0}
+#xp .cmd code{white-space:pre-wrap}
+#xp .xtip{background:var(--pale);border-left:4px solid var(--cob);border-radius:8px;padding:8px 12px;margin-top:14px}
+:root[data-theme=hot] #xp h4{color:#ff7a2f}
+:root[data-theme=hot] .xpbtn{border-color:#ff5a1f}
+.fbrow{margin:0 0 14px}
+.tabs{max-width:1320px;margin:14px auto 0;display:grid;grid-template-columns:repeat(5,max-content);gap:8px;padding-bottom:14px}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;min-height:48px;padding:6px 16px;font-weight:700;border-radius:12px;line-height:1.2;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tabs button .ic{font-size:1.15em;line-height:1}
+.tabs button:active{transform:translateY(1px)}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--cob);border-color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.tabs .n{font-weight:600;opacity:.8}
+
+.wrap{max-width:1320px;margin:0 auto;padding:22px max(4vw,16px) 60px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px}
+nav details{border-bottom:1px solid var(--line)}
+nav summary{list-style:none;cursor:pointer;padding:12px 4px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:16px;display:flex;justify-content:space-between}
+nav summary::-webkit-details-marker{display:none}
+nav summary::after{content:"+";color:var(--mute)}
+nav details[open] summary::after{content:"−"}
+nav ul{list-style:none;margin:0 0 10px;padding:0}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;min-height:38px;font-size:15px}
+nav li button:hover{background:var(--pale)}
+nav li button[aria-current=true]{background:var(--cob);color:#fff}
+nav li button span:last-child{color:var(--mute);font-size:13px}
+nav li button[aria-current=true] span:last-child{color:#dfe6ff}
+.navwrap{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.navtoggle{display:none}
+
+.shead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:18px}
+.shead h2{font-size:clamp(28px,3.4vw,40px)}
+.shead p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.crumb{font-size:14px;color:var(--acc);font-weight:600;margin-bottom:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border:0;background:var(--cob);color:#fff;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+.btn.ghost{background:var(--pale);color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;position:relative}
+.card .d{font-weight:600;padding-right:40px;line-height:1.35}
+.card .sec{font-size:13px;color:var(--mute);margin-top:-6px}
+.fav{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:26px;line-height:1;border-radius:8px}
+.fav[aria-pressed=true]{color:var(--star)}
+.krow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center}
+.krow .pl{font-size:13px;color:var(--mute);font-weight:600}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;font-size:14px}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;background:var(--key);border:1px solid var(--keyb);box-shadow:0 2px 0 var(--keysh);font:600 13.5px/1 Inter,sans-serif;color:var(--ink);white-space:nowrap}
+header kbd{background:#eef2ff;color:#1240e0;border-color:#c9d3fb;box-shadow:none;height:24px;min-width:24px;font-size:12px}
+.plus{color:var(--mute);font-size:12px}
+.then{color:var(--mute);font-size:12px;font-style:italic}
+.or{color:var(--mute);font-size:13px;margin:0 2px}
+.note{color:var(--mute);font-size:13px}
+.promo{max-width:1320px;margin:14px auto 0;padding:10px max(4vw,16px);display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;font-size:14.5px;color:var(--ink)}
+.promo .msg{line-height:1.45}
+.promo .plink{border:0;background:var(--cob);color:#fff;border-radius:999px;min-height:34px;padding:0 15px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.promo .px{border:0;background:transparent;color:var(--mute);font-size:20px;line-height:1;cursor:pointer;padding:0 4px;min-height:34px}
+.promo.gone{display:none}
+@media(max-width:600px){.promo{font-size:13.5px;margin-top:10px;padding:8px 14px}}
+.txt{font-size:14px}
+.cmd{display:flex;gap:8px;align-items:stretch;background:var(--pale);border-radius:10px;padding:4px 4px 4px 12px}
+.cmd code{flex:1;align-self:center;padding:6px 0;font-size:14px}
+.copy{border:0;background:var(--card);border-radius:8px;min-width:58px;min-height:36px;font-size:13px;font-weight:600;color:var(--acc)}
+.ex{font-size:13.5px;color:var(--mute)}
+.ex code{color:var(--ink)}
+.body{white-space:pre-line;font-size:15px;color:var(--ink)}
+.lv{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);margin-top:auto}
+.lv i{display:inline-block;width:18px;height:6px;border-radius:3px;background:var(--line)}
+.lv i.on{background:var(--acc)}
+.group{margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.group h3{font-size:22px}
+.group button{border:0;background:none;color:var(--acc);font-weight:600;min-height:40px}
+.empty{background:var(--pale);border-radius:16px;padding:28px;max-width:640px}
+.empty h3{font-size:24px;margin-bottom:8px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-top:18px}
+.cats button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px;min-height:72px}
+.cats b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px}
+.cats span{font-size:13px;color:var(--mute)}
+.more{margin:20px auto 0;display:block}
+
+/* cheat sheet */
+.sheet{columns:2 360px;column-gap:28px}
+.sheet .row{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:center}
+.sheet .row .keys{justify-content:flex-end}
+.sheet .row.c{grid-template-columns:minmax(0,1fr) 40px}
+.sheet .pk{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:10px}
+.sheet .pk:first-child{margin-left:0}
+.sheet .fav{position:static;width:40px;height:40px}
+.sheet .row.c code{font-weight:600}
+.sheet .row small{color:var(--mute)}
+
+/* courses */
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.course{display:flex;flex-direction:column;gap:8px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px;min-height:120px}
+.course b{font-family:"Space Grotesk",sans-serif;font-size:18px;line-height:1.2}
+.course small{color:var(--mute)}
+.course .go{margin-top:auto;align-self:flex-start;background:var(--cob);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.course.done .go{background:var(--good)}
+.pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.lesson{border:1.5px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--card);overflow:hidden}
+.lesson>button.lh{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:12px 14px;min-height:64px}
+.lesson .num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--pale);color:var(--acc)}
+.lesson.done .num{background:var(--good);color:#fff}
+.lesson .lt b{display:block;font-size:16px}
+.lesson .lt small{color:var(--mute)}
+.lesson .chev{color:var(--mute);font-size:18px}
+.lesson .lb{padding:0 14px 16px}
+.lesson .lacts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.btn.good{background:var(--good);color:#fff}
+.cintro{background:var(--pale);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:grid;gap:8px}
+/* quiz */
+.quiz{max-width:760px}
+.qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.qbar select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;max-width:100%}
+.qcard{background:var(--pale);border-radius:18px;padding:clamp(18px,4vw,34px)}
+.qcard .qs{font-size:14px;color:var(--acc);font-weight:600}
+.qcard h3{font-size:clamp(24px,3.2vw,34px);margin:8px 0 22px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;min-height:60px;display:flex;gap:12px;align-items:center}
+.opt .num{font-weight:700;color:var(--mute);width:16px;flex:none}
+.opt.right{border-color:var(--good);background:light-dark(#e6f6ec,#0f2a1c)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fde9e8,#2f1414)}
+.score{display:flex;gap:26px;margin:18px 0 4px;flex-wrap:wrap}
+.score div{font-size:13px;color:var(--mute)}
+.score b{display:block;font:700 30px/1.1 "Space Grotesk",sans-serif;color:var(--ink)}
+.qnext{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{font-weight:600}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--mute);font-size:13px}
+
+@media(max-width:900px){
+ .top{grid-template-columns:minmax(0,1fr)}
+ .seg{justify-self:start;max-width:100%;overflow-x:auto}
+ .wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:14px}
+ .navwrap{position:static;max-height:none}
+ .navtoggle{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;align-items:center;gap:12px;border:1.5px solid var(--line);background:var(--pale);border-radius:14px;min-height:60px;padding:8px 10px 8px 14px;text-align:left}
+ .navtoggle .nt{display:flex;flex-direction:column;min-width:0}
+ .navtoggle .nt small{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+ .navtoggle .nt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+ .navtoggle .ntb{background:var(--cob);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+ nav.closed .navwrap{display:none}
+ nav{display:none}
+}
+@media(max-width:600px){header{padding-top:12px}.top{gap:10px}.brand h1{font-size:28px}.brand p{display:none}.sbox input{height:46px}.seg button{min-height:40px;padding:0 12px}.tabs{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tabs button:last-child{grid-column:1/-1}.tabs button{padding:6px 8px;font-size:15px}.shead h2{font-size:28px}.shead p{font-size:15px}.shead{padding-bottom:12px;margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.sheet .row{grid-template-columns:minmax(0,1fr) 40px;row-gap:6px}.sheet .row>.keys{grid-column:1/-1;grid-row:2;justify-content:flex-start;flex-wrap:wrap}.sheet .pk{display:flex;margin-left:0;width:100%}
+/* rainbow rows */
+.card,.sheet .row{--tint:#1240e0}
+.card:nth-child(6n+2),.sheet .row:nth-child(6n+2){--tint:#f0612a}
+.card:nth-child(6n+3),.sheet .row:nth-child(6n+3){--tint:#16a36a}
+.card:nth-child(6n+4),.sheet .row:nth-child(6n+4){--tint:#8b3ff0}
+.card:nth-child(6n+5),.sheet .row:nth-child(6n+5){--tint:#0aa3b8}
+.card:nth-child(6n+6),.sheet .row:nth-child(6n+6){--tint:#e0347a}
+.card{background:color-mix(in srgb,var(--tint) 26%,var(--card));border-color:color-mix(in srgb,var(--tint) 55%,var(--card));border-left:5px solid var(--tint)}
+.card .sec,.card .lv,.card .krow .pl,.card .note,.card .ex,.card .plus,.card .then,.card .or{color:color-mix(in srgb,var(--ink) 78%,var(--tint))}
+.card .cmd{background:color-mix(in srgb,var(--tint) 10%,var(--card))}
+.card .lv i{background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.card .lv i.on{background:var(--ink)}
+.sheet .row small,.sheet .row .note{color:color-mix(in srgb,var(--ink) 78%,var(--tint))}
+.sheet .row{background:color-mix(in srgb,var(--tint) 26%,var(--card));border-left:4px solid var(--tint);padding-left:10px;padding-right:4px;border-radius:6px;margin-bottom:6px;border-bottom:0}
+/* HOT KEYS theme: lava + flames */
+:root[data-theme=hot]{color-scheme:dark;--bg:#140302;--ink:#fff1e3;--mute:#f4b79b;--pale:#2b0905;--line:#5e1a0c;--cob:#c8170a;--card:#22070a;--key:#3a0c06;--keyb:#ff6a2a;--keysh:#000;--acc:#ffb347;--star:#ffd23f;--good:#7be08f;--bad:#ff8a7a}
+:root[data-theme=hot] body{background:radial-gradient(120% 60% at 50% 100%,#5a0d02 0%,#1d0402 55%,#140302 100%) fixed}
+:root[data-theme=hot] header{background:linear-gradient(180deg,rgba(90,6,0,.55),rgba(40,2,0,.85)),url(hot-header.png) center 40%/cover,#a01205}
+:root[data-theme=hot] .brand h1{color:#ffd23f;text-shadow:0 0 12px #ff5a1f,0 0 28px #ff2a00}
+:root[data-theme=hot] .seg{background:rgba(0,0,0,.45)}
+:root[data-theme=hot] .seg button[aria-pressed=true]{color:#c8170a}
+:root[data-theme=hot] .pick select{box-shadow:0 3px 0 #6e0a00}
+:root[data-theme=hot] .sbox input{box-shadow:0 3px 0 #6e0a00,0 0 18px rgba(255,90,31,.55)}
+:root[data-theme=hot] header kbd{background:#fff1e3;color:#c8170a;border-color:#ffb38a}
+:root[data-theme=hot] kbd{box-shadow:0 2px 0 #000,0 0 8px rgba(255,106,42,.45)}
+:root[data-theme=hot] .card,:root[data-theme=hot] .sheet .row{--tint:#ff2a00}
+:root[data-theme=hot] .card:nth-child(6n+2),:root[data-theme=hot] .sheet .row:nth-child(6n+2){--tint:#ff7a00}
+:root[data-theme=hot] .card:nth-child(6n+3),:root[data-theme=hot] .sheet .row:nth-child(6n+3){--tint:#ffc400}
+:root[data-theme=hot] .card:nth-child(6n+4),:root[data-theme=hot] .sheet .row:nth-child(6n+4){--tint:#e0103a}
+:root[data-theme=hot] .card:nth-child(6n+5),:root[data-theme=hot] .sheet .row:nth-child(6n+5){--tint:#ff5a1f}
+:root[data-theme=hot] .card:nth-child(6n+6),:root[data-theme=hot] .sheet .row:nth-child(6n+6){--tint:#ffa21a}
+:root[data-theme=hot] .card{background:color-mix(in srgb,var(--tint) 22%,var(--card));box-shadow:0 0 0 1px rgba(255,90,31,.15),0 4px 18px rgba(255,60,0,.12)}
+.flames{display:none}
+:root[data-theme=hot] .flames{display:block;position:fixed;left:0;right:0;bottom:0;height:95px;pointer-events:none;z-index:50;overflow:hidden;mix-blend-mode:screen;opacity:.7}
+.flames i{position:absolute;bottom:-30px;width:90px;height:150px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 90%,#fff3a0 0%,#ffb000 22%,#ff4a00 48%,rgba(200,20,0,.0) 72%);filter:blur(6px);transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite alternate}
+.flames i:nth-child(odd){animation-duration:1.1s;height:120px}
+.flames i:nth-child(3n){animation-duration:1.9s;height:170px}
+.ember{position:absolute;bottom:0;width:4px;height:4px;border-radius:50%;background:#ffd23f;box-shadow:0 0 6px #ff7a00;animation:rise 4s linear infinite;opacity:0}
+@keyframes flick{0%{transform:scaleY(.8) scaleX(1.05) translateY(6px);opacity:.75}50%{transform:scaleY(1.08) scaleX(.95)}100%{transform:scaleY(.92) scaleX(1.02) translateY(2px);opacity:1}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translateY(-110px) translateX(12px);opacity:0}}
+:root[data-theme=hot] footer{padding-bottom:110px}
+@media(prefers-reduced-motion:reduce){.flames i,.ember{animation:none}}
+@media print{.flames{display:none!important}.card,.sheet .row{background:none!important;border-left:0!important}header,nav,.tools,.fav,.copy,footer,.navtoggle,.group button,.more{display:none!important}.wrap{display:block;padding:0}body{background:#fff;color:#000}.sheet{columns:2}kbd{box-shadow:none}}
+/* ---------- walkthrough tour ---------- */
+.theme.help{padding:0 12px}
+#tour{position:fixed;inset:0;z-index:1000;display:none}
+#tour.on{display:block}
+#tour .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.66);outline:3px solid #ffd23f;outline-offset:2px;transition:all .25s ease;pointer-events:none}
+#tour .hole.none{left:50%!important;top:40%!important;width:0!important;height:0!important;outline:0}
+#tour .tbub{position:fixed;width:min(92vw,380px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.45);transition:top .25s ease,left .25s ease}
+#tour .tstep{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cob)}
+:root[data-theme=hot] #tour .tstep{color:#ff7a00}
+#tour h3{font-size:21px;margin:4px 0 6px}
+#tour p{margin:0 0 6px;line-height:1.5}
+#tour ul{margin:4px 0 6px 18px;padding:0;line-height:1.5}
+#tour .tdots{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}
+#tour .tdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+#tour .tdots i.on{background:var(--cob);width:18px;border-radius:4px}
+:root[data-theme=hot] #tour .tdots i.on{background:#ff5a1f}
+#tour .tbtns{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+#tour .tbtns .skip{margin-right:auto;background:none;border:0;color:var(--mute);font-weight:600;min-height:44px;padding:0 4px;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){#tour .hole,#tour .tbub{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand"><h1>Hot Keys</h1><button class="theme" id="theme" aria-label="Change theme">◐ Auto</button><button class="theme help" id="help" aria-label="Help: take the tour">? Help</button><button class="theme" id="aboutbtn" aria-label="About Hot Keys">About</button><p id="tag">Shortcuts, commands and tricks for every computer</p></div>
+  <div class="sbox"><input id="q" type="search" placeholder="Search anything: screenshot, undo, vlan, ipconfig…" aria-label="Search all shortcuts and commands" autocomplete="off"><kbd>/</kbd></div>
+  <div class="seg" role="group" aria-label="Platform" id="plat">
+   <button data-p="all" aria-pressed="true">All</button><button data-p="w" aria-pressed="false">Windows</button><button data-p="m" aria-pressed="false">Mac</button><button data-p="l" aria-pressed="false">Linux</button>
+  </div>
+  <div class="pick"><label class="sr" for="app">Pick an app or program</label><select id="app"><option value="">Pick an app or program…</option></select></div>
+ </div>
+ <div class="tabs" role="group" aria-label="View" id="tabs">
+  <button data-v="browse" aria-pressed="true"><span class="ic" aria-hidden="true">📖</span>Browse</button>
+  <button data-v="learn" aria-pressed="false"><span class="ic" aria-hidden="true">🎓</span>Courses</button>
+  <button data-v="cheat" aria-pressed="false"><span class="ic" aria-hidden="true">📄</span>Cheat sheet</button>
+  <button data-v="quiz" aria-pressed="false"><span class="ic" aria-hidden="true">🎯</span>Quiz</button>
+  <button data-v="favorites" aria-pressed="false"><span class="ic" aria-hidden="true">★</span>Favorites<span class="n" id="favn"></span></button>
+ </div>
+</header>
+<div class="promo" id="promo"><span class="msg"><b>Hot Keys is free, no ads.</b> Missing a command? <button class="plink" id="suggesttop">Suggest a shortcut</button> and we'll add it.</span><button class="px" id="promox" aria-label="Hide this message" title="Hide">×</button></div>
+<div class="wrap">
+ <nav id="nav"><button class="navtoggle" id="navt" aria-expanded="false"><span class="nt"><small>You're viewing</small><b id="navlabel">All sections</b></span><span class="ntb">Change ▾</span></button><div class="navwrap" id="navlist"></div></nav>
+ <main id="main"><p>Loading the shortcut library…</p></main>
+</div>
+<div class="flames" aria-hidden="true" id="flames"></div>
+<footer><p class="fbrow"><button class="btn" id="fbopen">Suggest something or send feedback</button> <button class="btn ghost" id="tourfoot">Take the tour</button></p><a href="privacy.html" style="color:inherit">Privacy policy</a> · Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise. App shortcuts change between versions, so if one doesn't work, check the app's own Help menu. Favorites and quiz scores are saved on this device only.</footer>
+<dialog id="fb" aria-labelledby="fbh">
+ <h3 id="fbh">Suggest something</h3>
+ <p>Missing an app, a shortcut or a command? Found a mistake? Write it here and send it to us.</p>
+ <textarea id="fbtext" rows="5" placeholder="For example: please add Photoshop shortcuts" aria-label="Your suggestion"></textarea>
+ <p class="note">It goes by email to <b class="mono">imissyoujobe@gmail.com</b>. If the email button does nothing, copy your message and send it to that address yourself.</p>
+ <div class="fbbtns"><button type="button" class="btn" id="fbform">Open the suggestion form</button><a class="btn ghost" id="fbmail" href="mailto:imissyoujobe@gmail.com?subject=Hot%20Keys%20suggestion">Email instead</a><button type="button" class="btn ghost" id="fbcopy">Copy my message</button><button type="button" class="btn ghost" id="fbclose">Close</button></div>
+</dialog>
+<dialog id="about" aria-labelledby="abouth">
+ <h3 id="abouth">About Hot Keys</h3>
+ <p><b>Hot Keys is free</b> — no ads, no accounts, no sign-up. It's a growing, community-built library of keyboard shortcuts, commands and tricks for Windows, Mac and Linux.</p>
+ <p>It gets better because people like you suggest what to add. Missing a command or spotted a mistake? Send it over and we'll add it.</p>
+ <p class="note">Favorites and quiz scores are saved on your device only. Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise.</p>
+ <div class="fbbtns"><button type="button" class="btn" id="aboutsuggest">Suggest a shortcut</button><a class="btn ghost" href="privacy.html">Privacy policy</a><button type="button" class="btn ghost" id="aboutclose">Close</button></div>
+</dialog>
+<dialog id="xp" aria-labelledby="xph"><div id="xpbody"></div><div class="fbbtns"><button type="button" class="btn ghost" id="xpclose">Close</button></div></dialog>
+<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tourh"><div class="hole"></div><div class="tbub"><div class="tstep" id="tourn"></div><h3 id="tourh"></h3><div id="tourb"></div><div class="tdots" id="tourd"></div><div class="tbtns"><button type="button" class="skip" id="tourskip">Skip tour</button><button type="button" class="btn ghost" id="tourback">Back</button><button type="button" class="btn" id="tournext">Next</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PL={w:'Windows',m:'Mac',l:'Linux',a:''};
+const LV=['','Beginner','Intermediate','Pro'];
+const store={get(k,d){try{const v=localStorage.getItem('hk.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hk.'+k,JSON.stringify(v))}catch(e){}}};
+let D,SEC={},CAT={},byId={};
+const st={course:null,open:null,done:store.get('done',{}),plat:store.get('plat','all'),view:'browse',sec:'compare',lv:0,q:'',limit:120,fav:new Set(store.get('fav',[])),quiz:{scope:'sec',n:0,right:0,streak:0,best:store.get('best',0),cur:null,done:false}};
+
+/* ---------- key rendering ---------- */
+const MAP={Win:'⊞ Win',Cmd:'⌘ Cmd',Option:'⌥ Option',Left:'←',Right:'→',Up:'↑',Down:'↓',Plus:'+',Minus:'−',Enter:'Enter ↵',Return:'Return ↵',Backspace:'⌫ Backspace',Tab:'Tab ⇥'};
+const isKey=t=>/^([A-Z0-9`~!@#$%^&*()_=\[\]{};:'",.<>/?\\|-][^\s]*|[a-z])$/.test(t);
+function chord(t){return t.split('+').map(k=>'<kbd>'+esc(MAP[k]||k)+'</kbd>').join('<span class="plus">+</span>')}
+function seq(s){
+ const toks=s.trim().split(/\s+/);
+ if(toks.every(isKey))return toks.map(chord).join(' ');
+ return '<span class="txt">'+esc(s)+'</span>';
+}
+function keysHTML(s){
+ return s.split(/ \/ | or /).map(alt=>{
+  let note='';const m=alt.match(/^(.*?)\s*(\([^)]*\))$/);if(m&&m[1]){alt=m[1];note=m[2]}
+  const h=alt.split(' then ').map(seq).join(' <span class="then">then</span> ');
+  return h+(note?' <span class="note">'+esc(note)+'</span>':'');
+ }).join('<span class="or">or</span>');
+}
+const plainKeys=s=>s;
+
+/* ---------- visibility ---------- */
+function vis(e){
+ const s=SEC[e.s],p=st.plat;
+ if(p==='all')return true;
+ if(s.ty==='k'){
+  if(e.k.a)return s.p==='a'||s.p.includes(p);
+  return !!e.k[p];
+ }
+ return s.p==='a'||s.p.includes(p);
+}
+const lvOk=e=>!st.lv||e.lv===st.lv;
+const secEntries=id=>D.e.filter(e=>e.s===id&&vis(e));
+
+/* ---------- cards ---------- */
+function keyBlock(e){
+ const ks=e.k;
+ if(ks.a)return '<div class="keys">'+keysHTML(ks.a)+'</div>';
+ if(st.plat!=='all')return '<div class="keys">'+keysHTML(ks[st.plat])+'</div>';
+ const ps=['w','m','l'].filter(p=>ks[p]);
+ if(ps.length>1&&ps.every(p=>ks[p]===ks[ps[0]]))return '<div class="krow"><span class="pl">'+(ps.length===3?'All':ps.map(p=>PL[p]).join(', '))+'</span><div class="keys">'+keysHTML(ks[ps[0]])+'</div></div>';
+ return ps.map(p=>'<div class="krow"><span class="pl">'+PL[p]+'</span><div class="keys">'+keysHTML(ks[p])+'</div></div>').join('');
+}
+function lvHTML(e){return '<div class="lv" title="'+LV[e.lv]+'"><i class="on"></i><i class="'+(e.lv>1?'on':'')+'"></i><i class="'+(e.lv>2?'on':'')+'"></i>'+LV[e.lv]+'</div>'}
+function explain(e){
+ const x=e.xp,s=SEC[e.s];
+ let h='<div class="crumb">'+esc(s.t)+'</div><h3 id="xph">'+esc(e.d)+'</h3><code class="xc">'+esc(e.x)+'</code>';
+ if(x.w)h+='<h4>What it does</h4><p>'+esc(x.w)+'</p>';
+ if(x.o)h+='<h4>What you\'ll see</h4><pre>'+esc(x.o)+'</pre>';
+ if(x.y)h+='<h4>When and why to use it</h4><p>'+esc(x.y)+'</p>';
+ const ex=x.ex||e.ex;
+ if(ex)h+='<h4>'+(ex===e.x?'Try it':'Example')+'</h4><div class="cmd"><code>'+esc(ex)+'</code><button class="copy" data-copyx="'+esc(ex)+'">Copy</button></div>';
+ if(x.t)h+='<div class="xtip"><b>Tip:</b> '+esc(x.t)+'</div>';
+ $('#xpbody').innerHTML=h;
+ try{$('#xp').showModal()}catch(err){$('#xp').setAttribute('open','')}
+ $('#xp').scrollTop=0;
+}
+function card(e,showSec){
+ const s=SEC[e.s];let inner='';
+ if(e.k)inner=keyBlock(e);
+ else if(e.x!=null)inner='<div class="cmd"><code>'+esc(e.x)+'</code><button class="copy" data-copy="'+e.id+'">Copy</button></div>'+(e.ex?'<div class="ex">Example: <code>'+esc(e.ex)+'</code></div>':'')+(e.xp?'<button class="xpbtn" data-explain="'+e.id+'">Explain</button>':'');
+ else inner='<div class="body">'+esc(e.body)+'</div>';
+ const f=st.fav.has(e.id);
+ return '<article class="card"><button class="fav" data-fav="'+e.id+'" aria-pressed="'+f+'" aria-label="'+(f?'Remove from':'Add to')+' favorites">'+(f?'★':'☆')+'</button><div class="d">'+esc(e.d)+'</div>'+(showSec?'<div class="sec">'+esc(s.t)+'</div>':'')+inner+lvHTML(e)+'</article>';
+}
+
+/* ---------- nav ---------- */
+function renderNav(){
+ const cur=st.view==='favorites'||(st.view==='learn'&&!st.course)?null:st.sec;
+ $('#navlist').innerHTML=D.cats.map(c=>{
+  const secs=D.secs.filter(s=>s.c===c.id).map(s=>[s,secEntries(s.id).length]).filter(x=>x[1]);
+  if(!secs.length)return '';
+  const open=secs.some(x=>x[0].id===cur)||c.id==='sys';
+  return '<details'+(open?' open':'')+'><summary>'+esc(c.t)+'</summary><ul>'+secs.map(([s,n])=>'<li><button data-sec="'+s.id+'" aria-current="'+(s.id===cur)+'"><span>'+esc(s.t)+'</span><span>'+n+'</span></button></li>').join('')+'</ul></details>';
+ }).join('');
+ $('#navlabel').textContent=SEC[st.sec]?SEC[st.sec].t:'All sections';
+ /* the drop-down of every app and program, grouped by category */
+ $('#app').innerHTML='<option value="">Pick an app or program…</option>'+D.cats.map(c=>{
+  const secs=D.secs.filter(s=>s.c===c.id).map(s=>[s,secEntries(s.id).length]).filter(x=>x[1]);
+  if(!secs.length)return '';
+  return '<optgroup label="'+esc(c.t)+'">'+secs.map(([s,n])=>'<option value="'+s.id+'"'+(s.id===cur&&!st.q?' selected':'')+'>'+esc(s.t)+' ('+n+')</option>').join('')+'</optgroup>';
+ }).join('');
+}
+function head(crumb,title,blurb,tools){
+ return '<div class="shead"><div><div class="crumb">'+esc(crumb)+'</div><h2>'+esc(title)+'</h2>'+(blurb?'<p>'+esc(blurb)+'</p>':'')+'</div><div class="tools">'+(tools||'')+'</div></div>';
+}
+function lvChips(){return [0,1,2,3].map(i=>'<button class="chip" data-lv="'+i+'" aria-pressed="'+(st.lv===i)+'">'+(i?LV[i]:'All levels')+'</button>').join('')}
+
+/* ---------- views ---------- */
+function vBrowse(){
+ const s=SEC[st.sec];let list=secEntries(s.id);
+ if(!list.length)return head(CAT[s.c],s.t,s.b)+emptyPlat(s);
+ const shown=list.filter(lvOk);
+ return head(CAT[s.c],s.t,s.b,lvChips()+'<button class="btn ghost" data-go="cheat">Cheat sheet</button><button class="btn" data-go="quiz">Quiz me</button>')+
+  (shown.length?'<div class="grid">'+shown.map(e=>card(e)).join('')+'</div>':'<div class="empty"><h3>Nothing at this level</h3><p>Try another difficulty level.</p></div>');
+}
+function emptyPlat(s){
+ return '<div class="empty"><h3>Not on '+PL[st.plat]+'</h3><p>'+esc(s.t)+' has no '+PL[st.plat]+' entries. Switch the platform to All to see them anyway.</p><button class="btn" data-p2="all">Show all platforms</button></div>';
+}
+function hay(e){
+ if(!e._h){const s=SEC[e.s];e._h=[e.d,e.x,e.ex,e.body,s.t,CAT[s.c],...(e.k?Object.values(e.k):[])].filter(Boolean).join(' ').toLowerCase()}
+ return e._h;
+}
+function vSearch(){
+ const terms=st.q.toLowerCase().split(/\s+/).filter(Boolean);
+ let res=D.e.filter(e=>vis(e)&&lvOk(e)&&terms.every(t=>hay(e).includes(t)));
+ const score=e=>(e.d.toLowerCase().includes(st.q.toLowerCase())?0:1)+(e.lv-1)*.1;
+ res.sort((a,b)=>score(a)-score(b));
+ const total=res.length;res=res.slice(0,st.limit);
+ const groups={};res.forEach(e=>(groups[e.s]=groups[e.s]||[]).push(e));
+ let h=head('Search',total+' result'+(total===1?'':'s')+' for “'+st.q+'”',st.plat==='all'?'Showing every platform side by side.':'Showing '+PL[st.plat]+' only. Switch to All to compare platforms.',lvChips());
+ if(!total)return h+'<div class="empty"><h3>No matches</h3><p>Try fewer or different words, such as “copy”, “screenshot”, “ping” or “excel date”. If a platform is selected, try All.</p></div>';
+ h+=Object.keys(groups).map(id=>'<div class="group"><h3>'+esc(SEC[id].t)+'</h3><button data-sec="'+id+'">Open section</button></div><div class="grid">'+groups[id].map(e=>card(e)).join('')+'</div>').join('');
+ if(total>res.length)h+='<button class="btn ghost more" data-more>Show more ('+(total-res.length)+' left)</button>';
+ return h;
+}
+function vFav(){
+ const list=D.e.filter(e=>st.fav.has(e.id));
+ let h=head('Your collection','Favorites','Tap the star on any card to keep it here. Great for building your own personal cheat sheet.',list.length?'<button class="btn ghost" data-copyfav>Copy as text</button>':'');
+ if(!list.length)return h+'<div class="empty"><h3>No favorites yet</h3><p>Star the shortcuts you want to learn. They collect here so you can review them, copy them as a list, or quiz yourself.</p></div>';
+ const groups={};list.forEach(e=>(groups[e.s]=groups[e.s]||[]).push(e));
+ return h+Object.keys(groups).map(id=>'<div class="group"><h3>'+esc(SEC[id].t)+'</h3></div><div class="grid">'+groups[id].map(e=>card(e)).join('')+'</div>').join('');
+}
+function favBtn(e){const f=st.fav.has(e.id);return '<button class="fav" data-fav="'+e.id+'" aria-pressed="'+f+'" aria-label="'+(f?'Remove from':'Add to')+' favorites">'+(f?'★':'☆')+'</button>'}
+function sheetKeys(e){
+ if(e.k.a)return keysHTML(e.k.a);
+ if(st.plat!=='all')return keysHTML(e.k[st.plat]);
+ return ['w','m','l'].filter(p=>e.k[p]).map(p=>'<span class="pk"><span class="note">'+PL[p]+'</span> '+keysHTML(e.k[p])+'</span>').join('');
+}
+function vCheat(){
+ const s=SEC[st.sec];const list=secEntries(s.id).filter(lvOk);
+ let h=head('Cheat sheet · '+(st.plat==='all'?'all platforms':PL[st.plat]),s.t,'A compact one-page view. Copy it as text to paste anywhere, or print the page (Ctrl+P / Cmd+P) on a computer.',lvChips()+'<button class="btn" data-copysheet>Copy as text</button>');
+ if(!list.length)return h+emptyPlat(s);
+ return h+'<div class="sheet">'+list.map(e=>{
+  if(e.k)return '<div class="row"><span>'+esc(e.d)+'</span><span class="keys">'+sheetKeys(e)+'</span>'+favBtn(e)+'</div>';
+  if(e.x!=null)return '<div class="row c"><span><code>'+esc(e.x)+'</code><br><small>'+esc(e.d)+'</small></span>'+favBtn(e)+'</div>';
+  return '<div class="row c"><span><b>'+esc(e.d)+'</b><br><small>'+esc(e.body)+'</small></span>'+favBtn(e)+'</div>';
+ }).join('')+'</div>';
+}
+function sheetText(list){
+ return list.map(e=>{
+  if(e.k){const k=e.k.a||(st.plat!=='all'?e.k[st.plat]:['w','m','l'].filter(p=>e.k[p]).map(p=>PL[p]+': '+e.k[p]).join('  |  '));return e.d+' — '+k}
+  if(e.x!=null)return e.x+'  —  '+e.d;
+  return e.d+': '+e.body.replace(/\n/g,'; ');
+ }).join('\n');
+}
+
+
+/* ---------- courses ---------- */
+function lessonsOf(id){
+ const list=secEntries(id).slice().sort((a,b)=>a.lv-b.lv);
+ const n=Math.ceil(list.length/6);const out=[];
+ for(let i=0;i<n;i++)out.push(list.slice(Math.round(i*list.length/n),Math.round((i+1)*list.length/n)));
+ return out;
+}
+const courseOk=s=>s.ty!=='i'&&secEntries(s.id).length>=6;
+function prog(id){const L=lessonsOf(id).length,d=(st.done[id]||[]).filter(i=>i<L).length;return [d,L]}
+function pbar(d,L){return '<div class="pbar" role="progressbar" aria-valuenow="'+d+'" aria-valuemax="'+L+'"><i style="width:'+(L?Math.round(d/L*100):0)+'%"></i></div>'}
+function courseCard(s){
+ const [d,L]=prog(s.id);const lab=d===0?'Start':d>=L?'Review ✓':'Continue';
+ return '<button class="course'+(d>=L?' done':'')+'" data-course="'+s.id+'"><b>'+esc(s.t)+'</b><small>'+L+' lesson'+(L>1?'s':'')+' · '+(d>=L?'finished':d+' done')+'</small>'+pbar(d,L)+'<span class="go">'+lab+'</span></button>';
+}
+function vLearn(){
+ if(st.course&&SEC[st.course])return vCourse(SEC[st.course]);
+ let h=head('Courses','Learn step by step','Each course splits an app into short lessons of about six shortcuts, from beginner to pro. Study a lesson, practice it with a quick quiz, then mark it learned. Your progress is saved on this device.');
+ const started=D.secs.filter(s=>courseOk(s)&&(st.done[s.id]||[]).length&&prog(s.id)[0]<prog(s.id)[1]);
+ if(started.length)h+='<div class="group"><h3>Continue where you left off</h3></div><div class="clist">'+started.map(courseCard).join('')+'</div>';
+ h+=D.cats.map(c=>{const ss=D.secs.filter(s=>s.c===c.id&&courseOk(s));if(!ss.length)return '';
+  return '<div class="group"><h3>'+esc(c.t)+'</h3></div><div class="clist">'+ss.map(courseCard).join('')+'</div>'}).join('');
+ return h;
+}
+function vCourse(s){
+ const Ls=lessonsOf(s.id);const done=new Set(st.done[s.id]||[]);
+ let open=st.open;if(open==null||open>=Ls.length){open=Ls.findIndex((_,i)=>!done.has(i));if(open<0)open=0;st.open=open}
+ let h=head('Course · '+CAT[s.c],s.t,s.b,'<button class="btn ghost" data-allcourses>← All courses</button>');
+ h+='<div class="cintro"><b>'+done.size+' of '+Ls.length+' lessons learned</b>'+pbar(done.size,Ls.length)+'<small class="note">Tip: change the platform at the top to learn only Windows, Mac or Linux keys.</small></div>';
+ h+=Ls.map((L,i)=>{const isO=i===open,dn=done.has(i);const lv=LV[L[0].lv]+(L[L.length-1].lv!==L[0].lv?' to '+LV[L[L.length-1].lv]:'');
+  return '<section class="lesson'+(dn?' done':'')+'"><button class="lh" data-lesson="'+i+'" aria-expanded="'+isO+'"><span class="num">'+(dn?'✓':i+1)+'</span><span class="lt"><b>Lesson '+(i+1)+(dn?' · learned':'')+'</b><small>'+lv+' · '+L.length+' items</small></span><span class="chev">'+(isO?'▴':'▾')+'</span></button>'+
+  (isO?'<div class="lb"><div class="lacts"><button class="btn" data-practice="'+i+'">🎯 Practice this lesson</button>'+(dn?'<button class="btn ghost" data-unlearn="'+i+'">Mark as not learned</button>':'<button class="btn good" data-learned="'+i+'">✓ Mark as learned</button>')+'</div><div class="grid">'+L.map(e=>card(e)).join('')+'</div></div>':'')+'</section>'}).join('');
+ return h;
+}
+function markLearned(id,i,on){const a=new Set(st.done[id]||[]);on?a.add(i):a.delete(i);st.done[id]=[...a];store.set('done',st.done)}
+/* ---------- quiz ---------- */
+function ans(e){
+ if(e.x!=null)return e.x;
+ if(e.k.a)return e.k.a;
+ const p=st.plat==='all'?(e.k.w?'w':e.k.m?'m':'l'):st.plat;
+ return e.k[p];
+}
+function qPool(){
+ const s=SEC[st.sec];
+ let pool=D.e.filter(e=>vis(e)&&lvOk(e)&&SEC[e.s].ty!=='i'&&ans(e));
+ if(st.quiz.scope==='sec')pool=pool.filter(e=>e.s===s.id);
+ else if(st.quiz.scope==='cat')pool=pool.filter(e=>SEC[e.s].c===s.c);
+ else if(st.quiz.scope==='fav')pool=pool.filter(e=>st.fav.has(e.id));
+ else if(st.quiz.scope==='lesson')pool=pool.filter(e=>st.quiz.ids&&st.quiz.ids.includes(e.id));
+ return pool;
+}
+function newQ(){
+ const pool=qPool();const q=st.quiz;q.done=false;
+ const uniq=[...new Set(pool.map(ans))];
+ if(uniq.length<4){q.cur=null;return}
+ let e;for(let i=0;i<20;i++){e=pool[Math.floor(Math.random()*pool.length)];if(!q.cur||e.id!==q.cur.e.id)break}
+ const a=ans(e);
+ let near=pool.filter(x=>x.s===e.s).map(ans).filter(x=>x!==a);near=[...new Set(near)];
+ if(near.length<3)near=[...new Set(uniq.filter(x=>x!==a))];
+ near.sort(()=>Math.random()-.5);
+ const opts=[a,...near.slice(0,3)].sort(()=>Math.random()-.5);
+ q.cur={e,opts,pick:null};
+}
+function optHTML(o,e){return SEC[e.s].ty==='k'?'<span class="keys">'+keysHTML(o)+'</span>':'<code>'+esc(o)+'</code>'}
+function vQuiz(){
+ const q=st.quiz;const s=SEC[st.sec];
+ if(!q.cur)newQ();
+ const scopes=[...(st.quiz.ids?[['lesson','This lesson ('+s.t+')']]:[]),['sec','This section: '+s.t],['cat','This category: '+CAT[s.c]],['all','Everything'],['fav','My favorites']];
+ let h=head('Quiz · '+(st.plat==='all'?'Windows keys first':PL[st.plat]),'Test yourself','Pick the right keys or command. Press 1 to 4 to answer and Enter for the next question. Change the platform above to quiz Mac or Linux keys.',(q.scope==='lesson'?'<button class="btn ghost" data-backcourse>← Back to the lesson</button>':lvChips()));
+ h+='<div class="quiz"><div class="qbar"><label for="scope" class="note">Questions from</label><select id="scope">'+scopes.map(([v,t])=>'<option value="'+v+'"'+(q.scope===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select><select id="qsec" aria-label="Section">'+D.secs.filter(x=>x.ty!=='i').map(x=>'<option value="'+x.id+'"'+(x.id===s.id?' selected':'')+'>'+esc(x.t)+'</option>').join('')+'</select></div>';
+ if(!q.cur)return h+'<div class="empty"><h3>Not enough questions here</h3><p>This mix needs at least four different answers. Pick a bigger scope, another level, or switch the platform to All.</p></div></div>';
+ const c=q.cur,e=c.e,a=ans(e);
+ h+='<div class="qcard"><div class="qs">'+esc(SEC[e.s].t)+' · '+LV[e.lv]+'</div><h3>'+esc(e.d)+'</h3><div class="opts">'+c.opts.map((o,i)=>{
+   let cls='opt';if(c.pick!=null){if(o===a)cls+=' right';else if(i===c.pick)cls+=' wrong'}
+   return '<button class="'+cls+'" data-opt="'+i+'"'+(c.pick!=null?' disabled':'')+'><span class="num">'+(i+1)+'</span>'+optHTML(o,e)+'</button>';
+ }).join('')+'</div>';
+ if(c.pick!=null){const ok=c.opts[c.pick]===a;h+='<div class="qnext"><span class="fb '+(ok?'good':'bad')+'">'+(ok?'Correct!':'Not quite. The answer is highlighted in green.')+'</span><button class="btn" data-next>Next question</button><button class="btn ghost" data-fav="'+e.id+'" aria-pressed="'+st.fav.has(e.id)+'">'+(st.fav.has(e.id)?'★ Saved':'☆ Save to favorites')+'</button></div>'}
+ h+='</div><div class="score"><div><b>'+q.right+' / '+q.n+'</b>score</div><div><b>'+(q.n?Math.round(q.right/q.n*100):0)+'%</b>accuracy</div><div><b>'+q.streak+'</b>streak</div><div><b>'+q.best+'</b>best streak</div></div><button class="btn ghost" data-reset>Reset score</button></div>';
+ return h;
+}
+
+/* ---------- render & routing ---------- */
+function render(){
+ document.querySelectorAll('#plat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.plat));
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.view&&!st.q));
+ $('#favn').textContent=st.fav.size?st.fav.size:'';
+ renderNav();
+ let h;
+ if(st.q)h=vSearch();
+ else if(st.view==='favorites')h=vFav();
+ else if(st.view==='learn')h=vLearn();
+ else if(st.view==='cheat')h=vCheat();
+ else if(st.view==='quiz')h=vQuiz();
+ else h=vBrowse();
+ $('#main').innerHTML=h;
+}
+function setHash(){
+ const h=st.view==='browse'?st.sec:st.view==='favorites'?'favorites':st.view==='learn'?(st.course?'learn-'+st.course:'learn'):st.view+'-'+st.sec;
+ if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
+}
+function fromHash(){
+ const h=location.hash.slice(1);if(!h)return;
+ if(h==='favorites'){st.view='favorites';return}
+ if(h==='learn'){st.view='learn';st.course=null;return}
+ const lm=h.match(/^learn-(.+)$/);if(lm&&SEC[lm[1]]){st.view='learn';st.course=lm[1];st.sec=lm[1];return}
+ const m=h.match(/^(cheat|quiz)-(.+)$/);
+ if(m&&SEC[m[2]]){st.view=m[1];st.sec=m[2];return}
+ if(SEC[h]){st.view='browse';st.sec=h}
+}
+function go(v,sec){if(sec){st.sec=sec;st.quiz.cur=null}if(v==='learn'){if(sec&&courseOk(SEC[sec])){st.course=sec;st.open=null}else if(sec)v='browse';else st.course=null}if(v!=='quiz'&&st.quiz.scope==='lesson'){st.quiz.scope='sec';st.quiz.ids=null;st.quiz.cur=null}st.view=v;st.q='';$('#q').value='';st.limit=120;setHash();render();window.scrollTo({top:0})}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
+function copy(text){
+ const done=()=>toast('Copied');
+ try{navigator.clipboard.writeText(text).then(done,()=>fallback(text))}catch(e){fallback(text)}
+}
+function fallback(text){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Select and copy by hand')}ta.remove()}
+function answer(i){
+ const q=st.quiz,c=q.cur;if(!c||c.pick!=null)return;
+ c.pick=i;q.n++;if(c.opts[i]===ans(c.e)){q.right++;if(q.scope==='lesson'&&q.from&&q.right===q.ids.length){markLearned(q.from[0],q.from[1],true);setTimeout(()=>toast('Nice! Lesson marked as learned ✓'),50)}q.streak++;if(q.streak>q.best){q.best=q.streak;store.set('best',q.best)}}else q.streak=0;
+ render();
+}
+
+/* ---------- events ---------- */
+
+const THEMES=[['auto','◐ Auto'],['light','☀ Light'],['dark','☾ Dark'],['hot','🔥 Hot']];
+function setTheme(t){const r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;store.set('theme',t);$('#theme').textContent=THEMES.find(x=>x[0]===t)[1];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='hot'?'#a01205':'#1240e0'}
+(function(){const f=document.getElementById('flames');let h='';for(let i=0;i<14;i++)h+='<i style="left:'+(i*7.5-4)+'%;animation-delay:-'+(i*0.37%1.6).toFixed(2)+'s"></i>';for(let i=0;i<12;i++)h+='<span class="ember" style="left:'+((i*37)%100)+'%;animation-delay:-'+(i*0.7%4).toFixed(1)+'s"></span>';f.innerHTML=h})();
+document.getElementById('theme').addEventListener('click',()=>{const c=store.get('theme','auto');const i=THEMES.findIndex(x=>x[0]===c);setTheme(THEMES[(i+1)%THEMES.length][0])});
+setTheme(store.get('theme','auto'));
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeAu5I5UGMG7hk5pj5qpuddkaJmhaVKOFggeRMzfhLMjpThPw/viewform';
+/* Open an external link. In the Android app (WebView shell) a full navigation is caught by the native code and handed to the system browser, so the app stays put; in a normal browser we open a new tab. */
+function openExternal(u){if(/HotKeysApp/.test(navigator.userAgent)){location.href=u}else{window.open(u,'_blank','noopener')}}
+if(store.get('promohid',0))$('#promo').classList.add('gone');
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.id==='suggesttop'||b.id==='aboutsuggest'||b.id==='fbform'){openExternal(FORM);return}
+ if(b.id==='promox'){$('#promo').classList.add('gone');store.set('promohid',1);return}
+ if(b.id==='aboutbtn'){try{$('#about').showModal()}catch(e){$('#about').setAttribute('open','')}return}
+ if(b.id==='aboutclose'){$('#about').close();return}
+ const d=b.dataset;
+ if(d.p){st.plat=d.p;store.set('plat',st.plat);st.quiz.cur=null;render();return}
+ if(d.p2){st.plat=d.p2;store.set('plat',st.plat);render();return}
+ if(d.v){go(d.v);return}
+ if(d.sec){go(st.view==='favorites'||st.q?'browse':st.view,d.sec);if(innerWidth<=900)$('#nav').classList.add('closed'),$('#navt').setAttribute('aria-expanded','false');return}
+ if(d.go){go(d.go);return}
+ if(d.lv!=null){st.lv=+d.lv;st.quiz.cur=null;render();return}
+ if(d.fav){st.fav.has(d.fav)?st.fav.delete(d.fav):st.fav.add(d.fav);store.set('fav',[...st.fav]);const y=scrollY;render();scrollTo(0,y);return}
+ if(d.copy){copy(byId[d.copy].x);return}
+ if(d.copysheet!=null){copy(SEC[st.sec].t+'\n\n'+sheetText(secEntries(st.sec).filter(lvOk)));return}
+ if(d.copyfav!=null){copy('My Hot Keys favorites\n\n'+sheetText(D.e.filter(e=>st.fav.has(e.id))));return}
+ if(d.more!=null){st.limit+=200;const y=scrollY;render();scrollTo(0,y);return}
+ if(d.opt!=null){answer(+d.opt);return}
+ if(d.next!=null){newQ();render();return}
+ if(d.course){go('learn',d.course);return}
+ if(d.allcourses!=null){go('learn');return}
+ if(d.lesson!=null){st.open=st.open===+d.lesson?-1:+d.lesson;render();return}
+ if(d.learned!=null){markLearned(st.course,+d.learned,true);toast('Lesson learned ✓');const L=lessonsOf(st.course).length;st.open=null;render();if(prog(st.course)[0]>=L)toast('Course finished! 🎉');return}
+ if(d.unlearn!=null){markLearned(st.course,+d.unlearn,false);render();return}
+ if(d.practice!=null){const L=lessonsOf(st.course)[+d.practice];const c=st.course,i=+d.practice;go('quiz',c);st.quiz.scope='lesson';st.quiz.ids=L.map(e=>e.id);st.quiz.from=[c,i];Object.assign(st.quiz,{n:0,right:0,streak:0,cur:null});render();return}
+ if(d.backcourse!=null){const [c,i]=st.quiz.from||[];go('learn',c);st.open=i;render();return}
+ if(d.reset!=null){Object.assign(st.quiz,{n:0,right:0,streak:0});render();return}
+ if(b.id==='fbopen'){try{$('#fb').showModal()}catch(e){$('#fb').setAttribute('open','')}return}
+ if(b.id==='fbclose'){$('#fb').close();return}
+ if(d.explain){explain(byId[d.explain]);return}
+ if(b.id==='xpclose'){$('#xp').close();return}
+ if(d.copyx!=null){copy(d.copyx);return}
+ if(b.id==='fbcopy'){const t=$('#fbtext').value.trim();if(!t){toast('Write your message first');return}copy('Hot Keys suggestion (send to imissyoujobe@gmail.com)\n\n'+t);return}
+ if(b.id==='navt'){const n=$('#nav');n.classList.toggle('closed');b.setAttribute('aria-expanded',!n.classList.contains('closed'));return}
+});
+document.addEventListener('change',ev=>{
+ if(ev.target.id==='app'&&ev.target.value){go(st.view==='favorites'||st.q?'browse':st.view,ev.target.value);return}
+ if(ev.target.id==='scope'){st.quiz.scope=ev.target.value;st.quiz.cur=null;render()}
+ if(ev.target.id==='qsec'){st.sec=ev.target.value;st.quiz.cur=null;setHash();render()}
+});
+$('#fbtext').addEventListener('input',ev=>{$('#fbmail').href='mailto:imissyoujobe@gmail.com?subject=Hot%20Keys%20suggestion&body='+encodeURIComponent(ev.target.value)});
+let qt;
+$('#q').addEventListener('input',ev=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=ev.target.value.trim();st.limit=120;render()},120)});
+document.addEventListener('keydown',ev=>{
+ const tag=(ev.target.tagName||'').toLowerCase();
+ if(ev.key==='/'&&tag!=='input'&&tag!=='select'&&tag!=='textarea'){ev.preventDefault();$('#q').focus();return}
+ if(ev.key==='Escape'&&tag==='input'){ev.target.value='';st.q='';render();return}
+ if(st.view==='quiz'&&!st.q&&tag!=='input'&&tag!=='select'&&tag!=='textarea'){
+  if(/^[1-4]$/.test(ev.key))answer(+ev.key-1);
+  else if(ev.key==='Enter'&&st.quiz.cur&&st.quiz.cur.pick!=null){ev.preventDefault();newQ();render()}
+ }
+});
+addEventListener('hashchange',()=>{fromHash();render()});
+/* Android back button: the app asks the page first, and closes only when this returns false */
+window.hkBack=()=>{
+ if($('#tour').classList.contains('on')){tourEnd();return true}
+ if($('#xp').open){$('#xp').close();return true}
+ if($('#fb').open){$('#fb').close();return true}
+ if($('#about').open){$('#about').close();return true}
+ if(st.q){$('#q').value='';st.q='';render();return true}
+ if(innerWidth<=900&&!$('#nav').classList.contains('closed')){$('#nav').classList.add('closed');return true}
+ if(st.view==='quiz'&&st.quiz.scope==='lesson'&&st.quiz.from){const [c,i]=st.quiz.from;go('learn',c);st.open=i;render();return true}
+ if(st.view==='learn'&&st.course){go('learn');return true}
+ if(st.view!=='browse'){go('browse');return true}
+ if(st.sec!=='compare'){go('browse','compare');return true}
+ return false;
+};
+
+/* ---------- walkthrough tour (first launch, and the ? Help button) ---------- */
+const tVis=el=>el&&el.offsetParent!==null&&el.getBoundingClientRect().width>0;
+const tFirst=sel=>[...document.querySelectorAll(sel)].find(tVis);
+const TOUR=[
+ {t:'Welcome to Hot Keys',b:()=>'<p>'+D.e.length.toLocaleString()+' keyboard shortcuts, commands and tricks for Windows, Mac, Linux and '+D.secs.length+' apps and tools, all in one place and all working offline.</p><p>This quick tour shows you everything the app can do. You can open it again any time with the <b>? Help</b> button at the top.</p>'},
+ {el:'#q',t:'Search everything',b:()=>'<p>Type what you want to do, like <i>screenshot</i>, <i>undo</i>, <i>ipconfig</i> or <i>new tab</i>. Results come from every section at once.</p>'+(matchMedia('(pointer:fine)').matches?'<p>On a computer, press <kbd>/</kbd> to jump here and <kbd>Esc</kbd> to clear it.</p>':'')},
+ {el:'#plat',t:'Pick your computer',b:()=>'<p>Choose <b>Windows</b>, <b>Mac</b> or <b>Linux</b> to see only the keys for your system, or <b>All</b> to compare them side by side. The app remembers your choice.</p>'},
+ {el:()=>tFirst('#app')||tFirst('#nav'),t:'Jump to an app or topic',b:()=>'<p>Every app and tool has its own section: Windows, Excel, Chrome, PowerShell, nmap, Photoshop and many more, grouped by category.</p><p>'+(tVis($('#app'))?'Use this list to jump straight to one.':'Use this list to jump straight to one. Tap a group name to open or close it.')+'</p>'},
+ {el:'#tabs [data-v=browse]',t:'Browse',b:()=>'<p>The main view: every shortcut and command in the section you picked, with a colored card for each one.</p>'},
+ {el:'#tabs [data-v=learn]',t:'Courses',b:()=>'<p>Learn a section step by step. Each course is split into short lessons from beginner to pro, with a practice quiz for every lesson. Lessons you pass get a check mark, so you can see your progress.</p>'},
+ {el:'#tabs [data-v=cheat]',t:'Cheat sheet',b:()=>'<p>A compact one-page list of the section. Copy it as text to paste anywhere, or print it on a computer.</p>'},
+ {el:'#tabs [data-v=quiz]',t:'Quiz',b:()=>'<p>Test yourself: pick the right keys or command from four answers. Quiz one section, a whole category, everything, or just your favorites, and try to beat your best streak.</p>'+(matchMedia('(pointer:fine)').matches?'<p>Keys <kbd>1</kbd> to <kbd>4</kbd> answer, <kbd>Enter</kbd> moves on.</p>':'')},
+ {el:'#tabs [data-v=favorites]',t:'Favorites',b:()=>'<p>Everything you star ends up here, your own personal cheat sheet. You can copy it as text or quiz yourself on it.</p>'},
+ {prep:()=>go('browse','cmd'),el:'main .card',t:'Reading a card',b:()=>'<p>Each card shows what it does, then the keys to press or the command to type. The dots at the bottom show the level: <b>Beginner</b>, <b>Intermediate</b> or <b>Pro</b>.</p>'},
+ {el:'main .card .fav',t:'Star your favorites',b:()=>'<p>Tap the star to save a card to Favorites. Tap it again to remove it.</p>'},
+ {el:'main .card .copy',t:'Copy commands',b:()=>'<p>Commands have a <b>Copy</b> button so you can paste them straight into Command Prompt, PowerShell or a terminal.</p>'},
+ {el:'main .xpbtn',t:'💡 Explain',b:()=>'<p>Not sure what a command does? Tap <b>Explain</b> for the full story:</p><ul><li>what it does</li><li>what you will see when you run it</li><li>when and why to use it</li><li>an example you can copy</li></ul>'},
+ {el:()=>tFirst('main .chip[data-lv]'),t:'Filter by level',b:()=>'<p>Show only <b>Beginner</b>, <b>Intermediate</b> or <b>Pro</b> items, or all of them. Handy when a section is long.</p>'},
+ {el:'#theme',t:'Themes',b:()=>'<p>Tap to switch between <b>Auto</b> (follows your device), <b>Light</b>, <b>Dark</b> and the fiery <b>Hot</b> mode 🔥.</p>'},
+ {el:()=>tFirst('#suggesttop')||tFirst('#fbopen'),t:'Suggest a shortcut',b:()=>'<p>Hot Keys is <b>free, with no ads</b>, and community-built. Missing an app, a shortcut or a command, or found a mistake? Suggest it and we\'ll add it.</p>'},
+ {el:'#aboutbtn',t:'About & free',b:()=>'<p>Tap <b>About</b> any time for what Hot Keys is, the free + community promise, and the suggestion link.</p>'},
+ {el:'#help',t:"You're all set",b:()=>'<p>Tap <b>? Help</b> whenever you want this tour again. Have fun, and may your fingers never touch the mouse. ⌨️</p>'}
+];
+let tourI=0,tourPrev=null;
+function tourTarget(s){const t=typeof s.el==='function'?s.el():s.el?tFirst(s.el):null;return tVis(t)?t:null}
+function tourPlace(){
+ const s=TOUR[tourI],hole=$('#tour .hole'),bub=$('#tour .tbub'),t=tourTarget(s),W=innerWidth,H=innerHeight,m=10;
+ const bw=bub.offsetWidth,bh=bub.offsetHeight;
+ if(!t){hole.classList.add('none');bub.style.left=Math.max(m,(W-bw)/2)+'px';bub.style.top=Math.max(m,(H-bh)/2)+'px';return}
+ hole.classList.remove('none');
+ const r=t.getBoundingClientRect(),p=6;
+ const top=Math.max(4,r.top-p),bottom=Math.min(H-4,r.bottom+p);
+ Object.assign(hole.style,{left:(r.left-p)+'px',top:top+'px',width:(r.width+2*p)+'px',height:Math.max(0,bottom-top)+'px'});
+ let y=bottom+12;if(y+bh>H-m)y=top-12-bh;if(y<m)y=Math.min(H-bh-m,Math.max(m,bottom+12));
+ let x=r.left+r.width/2-bw/2;x=Math.max(m,Math.min(W-bw-m,x));
+ bub.style.left=x+'px';bub.style.top=y+'px';
+}
+function tourShow(i){
+ tourI=Math.max(0,Math.min(TOUR.length-1,i));const s=TOUR[tourI];
+ if(s.prep)s.prep();
+ $('#tourn').textContent=(tourI+1)+' of '+TOUR.length;
+ $('#tourh').textContent=s.t;$('#tourb').innerHTML=s.b();
+ $('#tourd').innerHTML=TOUR.map((_,j)=>'<i class="'+(j===tourI?'on':'')+'"></i>').join('');
+ $('#tourback').style.visibility=tourI?'visible':'hidden';
+ $('#tournext').textContent=tourI===TOUR.length-1?'Done':'Next';
+ $('#tourskip').style.visibility=tourI===TOUR.length-1?'hidden':'visible';
+ const t=tourTarget(s);
+ if(t){const r=t.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-220)t.scrollIntoView({block:'center'})}
+ requestAnimationFrame(tourPlace);setTimeout(tourPlace,350);
+ $('#tournext').focus({preventScroll:true});
+}
+function tourStart(){
+ if(!D)return;
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ tourPrev={view:st.view,sec:st.sec,course:st.course};
+ if(innerWidth<=900)$('#nav').classList.add('closed');
+ $('#tour').classList.add('on');document.body.style.overflow='hidden';tourShow(0);
+}
+function tourEnd(){
+ $('#tour').classList.remove('on');document.body.style.overflow='';store.set('toured',1);
+ if(tourPrev){const p=tourPrev;tourPrev=null;if(p.view!==st.view||p.sec!==st.sec){go(p.view,p.view==='learn'?p.course:p.sec)}}
+ $('#help').focus({preventScroll:true});
+}
+$('#help').addEventListener('click',tourStart);
+$('#tourfoot').addEventListener('click',tourStart);
+$('#tournext').addEventListener('click',()=>tourI===TOUR.length-1?tourEnd():tourShow(tourI+1));
+$('#tourback').addEventListener('click',()=>tourShow(tourI-1));
+$('#tourskip').addEventListener('click',tourEnd);
+addEventListener('resize',()=>{if($('#tour').classList.contains('on'))tourPlace()});
+addEventListener('scroll',()=>{if($('#tour').classList.contains('on'))tourPlace()},{passive:true});
+document.addEventListener('keydown',ev=>{
+ if(!$('#tour').classList.contains('on'))return;
+ if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();tourEnd()}
+ else if(ev.key==='ArrowRight'){ev.preventDefault();ev.stopImmediatePropagation();$('#tournext').click()}
+ else if(ev.key==='ArrowLeft'&&tourI){ev.preventDefault();ev.stopImmediatePropagation();tourShow(tourI-1)}
+ else if(!['Tab','Enter',' '].includes(ev.key))ev.stopImmediatePropagation();
+},true);
+
+/* ---------- boot ---------- */
+function start(data){
+ D=data;D.secs.forEach(s=>SEC[s.id]=s);D.cats.forEach(c=>CAT[c.id]=c.t);D.e.forEach(e=>byId[e.id]=e);
+ $('#tag').textContent=D.e.length.toLocaleString()+' shortcuts, commands and tricks across '+D.secs.length+' apps and tools';
+ fromHash();
+ if(innerWidth<=900)$('#nav').classList.add('closed');
+ render();
+ if(!store.get('toured',0))setTimeout(tourStart,500);
+}
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(start).catch(err=>{$('#main').innerHTML='<div class="empty"><h3>The library did not load</h3><p>Reload the page to try again. ('+esc(err.message)+')</p></div>'});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+// Commands added after checking the SS64 A-Z list: AD DS tools and system extras.
+
+@@ ad | dsquery user -name "Sam*"
+w: dsquery searches Active Directory from CMD. dsquery user finds user accounts; -name filters by name with * as a wildcard. Each result is the object's distinguished name (DN), its full path in the directory. Other forms: dsquery computer, dsquery group, dsquery ou.
+y: Quick AD searches on a domain controller or a PC with RSAT, and its output pipes straight into dsget, dsmod and the other DS tools. -inactive 4 finds accounts unused for 4 weeks.
+ex: dsquery user -inactive 4
+t: PowerShell's Get-ADUser is more flexible for new work; the DS tools still shine in quick one-liners and old scripts.
+o:
+"CN=Sam Lee,OU=Staff,DC=contoso,DC=com"
+"CN=Temp User,OU=Contractors,DC=contoso,DC=com"
+
+@@ ad | dsget user "CN=Sam Lee,OU=Staff,DC=contoso,DC=com" -memberof
+w: dsget shows properties of an AD object you name by its DN. With -memberof it lists every group the user belongs to; add -expand to include groups inherited through other groups.
+y: Answer "why can or can't this person get into that folder?" Common pattern: dsquery user -name "Sam*" | dsget user -memberof.
+ex: dsquery user -name "Sam Lee" | dsget user -memberof
+o:
+"CN=Domain Users,CN=Users,DC=contoso,DC=com"
+"CN=Sales,OU=Groups,DC=contoso,DC=com"
+"CN=VPN Users,OU=Groups,DC=contoso,DC=com"
+
+@@ ad | dsadd user "CN=Ann Lee,OU=Staff,DC=contoso,DC=com" -pwd *
+w: Creates a new user in the given OU. -pwd * asks for the password without showing it. Common extras: -samid alee (sign-in name), -fn and -ln (first and last name), -mustchpwd yes (change password at first sign-in), -memberof (add to groups).
+y: Scripted account creation from CMD. Needs rights to create users in that OU.
+ex: dsadd user "CN=Ann Lee,OU=Staff,DC=contoso,DC=com" -samid alee -fn Ann -ln Lee -pwd * -mustchpwd yes
+o:
+Enter password for the user:
+Confirm password:
+dsadd succeeded:CN=Ann Lee,OU=Staff,DC=contoso,DC=com
+
+@@ ad | dsmod user "CN=Ann Lee,OU=Staff,DC=contoso,DC=com" -disabled yes
+w: dsmod changes properties of existing AD objects. Here -disabled yes disables the account (it stays in AD but can't sign in). Other uses: -pwd * to reset a password, -mustchpwd yes, -dept, -tel, and dsmod group -addmbr to add members.
+y: Quick off-boarding or bulk changes: pipe dsquery results into dsmod to change many accounts at once.
+ex: dsmod user "CN=Ann Lee,OU=Staff,DC=contoso,DC=com" -disabled yes
+o:
+dsmod succeeded:CN=Ann Lee,OU=Staff,DC=contoso,DC=com
+
+@@ ad | dsmove "CN=Ann Lee,OU=Staff,DC=contoso,DC=com" -newparent "OU=Leavers,DC=contoso,DC=com"
+w: Moves an AD object to another OU (-newparent) or renames it (-newname). The object keeps its SID and group memberships.
+y: Move leavers to a disabled-accounts OU, or move computers into the OU whose Group Policy they should get.
+ex: dsmove "CN=Ann Lee,OU=Staff,DC=contoso,DC=com" -newparent "OU=Leavers,DC=contoso,DC=com"
+o:
+dsmove succeeded:CN=Ann Lee,OU=Staff,DC=contoso,DC=com
+
+@@ ad | dsrm "CN=Ann Lee,OU=Leavers,DC=contoso,DC=com"
+w: Deletes an object from Active Directory. It asks you to confirm unless you add -noprompt; -subtree deletes an OU and everything in it.
+y: Final clean-up of old accounts. Without the AD Recycle Bin a deleted object is hard to bring back, so many teams disable first and delete weeks later.
+ex: dsrm "CN=Ann Lee,OU=Leavers,DC=contoso,DC=com"
+o:
+Are you sure you wish to delete CN=Ann Lee,OU=Leavers,DC=contoso,DC=com (Y/N)? y
+dsrm succeeded:CN=Ann Lee,OU=Leavers,DC=contoso,DC=com
+
+@@ ad | dsacls "OU=Staff,DC=contoso,DC=com"
+w: Shows the access control list of an AD object: who is allowed or denied which rights on it (read, write, create child objects, reset passwords and so on), including inherited permissions. It can also grant (/G) and remove (/R) permissions.
+y: Audit delegation, such as checking which groups can reset passwords in an OU, or troubleshooting "access denied" when someone manages AD objects.
+ex: dsacls "OU=Staff,DC=contoso,DC=com"
+o:
+Owner: CONTOSO\Domain Admins
+Group: CONTOSO\Domain Admins
+
+Access list:
+Allow CONTOSO\Helpdesk          SPECIAL ACCESS for pwdLastSet   <Inherited from parent>
+                                WRITE PROPERTY
+Allow CONTOSO\Domain Admins     FULL CONTROL
+The command completed successfully
+
+@@ ad | netdom query fsmo
+w: Lists the five FSMO (operations master) roles and which domain controller holds each: Schema master, Domain naming master, PDC, RID pool manager and Infrastructure master.
+y: Before taking a DC offline or retiring it, check whether it holds a role you need to move first. Also a basic health check.
+ex: netdom query fsmo
+o:
+Schema master               DC01.contoso.com
+Domain naming master        DC01.contoso.com
+PDC                         DC01.contoso.com
+RID pool manager            DC02.contoso.com
+Infrastructure master       DC02.contoso.com
+The command completed successfully.
+
+@@ ad | netdom join PC01 /domain:contoso.com /userd:contoso\admin /passwordd:*
+w: Joins the computer PC01 to the contoso.com domain using a domain account allowed to join PCs. /passwordd:* asks for that account's password. Restart afterwards (or add /reboot).
+y: Join PCs from a script or Server Core without the GUI. On Windows client editions the PowerShell equivalent, Add-Computer, is usually easier.
+ex: netdom join PC01 /domain:contoso.com /userd:contoso\admin /passwordd:*
+o:
+Type the password associated with the domain user:
+
+The computer needs to be restarted in order to complete the operation.
+
+The command completed successfully.
+
+@@ ad | ntdsutil
+w: An interactive tool for domain controller maintenance. You type menus and commands at its prompt: roles (transfer or seize FSMO roles), metadata cleanup (remove a dead DC from AD), ifm (create install-from-media files to build a new DC faster), and snapshot.
+y: Rare but important admin jobs, such as cleaning up after a DC died and can't be demoted. Type ? at any prompt for the commands, and quit to go back.
+ex: ntdsutil
+t: Run it only on domain controllers you administer. The database files it works with contain every account's password hash, so anything it exports must be protected like the DC itself.
+o:
+C:\Windows\system32\ntdsutil.exe: roles
+fsmo maintenance: ?
+ Connections                  - Connect to a specific AD DC/LDS instance
+ Seize infrastructure master  - Overwrite infrastructure role on connected server
+ Transfer PDC                 - Make connected server the PDC
+fsmo maintenance: quit
+C:\Windows\system32\ntdsutil.exe: quit
+
+@@ ad | setspn -L svc_sql
+w: Lists the service principal names registered on an account. An SPN ties a service (such as MSSQLSvc/sql01.contoso.com:1433) to the account it runs as, so Kerberos sign-in to that service works. -S adds one safely, -D deletes one, -X finds duplicates.
+y: Fix "cannot generate SSPI context" and other Kerberos failures, which are often caused by a missing or duplicated SPN.
+ex: setspn -X
+o:
+Checking domain DC=contoso,DC=com
+Processing entry 0
+found 0 group of duplicate SPNs.
+
+@@ ad | djoin /provision /domain contoso.com /machine PC05 /savefile PC05.txt
+w: Offline domain join, step 1: on a PC that can reach a DC, creates the computer account PC05 and saves its join information to a file. Step 2, on the new PC (which needs no network): djoin /requestODJ /loadfile PC05.txt /windowspath %SystemRoot% /localos, then restart.
+y: Join machines built in a factory, a lab or a remote site before they can reach the domain.
+ex: djoin /provision /domain contoso.com /machine PC05 /savefile PC05.txt
+t: The file holds the computer account's secret, so handle it carefully and delete it after use.
+o:
+Provisioning the computer...
+Successfully provisioned [PC05] in the domain [contoso.com].
+Provisioning data was saved successfully to [PC05.txt].
+The operation completed successfully.
+
+@@ ad | dsregcmd /status
+w: Shows how this PC is joined: AzureAdJoined (Microsoft Entra ID), DomainJoined (on-premises AD), or both (hybrid), plus the tenant, device ID, and whether the user has a valid cloud sign-in token (PRT).
+y: First check for Intune, Conditional Access and single sign-on problems with Microsoft 365. Doesn't need admin rights.
+ex: dsregcmd /status
+o:
++----------------------------------------------------------------------+
+| Device State                                                         |
++----------------------------------------------------------------------+
+             AzureAdJoined : YES
+          EnterpriseJoined : NO
+              DomainJoined : YES
+                DomainName : CONTOSO
+...
+             AzureAdPrt : YES
+
+@@ cmdsys2 | bcdboot C:\Windows
+w: Copies fresh boot files from a Windows installation (C:\Windows) to the system partition and creates a new boot configuration entry for it. /s chooses the system partition's drive letter and /f the firmware type (UEFI, BIOS or ALL).
+y: The most reliable fix when a PC won't start because its boot files or EFI partition are damaged, usually run from the Windows Recovery or install-media Command Prompt.
+ex: bcdboot C:\Windows /s S: /f UEFI
+t: In recovery the Windows drive may not be C:. Use diskpart then list volume to find it, and assign a letter to the EFI partition first.
+o:
+Boot files successfully created.
+
+@@ cmdsys2 | bootrec /rebuildbcd
+w: Part of Windows Recovery. /rebuildbcd scans all disks for Windows installations and offers to add them to the boot menu. /fixmbr writes a new master boot record, /fixboot a new boot sector, /scanos only lists installations.
+y: Startup repair by hand when Automatic Repair fails. On modern UEFI PCs, bcdboot is often the better fix, and /fixboot may report "Access is denied".
+ex: bootrec /rebuildbcd
+o:
+Scanning all disks for Windows installations.
+Please wait, since this may take a while...
+Successfully scanned Windows installations.
+Total identified Windows installations: 1
+[1]  C:\Windows
+Add installation to boot list? Yes(Y)/No(N)/All(A):Y
+The operation completed successfully.
+
+@@ cmdsys2 | bitsadmin /list /allusers
+w: Lists Background Intelligent Transfer Service jobs: the quiet downloads Windows Update and other programs use. Shows each job's name, state and progress. Needs an admin prompt for /allusers.
+y: See what's downloading in the background, or find stuck jobs. bitsadmin is deprecated; Get-BitsTransfer -AllUsers in PowerShell does the same. Security teams also watch for unexpected BITS jobs.
+ex: bitsadmin /list /allusers
+o:
+BITSADMIN version 3.0
+BITS administration utility.
+
+{6C1C2B8A-...} 'Push Notification Platform Job: 1' TRANSFERRED 0 / 0 0 / 0
+Listed 1 job(s).
+
+@@ cmdsys2 | certreq -new request.inf request.csr
+w: Creates a certificate signing request (CSR) from the settings in request.inf (subject name, key size, usage) and saves it as request.csr. The private key stays in this computer's certificate store. certreq -accept installs the certificate you get back.
+y: Get certificates for IIS, RDP, LDAPS and other services from your company CA or a public CA, without a GUI.
+ex: certreq -new request.inf request.csr
+o:
+CertReq: Request Created
+
+@@ cmdsys2 | change logon /query
+w: On a Remote Desktop Session Host, change logon controls whether new user sessions are allowed (/enable, /disable, /drain). change user /install switches to install mode before installing an app for all users, and change user /execute switches back.
+y: Drain a terminal server before maintenance so no new users sign in, while current users finish their work.
+ex: change logon /drain
+o:
+New user logons are DISABLED, but reconnections to existing sessions are ENABLED
+
+@@ cmdsys2 | diskshadow
+w: An interactive shadow copy tool on Windows Server. It creates, lists, exposes and deletes Volume Shadow Copy snapshots, and can run scripted backups with /s script.txt.
+y: Backup scripting and troubleshooting VSS on servers. For simply listing shadow copies, vssadmin list shadows is quicker.
+ex: diskshadow
+o:
+Microsoft DiskShadow version 1.0
+On computer:  SRV01,  12/13/2026 10:41:02 AM
+
+DISKSHADOW> list shadows all
+Querying all shadow copies on the computer ...
+No shadow copies found in system.
+DISKSHADOW> exit
+
+@@ cmdsys2 | explorer .
+w: Opens File Explorer showing the folder the command prompt is in (the dot means "here"). explorer /select,path opens the folder that contains a file and highlights the file.
+y: Jump from the command line to a graphical view of the same folder, for dragging, previewing or right-clicking files.
+ex: explorer /select,C:\Windows\notepad.exe
+o:
+(File Explorer opens C:\Windows with notepad.exe selected)
+
+@@ cmdsys2 | fltmc
+w: Lists the file system minifilter drivers that sit between programs and the disk: antivirus scanners, backup agents, encryption, OneDrive, and Windows features. fltmc instances shows which drives each one is attached to. Needs an admin prompt.
+y: Troubleshoot slow file access or conflicts between security products, and check that your antivirus filter is loaded.
+ex: fltmc
+o:
+Filter Name                     Num Instances    Altitude    Frame
+------------------------------  -------------  ------------  -----
+bindflt                                 1       409800         0
+WdFilter                                5       328010         0
+storqosflt                              0       244000         0
+wcifs                                   0       189900         0
+FileInfo                                5        40500         0
+
+@@ cmdsys2 | fondue /enable-feature:NetFx3
+w: Features on Demand User Experience: installs an optional Windows feature by name, downloading it if needed, with the normal Windows dialog. NetFx3 is .NET Framework 3.5, which older programs need.
+y: A quick way to add a feature an app asks for. DISM /Online /Enable-Feature does the same without the dialog.
+ex: fondue /enable-feature:NetFx3
+o:
+(Windows Features dialog: "Search for the required files", then "The following feature was successfully installed: .NET Framework 3.5")
+
+@@ cmdsys2 | iexpress
+w: Starts IExpress, a wizard built into Windows that packages files into a single self-extracting .exe that can run a setup command after unpacking.
+y: Bundle a small script and its files into one file for colleagues. For real software distribution, proper installers (MSI, MSIX) are better.
+ex: iexpress
+o:
+(the IExpress Wizard opens: Create new Self Extraction Directive file > Extract files and run an installation command > ...)
+
+@@ cmdsys2 | lodctr /r
+w: Rebuilds the performance counter settings from the system's backup copy. Needs an admin prompt. Afterwards, winmgmt /resyncperf re-registers them with WMI.
+y: Fix Performance Monitor, Task Manager or monitoring tools that show blank or missing counters, or errors like "Unable to add these counters".
+ex: lodctr /r
+o:
+Info: Successfully rebuilt performance counter setting from system backup store
+
+@@ cmdsys2 | logman query
+w: Lists the Data Collector Sets (performance counter logs and event traces) on the PC with their type and status. logman also creates, starts and stops them, for example to record performance over a day.
+y: Record CPU, memory and disk counters overnight to catch slowness that only happens sometimes.
+ex: logman create counter PerfLog -c "\Processor(_Total)\% Processor Time" -si 00:00:15 -o C:\PerfLogs\cpu
+o:
+The command completed successfully.
+
+@@ cmdsys2 | makecab notes.txt
+w: Compresses a single file into a Microsoft Cabinet (.cab) archive, here notes.tx_. /d options or a directive file (/f) build multi-file cabinets. expand unpacks .cab files.
+y: Package drivers or files for tools that expect .cab, such as DISM and some deployment systems. For everyday archives, zip or tar is easier.
+ex: makecab notes.txt notes.cab
+o:
+Cabinet Maker - Lossless Data Compression Tool
+
+1,204 bytes in 1 files
+Total files:              1
+Bytes before:         1,204
+Bytes after:            612
+After/Before:            50.83% compression
+
+@@ cmdsys2 | pktmon start --capture
+w: Packet Monitor, built into Windows 10 1809 and later, captures network packets with no extra software. It writes PktMon.etl in the current folder; pktmon stop ends the capture, and etl2pcap converts it to a file Wireshark can open. Needs an admin prompt.
+y: Capture traffic on a server or locked-down PC where you can't install Wireshark. Add filters first (pktmon filter add -p 443) to keep the file small.
+ex: pktmon etl2pcap PktMon.etl -o capture.pcapng
+o:
+Processing...
+
+Packets total:       1842
+Packet drop count:   0
+Packets formatted:   1842
+Formatted file:      capture.pcapng
+
+@@ cmdsys2 | printbrm -b -f C:\backup\printers.printerExport
+w: Printer Migration: backs up (-b) all print queues, drivers, ports and settings into one file (-f). -r restores them on another server. The tool lives in C:\Windows\System32\spool\tools, so run it from there or use the full path.
+y: Move a print server to new hardware, or keep a backup of a complicated printer setup.
+ex: C:\Windows\System32\spool\tools\printbrm -b -f C:\backup\printers.printerExport
+o:
+Saving Print Queues...
+Saving Printer Drivers...
+Saving Printer Ports...
+Successfully finished operation.
+
+@@ cmdsys2 | rasdial "Work VPN"
+w: Connects a VPN (or dial-up) connection already set up in Windows, by its name. With no name it lists active connections; /disconnect hangs one up. Add a username and password after the name if the connection asks for them.
+y: Connect a VPN from a script or a scheduled task, for example before a backup job runs.
+ex: rasdial "Work VPN" /disconnect
+o:
+Command completed successfully.
+
+@@ cmdsys2 | regsvr32 file.dll
+w: Registers a COM component (a DLL or OCX file) in the registry so programs can find and use it. /u unregisters it, /s runs silently. Use the 32-bit version in C:\Windows\SysWOW64 for 32-bit DLLs on 64-bit Windows.
+y: Fix older applications that report a "Class not registered" or missing component error after an install.
+ex: regsvr32 file.dll
+t: Only register DLLs from software you trust, because registering runs code from the DLL.
+o:
+DllRegisterServer in file.dll succeeded.
+
+@@ cmdsys2 | rundll32 sysdm.cpl,EditEnvironmentVariables
+w: rundll32 runs a function that lives inside a DLL. This well-known example opens the Environment Variables window directly, skipping System Properties.
+y: A handful of handy shortcuts use it, such as this one. Security tools watch rundll32 closely because malware abuses it too, so expect it to be flagged if used in odd ways.
+ex: rundll32 sysdm.cpl,EditEnvironmentVariables
+o:
+(the Environment Variables window opens)
+
+@@ cmdsys2 | slmgr /xpr
+w: The Software Licensing Management script. /xpr shows a pop-up saying whether Windows is permanently activated or when its activation expires. /dli shows the edition, partial product key and license status; /dlv shows more detail.
+y: Check activation on a PC or server, especially ones using KMS, which must re-activate regularly.
+ex: slmgr /dli
+o:
+Name: Windows(R), Professional edition
+Description: Windows(R) Operating System, RETAIL channel
+Partial Product Key: 3V66T
+License Status: Licensed
+
+@@ cmdsys2 | tskill notepad
+w: Ends a process by name or process ID. It's an older and simpler cousin of taskkill (from the Remote Desktop tools), with /a to end it in all sessions.
+y: Quick kills in old scripts. taskkill has more options (filters, /t for whole trees, /f to force) for new work.
+ex: tskill notepad
+o:
+(no output when it succeeds; Notepad closes)
+
+@@ cmdsys2 | waitfor MySignal /t 60
+w: Waits until a signal called MySignal arrives, or 60 seconds pass (/t). Another script on this PC or the network sends it with waitfor /si MySignal.
+y: Simple coordination between batch scripts, for example a deployment script that waits until a backup script says it's finished.
+ex: waitfor /si MySignal
+o:
+SUCCESS: Signal sent.
+(and in the waiting window: SUCCESS: Signal received.)
+
+@@ cmdsys2 | wecutil es
+w: Windows Event Collector utility. es (enumerate subscriptions) lists the event-forwarding subscriptions on a collector server; gr name shows one subscription's status and which PCs are sending. qc does the quick setup.
+y: Central event collection for free: forward Security and Sysmon events from PCs to one server, and check that sources are actually reporting.
+ex: wecutil gr SecurityEvents
+o:
+Subscription: SecurityEvents
+        RunTimeStatus: Active
+        EventSources:
+                PC01.contoso.com
+                        RunTimeStatus: Active
+                        LastHeartbeatTime: 2026-12-13T10:40:02.118
+
+@@ cmdsys2 | winrm quickconfig
+w: Sets up Windows Remote Management in one go: starts the WinRM service, sets it to start automatically, creates an HTTP listener and adds a firewall exception. That lets the PC accept PowerShell remoting and winrs. Needs an admin prompt.
+y: Prepare a PC for remote management (Enter-PSSession, Invoke-Command). In domains this is usually done for every PC through Group Policy instead.
+ex: winrm quickconfig
+o:
+WinRM service is already running on this machine.
+WinRM is not set up to allow remote access to this machine for management.
+The following changes must be made:
+
+Configure LocalAccountTokenFilterPolicy to grant administrative rights remotely to local users.
+
+Make these changes [y/n]? y
+
+WinRM has been updated for remote management.
+
+@@ cmdsys2 | winrs -r:PC01 ipconfig
+w: Windows Remote Shell runs a command on another computer over WinRM and shows the output here. -r: names the remote PC; use -u: to give a different account.
+y: Quick remote commands from CMD without PowerShell. Needs WinRM enabled on the target and admin rights there.
+ex: winrs -r:PC01 ipconfig
+o:
+Windows IP Configuration
+
+Ethernet adapter Ethernet:
+   IPv4 Address. . . . . . . . . . . : 192.168.1.31
+   Default Gateway . . . . . . . . . : 192.168.1.1

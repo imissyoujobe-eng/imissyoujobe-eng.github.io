@@ -1,0 +1,462 @@
+// Cisco IOS (CCNA level). Prompts show the mode: Router> user EXEC, Router# privileged, Router(config)# global config.
+
+@@ cisco | enable
+w: Moves from user EXEC mode (prompt ends with >), where you can only look, to privileged EXEC mode (prompt ends with #), where you can see everything and enter configuration. Asks for the enable secret if one is set.
+y: Almost every useful command needs privileged mode first.
+ex: enable
+o:
+Router>enable
+Password:
+Router#
+
+@@ cisco | configure terminal
+w: Enters global configuration mode, where commands change the device's running configuration immediately. Usually shortened to conf t.
+y: The doorway to changing anything: hostname, interfaces, VLANs, routing.
+ex: conf t
+o:
+Router#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+Router(config)#
+
+@@ cisco | exit / end
+w: exit goes back one level (interface config to global config to privileged). end, or Ctrl+Z, jumps straight back to privileged mode from anywhere.
+y: Moving around the mode tree quickly.
+ex: end
+o:
+Router(config-if)#exit
+Router(config)#end
+Router#
+
+@@ cisco | do show ...
+w: Prefixing do lets you run a privileged EXEC command (like show) without leaving configuration mode.
+y: Checking your work mid-configuration without exiting and re-entering.
+ex: do show ip int brief
+o:
+Router(config-if)#do show ip int brief
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     192.168.1.1     YES manual up                    up
+
+@@ cisco | show running-config
+w: Shows the configuration currently in use (in RAM). Changes you make appear here immediately, but are lost on reboot unless saved. | section, | include and | begin filter it.
+y: Seeing exactly how a device is set up, or checking a change.
+ex: show run | section interface
+o:
+Building configuration...
+Current configuration : 1532 bytes
+!
+hostname R1
+!
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+
+@@ cisco | show startup-config
+w: Shows the configuration saved in NVRAM, the one the device loads when it boots.
+y: Comparing with the running config to see unsaved changes.
+ex: show startup-config
+o:
+Using 1498 out of 262144 bytes
+!
+hostname R1
+!
+
+@@ cisco | copy running-config startup-config
+w: Saves the running configuration to NVRAM so it survives a reboot. write memory (wr) does the same.
+y: Forgetting this is the classic mistake: all your work disappears at the next power cut.
+ex: wr
+o:
+Destination filename [startup-config]?
+Building configuration...
+[OK]
+
+@@ cisco | show ip interface brief
+w: Lists every interface with its IP address and two states: Status (layer 1, is it plugged in and enabled) and Protocol (layer 2, is the link working). "administratively down" means it's shut down in config.
+y: The first command for any connectivity problem: is the interface up, and does it have the right IP?
+ex: show ip int brief
+o:
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     192.168.1.1     YES manual up                    up
+GigabitEthernet0/1     10.0.0.1        YES manual up                    down
+GigabitEthernet0/2     unassigned      YES unset  administratively down down
+
+@@ cisco | show interfaces status
+w: On a switch, lists every port with its description, state (connected, notconnect, disabled), VLAN, duplex, speed and type.
+y: Checking which ports are in use, in which VLAN, and at what speed.
+ex: show interfaces status
+o:
+Port      Name         Status       Vlan       Duplex  Speed Type
+Fa0/1     PC-Reception connected    10         a-full  a-100 10/100BaseTX
+Fa0/2                  notconnect   1            auto   auto 10/100BaseTX
+Gi0/1     Uplink       connected    trunk      a-full a-1000 10/100/1000BaseTX
+
+@@ cisco | show version
+w: Shows the device model, IOS version and image file, uptime, the reason for the last reload, memory, serial number and configuration register.
+y: Inventory, checking whether IOS needs an upgrade, and seeing when and why a device last rebooted.
+ex: show version | include uptime|Version
+o:
+Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.2(7)E8
+R1 uptime is 6 days, 2 hours, 18 minutes
+System returned to ROM by power-on
+Processor board ID FOC1234X5YZ
+
+@@ cisco | hostname R1
+w: Sets the device's name, which appears in the prompt and in logs.
+y: Naming devices clearly, such as R1-Branch or SW-Floor2, so you always know which one you're on.
+ex: hostname SW-Floor2
+o:
+Router(config)#hostname R1
+R1(config)#
+
+@@ cisco | enable secret Pa55word
+w: Sets the password for enable (privileged mode), stored as a strong hash in the config.
+y: Stopping anyone at the console from getting full control. Always use secret, never the old "enable password".
+ex: enable secret Str0ng-Pass!
+o:
+(no output; show run shows "enable secret 9 $9$..." with the hash)
+
+@@ cisco | service password-encryption
+w: Scrambles plain-text passwords (line and user passwords) in the config so they aren't readable at a glance. It's weak (type 7) encryption, only protection against shoulder-surfing.
+y: A basic hygiene step; real security comes from enable secret and secret-based user accounts.
+ex: service password-encryption
+o:
+(no output; passwords in show run now look like "password 7 0822455D0A16")
+
+@@ cisco | banner motd #Authorized only#
+w: Sets the "message of the day" banner shown to anyone connecting. The # (or any character) marks the start and end of the text.
+y: A legal warning that access is for authorized users only, which many organizations require.
+ex: banner motd #Authorized access only. Activity is logged.#
+o:
+User Access Verification
+Authorized only
+Password:
+
+@@ cisco | no ip domain-lookup
+w: Stops the device from treating unknown words as host names to look up in DNS.
+y: Without it, a typo at the prompt freezes the console for a long time while it tries to resolve the typo.
+ex: no ip domain-lookup
+o:
+(no output; typos now just give "% Unknown command")
+
+@@ cisco | line console 0 then password x then login
+w: Configures the console port (the physical cable connection): sets a password and requires it (login) before access.
+y: Stops anyone with physical access from walking up and getting a prompt.
+ex: line console 0 / password Cons0le! / login
+o:
+R1(config)#line console 0
+R1(config-line)#password Cons0le!
+R1(config-line)#login
+
+@@ cisco | line vty 0 15 then transport input ssh
+w: Configures the 16 virtual terminal lines used for remote access, and allows only SSH, blocking unencrypted Telnet. Pair with login local and local user accounts.
+y: Secure remote management: Telnet sends passwords in plain text.
+ex: line vty 0 15 / login local / transport input ssh
+o:
+R1(config)#line vty 0 15
+R1(config-line)#transport input ssh
+R1(config-line)#login local
+
+@@ cisco | interface g0/0
+w: Enters interface configuration mode for one interface (GigabitEthernet 0/0 here). The prompt changes to (config-if).
+y: Every interface setting, such as IP, description, VLAN or shutdown, is configured here.
+ex: interface fa0/1
+o:
+R1(config)#interface g0/0
+R1(config-if)#
+
+@@ cisco | interface range fa0/1 - 24
+w: Configures many interfaces at once; every command you type applies to all of them.
+y: Setting all user ports on a switch to the same VLAN, or enabling PortFast on them, in one go.
+ex: interface range fa0/1 - 12 , fa0/20
+o:
+SW1(config)#interface range fa0/1 - 24
+SW1(config-if-range)#
+
+@@ cisco | ip address 192.168.1.1 255.255.255.0
+w: Gives the current interface an IP address and subnet mask.
+y: Router interfaces need an address in each network they connect, which also becomes the gateway for that network.
+ex: ip address 10.0.0.1 255.255.255.252
+o:
+(no output; check with do show ip int brief)
+
+@@ cisco | no shutdown
+w: Turns an interface on. Router interfaces are shut down by default. Use shutdown to turn one off.
+y: The most forgotten step: an interface with a perfect config does nothing until it's no shut.
+ex: no shut
+o:
+%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up
+
+@@ cisco | description Link to Core
+w: Adds a text label to an interface, shown in show run and show interfaces status.
+y: Documenting what each port connects to, which saves time when troubleshooting later.
+ex: description Uplink to SW-Core Gi1/0/24
+o:
+(no output; the label appears in show interfaces status)
+
+@@ cisco | vlan 10 then name HR
+w: Creates VLAN 10 on a switch and gives it a name. A VLAN splits one physical switch into separate networks.
+y: Separating departments, guests, phones or cameras so their traffic stays apart.
+ex: vlan 20 / name Guests
+o:
+SW1(config)#vlan 10
+SW1(config-vlan)#name HR
+
+@@ cisco | show vlan brief
+w: Lists every VLAN with its name, status and the access ports in it. Trunk ports aren't listed here.
+y: Checking that VLANs exist and ports are where they should be.
+ex: show vlan brief
+o:
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/2, Fa0/3, Fa0/4
+10   HR                               active    Fa0/1, Fa0/5
+20   Guests                           active    Fa0/10, Fa0/11
+
+@@ cisco | switchport mode access
+w: Makes a switch port an access port, which belongs to exactly one VLAN and sends untagged frames. It also turns off trunk negotiation.
+y: Ports for PCs, printers and most end devices should be access ports.
+ex: switchport mode access
+o:
+(no output)
+
+@@ cisco | switchport access vlan 10
+w: Puts an access port into a VLAN. The VLAN is created automatically if it doesn't exist.
+y: Placing a device into the right network segment.
+ex: switchport access vlan 20
+o:
+(no output; show vlan brief lists the port under VLAN 10)
+
+@@ cisco | switchport mode trunk
+w: Makes a port a trunk, which carries traffic for many VLANs at once, tagging each frame with its VLAN number (802.1Q).
+y: Links between switches, and to routers or servers that handle several VLANs.
+ex: switchport mode trunk
+o:
+%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to down
+%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to up
+
+@@ cisco | switchport trunk allowed vlan 10,20,99
+w: Limits which VLANs a trunk carries. "add" and "remove" adjust the list; without add, the list is replaced.
+y: Security and efficiency: only carry VLANs that are needed on the other side.
+ex: switchport trunk allowed vlan add 30
+t: Forgetting "add" when adding one VLAN wipes the others off the trunk.
+o:
+(no output; show interfaces trunk lists them)
+
+@@ cisco | switchport trunk native vlan 99
+w: Sets which VLAN travels untagged on a trunk. Both ends must match.
+y: Moving the native VLAN off VLAN 1 to an unused VLAN is a standard security hardening step against VLAN hopping.
+ex: switchport trunk native vlan 999
+o:
+%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/1 (99), with SW2 GigabitEthernet0/1 (1).
+(this warning appears until the other end matches)
+
+@@ cisco | show interfaces trunk
+w: Lists trunk ports with their mode, encapsulation, native VLAN, allowed VLANs and which VLANs are actually forwarding.
+y: Troubleshooting why a VLAN can't reach across switches.
+ex: show interfaces trunk
+o:
+Port        Mode         Encapsulation  Status        Native vlan
+Gi0/1       on           802.1q         trunking      99
+
+Port        Vlans allowed on trunk
+Gi0/1       10,20,99
+
+@@ cisco | interface g0/0.10 then encapsulation dot1Q 10
+w: Creates a subinterface on a router port for VLAN 10 and tells it to handle frames tagged 10. Give it an IP to be that VLAN's gateway. This setup is called router-on-a-stick.
+y: Routing between VLANs with a single router port connected to a switch trunk.
+ex: interface g0/0.20 / encapsulation dot1Q 20 / ip address 192.168.20.1 255.255.255.0
+o:
+R1(config)#interface g0/0.10
+R1(config-subif)#encapsulation dot1Q 10
+R1(config-subif)#ip address 192.168.10.1 255.255.255.0
+
+@@ cisco | ip routing
+w: Turns on IP routing on a Layer 3 switch so it routes between its VLAN interfaces (SVIs).
+y: Inter-VLAN routing in the switch itself, faster than router-on-a-stick.
+ex: ip routing
+o:
+(no output; show ip route now shows connected routes)
+
+@@ cisco | interface vlan 10
+w: Creates a switch virtual interface (SVI) for VLAN 10. Give it an IP and it becomes the gateway for that VLAN (on a Layer 3 switch), or a management address (on a Layer 2 switch).
+y: Gateways for VLANs on Layer 3 switches, and management access to any switch.
+ex: interface vlan 10 / ip address 192.168.10.1 255.255.255.0 / no shut
+o:
+SW1(config)#interface vlan 10
+SW1(config-if)#ip address 192.168.10.1 255.255.255.0
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan10, changed state to up
+
+@@ cisco | ip default-gateway 192.168.1.1
+w: Tells a Layer 2 switch (no routing) where to send its own management traffic for other networks.
+y: Without it, you can only manage the switch from its own subnet.
+ex: ip default-gateway 192.168.99.1
+o:
+(no output)
+
+@@ cisco | ip route 0.0.0.0 0.0.0.0 203.0.113.1
+w: Adds a static route. 0.0.0.0 0.0.0.0 matches every destination, so this is the default route ("gateway of last resort"), here sending all unknown traffic to the ISP at 203.0.113.1.
+y: Every edge router needs a way out to the internet.
+ex: ip route 10.20.0.0 255.255.0.0 10.0.0.2
+o:
+(no output; show ip route shows S* 0.0.0.0/0 [1/0] via 203.0.113.1)
+
+@@ cisco | show ip route
+w: Shows the routing table. Codes at the start of each line show how a route was learned: C connected, L local, S static, O OSPF, D EIGRP, and * marks the default.
+y: Answering "how does this router get to that network?".
+ex: show ip route
+o:
+Gateway of last resort is 203.0.113.1 to network 0.0.0.0
+S*    0.0.0.0/0 [1/0] via 203.0.113.1
+C     192.168.1.0/24 is directly connected, GigabitEthernet0/0
+L     192.168.1.1/32 is directly connected, GigabitEthernet0/0
+O     10.20.0.0/16 [110/2] via 10.0.0.2, 00:12:44, GigabitEthernet0/1
+
+@@ cisco | router ospf 1 then network 10.0.0.0 0.0.0.255 area 0
+w: Starts OSPF (process 1) and enables it on interfaces whose IP falls in 10.0.0.0 with wildcard 0.0.0.255, in area 0. Routers then share routes automatically.
+y: Dynamic routing, so routes update by themselves when links change instead of editing static routes.
+ex: router ospf 1 / network 192.168.1.0 0.0.0.255 area 0
+o:
+R1(config)#router ospf 1
+R1(config-router)#network 10.0.0.0 0.0.0.255 area 0
+%OSPF-5-ADJCHG: Process 1, Nbr 2.2.2.2 on GigabitEthernet0/1 from LOADING to FULL, Loading Done
+
+@@ cisco | show ip ospf neighbor
+w: Lists OSPF neighbors with their router ID, state (FULL means routes are exchanged), dead timer, address and interface.
+y: First check when OSPF routes are missing: no neighbor, no routes.
+ex: show ip ospf neighbor
+o:
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/DR         00:00:35    10.0.0.2        GigabitEthernet0/1
+
+@@ cisco | ip dhcp pool LAN
+w: Creates a DHCP pool on the router. Inside it, network sets the range, default-router the gateway and dns-server the DNS.
+y: Letting the router hand out addresses to devices on small networks.
+ex: ip dhcp pool LAN / network 192.168.1.0 255.255.255.0 / default-router 192.168.1.1 / dns-server 1.1.1.1
+o:
+R1(config)#ip dhcp pool LAN
+R1(dhcp-config)#network 192.168.1.0 255.255.255.0
+R1(dhcp-config)#default-router 192.168.1.1
+
+@@ cisco | ip dhcp excluded-address 192.168.1.1 192.168.1.10
+w: Stops DHCP handing out a range of addresses.
+y: Reserving addresses for the router, servers and printers so DHCP never gives them to someone else.
+ex: ip dhcp excluded-address 192.168.1.1 192.168.1.20
+o:
+(no output; show ip dhcp binding shows leases starting from .11)
+
+@@ cisco | show mac address-table
+w: Shows which MAC address the switch has learned on which port and VLAN.
+y: Finding which port a device is plugged into: get its MAC, then look it up here.
+ex: show mac address-table address 3c22.fb44.5566
+o:
+          Mac Address Table
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+  10    3c22.fb44.5566    DYNAMIC     Fa0/1
+  10    a42b.b011.2233    DYNAMIC     Gi0/1
+
+@@ cisco | show arp
+w: Shows the router's ARP table: IP addresses and their MAC addresses on directly connected networks.
+y: Checking a device is reachable at layer 2, and matching IPs to MACs.
+ex: show arp
+o:
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  192.168.1.1             -   a42b.b011.2233  ARPA   GigabitEthernet0/0
+Internet  192.168.1.42            3   3c22.fb44.5566  ARPA   GigabitEthernet0/0
+
+@@ cisco | show cdp neighbors detail
+w: Lists directly connected Cisco devices discovered with CDP: name, model, IOS version, IP address and which ports connect.
+y: Mapping a network you don't know, and confirming cabling.
+ex: show cdp neighbors
+o:
+Device ID: SW2
+  IP address: 192.168.99.2
+Platform: cisco WS-C2960-24TT-L,  Capabilities: Switch IGMP
+Interface: GigabitEthernet0/1,  Port ID (outgoing port): GigabitEthernet0/1
+Version : Cisco IOS Software, C2960 Software, Version 15.2(7)E8
+
+@@ cisco | show spanning-tree
+w: Shows Spanning Tree Protocol for each VLAN: the root bridge, and each port's role (Root, Designated, Alternate) and state (forwarding or blocking).
+y: STP blocks redundant links to prevent loops. This shows which links are blocked and why traffic takes a path.
+ex: show spanning-tree vlan 10
+o:
+VLAN0010
+  Root ID    Priority    24586
+             Address     a42b.b011.2233
+Interface        Role Sts Cost      Prio.Nbr Type
+Gi0/1            Root FWD 4         128.25   P2p
+Gi0/2            Altn BLK 4         128.26   P2p
+
+@@ cisco | spanning-tree portfast
+w: Makes an access port skip STP's listening and learning stages (about 30 seconds) and forward immediately.
+y: PCs get network access straight away and DHCP doesn't time out. Only use it on ports to end devices, never to other switches.
+ex: spanning-tree portfast
+o:
+%Warning: portfast should only be enabled on ports connected to a single host.
+%Portfast has been configured on FastEthernet0/1 but will only have effect when the interface is in a non-trunking mode.
+
+@@ cisco | switchport port-security maximum 2
+w: With port security enabled (switchport port-security), limits how many MAC addresses can use a port. Extra devices trigger a violation action: shutdown (default), restrict or protect.
+y: Stops people plugging in their own switches or unknown devices.
+ex: switchport port-security / switchport port-security maximum 1 / switchport port-security mac-address sticky
+o:
+(no output; show port-security shows the limit)
+
+@@ cisco | show port-security
+w: Lists ports with port security, their maximum and current MAC counts, violation count and action.
+y: Finding ports that shut down because of a violation (err-disabled).
+ex: show port-security interface fa0/1
+o:
+Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action
+                (Count)       (Count)          (Count)
+Fa0/1              2            1                  0             Shutdown
+
+@@ cisco | crypto key generate rsa
+w: Generates the RSA key pair the device needs for SSH. Set a hostname and ip domain-name first. Use 2048 bits.
+y: SSH won't work until keys exist.
+ex: crypto key generate rsa modulus 2048
+o:
+The name for the keys will be: R1.lab.local
+How many bits in the modulus [512]: 2048
+% Generating 2048 bit RSA keys, keys will be non-exportable...[OK]
+%SSH-5-ENABLED: SSH 1.99 has been enabled
+
+@@ cisco | ping / traceroute
+w: Test reachability and path from the device itself. In output, ! is a reply, . is a timeout, U is unreachable.
+y: Proving whether the device can reach a network, separate from end-user devices.
+ex: ping 8.8.8.8 source g0/0
+o:
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 8.8.8.8, timeout is 2 seconds:
+.!!!!
+Success rate is 80 percent (4/5), round-trip min/avg/max = 12/13/15 ms
+
+@@ cisco | show logging
+w: Shows the logging settings and the recent messages in the device's buffer: interface changes, errors, logins.
+y: Seeing what happened recently, such as a link flapping or a port shutting down.
+ex: show logging | include LINK
+o:
+Log Buffer (8192 bytes):
+*Dec 13 10:02:11: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down
+*Dec 13 10:02:14: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
+
+@@ cisco | erase startup-config then reload
+w: Deletes the saved configuration and restarts. The device boots with no config, like new. Answer no when asked to save.
+y: Wiping lab equipment, or preparing a device for reuse.
+ex: erase startup-config / reload
+o:
+Erasing the nvram filesystem will remove all configuration files! Continue? [confirm]
+[OK]
+Erase of nvram: complete
+Router#reload
+System configuration has been modified. Save? [yes/no]: no
+Proceed with reload? [confirm]
+
+@@ cisco | Ctrl+Shift+6
+w: The IOS escape sequence. It interrupts a running ping, traceroute or DNS lookup.
+y: Getting your prompt back from a long traceroute or a typo being looked up.
+ex: Ctrl+Shift+6
+o:
+Translating "shwo"...domain server (255.255.255.255)
+^^
+Router#

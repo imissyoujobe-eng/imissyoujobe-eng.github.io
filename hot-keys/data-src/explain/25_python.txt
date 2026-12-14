@@ -1,0 +1,600 @@
+// Python basics, command line and standard library. Outputs are from Python 3.12.
+
+@@ python | print("Hello", name)
+w: Prints values to the screen. Separate several values with commas and print puts a space between them, then starts a new line. sep= and end= change those.
+y: The first tool for seeing what your program is doing, and the simplest way to show results.
+ex: name = "Ann"; print("Hello", name, sep=", ", end="!\n")
+o:
+Hello, Ann!
+
+@@ python | name = input("Your name? ")
+w: Shows the prompt, waits for the user to type something and press Enter, and returns what they typed as text (a string), even if they typed a number.
+y: Make small interactive scripts and quizzes. Convert with int() or float() when you need a number.
+ex: age = int(input("Age? ")); print("Next year you'll be", age + 1)
+o:
+Age? 29
+Next year you'll be 30
+
+@@ python | x = 5 / name = "Ann" / ok = True
+w: Creates variables. = stores a value under a name. Python works out the type from the value: 5 is an int (whole number), "Ann" is a str (text), True is a bool (True or False). A variable can later hold a different type.
+y: Every program stores data in variables. Use clear names in lower_case_with_underscores.
+ex: x = 5; name = "Ann"; ok = True; print(type(x), type(name), type(ok))
+o:
+<class 'int'> <class 'str'> <class 'bool'>
+
+@@ python | int("5") / str(5) / float("2.5")
+w: Converts between types: int() makes a whole number, str() makes text, float() makes a decimal number. Converting text that isn't a valid number raises a ValueError.
+y: input() and files give you text; you must convert before doing maths. And you need str() to join a number onto text with +.
+ex: print(int("5") + 1, str(5) + "1", float("2.5") * 2)
+o:
+6 51 5.0
+
+@@ python | f"Hi {name}, you are {age}"
+w: An f-string. Put f before the quotes and anything inside {} is worked out and put into the text. You can add formatting after a colon, such as {price:.2f} for two decimal places.
+y: The cleanest way to build messages from variables, and much easier to read than joining with +.
+ex: name = "Ann"; age = 30; price = 3.5; print(f"Hi {name}, you are {age}. Total: ${price:.2f}")
+o:
+Hi Ann, you are 30. Total: $3.50
+
+@@ python | # comment
+w: Everything after # on a line is ignored by Python. It's a note for people reading the code.
+y: Explain why the code does something, or temporarily switch off a line while testing.
+ex: total = 0  # running total of the order
+o:
+(no output; comments do nothing when the program runs)
+
+@@ python | if x > 5: / elif x == 5: / else:
+w: Runs different code depending on conditions. Python checks if first, then each elif in order, and runs else when none matched. The code under each must be indented (normally 4 spaces).
+y: All decision making: checking input, choosing what to do, handling special cases. Combine conditions with and, or, not.
+ex: x = 5
+if x > 5:
+    print("big")
+elif x == 5:
+    print("exactly five")
+else:
+    print("small")
+o:
+exactly five
+
+@@ python | for item in items:
+w: Repeats the indented block once for each item in a list (or any sequence: text, range, dictionary, file lines), with item holding the current one.
+y: Process every element of a collection. Most Python loops look like this.
+ex: for n in range(5): print(n)
+o:
+0
+1
+2
+3
+4
+
+@@ python | for i in range(1, 11):
+w: range(start, stop) produces the numbers from start up to but not including stop, so range(1, 11) gives 1 to 10. A third number sets the step: range(0, 20, 5) gives 0, 5, 10, 15.
+y: Repeat something a fixed number of times, or count.
+ex: for i in range(1, 11): print(i, end=" ")
+o:
+1 2 3 4 5 6 7 8 9 10
+
+@@ python | while x < 10:
+w: Repeats the indented block as long as the condition stays true. Something inside must eventually make it false, or the loop runs forever (Ctrl+C stops it).
+y: When you don't know in advance how many times to repeat, such as retrying until input is valid.
+ex: x = 1
+while x < 10:
+    print(x)
+    x = x * 2
+o:
+1
+2
+4
+8
+
+@@ python | break / continue
+w: Inside a loop, break leaves the loop immediately; continue skips the rest of this round and starts the next one.
+y: Stop searching once you find what you want (break), or skip items you don't care about (continue).
+ex: for n in range(10):
+    if n % 2: continue
+    if n > 6: break
+    print(n)
+o:
+0
+2
+4
+6
+
+@@ python | def greet(name): return "Hi " + name
+w: Defines a function called greet that takes one input (name) and gives back (returns) a value. The function's code only runs when you call it, as greet("Ann").
+y: Name a piece of logic so you can reuse it and keep programs organised. Parameters can have defaults: def greet(name="friend").
+ex: def greet(name): return "Hi " + name
+print(greet("Ann"))
+o:
+Hi Ann
+
+@@ python | items = [1, 2, 3]
+w: Creates a list, an ordered collection you can change. Lists can hold any mix of types, and grow or shrink.
+y: The everyday container for a series of things: names, scores, lines from a file.
+ex: items = [1, 2, 3]; print(items, len(items))
+o:
+[1, 2, 3] 3
+
+@@ python | items.append(4) / items.pop() / items.sort()
+w: append adds an item to the end; pop removes and returns the last item (or pop(i) for position i); sort puts the list in order in place (reverse=True for descending). They change the list itself.
+y: Build up and manage lists. sorted(items) returns a new sorted list instead of changing the original.
+ex: items = [3, 1, 2]; items.append(4); last = items.pop(); items.sort(); print(items, last)
+o:
+[1, 2, 3] 4
+
+@@ python | items[0] / items[-1] / items[1:3]
+w: Indexing and slicing. Positions start at 0, so items[0] is the first item. Negative numbers count from the end (-1 is last). items[1:3] is a slice: positions 1 and 2 (the end is not included).
+y: Get parts of lists and strings. items[::-1] is a reversed copy.
+ex: items = ["a", "b", "c", "d"]; print(items[0], items[-1], items[1:3])
+o:
+a d ['b', 'c']
+
+@@ python | len(items)
+w: Returns how many items are in a list, dictionary, set, or how many characters are in a string.
+y: Check whether something is empty, loop limits, or validation (passwords must be at least 12 characters).
+ex: print(len([1, 2, 3]), len("hello"))
+o:
+3 5
+
+@@ python | person = {"name": "Ann", "age": 30}
+w: Creates a dictionary: pairs of keys and values. You look values up by key instead of by position. Keys are usually strings and must be unique.
+y: Represent a record (a person, a setting, a JSON object), or count things by name.
+ex: person = {"name": "Ann", "age": 30}; person["city"] = "Leeds"; print(person)
+o:
+{'name': 'Ann', 'age': 30, 'city': 'Leeds'}
+
+@@ python | person["name"] / person.get("city", "none")
+w: person["name"] reads the value for a key and raises a KeyError if the key is missing. get() returns a default instead (None if you don't give one).
+y: Use [] when the key must exist, get() when it may be missing, such as optional fields from an API.
+ex: person = {"name": "Ann"}; print(person["name"], person.get("city", "none"))
+o:
+Ann none
+
+@@ python | for key, value in person.items():
+w: items() gives each key and value pair, which the loop unpacks into two variables.
+y: Go through every entry of a dictionary, for example to print a report or check every setting.
+ex: person = {"name": "Ann", "age": 30}
+for key, value in person.items():
+    print(key, "=", value)
+o:
+name = Ann
+age = 30
+
+@@ python | point = (3, 4)
+w: Creates a tuple: like a list, but it can't be changed after it's made. Tuples can be unpacked into variables.
+y: Fixed groups of values, such as coordinates or returning two values from a function.
+ex: point = (3, 4); x, y = point; print(x, y)
+o:
+3 4
+
+@@ python | seen = {1, 2, 3}
+w: Creates a set: an unordered collection with no duplicates. Checking whether something is in a set is very fast.
+y: Remove duplicates (set(list)), track what you've already seen, or compare groups with & (both), | (either) and - (difference).
+ex: print(set([1, 2, 2, 3, 3]), {1, 2, 3} & {2, 3, 4})
+o:
+{1, 2, 3} {2, 3}
+
+@@ python | squares = [n*n for n in range(10)]
+w: A list comprehension: builds a new list in one line by running an expression for each item. Add if at the end to filter.
+y: Shorter and usually faster than a for loop that appends. Readable as "n squared for each n in 0 to 9".
+ex: squares = [n*n for n in range(10)]; evens = [n for n in squares if n % 2 == 0]; print(squares); print(evens)
+o:
+[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
+[0, 4, 16, 36, 64]
+
+@@ python | "a,b,c".split(",") / ", ".join(list)
+w: split cuts text into a list at each separator (by default any whitespace). join does the reverse: glues a list of strings together with the text before .join between them.
+y: Read simple comma-separated data, or turn a list into neat text for display.
+ex: parts = "a,b,c".split(","); print(parts, ", ".join(parts))
+o:
+['a', 'b', 'c'] a, b, c
+
+@@ python | text.upper() / text.lower() / text.strip() / text.replace("a","b")
+w: String methods return a new string: upper and lower change case, strip removes spaces and newlines at both ends, replace swaps every occurrence of one text for another. The original string never changes.
+y: Clean up input and compare text regardless of case, such as answer.strip().lower() == "yes".
+ex: text = "  Banana  "; print(text.upper(), text.strip().lower(), text.replace("a", "o"))
+o:
+  BANANA   banana   Bonono  
+
+@@ python | "cat" in text
+w: The in operator checks whether one thing is inside another: a substring in a string, an item in a list or set, or a key in a dictionary. Gives True or False.
+y: Simple searching and validation without loops.
+ex: text = "concatenate"; print("cat" in text, 3 in [1, 2, 3], "age" in {"name": "Ann"})
+o:
+True True False
+
+@@ python | try: ... except ValueError as e:
+w: Runs the code under try; if a ValueError happens, Python jumps to the except block instead of crashing, with the error stored in e. You can catch several types, and add else (runs if no error) and finally (always runs).
+y: Handle things that can go wrong: bad input, missing files, network failures. Catch specific errors, not everything.
+ex: try:
+    n = int("abc")
+except ValueError as e:
+    print("Not a number:", e)
+o:
+Not a number: invalid literal for int() with base 10: 'abc'
+
+@@ python | with open("notes.txt") as f: data = f.read()
+w: Opens a file for reading and reads it all into a string. The with block closes the file automatically, even if an error happens. To go line by line use: for line in f.
+y: Load text files, configuration or data. Add encoding="utf-8" to avoid surprises on Windows.
+ex: with open("notes.txt", encoding="utf-8") as f: data = f.read()
+print(data)
+o:
+Buy milk
+Call Sam
+
+@@ python | with open("out.txt", "w") as f: f.write("hi")
+w: Opens out.txt for writing ("w" creates the file or wipes an existing one) and writes text into it. "a" appends to the end instead. write doesn't add newlines, so include \n yourself.
+y: Save results, logs or reports.
+ex: with open("out.txt", "a", encoding="utf-8") as f: f.write("hi\n")
+t: Careful: "w" erases the file's existing contents straight away.
+o:
+(no output; out.txt now ends with the line hi)
+
+@@ python | import os / from datetime import date
+w: import loads a module so you can use it: import os then os.getcwd(). from ... import brings in one name directly, so you can write date.today() instead of datetime.date.today().
+y: Python's standard library has modules for files, dates, maths, web, JSON and much more; import is how you reach them.
+ex: import os; from datetime import date; print(os.getcwd(), date.today())
+o:
+/home/sam/projects 2026-12-13
+
+@@ python | import random; random.randint(1, 6)
+w: randint(a, b) returns a random whole number from a to b, both included. The random module also has choice (pick one from a list), shuffle and random (a decimal from 0 to 1).
+y: Games, simulations, picking a random sample. For passwords and tokens use the secrets module instead.
+ex: import random; print(random.randint(1, 6), random.choice(["red", "green", "blue"]))
+o:
+4 green
+(different every time)
+
+@@ python | class Dog: def __init__(self, name): self.name = name
+w: Defines a class, a blueprint for objects. __init__ runs when you create one (Dog("Rex")) and stores data on it through self. Methods are functions inside the class that take self first.
+y: Group data and the functions that work on it, such as a Player with health and a take_damage method.
+ex: class Dog:
+    def __init__(self, name): self.name = name
+    def speak(self): return f"{self.name} says woof"
+print(Dog("Rex").speak())
+o:
+Rex says woof
+
+@@ python | lambda x: x * 2
+w: A lambda is a tiny function written in one expression, with no name and no return keyword. lambda x: x * 2 takes x and gives back x times 2.
+y: Short throwaway functions passed to other functions, most often as the key for sorted, min or max.
+ex: people = [{"name": "Ann", "age": 30}, {"name": "Bo", "age": 25}]; print(sorted(people, key=lambda p: p["age"]))
+o:
+[{'name': 'Bo', 'age': 25}, {'name': 'Ann', 'age': 30}]
+
+@@ python | enumerate(items)
+w: Gives each item together with its position, counting from 0 (or start=1).
+y: Numbered lists and knowing where you are in a loop, without keeping a separate counter.
+ex: for i, item in enumerate(["tea", "milk"], start=1): print(i, item)
+o:
+1 tea
+2 milk
+
+@@ python | zip(names, ages)
+w: Pairs up items from two (or more) lists by position: the first with the first, the second with the second, and so on. It stops at the shortest list.
+y: Loop over related lists together, or build a dictionary with dict(zip(keys, values)).
+ex: names = ["Ann", "Bo"]; ages = [30, 25]; print(dict(zip(names, ages)))
+o:
+{'Ann': 30, 'Bo': 25}
+
+@@ python | if __name__ == "__main__":
+w: Code under this line runs only when the file is run directly (python file.py), not when another file imports it. Python sets __name__ to "__main__" only for the file you ran.
+y: Lets one file be both a reusable module and a runnable script, and keeps test or demo code from running on import.
+ex: def main(): print("Running directly")
+if __name__ == "__main__":
+    main()
+o:
+Running directly
+
+@@ python | help(str) / dir(obj) / type(x)
+w: help shows the documentation for anything; dir lists the names (methods and attributes) an object has; type tells you what kind of object something is.
+y: Explore in the interactive shell without leaving it to search the web.
+ex: print(type(3.5)); print([m for m in dir("") if not m.startswith("_")][:6])
+o:
+<class 'float'>
+['capitalize', 'casefold', 'center', 'count', 'encode', 'endswith']
+
+@@ pycli | python --version
+w: Prints the installed Python version. On Windows the py launcher (py --version, py -0 to list all installed versions) is often more reliable; on Mac and Linux you usually type python3.
+y: Check which Python you're running before installing packages or following a tutorial, since some features need a newer version.
+ex: python --version
+o:
+Python 3.12.7
+
+@@ pycli | python script.py
+w: Runs the Python file script.py from top to bottom, then exits. Anything after the file name is passed to the script (in sys.argv).
+y: How you run almost every Python program. Use python3 on Mac and Linux if python isn't found.
+ex: python3 hello.py
+o:
+Hello, world!
+
+@@ pycli | python
+w: With no file, opens the interactive shell (the REPL). Type Python and see the result straight away. exit() or Ctrl+D (Ctrl+Z then Enter on Windows) leaves.
+y: Try ideas, test a line of code, or use Python as a calculator.
+ex: python
+o:
+Python 3.12.7 (main, Oct  1 2026, 08:15:21) [GCC 13.2.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+>>> 2 + 3
+5
+>>>
+
+@@ pycli | python -m venv .venv
+w: Creates a virtual environment in a folder called .venv: a private copy of Python with its own package folder, so this project's packages don't clash with other projects or the system.
+y: Best practice for every project. Activate it, install what you need, and save the list in requirements.txt.
+ex: python -m venv .venv
+t: Add .venv to .gitignore; anyone can recreate it from requirements.txt.
+o:
+(no output; a .venv folder now exists)
+
+@@ pycli | .venv\Scripts\activate
+w: Windows. Activates the virtual environment, so python and pip now use the project's private copy. The prompt shows (.venv) while it's active.
+y: Run this every time you open a new terminal to work on the project. In PowerShell you may need to allow scripts first: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.
+ex: .venv\Scripts\activate
+o:
+(.venv) C:\Users\sam\project>
+
+@@ pycli | source .venv/bin/activate
+w: Mac and Linux. Activates the virtual environment in the current shell; the prompt shows (.venv).
+y: Run it each time you open a terminal for the project, so installs go into the project and not the system.
+ex: source .venv/bin/activate
+o:
+(.venv) sam@laptop:~/project$
+
+@@ pycli | deactivate
+w: Turns off the active virtual environment and goes back to the system Python. The (.venv) disappears from the prompt.
+y: Switching to another project, or when you're done.
+ex: deactivate
+o:
+sam@laptop:~/project$
+
+@@ pycli | pip install requests
+w: Downloads a package (here requests, for web requests) from PyPI, the Python Package Index, along with anything it depends on, and installs it into the current Python or virtual environment.
+y: Add libraries to a project. python -m pip install makes sure pip matches the python you're using.
+ex: python -m pip install requests
+t: Check a package's name carefully: fake packages with look-alike names exist.
+o:
+Collecting requests
+  Downloading requests-2.32.3-py3-none-any.whl (64 kB)
+Collecting urllib3<3,>=1.21.1 (from requests)
+Installing collected packages: urllib3, idna, charset-normalizer, certifi, requests
+Successfully installed certifi-2024.8.30 charset-normalizer-3.4.0 idna-3.10 requests-2.32.3 urllib3-2.2.3
+
+@@ pycli | pip install -r requirements.txt
+w: Installs every package listed in requirements.txt (-r reads from a file), at the versions written there.
+y: Set up a project you just downloaded or cloned in one step, with the same versions the author used.
+ex: pip install -r requirements.txt
+o:
+Collecting flask==3.0.3 (from -r requirements.txt (line 1))
+Collecting requests==2.32.3 (from -r requirements.txt (line 2))
+...
+Successfully installed blinker-1.8.2 click-8.1.7 flask-3.0.3 requests-2.32.3 ...
+
+@@ pycli | pip freeze > requirements.txt
+w: pip freeze prints every installed package with its exact version (name==version); > saves that into requirements.txt.
+y: Record exactly what your project needs so others (or a server) can install the same set. Run it inside the project's virtual environment so only its packages are listed.
+ex: pip freeze
+o:
+certifi==2024.8.30
+charset-normalizer==3.4.0
+idna==3.10
+requests==2.32.3
+urllib3==2.2.3
+
+@@ pycli | pip list
+w: Lists installed packages and their versions as a table. pip list --outdated shows only those with newer versions available.
+y: Check whether something is installed and which version.
+ex: pip list --outdated
+o:
+Package    Version Latest Type
+---------- ------- ------ -----
+requests   2.31.0  2.32.3 wheel
+urllib3    2.0.7   2.2.3  wheel
+
+@@ pycli | pip install --upgrade pkg
+w: Upgrades a package to the newest version (and installs it if missing).
+y: Get bug and security fixes. pip install --upgrade pip updates pip itself.
+ex: pip install --upgrade requests
+o:
+Requirement already satisfied: requests in ./.venv/lib/python3.12/site-packages (2.31.0)
+Collecting requests
+Successfully installed requests-2.32.3
+
+@@ pycli | pip uninstall pkg
+w: Removes a package. It lists the files it will delete and asks to confirm (-y skips the question). Dependencies installed with it stay.
+y: Clean up packages you no longer use, or remove one before reinstalling it.
+ex: pip uninstall requests
+o:
+Found existing installation: requests 2.32.3
+Uninstalling requests-2.32.3:
+  Would remove:
+    ./.venv/lib/python3.12/site-packages/requests-2.32.3.dist-info/*
+    ./.venv/lib/python3.12/site-packages/requests/*
+Proceed (Y/n)? y
+  Successfully uninstalled requests-2.32.3
+
+@@ pycli | python -m http.server 8000
+w: Starts a simple web server that shares the current folder on port 8000. Open http://localhost:8000 to browse and download the files; other devices on your network can use your computer's IP address.
+y: Test a website you're building, or move files to a phone or another PC quickly. Ctrl+C stops it.
+ex: python -m http.server 8000
+t: Anyone who can reach that port can download everything in the folder, so only use it on trusted networks and stop it afterwards.
+o:
+Serving HTTP on :: port 8000 (http://[::]:8000/) ...
+::ffff:192.168.1.50 - - [13/Dec/2026 10:41:02] "GET / HTTP/1.1" 200 -
+
+@@ pycli | python -m json.tool file.json
+w: Reads a JSON file and prints it neatly indented, or reports exactly where it's invalid.
+y: Make API responses or config files readable, or check JSON for mistakes. Works with pipes too: curl ... | python -m json.tool
+ex: python -m json.tool file.json
+o:
+{
+    "name": "Ann",
+    "skills": [
+        "python",
+        "sql"
+    ]
+}
+
+@@ pycli | python -m pdb script.py
+w: Runs the script in pdb, Python's debugger, pausing before the first line. Commands: n (next line), s (step into a function), c (continue), b 12 (breakpoint at line 12), p x (print x), l (list code), q (quit).
+y: Step through code to see where it goes wrong. You can also add breakpoint() in your code to stop there.
+ex: python -m pdb script.py
+o:
+> /home/sam/script.py(1)<module>()
+-> total = 0
+(Pdb) n
+> /home/sam/script.py(2)<module>()
+-> for n in range(5):
+(Pdb) p total
+0
+
+@@ pycli | python -i script.py
+w: Runs the script and then, instead of exiting, drops you into the interactive shell with all its variables and functions still there.
+y: Inspect results after a run, or try out functions you just wrote, without adding print lines.
+ex: python -i script.py
+o:
+Done: processed 42 rows
+>>> len(rows)
+42
+
+@@ pycli | python -c "print(2**10)"
+w: Runs the Python code given in quotes (-c, command) and exits. Separate several statements with semicolons.
+y: Quick calculations or one-off tasks in a terminal or script without making a file.
+ex: python -c "print(2**10)"
+o:
+1024
+
+@@ pylibs | import os; os.listdir(".")
+w: os.listdir returns the names of the files and folders in a folder ("." is the current one) as a list, in no particular order. os also has getcwd, makedirs, remove, environ and more.
+y: Loop over files to process or rename them. pathlib is the more modern option.
+ex: import os; print(sorted(os.listdir(".")))
+o:
+['data.csv', 'notes.txt', 'script.py']
+
+@@ pylibs | from pathlib import Path; Path("a.txt").read_text()
+w: pathlib treats paths as objects. Path("a.txt").read_text() reads the whole file; write_text writes one; / joins paths; glob finds files by pattern.
+y: Cleaner file code that works the same on Windows, Mac and Linux.
+ex: from pathlib import Path; print([p.name for p in Path(".").glob("*.txt")])
+o:
+['a.txt', 'notes.txt']
+
+@@ pylibs | import shutil; shutil.copy("a", "b")
+w: shutil does file operations: copy (a file), copytree (a whole folder), move, rmtree (delete a folder and everything in it), disk_usage and make_archive (zip a folder).
+y: Automate backups, tidy-ups and file organising. rmtree deletes without using the recycle bin, so double-check the path.
+ex: import shutil; shutil.copy("report.pdf", "backup/report.pdf"); print(shutil.disk_usage("/").free // 2**30, "GB free")
+o:
+212 GB free
+
+@@ pylibs | import sys; sys.argv
+w: sys.argv is the list of command-line arguments: [0] is the script name, then whatever was typed after it, as strings.
+y: Make scripts that take input from the command line. For anything with options, use the argparse module.
+ex: import sys; print(sys.argv)
+t: Run as: python args.py hello 42
+o:
+['args.py', 'hello', '42']
+
+@@ pylibs | import json; json.loads(text) / json.dumps(obj, indent=2)
+w: json.loads turns JSON text into Python dictionaries and lists; json.dumps turns Python data into JSON text (indent=2 makes it readable). json.load and json.dump do the same with files.
+y: Work with web APIs, config files and saving data between runs.
+ex: import json; d = json.loads('{"name": "Ann", "tags": ["a", "b"]}'); print(d["tags"]); print(json.dumps(d, indent=2))
+o:
+['a', 'b']
+{
+  "name": "Ann",
+  "tags": [
+    "a",
+    "b"
+  ]
+}
+
+@@ pylibs | import csv; csv.reader(f)
+w: csv.reader reads a CSV file row by row, giving each row as a list of strings and handling quoted commas correctly. csv.DictReader gives each row as a dictionary keyed by the header.
+y: Process spreadsheets exported as CSV without extra libraries.
+ex: import csv
+with open("data.csv", newline="") as f:
+    for row in csv.DictReader(f): print(row["name"], row["score"])
+o:
+Ann 91
+Bo 78
+
+@@ pylibs | from datetime import datetime; datetime.now()
+w: datetime.now() gives the current local date and time. strftime formats it as text, strptime reads text into a date, and timedelta adds or subtracts time.
+y: Timestamps for logs and file names, deadlines, and working out how long ago something happened.
+ex: from datetime import datetime, timedelta; now = datetime.now(); print(now.strftime("%Y-%m-%d %H:%M"), (now + timedelta(days=7)).date())
+o:
+2026-12-13 10:41 2026-12-20
+
+@@ pylibs | import time; time.sleep(2)
+w: Pauses the program for 2 seconds (decimals work, such as 0.5). time.time() gives the current time in seconds, handy for measuring how long code takes.
+y: Wait between retries, avoid hammering a website, or simple timing.
+ex: import time; start = time.time(); time.sleep(2); print(f"took {time.time() - start:.1f}s")
+o:
+took 2.0s
+
+@@ pylibs | import re; re.findall(r"\d+", text)
+w: re is Python's regular expressions module. findall returns every match as a list; \d+ means one or more digits. search finds the first match, sub replaces matches. The r before the quotes stops backslashes being treated specially.
+y: Pull numbers, emails or codes out of messy text, or validate formats.
+ex: import re; print(re.findall(r"\d+", "Order 42 shipped in 3 boxes"))
+o:
+['42', '3']
+
+@@ pylibs | import subprocess; subprocess.run(["ping", "-c", "1", "8.8.8.8"])
+w: Runs another program and waits for it to finish. Give the command as a list of words. capture_output=True and text=True capture its output as a string, and returncode tells you whether it succeeded (0).
+y: Automate system tasks from Python. On Windows ping uses -n instead of -c.
+ex: import subprocess; r = subprocess.run(["ping", "-c", "1", "8.8.8.8"], capture_output=True, text=True); print(r.returncode); print(r.stdout.splitlines()[1])
+o:
+0
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=12.4 ms
+
+@@ pylibs | import socket; socket.gethostbyname("example.com")
+w: Looks up the IPv4 address for a host name using your system's DNS settings. socket.gethostname() gives your own computer's name.
+y: Quick DNS checks inside scripts, such as confirming a server name resolves before connecting.
+ex: import socket; print(socket.gethostbyname("example.com"), socket.gethostname())
+o:
+93.184.215.14 laptop
+
+@@ pylibs | import requests; requests.get(url).json()
+w: The requests library (install with pip) makes web requests simple. get fetches a URL; .status_code, .text and .json() give the result.
+y: Call web APIs and download data. Pass timeout= so a slow server can't hang your script.
+ex: import requests; r = requests.get("https://api.github.com/repos/python/cpython", timeout=10); print(r.status_code, r.json()["language"])
+o:
+200 Python
+
+@@ pylibs | import hashlib; hashlib.sha256(b"data").hexdigest()
+w: Calculates a SHA-256 hash of some bytes and returns it as 64 hex characters. md5 and sha1 exist too but are no longer safe for security uses.
+y: Check file integrity, or detect duplicate files. To store passwords use a dedicated method (hashlib.scrypt or a library like bcrypt), not a plain hash.
+ex: import hashlib; print(hashlib.sha256(b"data").hexdigest())
+o:
+3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7
+
+@@ pylibs | import secrets; secrets.token_urlsafe(16)
+w: The secrets module makes cryptographically secure random values. token_urlsafe(16) uses 16 random bytes, giving about 22 characters that are safe in web addresses.
+y: Passwords, reset links, API keys: anything that must be unguessable. Never use random for these.
+ex: import secrets; print(secrets.token_urlsafe(16))
+o:
+Xq3bN0vP9rY2kL7tWc8sZg
+(different every time)
+
+@@ pylibs | import sqlite3
+w: sqlite3 is a full SQL database built into Python, stored in a single file. connect opens or creates the file, execute runs SQL, and ? placeholders insert values safely.
+y: Store structured data for small apps and scripts with no server to install.
+ex: import sqlite3
+db = sqlite3.connect("app.db")
+db.execute("CREATE TABLE IF NOT EXISTS users (name TEXT)")
+db.execute("INSERT INTO users VALUES (?)", ("Ann",))
+db.commit()
+print(db.execute("SELECT name FROM users").fetchall())
+t: Always use ? placeholders instead of putting values into the SQL text yourself; that's what prevents SQL injection.
+o:
+[('Ann',)]
+
+@@ pylibs | import pandas as pd; pd.read_csv("data.csv")
+w: pandas (install with pip) loads tables of data into a DataFrame, like a spreadsheet in code. read_csv loads a CSV; then you can filter, sort, group and summarise in a line or two.
+y: Data analysis, cleaning and reports far faster than with loops.
+ex: import pandas as pd; df = pd.read_csv("data.csv"); print(df.head()); print(df["score"].mean())
+o:
+  name  score
+0  Ann     91
+1   Bo     78
+2  Cid     85
+84.66666666666667

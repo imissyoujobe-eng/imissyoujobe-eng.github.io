@@ -1,0 +1,336 @@
+// Format: ## id | Title | category | platforms | type | blurb
+// k lines: description | keys per platform column ... | level(1-3 optional)
+// platforms: w=Windows m=Mac l=Linux a=all (one column). ">l" = Linux same as Windows.
+
+## everyday | Everyday essentials | sys | wml | k | The shortcuts that work almost everywhere, side by side.
+Copy | Ctrl+C | Cmd+C | Ctrl+C
+Cut | Ctrl+X | Cmd+X | Ctrl+X
+Paste | Ctrl+V | Cmd+V | Ctrl+V
+Paste without formatting (most apps) | Ctrl+Shift+V | Cmd+Shift+Option+V | Ctrl+Shift+V | 2
+Undo | Ctrl+Z | Cmd+Z | Ctrl+Z
+Redo | Ctrl+Y | Cmd+Shift+Z | Ctrl+Shift+Z / Ctrl+Y
+Select all | Ctrl+A | Cmd+A | Ctrl+A
+Find on page or in document | Ctrl+F | Cmd+F | Ctrl+F
+Save | Ctrl+S | Cmd+S | Ctrl+S
+Save as | Ctrl+Shift+S / F12 | Cmd+Shift+S | Ctrl+Shift+S
+Open file | Ctrl+O | Cmd+O | Ctrl+O
+New document or window | Ctrl+N | Cmd+N | Ctrl+N
+Print | Ctrl+P | Cmd+P | Ctrl+P
+Close tab or document | Ctrl+W | Cmd+W | Ctrl+W
+Quit the app | Alt+F4 | Cmd+Q | Ctrl+Q / Alt+F4
+Bold | Ctrl+B | Cmd+B | Ctrl+B
+Italic | Ctrl+I | Cmd+I | Ctrl+I
+Underline | Ctrl+U | Cmd+U | Ctrl+U
+Zoom in | Ctrl+Plus | Cmd+Plus | Ctrl+Plus
+Zoom out | Ctrl+Minus | Cmd+Minus | Ctrl+Minus
+Reset zoom | Ctrl+0 | Cmd+0 | Ctrl+0
+Help | F1 | Cmd+Shift+/ | F1
+Rename the selected file | F2 | Return | F2
+Delete the selected file to the trash | Delete | Cmd+Delete | Delete
+Delete permanently, skip the trash | Shift+Delete | Cmd+Option+Delete | Shift+Delete | 2
+Context (right-click) menu from keyboard | Shift+F10 / Menu | Ctrl+Click | Shift+F10 / Menu | 2
+
+## compare | Same task, every OS | sys | wml | k | Look up a task once and see how each operating system does it. Linux keys are for GNOME (Ubuntu, Fedora) unless noted.
+Switch between open apps | Alt+Tab | Cmd+Tab | Alt+Tab
+Switch between windows of the same app | Alt+Tab | Cmd+` | Alt+`
+Close the active window | Alt+F4 | Cmd+W | Alt+F4
+Lock the screen | Win+L | Ctrl+Cmd+Q | Super+L
+Search for apps and files | Win+S / Win | Cmd+Space | Super
+Open the app's own settings | Ctrl+, (many apps) | Cmd+, | Ctrl+, (many apps) | 2
+Open the file manager | Win+E | Cmd+Option+Space | Super+E (Ubuntu) | 2
+Show the desktop | Win+D | F11 / Cmd+F3 | Super+D (Ubuntu)
+Minimize the window | Win+Down | Cmd+M | Super+H
+Maximize the window | Win+Up | Ctrl+Cmd+F (full screen) | Super+Up
+Snap window to the left half | Win+Left | Hold Option and drag to the left edge | Super+Left | 2
+Snap window to the right half | Win+Right | Hold Option and drag to the right edge | Super+Right | 2
+Full-screen screenshot | PrtSc / Win+PrtSc | Cmd+Shift+3 | Shift+PrtSc
+Screenshot a selected area | Win+Shift+S | Cmd+Shift+4 | PrtSc
+Screenshot one window | Alt+PrtSc | Cmd+Shift+4 then Space | Alt+PrtSc
+Screen recording | Win+Alt+R (Game Bar) / Snipping Tool | Cmd+Shift+5 | Ctrl+Shift+Alt+R | 2
+Force quit a frozen app | Ctrl+Shift+Esc (Task Manager) | Cmd+Option+Esc | Super then System Monitor / xkill | 2
+Emoji picker | Win+. | Ctrl+Cmd+Space | Ctrl+. (in GTK apps) | 2
+Clipboard history | Win+V | Cmd+Space then Cmd+4 (macOS 26) | - | 2
+New virtual desktop | Win+Ctrl+D | Ctrl+Up then click + | Automatic in GNOME | 2
+Switch virtual desktop | Win+Ctrl+Left / Win+Ctrl+Right | Ctrl+Left / Ctrl+Right | Super+PgUp / Super+PgDn | 2
+See all open windows | Win+Tab | Ctrl+Up (Mission Control) | Super
+Open a terminal | Win+X then I / Win+R then cmd | Cmd+Space then Terminal | Ctrl+Alt+T
+Log out | Win+X then U then I | Cmd+Shift+Q | Ctrl+Alt+Delete | 2
+Run dialog or quick command | Win+R | Cmd+Space | Alt+F2 | 2
+Move window to the other monitor | Win+Shift+Left / Win+Shift+Right | - | Super+Shift+Left / Super+Shift+Right | 3
+Hide the current app | Win+Down | Cmd+H | Super+H
+
+## textnav | Text editing & navigation | sys | wml | k | Move the cursor and select text without the mouse. Works in nearly every text box.
+Jump one word left | Ctrl+Left | Option+Left | Ctrl+Left
+Jump one word right | Ctrl+Right | Option+Right | Ctrl+Right
+Go to start of the line | Home | Cmd+Left | Home
+Go to end of the line | End | Cmd+Right | End
+Go to start of the document | Ctrl+Home | Cmd+Up | Ctrl+Home
+Go to end of the document | Ctrl+End | Cmd+Down | Ctrl+End
+Select one word at a time | Ctrl+Shift+Left / Ctrl+Shift+Right | Option+Shift+Left / Option+Shift+Right | Ctrl+Shift+Left / Ctrl+Shift+Right | 2
+Select to start of the line | Shift+Home | Cmd+Shift+Left | Shift+Home | 2
+Select to end of the line | Shift+End | Cmd+Shift+Right | Shift+End | 2
+Select to end of the document | Ctrl+Shift+End | Cmd+Shift+Down | Ctrl+Shift+End | 2
+Delete the previous word | Ctrl+Backspace | Option+Delete | Ctrl+Backspace
+Delete the next word | Ctrl+Delete | Option+Fn+Delete | Ctrl+Delete | 2
+Delete to start of the line | Shift+Home then Delete | Cmd+Delete | Shift+Home then Delete | 2
+Forward delete | Delete | Fn+Delete | Delete
+Page up and down | PgUp / PgDn | Fn+Up / Fn+Down | PgUp / PgDn
+Select a whole word | Double-click | Double-click | Double-click
+Select a whole paragraph or line | Triple-click | Triple-click | Triple-click
+Extend a selection to where you click | Shift+Click | Shift+Click | Shift+Click | 2
+Select a block of text (many editors) | Alt+Drag | Option+Drag | Alt+Drag / Ctrl+Drag | 3
+
+## windows | Windows system | sys | w | k | Windows 10 and 11. Win means the Windows logo key.
+Open or close the Start menu | Win / Ctrl+Esc
+Open the power user (Quick Link) menu | Win+X | 2
+Open Settings | Win+I
+Open File Explorer | Win+E
+Open Run dialog | Win+R
+Open search | Win+S
+Lock the PC | Win+L
+Show or hide the desktop | Win+D
+Minimize all windows | Win+M
+Restore minimized windows | Win+Shift+M | 2
+Minimize every window except the active one | Win+Home | 2
+Peek at the desktop | Win+, | 2
+Maximize the window | Win+Up
+Minimize or restore down | Win+Down
+Snap left or right | Win+Left / Win+Right
+Stretch window to top and bottom of screen | Win+Shift+Up | 3
+Open Snap Layouts (Windows 11) | Win+Z | 2
+Task View (all windows and desktops) | Win+Tab
+Add a virtual desktop | Win+Ctrl+D | 2
+Switch virtual desktops | Win+Ctrl+Left / Win+Ctrl+Right | 2
+Close the current virtual desktop | Win+Ctrl+F4 | 2
+Open taskbar app by its position | Win+1-9 | 2
+Open a new copy of a taskbar app | Win+Shift+1-9 | 3
+Open a taskbar app as administrator | Win+Ctrl+Shift+1-9 | 3
+Cycle through taskbar apps | Win+T | 2
+Focus the system tray | Win+B | 3
+Clipboard history (turn on first) | Win+V
+Emoji, GIF and symbol panel | Win+. / Win+;
+Snipping Tool area screenshot | Win+Shift+S
+Save full screenshot to Pictures\Screenshots | Win+PrtSc
+Screenshot the active window to the clipboard | Alt+PrtSc
+Open Xbox Game Bar | Win+G | 2
+Record the last moments of a game or app | Win+Alt+G | 3
+Start or stop recording (Game Bar) | Win+Alt+R | 2
+Voice typing | Win+H | 2
+Open Quick Settings (Wi-Fi, volume, Bluetooth) | Win+A
+Open notifications and calendar | Win+N
+Open Widgets | Win+W
+Cast to a wireless display | Win+K | 2
+Choose a projection mode for a second screen | Win+P
+Open Feedback Hub | Win+F | 3
+Open Settings > System > About | Win+Pause | 2
+Open the Accessibility settings | Win+U | 2
+Turn on Magnifier and zoom in | Win+Plus | 2
+Zoom out or turn off Magnifier | Win+Minus / Win+Esc | 2
+Turn Narrator on or off | Win+Ctrl+Enter | 2
+Open the on-screen keyboard | Win+Ctrl+O | 2
+Turn color filters on or off (enable first) | Win+Ctrl+C | 3
+Mute or unmute the microphone in calls (Windows 11) | Win+Alt+K | 2
+Choose the sound output device (Windows 11) | Win+Ctrl+V | 2
+Restart the graphics driver (fixes a black or frozen screen) | Win+Ctrl+Shift+B | 3
+Open Task Manager directly | Ctrl+Shift+Esc
+Open the security screen (lock, switch user, Task Manager) | Ctrl+Alt+Delete
+Switch between open apps | Alt+Tab
+Keep the app switcher open after letting go | Ctrl+Alt+Tab | 2
+Cycle through windows in the order they were opened | Alt+Esc | 3
+Close the active window or app | Alt+F4
+Open the window menu (move, size, minimize) | Alt+Space | 2
+Move a window with the keyboard | Alt+Space then M then arrows | 3
+Show the menu bar in older apps | Alt / F10 | 2
+Run a program as administrator from Start search | Ctrl+Shift+Enter | 3
+Show hidden ribbon or toolbar key tips | Alt | 2
+Open Start and type to search instantly | Win then type
+
+## explorer | File Explorer | sys | w | k | Windows File Explorer.
+New Explorer window | Ctrl+N
+New tab (Windows 11) | Ctrl+T
+Close the tab or window | Ctrl+W
+Next or previous tab | Ctrl+Tab / Ctrl+Shift+Tab | 2
+Create a new folder | Ctrl+Shift+N
+Rename the selected item | F2
+Rename many files at once with numbers | Select files then F2 | 2
+Go up one folder | Alt+Up
+Go back | Alt+Left / Backspace
+Go forward | Alt+Right
+Jump to the address bar | Alt+D / Ctrl+L / F4
+Search in the current folder | Ctrl+E / Ctrl+F / F3
+Refresh | F5
+Properties of the selected item | Alt+Enter
+Copy the full path of the selected file | Ctrl+Shift+C | 2
+Show or hide the preview pane | Alt+P | 2
+Show or hide the details pane | Alt+Shift+P | 2
+Change icon size | Ctrl+Mouse wheel | 2
+Switch to Details view | Ctrl+Shift+6 | 2
+Switch to Large icons view | Ctrl+Shift+2 | 2
+Switch to List view | Ctrl+Shift+5 | 3
+Expand the navigation pane to the current folder | Ctrl+Shift+E | 3
+Expand all subfolders in the navigation pane | NumLock+* | 3
+Delete to the Recycle Bin | Delete / Ctrl+D
+Delete permanently | Shift+Delete
+Select several separate files | Ctrl+Click
+Select a range of files | Shift+Click
+Open the selected file or folder | Enter
+Open a CMD window in this folder | Type cmd in the address bar then Enter | 2
+Open PowerShell in this folder | Type powershell in the address bar then Enter | 2
+Full screen | F11
+Show more options (classic right-click menu, Windows 11) | Shift+Right-click / Shift+F10 | 2
+
+## powertoys | Microsoft PowerToys | sys | w | k | Free Microsoft add-on for Windows. Install it from the Microsoft Store or GitHub.
+Open PowerToys Run launcher | Alt+Space | 2
+Open the Command Palette (newer launcher) | Win+Alt+Space | 2
+Pick a color from anywhere on screen | Win+Shift+C | 2
+Copy text out of any image or screen (Text Extractor) | Win+Shift+T | 2
+Keep a window always on top | Win+Ctrl+T | 2
+Show a guide of Windows key shortcuts | Win+Shift+/ | 2
+Open the FancyZones layout editor | Win+Shift+` | 3
+Measure anything on screen (Screen Ruler) | Win+Shift+M | 3
+Paste as plain text | Win+Ctrl+Alt+V | 2
+Advanced Paste (convert clipboard) | Win+Shift+V | 3
+Preview the selected file (Peek) | Ctrl+Space | 2
+Highlight your mouse pointer (Find My Mouse) | Double-press left Ctrl | 2
+Crop a window into a thumbnail | Win+Ctrl+Shift+T | 3
+
+## mac | macOS system | sys | m | k | macOS. Cmd is the ⌘ key and Option is ⌥.
+Spotlight search | Cmd+Space
+Switch apps | Cmd+Tab
+Switch windows in the same app | Cmd+`
+Quit the app | Cmd+Q
+Close the window | Cmd+W
+Close all windows of the app | Cmd+Option+W | 2
+Minimize the window | Cmd+M
+Minimize all windows of the app | Cmd+Option+M | 3
+Hide the app | Cmd+H
+Hide all other apps | Cmd+Option+H | 2
+Open the app's settings | Cmd+,
+Full screen | Ctrl+Cmd+F / Fn+F
+Force Quit window | Cmd+Option+Esc
+Force quit the front app instantly | Cmd+Option+Shift+Esc (hold) | 3
+Lock the screen | Ctrl+Cmd+Q
+Log out | Cmd+Shift+Q | 2
+Log out right away, no confirm | Cmd+Option+Shift+Q | 3
+Put displays to sleep | Ctrl+Shift+Power | 2
+Mission Control | Ctrl+Up / F3
+App Exposé (windows of the current app) | Ctrl+Down | 2
+Switch Spaces (desktops) | Ctrl+Left / Ctrl+Right | 2
+Go to a numbered Space (turn on in Keyboard Shortcuts) | Ctrl+1-9 | 3
+Show the desktop | F11 / Cmd+F3
+Show or hide the Dock | Cmd+Option+D | 2
+Open Launchpad or Apps | F4
+Emoji and symbols | Ctrl+Cmd+Space / Fn+E
+Dictation | Fn Fn (press twice) | 2
+Screenshot full screen | Cmd+Shift+3
+Screenshot an area | Cmd+Shift+4
+Screenshot a window | Cmd+Shift+4 then Space
+Screenshot and recording toolbar | Cmd+Shift+5
+Screenshot straight to the clipboard | Add Ctrl to any screenshot shortcut | 2
+Screenshot the Touch Bar | Cmd+Shift+6 | 3
+Notification Center | Fn+N | 2
+Control Center | Fn+C | 2
+Start Siri | Hold Cmd+Space / Hold Fn | 2
+Open the Help menu search | Cmd+Shift+/ | 2
+Undo | Cmd+Z
+Redo | Cmd+Shift+Z
+Forward delete | Fn+Delete
+Move to start or end of the line | Cmd+Left / Cmd+Right
+Jump word by word | Option+Left / Option+Right
+Delete the word to the left | Option+Delete
+Show the character viewer | Ctrl+Cmd+Space
+Show definition of a selected word | Ctrl+Cmd+D | 3
+Tile window to the left or right half (macOS 15+) | Fn+Ctrl+Left / Fn+Ctrl+Right | 2
+Fill the screen with a window (macOS 15+) | Fn+Ctrl+F | 2
+
+## finder | Finder | sys | m | k | Mac Finder file browser.
+New Finder window | Cmd+N
+New folder | Cmd+Shift+N
+New folder with the selected items | Ctrl+Cmd+N | 2
+New tab | Cmd+T
+Open the selected item | Cmd+O / Cmd+Down
+Open the parent folder | Cmd+Up
+Back | Cmd+[
+Forward | Cmd+]
+Rename | Return
+Quick Look preview | Space
+Get Info | Cmd+I
+Duplicate the file | Cmd+D
+Make an alias | Ctrl+Cmd+A | 2
+Move to Trash | Cmd+Delete
+Empty the Trash | Cmd+Shift+Delete
+Empty Trash without the warning | Cmd+Option+Shift+Delete | 3
+Move a file (cut and paste) | Cmd+C then Cmd+Option+V | 2
+Copy the file's full path | Cmd+Option+C | 2
+Show hidden files | Cmd+Shift+. | 2
+Go to folder by typing a path | Cmd+Shift+G | 2
+Connect to a server | Cmd+K | 3
+Icon view | Cmd+1
+List view | Cmd+2
+Column view | Cmd+3
+Gallery view | Cmd+4
+Show or hide the path bar | Cmd+Option+P | 2
+Show or hide the sidebar | Cmd+Option+S | 2
+Show or hide the preview pane | Cmd+Shift+P | 2
+Show view options | Cmd+J | 2
+Open Applications folder | Cmd+Shift+A
+Open Desktop folder | Cmd+Shift+D
+Open Downloads folder | Cmd+Option+L
+Open Home folder | Cmd+Shift+H
+Open Documents folder | Cmd+Shift+O
+Open iCloud Drive | Cmd+Shift+I | 2
+Open AirDrop | Cmd+Shift+R | 2
+Open Utilities folder | Cmd+Shift+U | 2
+Open Computer (all drives) | Cmd+Shift+C | 3
+Open Network | Cmd+Shift+K | 3
+Eject the selected disk | Cmd+E
+Find (search) | Cmd+F
+Add the selected item to the Dock | Ctrl+Shift+Cmd+T | 3
+Select all | Cmd+A
+
+## gnome | Linux desktop (GNOME / Ubuntu) | sys | l | k | GNOME is the default desktop on Ubuntu and Fedora. Super is the Windows key.
+Activities overview (search apps, files and windows) | Super
+Show all apps | Super+A
+Open a terminal (Ubuntu) | Ctrl+Alt+T
+Run a command | Alt+F2 | 2
+Lock the screen | Super+L
+Log out | Ctrl+Alt+Delete
+Switch apps | Super+Tab / Alt+Tab
+Switch windows of the same app | Alt+` / Super+` | 2
+Close the window | Alt+F4
+Maximize the window | Super+Up
+Restore window size | Super+Down
+Tile left or right | Super+Left / Super+Right
+Hide (minimize) the window | Super+H
+Show the desktop (Ubuntu) | Super+D
+Move to the workspace above or below | Super+PgUp / Super+PgDn | 2
+Move the window to another workspace | Super+Shift+PgUp / Super+Shift+PgDn | 2
+Switch workspaces | Ctrl+Alt+Left / Ctrl+Alt+Right | 2
+Move the window to another monitor | Super+Shift+Left / Super+Shift+Right | 3
+Open the notification list | Super+V | 2
+Start the screenshot tool | PrtSc
+Screenshot a window | Alt+PrtSc
+Screenshot the whole screen | Shift+PrtSc
+Screen recording | Ctrl+Shift+Alt+R | 2
+Open a dash app by position | Super+1-9 | 2
+Move a window with the mouse from anywhere | Super+Drag | 2
+Turn the zoom feature on or off | Alt+Super+8 | 3
+Switch the input language | Super+Space | 2
+Switch to a text console (TTY) | Ctrl+Alt+F3-F6 | 3
+Return to the graphical desktop from a TTY | Ctrl+Alt+F1 / Ctrl+Alt+F2 | 3
+
+## kde | Linux desktop (KDE Plasma) | sys | l | k | KDE Plasma is used by Kubuntu, KDE neon, openSUSE and Steam Deck desktop mode. Meta is the Windows key.
+Open KRunner (search and run anything) | Alt+Space / Alt+F2
+Open the application launcher | Meta
+Show the desktop | Meta+D | 2
+System Monitor (task manager) | Ctrl+Esc | 2
+Clipboard history | Meta+V | 2
+Overview of windows and desktops | Meta+W | 2
+Switch windows | Alt+Tab
+Close the window | Alt+F4
+Lock the screen | Meta+L / Ctrl+Alt+L
+Log out screen | Ctrl+Alt+Delete
+Tile left or right | Meta+Left / Meta+Right
+Maximize | Meta+Up
+Take a screenshot (Spectacle) | PrtSc
+Activity switcher | Meta+Tab | 3

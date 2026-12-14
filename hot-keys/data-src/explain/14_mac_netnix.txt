@@ -1,0 +1,605 @@
+// Mac Terminal power commands, and Linux & Mac network commands.
+
+@@ macterm | open .
+w: Opens the current folder in a Finder window. open works on any file, folder, app or URL, as if you double-clicked it.
+y: Jumping from Terminal to Finder to drag files around.
+ex: open ~/Downloads
+o:
+(a Finder window opens)
+
+@@ macterm | open -a "App Name" file
+w: Opens a file or folder in a specific app instead of the default one.
+y: Opening a folder in VS Code, or a text file in TextEdit from Terminal.
+ex: open -a "Visual Studio Code" .
+o:
+(the app opens with the file)
+
+@@ macterm | open https://example.com
+w: Opens a web address in your default browser.
+y: Opening links from scripts, or a local web server you just started.
+ex: open http://localhost:3000
+o:
+(the page opens in your browser)
+
+@@ macterm | pbcopy / pbpaste
+w: pbcopy puts whatever is piped into it on the Mac clipboard; pbpaste prints the clipboard's contents so you can pipe them into commands.
+y: Copying command output or file contents in one step, such as your SSH public key.
+ex: pbcopy < ~/.ssh/id_ed25519.pub
+o:
+(no output; the text is ready to paste with Cmd+V)
+
+@@ macterm | say "hello"
+w: Speaks text aloud with the Mac's text-to-speech voice. -v picks a voice (say -v '?' lists them); -o saves to an audio file.
+y: Fun, and genuinely useful: tack ; say done onto a long command to hear when it finishes.
+ex: ./build.sh; say "Build finished"
+o:
+(the Mac says "hello")
+
+@@ macterm | caffeinate
+w: Keeps the Mac from sleeping while it runs. -t seconds sets a time limit; caffeinate -i command keeps it awake until that command finishes; -d keeps the display on too.
+y: Stopping sleep during long downloads, backups or presentations.
+ex: caffeinate -i ./long-backup.sh
+o:
+(nothing; the Mac stays awake until you press Ctrl+C)
+
+@@ macterm | screencapture -i shot.png
+w: Takes a screenshot from the terminal. -i lets you select an area or window (like Cmd+Shift+4); -T 5 waits 5 seconds; -c copies to the clipboard instead.
+y: Scripted or delayed screenshots.
+ex: screencapture -T 5 ~/Desktop/delayed.png
+o:
+(the crosshair appears; the picture is saved as shot.png)
+
+@@ macterm | sw_vers
+w: Prints the macOS product name, version number and build.
+y: Checking the exact macOS version for compatibility or support.
+ex: sw_vers
+o:
+ProductName:		macOS
+ProductVersion:		15.2
+BuildVersion:		24C101
+
+@@ macterm | system_profiler SPHardwareDataType
+w: Prints the hardware overview from System Information: model, chip, memory, serial number and more. Other data types cover storage, USB, network and displays.
+y: Getting the serial number and specs for warranty, support or resale.
+ex: system_profiler SPHardwareDataType
+o:
+Hardware Overview:
+      Model Name: MacBook Air
+      Model Identifier: Mac15,12
+      Chip: Apple M3
+      Total Number of Cores: 8 (4 performance and 4 efficiency)
+      Memory: 16 GB
+      Serial Number (system): C02XXXXXXX
+
+@@ macterm | softwareupdate -l / sudo softwareupdate -ia
+w: -l lists available macOS updates; -i -a installs all of them (some need a restart, add -R to restart automatically).
+y: Updating remotely over SSH, or from a script, without System Settings.
+ex: softwareupdate -l
+o:
+Software Update found the following new or updated software:
+* Label: macOS Sequoia 15.2-24C101
+	Title: macOS Sequoia 15.2, Version: 15.2, Size: 3112456KiB, Recommended: YES, Action: restart,
+
+@@ macterm | diskutil list
+w: Lists every disk and its partitions (APFS containers and volumes) with identifiers like disk2s1. diskutil also mounts, erases and repairs disks.
+y: Finding the right disk identifier before erasing a USB drive or making a bootable installer.
+ex: diskutil list
+o:
+/dev/disk0 (internal, physical):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      GUID_partition_scheme                        *500.3 GB   disk0
+   1:             Apple_APFS_ISC Container disk1         524.3 MB   disk0s1
+   2:                 Apple_APFS Container disk3         494.4 GB   disk0s2
+
+@@ macterm | mdfind "name"
+w: Searches the Spotlight index from Terminal, by content and metadata. -name searches only file names; -onlyin limits it to a folder.
+y: Instant searches across the whole Mac, usable in scripts.
+ex: mdfind -name invoice -onlyin ~/Documents
+o:
+/Users/james/Documents/invoice-1001.pdf
+/Users/james/Documents/Taxes/invoice-2025.pdf
+
+@@ macterm | mdls file
+w: Lists all Spotlight metadata for a file: dates, content type, dimensions for images, duration for audio and where it was downloaded from.
+y: Finding hidden details, like which website a download came from (kMDItemWhereFroms).
+ex: mdls -name kMDItemWhereFroms ~/Downloads/setup.dmg
+o:
+kMDItemContentType     = "public.jpeg"
+kMDItemPixelHeight     = 3024
+kMDItemPixelWidth      = 4032
+kMDItemWhereFroms      = ("https://example.com/photo.jpg")
+
+@@ macterm | qlmanage -p file
+w: Opens the Quick Look preview of a file from Terminal, the same preview as pressing Space in Finder.
+y: Viewing an image or PDF without leaving the terminal.
+ex: qlmanage -p photo.jpg
+o:
+(the Quick Look window opens)
+
+@@ macterm | defaults write com.apple.finder AppleShowAllFiles -bool true; killall Finder
+w: Changes a hidden Finder preference to always show hidden files (names starting with a dot), then restarts Finder to apply it. Set false to undo.
+y: Seeing config files like .zshrc or .git in Finder. Cmd+Shift+. toggles this temporarily too.
+ex: defaults write com.apple.finder AppleShowAllFiles -bool false; killall Finder
+o:
+(Finder restarts and hidden files appear greyed out)
+
+@@ macterm | defaults write com.apple.screencapture location ~/Pictures/Screenshots
+w: Changes the folder where screenshots are saved. The folder must exist. (In recent macOS, Cmd+Shift+5 > Options also does this.)
+y: Keeping screenshots off the Desktop.
+ex: mkdir -p ~/Pictures/Screenshots && defaults write com.apple.screencapture location ~/Pictures/Screenshots
+o:
+(no output; new screenshots go to that folder)
+
+@@ macterm | defaults write com.apple.dock autohide-delay -float 0; killall Dock
+w: Removes the half-second delay before a hidden Dock slides out, then restarts the Dock. defaults delete com.apple.dock autohide-delay; killall Dock undoes it.
+y: A snappier hidden Dock.
+ex: defaults write com.apple.dock autohide-time-modifier -float 0.3; killall Dock
+o:
+(the Dock restarts)
+
+@@ macterm | chflags hidden file
+w: Hides a file or folder in Finder without renaming it. chflags nohidden shows it again.
+y: Tidying folders by hiding things you rarely need.
+ex: chflags nohidden ~/Library
+o:
+(no output; the item disappears from Finder)
+
+@@ macterm | sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+w: Clears the Mac's DNS cache so it looks up every name fresh.
+y: When a website moved or DNS settings changed and the Mac still goes to the old address.
+ex: sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+o:
+Password:
+(no other output)
+
+@@ macterm | networksetup -listallhardwareports
+w: Lists network interfaces with their names (Wi-Fi, Ethernet, Thunderbolt Bridge), device IDs (en0, en1) and MAC addresses.
+y: Finding which en number is your Wi-Fi, and your MAC address.
+ex: networksetup -listallhardwareports
+o:
+Hardware Port: Wi-Fi
+Device: en0
+Ethernet Address: 3c:22:fb:44:55:66
+
+Hardware Port: Thunderbolt Bridge
+Device: bridge0
+
+@@ macterm | ipconfig getifaddr en0
+w: Prints just the IP address of one interface. en0 is Wi-Fi on most Macs.
+y: Quick way to get your local IP for connecting another device.
+ex: ipconfig getifaddr en0
+o:
+192.168.1.42
+
+@@ macterm | scutil --get ComputerName
+w: Shows the Mac's computer name. scutil --get LocalHostName and HostName show the network names; sudo scutil --set ComputerName "Name" changes it.
+y: Naming Macs consistently, especially in an office.
+ex: sudo scutil --set ComputerName "James MacBook"
+o:
+James's MacBook Air
+
+@@ macterm | pmset -g batt
+w: Shows battery charge, whether it's charging, and time remaining. pmset -g shows all power settings.
+y: Battery info in scripts or over SSH.
+ex: pmset -g batt
+o:
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=12345)	82%; charging; 0:48 remaining present: true
+
+@@ macterm | sudo pmset -a disablesleep 1
+w: Prevents the Mac from sleeping at all, even with the lid closed. Set 0 to undo.
+y: Special cases like a Mac acting as a server. For everyday use, caffeinate is safer.
+ex: sudo pmset -a disablesleep 0
+t: A closed laptop that never sleeps can overheat in a bag.
+o:
+(no output)
+
+@@ macterm | tmutil startbackup
+w: Starts a Time Machine backup now. --block waits until it's done. tmutil listbackups lists backups and tmutil status shows progress.
+y: Backing up right before a big update.
+ex: tmutil startbackup --block
+o:
+(no output; tmutil status then shows)
+Backup session status:
+{ BackupPhase = Copying; Running = 1; Percent = "0.42"; }
+
+@@ macterm | launchctl list
+w: Lists the background agents and daemons launchd has loaded, with PID, last exit status and label.
+y: Finding software that runs in the background, including leftovers from uninstalled apps.
+ex: launchctl list | grep -v com.apple
+o:
+PID	Status	Label
+812	0	com.apple.Finder
+-	0	com.google.keystone.agent
+1204	0	com.dropbox.DropboxMacUpdate.agent
+
+@@ macterm | xcode-select --install
+w: Installs the Command Line Developer Tools: git, make, clang and other compilers, without the full Xcode app.
+y: Needed before Homebrew and most developer tools will work on a new Mac.
+ex: xcode-select --install
+o:
+xcode-select: note: install requested for command line developer tools
+(a window asks to install the tools)
+
+@@ macterm | brew install name
+w: Installs a command-line tool with Homebrew, the most popular Mac package manager (get it from brew.sh). It handles dependencies and puts the tool in your PATH.
+y: Getting Linux-style tools (wget, htop, nmap, node, python) on a Mac.
+ex: brew install htop wget
+o:
+==> Downloading https://ghcr.io/v2/homebrew/core/wget/manifests/1.25.0
+==> Pouring wget--1.25.0.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/wget/1.25.0: 92 files, 4.5MB
+
+@@ macterm | brew update && brew upgrade
+w: brew update fetches the newest package lists; brew upgrade updates every installed formula and cask. brew cleanup frees space from old versions.
+y: Keeping all your Homebrew tools and apps current in one command.
+ex: brew update && brew upgrade && brew cleanup
+o:
+==> Updating Homebrew...
+==> Upgrading 3 outdated packages:
+git 2.47.0 -> 2.47.1
+node 23.3.0 -> 23.4.0
+
+@@ macterm | brew install --cask app
+w: Installs a full Mac app (the kind that goes in Applications) with Homebrew.
+y: Setting up a new Mac's apps from one script: browsers, editors, chat apps.
+ex: brew install --cask firefox visual-studio-code
+o:
+==> Downloading https://download-installer.cdn.mozilla.net/.../Firefox 133.0.dmg
+==> Moving App 'Firefox.app' to '/Applications/Firefox.app'
+🍺  firefox was successfully installed!
+
+@@ macterm | brew list / brew search name
+w: brew list shows everything Homebrew installed; brew search finds packages by name; brew info name gives details.
+y: Checking what's installed and finding the right package name.
+ex: brew search python
+o:
+==> Formulae
+python@3.12      python@3.13      python-tk@3.13
+==> Casks
+pycharm-ce
+
+@@ macterm | ditto src dest
+w: Copies files and folders while keeping Mac-specific metadata, permissions, extended attributes and resource forks. It can also create and extract zip archives (-c -k / -x -k).
+y: Copying app bundles or migrating user folders where cp might lose Mac metadata.
+ex: ditto -c -k --keepParent MyApp.app MyApp.zip
+o:
+(no output when it works)
+
+@@ macterm | csrutil status
+w: Shows whether System Integrity Protection is on. SIP protects system files from being changed, even by root. It can only be turned off from Recovery mode.
+y: Checking security status. SIP should be enabled on everyday Macs.
+ex: csrutil status
+o:
+System Integrity Protection status: enabled.
+
+@@ macterm | sudo purge
+w: Forces macOS to clear the disk cache in memory, freeing "cached files" RAM.
+y: Mostly for testing performance from a cold start. macOS manages memory well on its own, so it's rarely needed.
+ex: sudo purge
+o:
+(no output)
+
+@@ netnix | ip a
+w: Shows every network interface with its state (UP or DOWN), MAC address and IP addresses with prefix length (/24). Linux's modern replacement for ifconfig.
+y: Finding your IP, checking a cable or Wi-Fi is connected, and getting interface names like eth0 or wlp2s0.
+ex: ip a
+o:
+2: wlp2s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP
+    link/ether 3c:22:fb:44:55:66 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.1.42/24 brd 192.168.1.255 scope global dynamic wlp2s0
+    inet6 fe80::3e22:fbff:fe44:5566/64 scope link
+
+@@ netnix | ip route
+w: Shows the routing table. The "default via" line is your gateway (router). ip route get 8.8.8.8 shows the route for one destination.
+y: Fixing "connected but no internet" (missing default route) and VPN routing.
+ex: ip route
+o:
+default via 192.168.1.1 dev wlp2s0 proto dhcp metric 600
+192.168.1.0/24 dev wlp2s0 proto kernel scope link src 192.168.1.42 metric 600
+
+@@ netnix | ip link set eth0 up / down
+w: Turns a network interface on or off. Needs sudo.
+y: Resetting a stuck interface without rebooting.
+ex: sudo ip link set eth0 down && sudo ip link set eth0 up
+t: Don't take down the interface you're connected through over SSH.
+o:
+(no output when it works)
+
+@@ netnix | ip neigh
+w: Shows the neighbor table: IP addresses on your local network and their MAC addresses (ARP for IPv4). REACHABLE and STALE show how fresh each entry is.
+y: Finding devices' MAC addresses and spotting IP conflicts.
+ex: ip neigh
+o:
+192.168.1.1 dev wlp2s0 lladdr a4:2b:b0:11:22:33 REACHABLE
+192.168.1.15 dev wlp2s0 lladdr 00:1e:0b:aa:bb:cc STALE
+
+@@ netnix | ifconfig
+w: Shows interfaces and their addresses. Still standard on Mac; on Linux it's from the old net-tools package and replaced by ip.
+y: Checking your IP and interface status on a Mac.
+ex: ifconfig en0
+o:
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	ether 3c:22:fb:44:55:66
+	inet 192.168.1.42 netmask 0xffffff00 broadcast 192.168.1.255
+	status: active
+
+@@ netnix | hostname -I
+w: Prints just this machine's IP addresses, separated by spaces, with nothing else. Linux only.
+y: The quickest way to get your IP, or use it in a script.
+ex: hostname -I
+o:
+192.168.1.42 172.17.0.1
+
+@@ macterm | ipconfig getifaddr en0
++@ netnix | ipconfig getifaddr en0
+
+@@ netnix | ping -c 4 host
+w: Sends ICMP echo requests and shows replies with round-trip times. On Linux and Mac ping runs forever unless you give a count with -c or press Ctrl+C.
+y: The basic reachability test: router, then 8.8.8.8, then a name, to find where the problem is.
+ex: ping -c 4 8.8.8.8
+o:
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=14.2 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=117 time=13.8 ms
+
+--- 8.8.8.8 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 13.6/13.9/14.2/0.2 ms
+
+@@ netnix | traceroute host
+w: Shows every router hop to a host with three timing samples each. * means that hop didn't answer. May need installing on Linux.
+y: Finding where a connection slows down or breaks.
+ex: traceroute -n google.com
+o:
+traceroute to google.com (142.250.80.46), 30 hops max, 60 byte packets
+ 1  router.lan (192.168.1.1)  1.9 ms  1.8 ms  2.0 ms
+ 2  10.20.0.1 (10.20.0.1)  9.7 ms  10.1 ms  9.9 ms
+ 3  * * *
+ 4  142.250.80.46  13.9 ms  14.0 ms  13.8 ms
+
+@@ netnix | tracepath host
+w: Like traceroute, but works without root and also discovers the path MTU (largest packet size) along the way.
+y: Tracing routes on Linux systems where traceroute isn't installed.
+ex: tracepath -n 1.1.1.1
+o:
+ 1?: [LOCALHOST]                      pmtu 1500
+ 1:  router.lan                        1.812ms
+ 2:  10.20.0.1                         9.904ms
+     Resume: pmtu 1500 hops 4 back 4
+
+@@ netnix | mtr host
+w: Combines ping and traceroute into a live, updating table showing packet loss and latency at every hop. -r -c 100 makes a one-off report.
+y: The best tool for intermittent problems: it shows exactly which hop drops packets, which is evidence your ISP will accept.
+ex: mtr -r -c 100 google.com
+o:
+HOST: pc                        Loss%   Snt   Last   Avg  Best  Wrst StDev
+  1.|-- router.lan               0.0%   100    1.9   2.1   1.6   5.2   0.4
+  2.|-- 10.20.0.1               12.0%   100   10.1  11.3   9.4  42.0   4.1
+  3.|-- 142.250.80.46            0.0%   100   14.0  14.2  13.6  18.9   0.7
+
+@@ netnix | dig domain
+w: Detailed DNS lookup showing the question, the answer records with their TTL, which server answered and how long it took. Add a record type (MX, TXT, NS) or @server to ask a specific server.
+y: The DNS admin's tool: checking records after changes, comparing servers, troubleshooting email (MX) and verification (TXT).
+ex: dig example.com
+o:
+;; QUESTION SECTION:
+;example.com.			IN	A
+
+;; ANSWER SECTION:
+example.com.		300	IN	A	93.184.215.14
+
+;; Query time: 12 msec
+;; SERVER: 127.0.0.53#53(127.0.0.53) (UDP)
+
+@@ netnix | dig +short domain
+w: Prints only the answer (usually just the IP address), without the rest of dig's report.
+y: Quick lookups and scripts.
+ex: dig +short example.com
+o:
+93.184.215.14
+
+@@ netnix | nslookup domain / host domain
+w: Simple DNS lookups. host gives a short readable answer including IPv6 and mail servers; nslookup works the same on Windows, Mac and Linux.
+y: Quick "what IP does this name point to?" checks.
+ex: host example.com
+o:
+example.com has address 93.184.215.14
+example.com has IPv6 address 2606:2800:21f:cb07:6820:80da:af6b:8b2c
+example.com mail is handled by 0 .
+
+@@ netnix | ss -tulpn
+w: Lists listening sockets: -t TCP, -u UDP, -l listening only, -p shows the program (needs sudo for other users' programs), -n numbers instead of names.
+y: Seeing what services this machine exposes on the network, and which program owns a port.
+ex: sudo ss -tulpn
+o:
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+udp   UNCONN 0      0      127.0.0.53%lo:53         0.0.0.0:*     users:(("systemd-resolve",pid=612,fd=13))
+tcp   LISTEN 0      511          0.0.0.0:80         0.0.0.0:*     users:(("nginx",pid=1023,fd=6))
+tcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:(("sshd",pid=890,fd=3))
+
+@@ netnix | netstat -tulpn
+w: The older tool for the same job as ss -tulpn. It's in the net-tools package, which newer distros don't install by default.
+y: Works on older systems and is in many guides.
+ex: sudo netstat -tulpn
+o:
+Proto Recv-Q Send-Q Local Address    Foreign Address  State   PID/Program name
+tcp        0      0 0.0.0.0:22       0.0.0.0:*        LISTEN  890/sshd
+tcp        0      0 0.0.0.0:80       0.0.0.0:*        LISTEN  1023/nginx
+
+@@ netnix | lsof -i -P | grep LISTEN
+w: Lists open network connections (-i) with numeric ports (-P) and filters for listening ones. Works on both Mac and Linux.
+y: The easy way on a Mac to see which app is listening on a port.
+ex: sudo lsof -i :3000
+o:
+COMMAND   PID  USER   FD   TYPE  DEVICE SIZE/OFF NODE NAME
+node     4821 james   23u  IPv4  0x1a2b      0t0  TCP *:3000 (LISTEN)
+rapportd  612 james    4u  IPv4  0x3c4d      0t0  TCP *:49152 (LISTEN)
+
+@@ netnix | nmcli dev wifi list
+w: NetworkManager's command-line tool lists nearby Wi-Fi networks with signal strength, channel, speed and security.
+y: Choosing the strongest network or a less crowded channel for your router, on Linux desktops and servers.
+ex: nmcli dev wifi list
+o:
+IN-USE  BSSID              SSID        MODE   CHAN  RATE        SIGNAL  BARS  SECURITY
+*       A4:2B:B0:11:22:33  HomeWifi    Infra  36    1201 Mbit/s 88      ▂▄▆█  WPA2
+        5C:A6:E6:77:88:99  Neighbor    Infra  6     130 Mbit/s  42      ▂▄__  WPA2
+
+@@ netnix | nmcli dev wifi connect SSID password PASS
+w: Connects to a Wi-Fi network and saves it for next time.
+y: Connecting a headless Linux machine or Raspberry Pi to Wi-Fi without a desktop.
+ex: nmcli dev wifi connect HomeWifi --ask
+t: Typing the password in the command saves it in your shell history. --ask prompts for it instead.
+o:
+Device 'wlp2s0' successfully activated with 'b1c2d3e4-...'.
+
+@@ netnix | nmcli con show
+w: Lists saved network connections (Wi-Fi, Ethernet, VPN) with their type and the device using them.
+y: Finding a connection's name to edit, bring up, or delete it (nmcli con delete name).
+ex: nmcli con show --active
+o:
+NAME                UUID                                  TYPE      DEVICE
+HomeWifi            b1c2d3e4-...                          wifi      wlp2s0
+Wired connection 1  9f8e7d6c-...                          ethernet  --
+
+@@ netnix | iw dev / iwconfig
+w: Show wireless interface details: name, connected network, channel, frequency and transmit power. iw is the modern tool; iwconfig is older.
+y: Low-level Wi-Fi troubleshooting on Linux. iw dev wlan0 link shows signal strength and bitrate.
+ex: iw dev wlp2s0 link
+o:
+phy#0
+	Interface wlp2s0
+		type managed
+		ssid HomeWifi
+		channel 36 (5180 MHz), width: 80 MHz
+
+@@ netnix | ethtool eth0
+w: Shows a wired network card's negotiated speed, duplex and whether a link is detected.
+y: Spotting a bad cable or port: a gigabit link running at 100Mb/s or half duplex.
+ex: sudo ethtool enp3s0 | grep -E "Speed|Duplex|Link"
+o:
+	Speed: 1000Mb/s
+	Duplex: Full
+	Link detected: yes
+
+@@ netnix | curl ifconfig.me
+w: Asks a public website what IP address your request came from, which is your public (internet) IP, not your local one.
+y: Checking your public IP for port forwarding, firewall allow lists, or to confirm a VPN is working.
+ex: curl -4 ifconfig.me
+o:
+203.0.113.27
+
+@@ netnix | nc -zv host 22
+w: Netcat tries to connect to a port (or range) and reports whether it's open, without sending data (-z), verbosely (-v).
+y: Quick check that a service is reachable through firewalls.
+ex: nc -zv 192.168.1.1 80-443
+o:
+Connection to 192.168.1.10 22 port [tcp/ssh] succeeded!
+
+@@ netnix | sudo ufw enable / sudo ufw allow 22 / sudo ufw status
+w: UFW ("uncomplicated firewall") is Ubuntu's simple firewall front end. allow opens a port, deny blocks it, enable turns the firewall on and status verbose lists rules.
+y: Locking down a server to only the ports you use. Allow SSH (22) before enabling, or you'll lock yourself out of a remote server.
+ex: sudo ufw allow 22/tcp && sudo ufw allow 443/tcp && sudo ufw enable
+o:
+Status: active
+
+To                         Action      From
+--                         ------      ----
+22                         ALLOW       Anywhere
+443/tcp                    ALLOW       Anywhere
+
+@@ netnix | sudo iptables -L -n -v
+w: Lists the kernel firewall rules in each chain (INPUT, FORWARD, OUTPUT) with packet counters. Newer systems use nftables (sudo nft list ruleset) underneath.
+y: Seeing exactly what the firewall does, including rules added by Docker or other tools.
+ex: sudo iptables -L INPUT -n -v --line-numbers
+o:
+Chain INPUT (policy DROP 12 packets, 720 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+ 4201  312K ACCEPT     all  --  lo     *       0.0.0.0/0            0.0.0.0/0
+  812 52480 ACCEPT     tcp  --  *      *       0.0.0.0/0            0.0.0.0/0     tcp dpt:22
+
+@@ netnix | sudo firewall-cmd --list-all
+w: Shows firewalld's active zone with allowed services and ports, on Fedora, RHEL and similar. --add-service and --add-port change it; --permanent saves changes.
+y: Checking and opening ports on Red Hat family servers.
+ex: sudo firewall-cmd --permanent --add-service=https && sudo firewall-cmd --reload
+o:
+public (active)
+  interfaces: enp3s0
+  services: dhcpv6-client ssh
+  ports: 8080/tcp
+
+@@ netnix | whois domain
+w: Looks up a domain's registration: registrar, creation and expiry dates, name servers and (often hidden) owner details. Works for IP addresses too.
+y: Checking when your domain expires, who hosts a domain, or who owns an IP range sending you traffic.
+ex: whois example.com
+o:
+Domain Name: EXAMPLE.COM
+Registrar: RESERVED-Internet Assigned Numbers Authority
+Creation Date: 1995-08-14T04:00:00Z
+Registry Expiry Date: 2027-08-13T04:00:00Z
+Name Server: A.IANA-SERVERS.NET
+
+@@ netnix | ssh -L 8080:localhost:80 user@host
+w: Local port forwarding: connections to port 8080 on your computer travel through the encrypted SSH connection and come out on the server, which sends them to localhost:80 there.
+y: Safely reaching a web admin page or database that only listens on the server itself, without opening it to the internet.
+ex: ssh -L 5432:localhost:5432 admin@db.example.com
+o:
+(you get a normal SSH session; meanwhile http://localhost:8080 on your computer shows the server's port 80)
+
+@@ netnix | openssl s_client -connect site:443
+w: Opens a TLS connection and prints the server's certificate chain, protocol version and cipher. Add -servername for sites sharing an IP; pipe to openssl x509 -noout -dates for expiry dates.
+y: Debugging certificate errors and checking when a certificate expires.
+ex: echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -dates
+o:
+CONNECTED(00000003)
+depth=1 C = US, O = DigiCert Inc, CN = DigiCert Global G2 TLS RSA SHA256 2020 CA1
+verify return:1
+Certificate chain
+ 0 s:C = US, CN = www.example.org
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+
+@@ netnix | sudo tcpdump -i eth0 port 80
+w: Captures network packets on an interface and prints a line per packet, filtered here to port 80. -w file.pcap saves them for Wireshark; -n skips name lookups; -c stops after a count.
+y: Seeing exactly what traffic is happening on your own machine or server when troubleshooting.
+ex: sudo tcpdump -i any -n port 53 -c 20
+o:
+09:58:01.123 IP 192.168.1.42.51022 > 93.184.215.14.80: Flags [S], seq 1830..., win 64240
+09:58:01.137 IP 93.184.215.14.80 > 192.168.1.42.51022: Flags [S.], seq 4021..., ack 1830...
+09:58:01.137 IP 192.168.1.42.51022 > 93.184.215.14.80: Flags [.], ack 1, win 502
+
+@@ netnix | networksetup -setdnsservers Wi-Fi 1.1.1.1
+w: Sets the DNS servers for a Mac network service (Wi-Fi, Ethernet). Use the word Empty to go back to automatic. -getdnsservers shows the current ones.
+y: Switching DNS on a Mac from Terminal or a script.
+ex: networksetup -setdnsservers Wi-Fi Empty
+o:
+(no output; check with networksetup -getdnsservers Wi-Fi)
+
+@@ netnix | route -n get default
+w: Shows the default route on a Mac: the gateway (router) and the interface used to reach the internet.
+y: Finding your router's address on a Mac.
+ex: route -n get default
+o:
+   route to: default
+destination: default
+    gateway: 192.168.1.1
+  interface: en0
+
+@@ netnix | scutil --dns
+w: Shows the Mac's full DNS configuration: every resolver, which DNS servers it uses and for which domains (including VPN split DNS).
+y: Troubleshooting DNS on a Mac, especially with VPNs that add their own resolvers.
+ex: scutil --dns | grep nameserver
+o:
+resolver #1
+  nameserver[0] : 192.168.1.1
+  if_index : 6 (en0)
+  reach    : 0x00020002 (Reachable,Directly Reachable Address)
+
+@@ netnix | curl -I https://site
+w: Sends a HEAD request and prints only the web server's response headers: status code, content type, caching, redirects (Location) and server software. Add -L to follow redirects.
+y: Checking whether a site is up, where it redirects, and which security headers it sends, without downloading the page.
+ex: curl -IL http://example.com
+o:
+HTTP/2 200
+content-type: text/html; charset=UTF-8
+cache-control: max-age=604800
+server: ECAcc (nyd/D184)

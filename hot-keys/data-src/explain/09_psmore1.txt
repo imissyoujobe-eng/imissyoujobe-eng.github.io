@@ -1,0 +1,568 @@
+// PowerShell topic sections: files, system, disks, users.
+
+@@ powershell | Get-ChildItem (ls, dir, gci)
++@ psfiles | Get-ChildItem -Recurse -Filter *.pdf
+@@ powershell | Sort-Object (sort)
++@ psfiles | Get-ChildItem -File | Sort-Object Length -Descending | Select-Object -First 10
+@@ powershell | Where-Object (where, ?)
++@ psfiles | Get-ChildItem -Recurse | Where-Object LastWriteTime -gt (Get-Date).AddDays(-7)
+@@ powershell | New-Item
++@ psfiles | New-Item -ItemType Directory -Path C:\Temp\New
++@ psfiles | New-Item notes.txt
+@@ powershell | Copy-Item (cp)
++@ psfiles | Copy-Item src dest -Recurse
+@@ powershell | Move-Item (mv)
++@ psfiles | Move-Item *.jpg Photos\
+@@ powershell | Remove-Item (rm)
++@ psfiles | Remove-Item folder -Recurse -Force
+@@ powershell | Rename-Item
++@ psfiles | Rename-Item old.txt new.txt
++@ psfiles | Get-ChildItem *.jpeg | Rename-Item -NewName { $_.Name -replace ".jpeg",".jpg" }
+@@ powershell | Test-Path
++@ psfiles | Test-Path C:\file.txt
+@@ powershell | Get-Content (cat, gc)
++@ psfiles | Get-Content log.txt -Tail 20 -Wait
+@@ powershell | Measure-Object
++@ psfiles | Get-Content file.txt | Measure-Object -Line -Word
+@@ powershell | Set-Content / Add-Content
++@ psfiles | Add-Content log.txt "New line"
++@ psfiles | Set-Content file.txt "Replace everything"
+@@ powershell | Compress-Archive / Expand-Archive
++@ psfiles | Compress-Archive -Path folder -DestinationPath out.zip
++@ psfiles | Expand-Archive out.zip -DestinationPath folder
+@@ powershell | Get-FileHash
++@ psfiles | Get-FileHash file.iso -Algorithm SHA256
+@@ powershell | Get-Acl
++@ psfiles | Get-Acl folder | Format-List
+@@ powershell | Export-Csv / Import-Csv
++@ psfiles | Import-Csv data.csv | Where-Object Country -eq "US"
++@ psfiles | Get-Process | Export-Csv procs.csv -NoTypeInformation
+@@ powershell | ConvertTo-Json / ConvertFrom-Json
++@ psfiles | Get-Content data.json | ConvertFrom-Json
+@@ powershell | Get-CimInstance Win32_OperatingSystem
++@ pssys | Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, LastBootUpTime
+@@ powershell | Get-Process (ps)
++@ pssys | Get-Process | Sort-Object CPU -Descending | Select-Object -First 10
+@@ powershell | Stop-Process
++@ pssys | Stop-Process -Name notepad -Force
+@@ powershell | Start-Process -Verb RunAs
++@ pssys | Start-Process powershell -Verb RunAs
+@@ powershell | Start-Process
++@ pssys | Start-Process notepad -Wait
+@@ powershell | Get-Service
++@ pssys | Get-Service | Where-Object Status -eq Running
++@ pssys | Get-Service -Name *print*
+@@ powershell | Start-Service / Stop-Service / Restart-Service
++@ pssys | Restart-Service Spooler
++@ pssys | Stop-Service wuauserv
+@@ powershell | Set-Service -StartupType
++@ pssys | Set-Service Spooler -StartupType Automatic
+@@ powershell | Restart-Computer / Stop-Computer
++@ pssys | Stop-Computer
+@@ powershell | Get-Volume / Get-Disk
++@ psdisk | Get-Disk
++@ psdisk | Get-Volume
+@@ powershell | Get-PhysicalDisk
++@ psdisk | Get-PhysicalDisk | Select-Object FriendlyName, MediaType, HealthStatus
+@@ powershell | Get-LocalUser / New-LocalUser
++@ psusers | Get-LocalUser
++@ psusers | New-LocalUser -Name jdoe -Password (Read-Host -AsSecureString)
+
+@@ psfiles | Get-ChildItem -Force
+w: -Force makes Get-ChildItem also list hidden and system files, which it skips by default.
+y: Finding hidden folders like AppData or .git, or files a program hid.
+ex: Get-ChildItem $HOME -Force
+o:
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d--h-          12/01/2026    09:14                AppData
+d----          12/12/2026    18:02                Documents
+-a-h-          12/13/2026    08:40            174 desktop.ini
+
+@@ psfiles | Get-Item file.txt | Format-List *
+w: Get-Item gets one file or folder as an object, and Format-List * prints every property it has: full path, size, attributes, creation and access times, version info and more.
+y: Seeing all the details of a file at once, and learning which properties you can filter and sort on.
+ex: Get-Item .\setup.exe | Format-List *
+o:
+Name              : file.txt
+Length            : 1204
+CreationTime      : 12/01/2026 9:14:02 AM
+LastWriteTime     : 12/13/2026 8:40:11 AM
+Attributes        : Archive
+FullName          : C:\Users\James\Documents\file.txt
+
+@@ psfiles | "text" | Out-File out.txt -Encoding utf8
+w: Writes whatever reaches it to a file, formatted as it would look on screen. -Append adds to the end; -Encoding picks the text encoding.
+y: Saving a command's results to a file exactly as you see them. Use Export-Csv instead when you want data you can reopen.
+ex: Get-Service | Out-File services.txt -Encoding utf8
+o:
+(no output; the file contains the text)
+
+@@ psfiles | (Get-Content f.txt) -replace "old","new" | Set-Content f.txt
+w: Reads the whole file (the brackets make it finish reading before writing), replaces every match of a pattern (a regular expression) in every line, and writes the result back.
+y: Find-and-replace in config files and scripts without opening an editor, even across many files in a loop.
+ex: (Get-Content app.config) -replace "localhost","db01" | Set-Content app.config
+t: -replace uses regex, so a dot means "any character". Escape it as \. for a literal dot.
+o:
+(no output; the file is updated)
+
+@@ psfiles | Resolve-Path .\*.txt
+w: Turns a relative path or wildcard into full absolute paths, and errors if nothing matches.
+y: Getting exact full paths for logs or other programs, and checking that a path really exists.
+ex: Resolve-Path ..\*.csv
+o:
+Path
+----
+C:\Users\James\Documents\notes.txt
+C:\Users\James\Documents\todo.txt
+
+@@ psfiles | Split-Path C:\a\b\file.txt -Leaf
+w: Takes a path apart. -Leaf gives the last part (the file name), -Parent the folder, -Extension the extension (PowerShell 7), -LeafBase the name without extension.
+y: Building new names and paths in scripts without fragile text slicing.
+ex: Split-Path C:\Users\James\report.docx -Leaf
+o:
+file.txt
+
+@@ psfiles | Join-Path C:\a file.txt
+w: Joins folder and file names into one path with the right number of backslashes.
+y: Avoids bugs like C:\a\\file.txt or C:\afile.txt when combining variables into paths.
+ex: Join-Path $env:USERPROFILE "Documents\report.docx"
+o:
+C:\a\file.txt
+
+@@ psfiles | Get-PSDrive -PSProvider FileSystem
+w: Lists the file system drives with space used and free in GB.
+y: A quick free-space check for every drive in one command.
+ex: Get-PSDrive -PSProvider FileSystem
+o:
+Name           Used (GB)     Free (GB) Provider      Root
+----           ---------     --------- --------      ----
+C                 293.31        182.44 FileSystem    C:\
+D                 321.30        610.20 FileSystem    D:\
+
+@@ psfiles | New-PSDrive -Name Z -PSProvider FileSystem -Root \\server\share -Persist
+w: Maps a network share to a drive letter. -Persist makes it a real mapped drive that shows in File Explorer; without it the drive only exists inside this PowerShell window.
+y: Mapping drives from scripts, optionally with -Credential for a different account.
+ex: New-PSDrive -Name Z -PSProvider FileSystem -Root \\nas\photos -Persist
+o:
+Name           Used (GB)     Free (GB) Provider      Root
+----           ---------     --------- --------      ----
+Z                 812.40       1023.60 FileSystem    \\nas\photos
+
+@@ psfiles | Unblock-File .\script.ps1
+w: Removes the hidden "downloaded from the internet" mark (Zone.Identifier) on a file, which RemoteSigned policy uses to block unsigned downloaded scripts.
+y: Running a script you downloaded and checked yourself. Read a script before you unblock it.
+ex: Get-ChildItem .\Tools\*.ps1 | Unblock-File
+o:
+(no output when it works)
+
+@@ psfiles | Invoke-Item .
+w: Opens a file, folder or link with its default program, like double-clicking it. Invoke-Item . opens the current folder in File Explorer.
+y: Jumping from the terminal to the GUI, or opening a report a script just created.
+ex: Invoke-Item .\report.html
+o:
+(File Explorer opens at the current folder)
+
+@@ pssys | Get-CimInstance Win32_BIOS
+w: Reads the BIOS/UEFI firmware details: manufacturer, version, release date and the PC's serial number.
+y: Warranty lookups, inventory, and checking whether a firmware update is needed.
+ex: Get-CimInstance Win32_BIOS | Select-Object Manufacturer, SMBIOSBIOSVersion, SerialNumber
+o:
+SMBIOSBIOSVersion : 1.21.0
+Manufacturer      : Dell Inc.
+Name              : 1.21.0
+SerialNumber      : 5CD1234XYZ
+
+@@ pssys | Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores
+w: Reads CPU details: model name, cores, logical processors (threads) and clock speed.
+y: Checking specs for software requirements or inventory, locally or remotely with -ComputerName.
+ex: Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+o:
+Name                                      NumberOfCores
+----                                      -------------
+13th Gen Intel(R) Core(TM) i7-1365U                  10
+
+@@ pssys | Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum
+w: Lists each installed memory stick and adds up their capacity. Divide by 1GB to read it easily: (... ).Sum / 1GB.
+y: Checking how much RAM is installed and how many slots are used before an upgrade.
+ex: (Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum).Sum / 1GB
+o:
+Count    : 2
+Sum      : 34359738368
+Property : Capacity
+
+@@ pssys | Get-CimInstance Win32_LogicalDisk | Select-Object DeviceID, Size, FreeSpace
+w: Lists each drive letter with its size and free space in bytes.
+y: Disk space reports for one PC or many (add -ComputerName), often turned into GB with a calculated property.
+ex: Get-CimInstance Win32_LogicalDisk | Select-Object DeviceID, @{n='FreeGB';e={[math]::Round($_.FreeSpace/1GB,1)}}
+o:
+DeviceID         Size    FreeSpace
+--------         ----    ---------
+C:       510764421120 195883192320
+D:      1000202273280 655195279360
+
+@@ pssys | (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+w: Subtracts the last boot time from now, giving how long the PC has been running as days, hours and minutes. PowerShell 7 has Get-Uptime for the same thing.
+y: "Have you tried restarting it?" This shows whether it really was restarted, since Fast Startup means shutting down doesn't reset uptime.
+ex: Get-Uptime
+o:
+Days              : 6
+Hours             : 2
+Minutes           : 18
+Seconds           : 41
+
+@@ pssys | Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10 Name, WorkingSet
+w: Sorts processes by WorkingSet (memory in use, in bytes) and shows the ten biggest.
+y: Finding what's eating your RAM when the PC gets slow.
+ex: Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10 Name, @{n='MB';e={[int]($_.WorkingSet/1MB)}}
+o:
+Name     WorkingSet
+----     ----------
+chrome    687034368
+Code      325844992
+Teams     179183616
+
+@@ pssys | Rename-Computer -NewName PC01 -Restart
+w: Changes this computer's name and restarts so it takes effect. On a domain, add -DomainCredential.
+y: Giving new PCs proper names as part of setup.
+ex: Rename-Computer -NewName OFFICE-PC07 -Restart
+o:
+(the computer restarts with the new name)
+
+@@ pssys | Add-Computer -DomainName company.local -Restart
+w: Joins this computer to an Active Directory domain (asks for domain admin credentials) and restarts. -OUPath puts it in a specific OU.
+y: Setting up a company PC quickly and the same way every time.
+ex: Add-Computer -DomainName company.local -OUPath "OU=Laptops,DC=company,DC=local" -Credential company\admin -Restart
+o:
+(a credential prompt, then the computer restarts as a domain member)
+
+@@ pssys | Get-TimeZone
+w: Shows the current time zone. Set-TimeZone -Id changes it; Get-TimeZone -ListAvailable lists all IDs.
+y: Fixing wrong times on new PCs and servers from a script.
+ex: Set-TimeZone -Id "Eastern Standard Time"
+o:
+Id                         : Pacific Standard Time
+DisplayName                : (UTC-08:00) Pacific Time (US & Canada)
+BaseUtcOffset              : -08:00:00
+
+@@ pssys | Get-WindowsOptionalFeature -Online | Where-Object State -eq Enabled
+w: Lists the optional Windows features (the "Turn Windows features on or off" list) that are turned on. Needs admin.
+y: Checking whether things like Hyper-V, WSL, the Telnet client or old SMB1 are enabled. SMB1 should be off.
+ex: Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol
+o:
+FeatureName                          State
+-----------                          -----
+Microsoft-Windows-Subsystem-Linux    Enabled
+VirtualMachinePlatform               Enabled
+
+@@ pssys | Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux
+w: Turns on an optional Windows feature by name. Disable-WindowsOptionalFeature turns one off. Some need a restart. Needs admin.
+y: Scripting PC setup: turning on WSL, Hyper-V or .NET 3.5 without clicking through Control Panel.
+ex: Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol
+o:
+Path          :
+Online        : True
+RestartNeeded : True
+
+@@ pssys | Get-AppxPackage *xbox* | Remove-AppxPackage
+w: Finds installed Store (Appx) apps by name and uninstalls them for the current user.
+y: Removing preinstalled apps you don't want. Add -AllUsers (admin) to remove for everyone.
+ex: Get-AppxPackage *solitaire* | Remove-AppxPackage
+t: Some built-in apps are part of Windows. Removing the wrong one can break features like the Store or Settings.
+o:
+Deployment operation progress: Microsoft.XboxApp
+    Processing
+(the prompt returns when it's removed)
+
+@@ pssys | Get-Package | Sort-Object Name
+w: Lists installed software that PowerShell's package management knows about, including MSI programs, with name and version.
+y: A quick installed-software list. The registry method below is more complete.
+ex: Get-Package | Sort-Object Name | Select-Object Name, Version
+o:
+Name                                 Version
+----                                 -------
+7-Zip 24.08 (x64)                    24.08
+Google Chrome                        131.0.6778.140
+Microsoft Visual Studio Code         1.96.0
+
+@@ pssys | Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Select-Object DisplayName, DisplayVersion
+w: Reads the registry keys behind Apps & features, where installed programs register their name, version, publisher and uninstall command.
+y: The most complete installed-software list for audits. Also check the WOW6432Node and HKCU versions of this key for 32-bit and per-user apps.
+ex: Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName | Sort-Object DisplayName | Select-Object DisplayName, DisplayVersion, Publisher
+o:
+DisplayName                     DisplayVersion
+-----------                     --------------
+7-Zip 24.08 (x64)               24.08
+Microsoft Edge                  131.0.2903.99
+VLC media player                3.0.21
+
+@@ pssys | Get-PnpDevice -Status ERROR
+w: Lists hardware devices that have a problem, the yellow warning ones in Device Manager.
+y: Finding missing drivers after a reinstall, or a device that has failed.
+ex: Get-PnpDevice -Status ERROR | Select-Object Class, FriendlyName, InstanceId
+o:
+Status Class   FriendlyName           InstanceId
+------ -----   ------------           ----------
+Error  Unknown PCI Serial Port        PCI\VEN_8086&DEV_A0E8...
+
+@@ pssys | Get-Printer
+w: Lists installed printers with their driver, port and whether they're shared. Get-PrintJob shows a printer's queue; Remove-PrintJob clears stuck jobs.
+y: Troubleshooting printing, or listing printers on a print server (-ComputerName).
+ex: Get-PrintJob -PrinterName "HP LaserJet"
+o:
+Name                     ComputerName Type  DriverName               PortName
+----                     ------------ ----  ----------               --------
+HP LaserJet Pro                       Local HP LaserJet Pro PCL-6    192.168.1.15
+Microsoft Print to PDF                Local Microsoft Print To PDF   PORTPROMPT:
+
+@@ pssys | Get-ScheduledTask | Where-Object State -eq Ready
+w: Lists scheduled tasks with their folder (TaskPath) and state: Ready, Running or Disabled.
+y: Auditing what runs automatically on a PC, which is also a good place to spot unwanted software.
+ex: Get-ScheduledTask | Where-Object TaskPath -eq "\"
+o:
+TaskPath   TaskName                    State
+--------   --------                    -----
+\          Nightly backup              Ready
+\          OneDrive Reporting Task     Ready
+
+@@ pssys | Start-ScheduledTask -TaskName "Backup"
+w: Runs a scheduled task immediately, without waiting for its trigger.
+y: Testing a task after creating it, or running a backup now.
+ex: Start-ScheduledTask -TaskName "Nightly backup"; Get-ScheduledTaskInfo -TaskName "Nightly backup"
+o:
+LastRunTime        : 12/13/2026 9:35:02 AM
+LastTaskResult     : 0
+NextRunTime        : 12/13/2026 11:00:00 PM
+
+@@ pssys | Checkpoint-Computer -Description "Before update"
+w: Creates a System Restore point you can roll back to. Needs admin and System Protection turned on for the drive. Windows allows only one every 24 hours by default.
+y: A safety net before installing drivers, big updates or registry changes.
+ex: Checkpoint-Computer -Description "Before new GPU driver" -RestorePointType MODIFY_SETTINGS
+o:
+(a progress bar, then the prompt returns)
+
+@@ pssys | Get-ComputerRestorePoint
+w: Lists System Restore points with their number, date and description. Restore-Computer -RestorePoint N rolls back to one.
+y: Checking that restore points exist and finding the right one before rolling back.
+ex: Get-ComputerRestorePoint
+o:
+CreationTime           Description          SequenceNumber    EventType
+------------           -----------          --------------    ---------
+12/10/2026 3:00:12 AM  Windows Update       41                BEGIN_SYSTEM_CHANGE
+12/13/2026 9:36:44 AM  Before update        42                BEGIN_SYSTEM_CHANGE
+
+@@ pssys | Update-MpSignature
+w: Downloads the newest Microsoft Defender antivirus definitions now.
+y: Making sure Defender knows the latest threats before a scan, or on a PC that's been offline.
+ex: Update-MpSignature; Start-MpScan -ScanType QuickScan
+o:
+(no output when it works; check with Get-MpComputerStatus | Select-Object AntivirusSignatureLastUpdated)
+
+@@ pssys | Get-MpThreatDetection
+w: Lists threats Microsoft Defender has detected on this PC: when, which file and what action it took. Get-MpThreat names the threats. Needs admin.
+y: Following up on a Defender alert and confirming the threat was removed or quarantined.
+ex: Get-MpThreatDetection | Select-Object InitialDetectionTime, Resources, ActionSuccess
+o:
+InitialDetectionTime : 12/11/2026 2:14:07 PM
+Resources            : {file:_C:\Users\James\Downloads\crack.zip}
+ActionSuccess        : True
+
+@@ pssys | Get-WindowsUpdateLog
+w: Converts Windows Update's internal trace files into a readable WindowsUpdate.log on your desktop.
+y: Digging into why an update fails to download or install.
+ex: Get-WindowsUpdateLog
+o:
+Getting the list of all ETL files...
+WindowsUpdate.log written to C:\Users\James\Desktop\WindowsUpdate.log
+
+@@ pssys | Get-EventLog -LogName System -EntryType Error -Newest 20
+w: Reads classic event logs, here the 20 newest errors in the System log. It only exists in Windows PowerShell 5.1; in PowerShell 7 use Get-WinEvent.
+y: A quick look at recent errors without opening Event Viewer.
+ex: Get-EventLog -LogName Application -EntryType Error -After (Get-Date).AddDays(-1)
+o:
+   Index Time          EntryType   Source                 InstanceID Message
+   ----- ----          ---------   ------                 ---------- -------
+   80412 Dec 13 06:01  Error       Microsoft-Windows-K...         41 The system has rebooted without cleanly...
+   80388 Dec 12 22:14  Error       Service Control M...       7000 The XYZ service failed to start...
+
+@@ pssys | Get-Counter "\Processor(_Total)\% Processor Time" -Continuous
+w: Reads Performance Monitor counters, here total CPU usage, every second until you press Ctrl+C. -SampleInterval and -MaxSamples control timing.
+y: Watching CPU, memory, disk or network load live, or logging it during a slow period.
+ex: Get-Counter "\Memory\Available MBytes" -SampleInterval 5 -MaxSamples 12
+o:
+Timestamp                 CounterSamples
+---------                 --------------
+12/13/2026 9:38:01 AM     \\desktop-7q2lm4k\processor(_total)\% processor time :
+                          8.41
+
+@@ psdisk | Get-Partition
+w: Lists partitions on every disk with their number, drive letter, size and type (System, Reserved, Basic, Recovery).
+y: Seeing the layout before resizing or adding partitions.
+ex: Get-Partition -DiskNumber 0
+o:
+   DiskPath: \\?\scsi#disk&ven_nvme...
+
+PartitionNumber  DriveLetter Offset        Size Type
+---------------  ----------- ------        ---- ----
+1                            1048576     100 MB System
+2                            105906176    16 MB Reserved
+3                C           122683392  475.1 GB Basic
+4                            510.1 GB    750 MB Recovery
+
+@@ psdisk | Get-PhysicalDisk | Get-StorageReliabilityCounter | Select-Object Temperature, Wear
+w: Reads the drive's reliability counters: temperature, wear (percent of rated life used on SSDs), read and write errors and power-on hours. Needs admin, and not every drive reports every value.
+y: Spotting a hot or worn-out SSD before it fails.
+ex: Get-PhysicalDisk | Get-StorageReliabilityCounter | Select-Object DeviceId, Temperature, Wear, PowerOnHours
+o:
+Temperature Wear
+----------- ----
+         38    2
+
+@@ psdisk | Optimize-Volume -DriveLetter C -Verbose
+w: Runs the right maintenance for the drive: TRIM (ReTrim) on SSDs, defragmentation on hard drives. -Verbose shows progress and a report.
+y: Running optimization now instead of waiting for the weekly schedule.
+ex: Optimize-Volume -DriveLetter C -ReTrim -Verbose
+o:
+VERBOSE: Invoking retrim on Windows (C:)...
+VERBOSE: Performing pass 1:
+VERBOSE: Retrim:  100% complete.
+
+@@ psdisk | Repair-Volume -DriveLetter D -Scan
+w: The PowerShell version of chkdsk. -Scan checks online and logs problems, -SpotFix fixes them with a short offline moment, -OfflineScanAndFix does a full fix (at restart for C:).
+y: Checking a drive for file system errors from scripts.
+ex: Repair-Volume -DriveLetter D -OfflineScanAndFix
+o:
+NoErrorsFound
+
+@@ psdisk | Initialize-Disk -Number 2 -PartitionStyle GPT
+w: Prepares a brand-new, empty disk for use by writing a partition table (GPT or MBR).
+y: The first step after installing a new drive, the same as the "Initialize Disk" prompt in Disk Management.
+ex: Get-Disk | Where-Object PartitionStyle -eq RAW | Initialize-Disk -PartitionStyle GPT
+o:
+(no output when it works)
+
+@@ psdisk | New-Partition -DiskNumber 2 -UseMaximumSize -AssignDriveLetter
+w: Creates a partition on a disk, here using all the free space and giving it the next free drive letter. -Size sets a specific size instead.
+y: Second step when setting up a new disk, before formatting.
+ex: New-Partition -DiskNumber 2 -Size 500GB -DriveLetter E
+o:
+PartitionNumber  DriveLetter Offset   Size Type
+---------------  ----------- ------   ---- ----
+2                E           16777216 931.5 GB Basic
+
+@@ psdisk | Format-Volume -DriveLetter E -FileSystem NTFS -NewFileSystemLabel Data
+w: Formats a volume with a file system and label, erasing everything on it. Add -Full for a full format.
+y: Final step when setting up a disk, or wiping a USB stick.
+ex: Format-Volume -DriveLetter E -FileSystem exFAT -NewFileSystemLabel USB
+o:
+DriveLetter FriendlyName FileSystemType DriveType HealthStatus SizeRemaining   Size
+----------- ------------ -------------- --------- ------------ -------------   ----
+E           Data         NTFS           Fixed     Healthy          931.3 GB 931.5 GB
+
+@@ psdisk | Resize-Partition -DriveLetter D -Size 200GB
+w: Shrinks or grows a partition to a new size. Get-PartitionSupportedSize shows the minimum and maximum allowed.
+y: Making room for a new partition, or using space you freed up.
+ex: Resize-Partition -DriveLetter C -Size (Get-PartitionSupportedSize -DriveLetter C).SizeMax
+o:
+(no output when it works)
+
+@@ psdisk | Clear-Disk -Number 2 -RemoveData
+w: Removes all partitions and data from a disk, leaving it uninitialized. -RemoveOEM also removes manufacturer partitions.
+y: Wiping a disk before reuse. There is no undo, so confirm the number with Get-Disk first.
+ex: Get-Disk 2; Clear-Disk -Number 2 -RemoveData -Confirm
+o:
+Confirm
+Are you sure you want to perform this action?
+[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"):
+
+@@ psdisk | Mount-DiskImage -ImagePath C:\iso\win.iso
+w: Mounts an ISO or VHD file as a virtual drive with its own letter. Dismount-DiskImage ejects it.
+y: Installing software from ISO files or reading a disk image without burning it.
+ex: Mount-DiskImage -ImagePath C:\ISO\Win11.iso | Get-Volume
+o:
+Attached          : True
+ImagePath         : C:\iso\win.iso
+Size              : 6140975104
+
+@@ psdisk | Get-BitLockerVolume
+w: Shows BitLocker status for each drive: encryption percentage, protection on or off, and the key protectors in use. Needs admin.
+y: Confirming drives are encrypted. (Get-BitLockerVolume C:).KeyProtector shows the recovery password ID to back up.
+ex: (Get-BitLockerVolume -MountPoint C:).KeyProtector
+o:
+MountPoint EncryptionMethod VolumeStatus      ProtectionStatus EncryptionPercentage
+---------- ---------------- ------------      ---------------- --------------------
+C:         XtsAes128        FullyEncrypted    On               100
+
+@@ psusers | Set-LocalUser -Name jdoe -Password (Read-Host -AsSecureString)
+w: Changes a local account's settings. Here it sets a new password, typed without showing on screen. Other options include -Description and -PasswordNeverExpires.
+y: Resetting local passwords from a script or a remote session.
+ex: Set-LocalUser -Name jdoe -Password (Read-Host -AsSecureString "New password")
+o:
+********
+(no further output when it works)
+
+@@ psusers | Disable-LocalUser -Name jdoe
+w: Disables a local account so it can't sign in, without deleting it. Enable-LocalUser turns it back on.
+y: Locking an account quickly when someone leaves, or turning off unused built-in accounts.
+ex: Disable-LocalUser -Name Administrator
+o:
+(no output when it works)
+
+@@ psusers | Remove-LocalUser -Name jdoe
+w: Deletes a local account. Their profile folder in C:\Users is left behind.
+y: Cleaning up old accounts.
+ex: Remove-LocalUser -Name olduser
+o:
+(no output when it works)
+
+@@ psusers | Rename-LocalUser -Name old -NewName new
+w: Changes an account's user name. The account keeps its SID, password, groups and profile folder.
+y: Fixing a typo or renaming the built-in Administrator account.
+ex: Rename-LocalUser -Name Administrator -NewName LocalAdmin
+o:
+(no output when it works)
+
+@@ psusers | Get-LocalGroup
+w: Lists the local groups on this computer with their descriptions.
+y: Seeing which groups exist before adding users.
+ex: Get-LocalGroup
+o:
+Name                   Description
+----                   -----------
+Administrators         Administrators have complete and unrestricted access to the computer/domain
+Remote Desktop Users   Members in this group are granted the right to logon remotely
+Users                  Users are prevented from making accidental or intentional system-wide changes
+
+@@ psusers | Get-LocalGroupMember Administrators
+w: Lists who's in a local group, including domain users and groups, with where each account comes from.
+y: Security audit: everyone listed here has full control of the PC.
+ex: Get-LocalGroupMember "Remote Desktop Users"
+o:
+ObjectClass Name                          PrincipalSource
+----------- ----                          ---------------
+User        DESKTOP-7Q2LM4K\Administrator Local
+User        DESKTOP-7Q2LM4K\James         MicrosoftAccount
+
+@@ psusers | Add-LocalGroupMember -Group Administrators -Member jdoe
+w: Adds a user or group to a local group. Remove-LocalGroupMember takes them out.
+y: Granting admin or Remote Desktop access in scripts.
+ex: Add-LocalGroupMember -Group "Remote Desktop Users" -Member alex
+o:
+(no output when it works)
+
+@@ psusers | [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole("Administrators")
+w: Uses .NET to check whether the current PowerShell window is running elevated as an administrator. Returns True or False.
+y: The standard first line of admin scripts: stop with a clear message if not elevated, instead of failing halfway.
+ex: if (-not ([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole("Administrators"))) { Write-Warning "Run as administrator"; exit 1 }
+o:
+False
+
+@@ psusers | $cred = Get-Credential
+w: Shows a sign-in prompt and stores the user name and password (encrypted in memory) in a variable as a PSCredential object.
+y: Passing another account's credentials to commands like Invoke-Command, New-PSDrive or Add-Computer without typing the password in plain text.
+ex: Invoke-Command -ComputerName SRV01 -Credential (Get-Credential) -ScriptBlock { hostname }
+o:
+PowerShell credential request
+Enter your credentials.
+User: OFFICE\admin
+Password for user OFFICE\admin: ********

@@ -1,0 +1,353 @@
+// More nmap options, added after James asked for all nmap commands. Firewall/IDS evasion options (-f, -D, spoofing, --data-length, idle scan) and random internet targets (-iR) are deliberately not explained.
+
+@@ nmap | nmap -PR target
+w: Finds live hosts on the same local network by sending ARP requests, which every device must answer to communicate. Nmap already uses ARP automatically for local targets when run as root/admin; -PR just makes it explicit.
+y: The most reliable way to find every device on your own LAN, including ones whose firewall blocks ping.
+ex: sudo nmap -sn -PR 192.168.1.0/24
+o:
+Nmap scan report for 192.168.1.1
+Host is up (0.0021s latency).
+MAC Address: A4:2B:B0:11:22:33 (TP-Link Technologies)
+Nmap scan report for 192.168.1.50
+Host is up (0.0040s latency).
+MAC Address: 3C:52:82:44:55:66 (Hewlett Packard)
+Nmap done: 256 IP addresses (2 hosts up) scanned in 2.11 seconds
+
+@@ nmap | nmap -PA80,443 target
+w: Sends TCP ACK packets to the listed ports during host discovery. A live host answers with a reset, even if nothing listens on the port.
+y: Find hosts behind firewalls that drop pings and SYN packets but let replies to "existing" connections through. Combine with -PS for better results.
+ex: nmap -sn -PS22,443 -PA80,443 10.0.0.0/24
+o:
+Nmap scan report for 10.0.0.5
+Host is up (0.0012s latency).
+Nmap done: 256 IP addresses (14 hosts up) scanned in 3.02 seconds
+
+@@ nmap | nmap -PU53,161 target
+w: Sends UDP packets to the given ports during discovery. A closed port answers with ICMP "port unreachable", which proves the host is up.
+y: Find hosts that block TCP and ping but run UDP services like DNS or SNMP.
+ex: sudo nmap -sn -PU53,161 192.168.1.0/24
+o:
+Nmap scan report for 192.168.1.10
+Host is up (0.0031s latency).
+Nmap done: 256 IP addresses (9 hosts up) scanned in 4.40 seconds
+
+@@ nmap | nmap -PP target
+w: Uses ICMP timestamp requests instead of normal echo (ping) for discovery. Some firewalls block echo but forget timestamp.
+y: An extra discovery probe when plain ping finds fewer hosts than you expect.
+ex: sudo nmap -sn -PE -PP 192.168.1.0/24
+o:
+Nmap done: 256 IP addresses (12 hosts up) scanned in 2.87 seconds
+
+@@ nmap | nmap -R target
+w: Does a reverse DNS lookup for every target, even hosts that are down. Normally Nmap only resolves hosts that are up.
+y: Build an inventory of names for a whole range. --dns-servers sets which DNS server to ask.
+ex: nmap -sL -R 192.168.1.0/28
+o:
+Nmap scan report for router.home (192.168.1.1)
+Nmap scan report for 192.168.1.2
+Nmap scan report for printer.home (192.168.1.3)
+
+@@ nmap | nmap --dns-servers 192.168.1.10 target
+w: Tells Nmap which DNS server(s) to use for reverse lookups, instead of the system's. Separate several with commas.
+y: Get internal host names from your company DNS while connected through a VPN that uses public DNS.
+ex: nmap -sn --dns-servers 10.0.0.2 10.0.0.0/24
+o:
+Nmap scan report for dc01.contoso.local (10.0.0.2)
+Host is up (0.0011s latency).
+
+@@ nmap | nmap -sO target
+w: Instead of ports, checks which IP protocols (TCP, UDP, ICMP, GRE, ESP and so on) a host or firewall responds to.
+y: Check what a firewall or VPN gateway accepts, such as whether GRE or IPsec ESP is allowed.
+ex: sudo nmap -sO 192.168.1.1
+o:
+PROTOCOL STATE         SERVICE
+1        open          icmp
+6        open          tcp
+17       open          udp
+47       open|filtered gre
+
+@@ nmap | nmap -p U:53,161,T:22,80 target
+w: U: and T: in the port list say which ports are UDP and which are TCP. You need a TCP scan type and -sU in the same command for both to be scanned.
+y: Check a server's exact expected services, TCP and UDP, in one scan.
+ex: sudo nmap -sS -sU -p U:53,161,T:22,80 192.168.1.10
+o:
+PORT    STATE         SERVICE
+22/tcp  open          ssh
+80/tcp  open          http
+53/udp  open          domain
+161/udp open|filtered snmp
+
+@@ nmap | nmap -r target
+w: Scans ports sequentially (1, 2, 3...). By default Nmap randomizes the order.
+y: Easier to follow when you are watching your own firewall or IDS logs during an authorized test.
+ex: nmap -r -p 1-100 192.168.1.10
+o:
+PORT   STATE SERVICE
+22/tcp open  ssh
+80/tcp open  http
+
+@@ nmap | nmap --exclude-ports 9100 target
+w: Removes the listed ports from the scan.
+y: Avoid ports that misbehave when probed, for example port 9100 on printers, which can print garbage pages when scanned.
+ex: nmap -p- --exclude-ports 9100 192.168.1.20
+o:
+Not shown: 65532 closed tcp ports (reset)
+PORT    STATE SERVICE
+80/tcp  open  http
+443/tcp open  https
+
+@@ nmap | nmap --excludefile skip.txt target
+w: Reads hosts or ranges to leave out from a file, one per line.
+y: Keep fragile or out-of-scope systems (production databases, medical devices, other teams' servers) out of every scan.
+ex: nmap --excludefile skip.txt 10.0.0.0/24
+o:
+Nmap done: 251 IP addresses (40 hosts up) scanned in 9.81 seconds
+
+@@ nmap | nmap -sV --version-intensity 9 target
+w: Sets how many probes -sV sends to identify a service: 0 is lightest, 9 tries everything (same as --version-all). --version-light is level 2. The default is 7.
+y: Raise it when a service shows as unknown; lower it to speed up big scans.
+ex: nmap -sV --version-all -p 8443 192.168.1.10
+o:
+PORT     STATE SERVICE  VERSION
+8443/tcp open  ssl/http Apache Tomcat 10.1.24
+
+@@ nmap | nmap -O --osscan-guess target
+w: When Nmap can't match the operating system exactly, --osscan-guess makes it show its best guesses with a confidence percentage. --osscan-limit skips OS detection on hosts that don't have the needed open and closed ports.
+y: Inventory older or unusual devices that don't match a fingerprint exactly.
+ex: sudo nmap -O --osscan-guess 192.168.1.20
+o:
+Aggressive OS guesses: HP printer (94%), Linux 3.10 (89%), Lexmark printer (87%)
+No exact OS matches for host (test conditions non-ideal).
+
+@@ nmap | nmap --script ssl-enum-ciphers -p 443 target
+w: Connects to a TLS service and lists every protocol version and cipher suite it accepts, grading each one from A to F.
+y: Find servers that still allow old TLS 1.0/1.1 or weak ciphers, so you can fix them before an audit does.
+ex: nmap --script ssl-enum-ciphers -p 443 intranet.contoso.com
+o:
+PORT    STATE SERVICE
+443/tcp open  https
+| ssl-enum-ciphers:
+|   TLSv1.2:
+|     ciphers:
+|       TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (secp256r1) - A
+|   TLSv1.3:
+|     ciphers:
+|       TLS_AKE_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
+|_  least strength: A
+
+@@ nmap | nmap --script ssl-cert -p 443 target
+w: Retrieves the certificate a TLS service presents: subject, alternative names, issuer and validity dates.
+y: Find certificates that are about to expire across a whole network, or check which name a device's certificate was issued for.
+ex: nmap --script ssl-cert -p 443 192.168.1.10
+o:
+| ssl-cert: Subject: commonName=nas.home
+| Subject Alternative Name: DNS:nas.home
+| Issuer: commonName=nas.home
+| Not valid before: 2026-01-10T00:00:00
+|_Not valid after:  2027-01-10T00:00:00
+
+@@ nmap | nmap --script ssh2-enum-algos -p 22 target
+w: Lists the key exchange, host key, encryption and MAC algorithms an SSH server offers.
+y: Hardening checks: spot old algorithms (such as diffie-hellman-group1-sha1 or CBC ciphers) that should be turned off.
+ex: nmap --script ssh2-enum-algos -p 22 192.168.1.10
+o:
+| ssh2-enum-algos:
+|   kex_algorithms: (4)
+|       curve25519-sha256
+|       ecdh-sha2-nistp256
+|   encryption_algorithms: (3)
+|       chacha20-poly1305@openssh.com
+|_      aes256-gcm@openssh.com
+
+@@ nmap | nmap --script smb-os-discovery -p 445 target
+w: Asks a Windows (or Samba) host over SMB for its computer name, domain, workgroup and OS version.
+y: Inventory Windows machines on your network, or find old systems that need upgrading.
+ex: nmap --script smb-os-discovery -p 445 192.168.1.31
+o:
+| smb-os-discovery:
+|   OS: Windows Server 2019 Standard 17763
+|   Computer name: FS01
+|   Domain name: contoso.local
+|_  System time: 2026-12-13T10:41:02-08:00
+
+@@ nmap | nmap --script "default and safe" target
+w: Scripts are grouped in categories: default, safe, discovery, version, vuln, auth, intrusive, and others. You can combine them with and, or and not.
+y: Stick to safe scripts on production systems; intrusive ones can crash fragile services.
+ex: nmap --script "discovery and safe" 192.168.1.10
+o:
+| http-title: NAS Login
+| ssh-hostkey:
+|   256 9a:1c:... (ECDSA)
+|_  256 3b:7f:... (ED25519)
+
+@@ nmap | nmap --script-args key=value target
+w: Passes settings to NSE scripts, such as a user agent, a path, or credentials for your own systems. Separate several with commas.
+y: Many scripts need extra input to be useful; --script-help shows which arguments each one takes.
+ex: nmap --script http-title --script-args http.useragent="Inventory scanner" -p 80 192.168.1.10
+o:
+| http-title: Welcome to nginx!
+
+@@ nmap | nmap --script-updatedb
+w: Refreshes Nmap's index of NSE scripts after you add or update scripts in its scripts folder.
+y: Needed before a newly added script can be used by name or category.
+ex: sudo nmap --script-updatedb
+o:
+NSE: Updating rule database.
+NSE: Script Database updated successfully.
+
+@@ nmap | nmap --max-retries 1 target
+w: Sets how many times Nmap re-sends a probe that got no answer (default up to 10). Fewer retries means faster scans but may miss ports on slow networks.
+y: Speed up large scans on a reliable LAN.
+ex: nmap --max-retries 1 -T4 10.0.0.0/24
+o:
+Nmap done: 256 IP addresses (40 hosts up) scanned in 21.40 seconds
+
+@@ nmap | nmap --host-timeout 5m target
+w: Skips any host that takes longer than the given time (s, m or h), so one slow device can't hold up the whole scan.
+y: Big scans where a few hosts respond very slowly.
+ex: nmap --host-timeout 5m 10.0.0.0/22
+o:
+Skipping host 10.0.2.77 due to host timeout
+
+@@ nmap | nmap --max-rate 100 target
+w: Never sends more than this many packets per second.
+y: Scan fragile networks, old devices or busy links without overloading them. --scan-delay adds a pause between probes for the same reason.
+ex: nmap --max-rate 100 192.168.1.0/24
+o:
+Nmap done: 256 IP addresses (12 hosts up) scanned in 48.20 seconds
+
+@@ nmap | nmap --stats-every 30s target
+w: Prints a progress line (percentage and estimated time left) at the interval you set. Pressing Enter during any scan also shows progress.
+y: Know how long a big scan has left, especially when output goes to a file.
+ex: nmap -p- --stats-every 30s 192.168.1.10
+o:
+Stats: 0:00:30 elapsed; 0 hosts completed (1 up), 1 undergoing SYN Stealth Scan
+SYN Stealth Scan Timing: About 41.20% done; ETC: 10:43 (0:00:43 remaining)
+
+@@ nmap | nmap -d target
+w: Shows debugging information (-dd for more): timing decisions, retransmissions and internal details.
+y: Work out why a scan is slow or why results look wrong.
+ex: nmap -d -p 80 192.168.1.10
+o:
+--------------- Timing report ---------------
+  hostgroups: min 1, max 100000
+  rtt-timeouts: init 1000, min 100, max 10000
+---------------------------------------------
+
+@@ nmap | nmap --packet-trace target
+w: Prints a line for every packet Nmap sends and receives.
+y: Learn exactly how a scan type works, or troubleshoot a firewall rule. Use it on a single host and port, or it floods the screen.
+ex: sudo nmap --packet-trace -p 80 -Pn 192.168.1.10
+o:
+SENT (0.0412s) TCP 192.168.1.50:51522 > 192.168.1.10:80 S ttl=42 id=12345 iplen=44 seq=1234567890 win=1024
+RCVD (0.0431s) TCP 192.168.1.10:80 > 192.168.1.50:51522 SA ttl=64 id=0 iplen=44 seq=987654321 win=64240
+
+@@ nmap | nmap --iflist
+w: Shows the interfaces and routing table Nmap detected, then exits.
+y: Troubleshoot scans going out the wrong adapter, then pick the right one with -e.
+ex: nmap --iflist
+o:
+************************INTERFACES************************
+DEV  (SHORT) IP/MASK          TYPE     UP MTU   MAC
+eth0 (eth0)  192.168.1.50/24  ethernet up 1500  3C:52:82:44:55:66
+**************************ROUTES**************************
+DST/MASK        DEV  METRIC GATEWAY
+0.0.0.0/0       eth0 100    192.168.1.1
+
+@@ nmap | nmap -e eth0 target
+w: Tells Nmap which interface to send from, by name.
+y: PCs with several adapters (wired, Wi-Fi, VPN) where Nmap picks the wrong one.
+ex: sudo nmap -e eth1 -sn 10.10.0.0/24
+o:
+Nmap done: 256 IP addresses (6 hosts up) scanned in 2.30 seconds
+
+@@ nmap | nmap --append-output -oN scan.txt target
+w: Appends results to the files given with -oN, -oX and so on instead of replacing them.
+y: Keep a running log of scheduled scans in one file.
+ex: nmap --append-output -oN weekly.txt 192.168.1.0/24
+o:
+(results are added to the end of weekly.txt)
+
+@@ nmap | nmap --resume scan.gnmap
+w: Picks up a scan that was stopped (Ctrl+C, power cut) where it left off, using the normal (-oN) or grepable (-oG) output file it was writing. Use no other options; it reuses the original ones.
+y: Large scans that take hours don't have to start again from scratch.
+ex: nmap --resume scan.gnmap
+o:
+Nmap 7.95 ( https://nmap.org ) at 2026-12-13 10:41
+(the scan continues from the last finished host)
+
+@@ nmap | nmap -oX scan.xml --webxml target
+w: Saves XML output with a link to Nmap's stylesheet, so opening it in a browser shows a readable report. xsltproc scan.xml -o scan.html makes a standalone HTML file.
+y: Share scan results with people who don't read terminal output.
+ex: xsltproc scan.xml -o scan.html
+o:
+(scan.html: a formatted report with a table of hosts and open ports)
+
+@@ nmap | ndiff old.xml new.xml
+w: Ndiff (installed with Nmap) compares two XML scan results and shows hosts that appeared or disappeared, and ports that opened or closed.
+y: Spot changes on your own network over time: a new device, or a port that suddenly opened on a server.
+ex: ndiff monday.xml friday.xml
+o:
+-Nmap 7.95 scan initiated Mon Dec 08 09:00:00 2026 as: nmap -oX monday.xml 192.168.1.0/24
++Nmap 7.95 scan initiated Fri Dec 12 09:00:00 2026 as: nmap -oX friday.xml 192.168.1.0/24
+
+ 192.168.1.10:
+ PORT     STATE  SERVICE
+-3389/tcp closed ms-wbt-server
++3389/tcp open   ms-wbt-server
+
+@@ nmap | nmap -V
+w: Prints the installed Nmap version and the libraries it was built with.
+y: Check you have a recent version: newer releases have better service and OS fingerprints and more scripts.
+ex: nmap -V
+o:
+Nmap version 7.95 ( https://nmap.org )
+Platform: x86_64-pc-linux-gnu
+Compiled with: liblua-5.4.6 openssl-3.0.13 libssh2-1.11.0 libz-1.3 libpcre2-10.42 libpcap-1.10.4 nmap-libdnet-1.12 ipv6
+
+@@ nmap | nmap -h
+w: Prints a one-page summary of Nmap's options grouped by topic. man nmap (Linux and Mac) gives the full manual.
+y: Look something up without leaving the terminal.
+ex: nmap -h
+o:
+Nmap 7.95 ( https://nmap.org )
+Usage: nmap [Scan Type(s)] [Options] {target specification}
+TARGET SPECIFICATION:
+  Can pass hostnames, IP addresses, networks, etc.
+...
+
+@@ nmap | nmap -T0 / -T1 target
+w: Picks one of nmap's slowest timing templates. -T0 (paranoid) waits minutes between probes and -T1 (sneaky) a few seconds, so the scan sends very few packets per second.
+y: Use them on fragile, congested, or latency-sensitive networks where a fast scan could knock a device over or saturate a slow link. The slow rate also keeps your footprint light on the network.
+ex: nmap -T1 -p 80,443 10.0.0.5
+o:
+Starting Nmap ( https://nmap.org )
+Nmap scan report for 10.0.0.5
+PORT    STATE SERVICE
+80/tcp  open  http
+443/tcp open  https
+Nmap done: 1 IP address (1 host up) scanned in 41.20 seconds
+
+@@ nmap | nmap -T2 target
+w: The "polite" timing template. It slows the scan down and spaces out probes to use less bandwidth and memory on the target.
+y: A good choice when you are scanning production systems and want to avoid any noticeable load. Slower than default but much faster than -T0/-T1.
+ex: nmap -T2 192.168.1.0/24
+o: Nmap done: 256 IP addresses (6 hosts up) scanned in 95.40 seconds
+
+@@ nmap | nmap -T3 target
+w: The default timing template. Running this is the same as leaving -T off entirely.
+y: Worth knowing so you can state the timing explicitly in a script or documentation. No reason to type it otherwise.
+ex: nmap -T3 scanme.nmap.org
+o: Nmap done: 1 IP address (1 host up) scanned in 7.83 seconds
+
+@@ nmap | nmap -T5 target
+w: The fastest timing template (insane). It fires probes with minimal delay and short timeouts.
+y: Use on fast, reliable networks you control when you want results quickly. On slow or lossy links it can miss open ports because it gives up on replies too soon, so results are less accurate.
+ex: nmap -T5 -F 10.0.0.0/24
+o: Nmap done: 256 IP addresses (8 hosts up) scanned in 12.64 seconds
+
+@@ nmap | nmap --scan-delay 1s target
+w: Forces nmap to wait at least the given time between probes to each host.
+y: Eases the load on a fragile target, and gets you past simple rate limits that drop traffic when probes arrive too quickly. Use seconds (s), minutes (m) or milliseconds (ms).
+ex: nmap --scan-delay 500ms -p 1-100 10.0.0.5
+o: Nmap done: 1 IP address (1 host up) scanned in 52.10 seconds

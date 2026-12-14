@@ -1,0 +1,565 @@
+// PowerShell section explanations. Sample output is from Windows 11 with PowerShell 7; 5.1 looks almost the same.
+
+@@ powershell | Get-Help <command> -Examples
+w: Shows the built-in help for any command. -Examples jumps straight to worked examples; -Detailed adds parameter descriptions; -Full shows everything; -Online opens the web page.
+y: It's the fastest way to learn a command without leaving the terminal. When you forget a parameter, Get-Help answers it in seconds.
+ex: Get-Help Get-Process -Examples
+t: Help files may be missing until you run Update-Help once as administrator.
+o:
+NAME
+    Get-Process
+
+SYNOPSIS
+    Gets the processes that are running on the local computer.
+
+    ------- Example 1: Get a list of all active processes -------
+    Get-Process
+
+    ------- Example 2: Get all available data about one or more processes -------
+    Get-Process winword, explorer | Format-List *
+
+@@ powershell | Update-Help
+w: Downloads the newest help files for all installed modules from Microsoft and saves them on your computer.
+y: Windows ships with only short help text. After Update-Help, Get-Help shows full descriptions and examples, even offline.
+ex: Update-Help -UICulture en-US -ErrorAction SilentlyContinue
+t: Run PowerShell as administrator for this (or add -Scope CurrentUser in PowerShell 7).
+o:
+(a progress bar while modules update, then the prompt returns; a few red errors for modules with no online help are normal)
+
+@@ powershell | Get-Command *service*
+w: Searches every command PowerShell knows (cmdlets, functions, aliases and programs on the PATH) by name. Wildcards * match anything.
+y: When you know roughly what you want to do but not the exact command name. Search by noun (*service*) or by verb (Get-Command -Verb Restart).
+ex: Get-Command -Noun *firewall*
+o:
+CommandType Name                     Version Source
+----------- ----                     ------- ------
+Cmdlet      Get-Service              7.0.0.0 Microsoft.PowerShell.Management
+Cmdlet      New-Service              7.0.0.0 Microsoft.PowerShell.Management
+Cmdlet      Restart-Service          7.0.0.0 Microsoft.PowerShell.Management
+Cmdlet      Start-Service            7.0.0.0 Microsoft.PowerShell.Management
+Cmdlet      Stop-Service             7.0.0.0 Microsoft.PowerShell.Management
+
+@@ powershell | Get-Member
+w: PowerShell commands output objects, not plain text. Get-Member lists an object's type and every property (data you can read) and method (actions you can call).
+y: It's the key to PowerShell. Once you know a process object has properties like CPU, WorkingSet and StartTime, you can sort, filter and select by them.
+ex: Get-Process | Get-Member -MemberType Property
+o:
+   TypeName: System.Diagnostics.Process
+
+Name          MemberType Definition
+----          ---------- ----------
+CPU           Property   double CPU {get;}
+Id            Property   int Id {get;}
+ProcessName   Property   string ProcessName {get;}
+StartTime     Property   datetime StartTime {get;}
+WorkingSet64  Property   long WorkingSet64 {get;}
+
+@@ powershell | Get-ChildItem (ls, dir, gci)
+w: Lists the files and folders in a location. -Recurse goes into subfolders, -Filter or -Include picks names, -File or -Directory limits the type, and -Force shows hidden items.
+y: For finding files, checking sizes and dates, and feeding a list of files into other commands, for example to rename or delete them in bulk.
+ex: Get-ChildItem C:\Logs -Recurse -Filter *.log | Where-Object Length -gt 10MB
+o:
+    Directory: C:\Users\James\Documents
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/01/2026    09:14                Projects
+-a---          12/12/2026    18:02          24576 budget.xlsx
+-a---          12/13/2026    08:40           1204 notes.txt
+
+@@ powershell | Set-Location (cd)
+w: Changes the current folder. It also works for other PowerShell drives, such as the registry (cd HKCU:) or certificates (cd Cert:).
+y: Moving around so that later commands work on the right files without typing full paths.
+ex: cd $HOME\Downloads
+t: cd - goes back to the previous folder in PowerShell 7.
+o:
+PS C:\Users\James\Downloads>
+
+@@ powershell | Get-Location (pwd)
+w: Shows the full path of the folder you're in.
+y: To confirm where you are before running something that changes files, or to grab the path for a script.
+ex: pwd
+o:
+Path
+----
+C:\Users\James\Documents
+
+@@ powershell | Get-Content (cat, gc)
+w: Reads a text file line by line. -Tail N shows only the last N lines, -Wait keeps watching and prints new lines as they're added, -TotalCount N shows the first N.
+y: Reading config files and logs. Get-Content -Tail 20 -Wait is the Windows version of tail -f for watching a log live.
+ex: Get-Content C:\Logs\app.log -Tail 20 -Wait
+o:
+2026-12-13 08:41:02 INFO  Service started
+2026-12-13 08:41:07 WARN  Retrying database connection
+2026-12-13 08:41:09 INFO  Connected
+(new lines keep appearing; press Ctrl+C to stop)
+
+@@ powershell | Set-Content / Add-Content
+w: Set-Content replaces a file's contents with new text (creating the file if needed). Add-Content appends to the end instead.
+y: Writing logs, saving results, or building config files from a script.
+ex: "$(Get-Date) backup done" | Add-Content C:\Logs\backup.log
+t: Set-Content overwrites without asking. Use Add-Content when you want to keep what's there.
+o:
+(no output; the file changes)
+
+@@ powershell | New-Item
+w: Creates a new file, folder, registry key or other item. -ItemType chooses which; -Value can fill a new file; -Force creates missing parent folders.
+y: Setting up folder structures or empty files from a script, or creating a registry key before setting a value in it.
+ex: New-Item -ItemType Directory -Path C:\Work\Reports\2026 -Force
+o:
+    Directory: C:\Work\Reports
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/13/2026    09:10                2026
+
+@@ powershell | Copy-Item (cp)
+w: Copies files or folders. -Recurse copies a folder and everything in it; -Force overwrites read-only files; wildcards copy many at once.
+y: Backups, deployments, and copying files to other computers (-ToSession copies over a PowerShell remoting session).
+ex: Copy-Item C:\Projects -Destination D:\Backup -Recurse
+o:
+(no output when it works)
+
+@@ powershell | Move-Item (mv)
+w: Moves files or folders to a new location, or renames them if you move to a new name in the same folder.
+y: Tidying folders, for example moving all photos or old logs somewhere else in one line.
+ex: Move-Item $HOME\Downloads\*.jpg $HOME\Pictures
+o:
+(no output when it works)
+
+@@ powershell | Rename-Item
+w: Gives a file, folder or registry key a new name in the same place.
+y: Mostly used in bulk renames by piping files in and building each new name with a script block.
+ex: Get-ChildItem *.jpeg | Rename-Item -NewName { $_.Name -replace '\.jpeg$','.jpg' }
+o:
+(no output when it works)
+
+@@ powershell | Remove-Item (rm)
+w: Deletes files, folders or registry keys. -Recurse is needed for folders with contents, -Force removes hidden and read-only items.
+y: Cleaning up temp files, old logs and build folders.
+ex: Remove-Item C:\Temp\* -Recurse -Force -WhatIf
+t: Files deleted this way skip the Recycle Bin. Run it with -WhatIf first to see exactly what would be deleted.
+o:
+What if: Performing the operation "Remove Directory" on target "C:\Temp\old".
+What if: Performing the operation "Remove File" on target "C:\Temp\setup.log".
+
+@@ powershell | Test-Path
+w: Checks whether a file, folder or registry key exists and returns True or False.
+y: In scripts, to avoid errors: only create a folder if it's missing, only read a file if it's there.
+ex: if (-not (Test-Path C:\Reports)) { New-Item -ItemType Directory C:\Reports }
+o:
+True
+
+@@ powershell | Select-String (sls)
+w: Searches text in files or piped input for a pattern (a regular expression by default) and shows every matching line with its file name and line number.
+y: PowerShell's grep. Find errors in logs, a setting in config files, or every place a word appears in a folder.
+ex: Select-String -Path C:\Logs\*.log -Pattern "error|failed"
+o:
+C:\Logs\app.log:118:2026-12-13 07:58:31 ERROR Disk quota exceeded
+C:\Logs\backup.log:42:2026-12-12 23:00:05 Copy failed: access denied
+
+@@ powershell | Get-Process (ps)
+w: Lists running processes with their CPU time, memory use and process ID. -Name filters by name, -Id by ID, -IncludeUserName shows who runs each (needs admin).
+y: Finding what's using your CPU or memory, getting a process ID, or checking whether a program is running.
+ex: Get-Process | Sort-Object CPU -Descending | Select-Object -First 5
+o:
+ NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
+ ------    -----      -----     ------      --  -- -----------
+    142   812.40     655.21     930.55   10432   1 chrome
+     78   402.13     310.66     412.02    7720   1 Code
+     55   190.01     170.88      88.20    4420   1 Teams
+
+@@ powershell | Stop-Process
+w: Ends a process by name (-Name) or ID (-Id). -Force kills it without asking it to close.
+y: Closing a frozen program, or stopping something a script started.
+ex: Stop-Process -Name notepad
+t: Unsaved work in that program is lost. Ending system processes can crash Windows.
+o:
+(no output when it works)
+
+@@ powershell | Start-Process
+w: Starts a program, file or URL. Options let you pass arguments (-ArgumentList), wait for it to finish (-Wait), hide the window or run it as admin.
+y: Launching programs from scripts, opening files in their default app, or starting an installer and waiting for it to finish.
+ex: Start-Process msiexec.exe -ArgumentList '/i app.msi /qn' -Wait
+o:
+(the program opens; nothing is printed)
+
+@@ powershell | Start-Process -Verb RunAs
+w: Starts a program elevated, with administrator rights. Windows shows the UAC prompt first.
+y: Opening an admin PowerShell from a normal one, or running an installer that needs admin from a script.
+ex: Start-Process powershell -Verb RunAs
+o:
+(a UAC "Do you want to allow this app to make changes?" prompt, then a new admin window)
+
+@@ powershell | Get-Service
+w: Lists Windows services with their status (Running or Stopped) and name. -Name or -DisplayName filters them.
+y: Checking whether a service such as the print spooler, Windows Update or a database is running.
+ex: Get-Service | Where-Object Status -eq Running
+o:
+Status   Name               DisplayName
+------   ----               -----------
+Running  AudioSrv           Windows Audio
+Running  Dhcp               DHCP Client
+Running  Spooler            Print Spooler
+Stopped  wuauserv           Windows Update
+
+@@ powershell | Start-Service / Stop-Service / Restart-Service
+w: Start, stop or restart a Windows service by name. Needs an admin PowerShell for most services.
+y: The classic fix for stuck printing (restart Spooler) and for applying config changes to a server service.
+ex: Restart-Service Spooler
+o:
+WARNING: Waiting for service 'Print Spooler (Spooler)' to stop...
+(the prompt returns when it's back up)
+
+@@ powershell | Set-Service -StartupType
+w: Changes how a service starts: Automatic (at boot), Manual (when something asks for it) or Disabled (never).
+y: Turning off services you don't need, or making sure an important one starts with Windows.
+ex: Set-Service -Name Spooler -StartupType Manual
+o:
+(no output; check with Get-Service Spooler | Select-Object Name, StartType)
+
+@@ powershell | Where-Object (where, ?)
+w: Filters what comes through the pipeline and keeps only the objects that match a condition. Operators include -eq (equals), -ne, -gt (greater than), -lt, -like (wildcards) and -match (regex).
+y: Probably the most used PowerShell command. It narrows thousands of results down to the ones you care about.
+ex: Get-ChildItem -Recurse | Where-Object { $_.Length -gt 1GB }
+t: $_ means "the current object". The short form Where-Object Status -eq Running works for simple tests.
+o:
+    Directory: C:\Users\James\Videos
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          11/02/2026    20:11     2147483648 holiday.mp4
+
+@@ powershell | Select-Object (select)
+w: Picks which properties to show (Name, CPU), or the first or last N objects (-First 5, -Last 3), or unique values (-Unique). -ExpandProperty pulls out a single value.
+y: Trim output down to what you need, before displaying, exporting to CSV or passing to another command.
+ex: Get-Process | Select-Object -First 5 Name, Id, CPU
+o:
+Name       Id    CPU
+----       --    ---
+audiodg     980   12.30
+chrome  10432  930.55
+Code     7720  412.02
+
+@@ powershell | Sort-Object (sort)
+w: Sorts objects by one or more properties. Add -Descending for largest first, -Unique to remove duplicates.
+y: Finding the biggest files, the newest logs, or the processes using the most memory.
+ex: Get-ChildItem C:\Users\James\Downloads | Sort-Object Length -Descending | Select-Object -First 5 Name, Length
+o:
+Name                  Length
+----                  ------
+ubuntu-24.04.iso  6114656256
+setup.exe            98213456
+photos.zip           45200110
+
+@@ powershell | Group-Object
+w: Groups objects that share a property value and counts how many are in each group.
+y: Quick summaries: how many processes per company, how many events per ID, how many files per extension.
+ex: Get-ChildItem -Recurse -File | Group-Object Extension | Sort-Object Count -Descending
+o:
+Count Name  Group
+----- ----  -----
+  412 .jpg  {IMG_0001.jpg, IMG_0002.jpg...}
+   87 .pdf  {invoice.pdf, manual.pdf...}
+   23 .docx {letter.docx, cv.docx...}
+
+@@ powershell | Measure-Object
+w: Counts objects and can sum, average, find the minimum and maximum of a numeric property. With -Line, -Word and -Character it counts text.
+y: Answering questions like "how big is this folder?" or "how many errors are in this log?".
+ex: Get-ChildItem C:\Projects -Recurse -File | Measure-Object Length -Sum
+o:
+Count    : 1832
+Average  :
+Sum      : 734003200
+Maximum  :
+Minimum  :
+Property : Length
+
+@@ powershell | ForEach-Object (%)
+w: Runs a script block once for each object coming through the pipeline. Inside the block, $_ is the current object.
+y: Doing the same action to many things: renaming files, restarting a list of services, pinging a list of computers.
+ex: 'PC01','PC02','PC03' | ForEach-Object { Test-Connection $_ -Count 1 -Quiet }
+o:
+True
+True
+False
+
+@@ powershell | Format-Table / Format-List (ft, fl)
+w: Control how results look on screen. Format-Table shows columns (add -AutoSize to fit them); Format-List shows each property on its own line, good for seeing everything about one object.
+y: Making output readable. Format-List * reveals every property an object has.
+ex: Get-Service Spooler | Format-List *
+t: Use these last in a pipeline. After Format-*, the data is no longer normal objects, so Export-Csv or Where-Object won't work on it.
+o:
+Name                : Spooler
+DisplayName         : Print Spooler
+Status              : Running
+StartType           : Automatic
+DependentServices   : {Fax}
+ServicesDependedOn  : {RPCSS, http}
+
+@@ powershell | Out-GridView
+w: Opens results in a window with a sortable, filterable table. With -PassThru you can select rows and send them on down the pipeline.
+y: Exploring a big result set with the mouse, or building a quick "pick which ones" menu for a script.
+ex: Get-Service | Out-GridView -PassThru | Restart-Service
+t: Windows only, and in PowerShell 7 it needs the Microsoft.PowerShell.GraphicalTools module.
+o:
+(a separate window opens showing the table, with a filter box at the top)
+
+@@ powershell | Export-Csv / Import-Csv
+w: Export-Csv saves objects to a CSV file that Excel can open. Import-Csv reads a CSV back into objects, one per row, with the column headers as property names.
+y: Reports for other people, and bulk jobs driven by a spreadsheet, such as creating users from a list.
+ex: Get-Process | Select-Object Name, Id, CPU | Export-Csv procs.csv -NoTypeInformation
+o:
+(no output; procs.csv contains)
+"Name","Id","CPU"
+"chrome","10432","930.55"
+"Code","7720","412.02"
+
+@@ powershell | ConvertTo-Json / ConvertFrom-Json
+w: Turn PowerShell objects into JSON text, or JSON text back into objects you can work with.
+y: JSON is the language of web APIs and many config files. Use these to read settings, save structured data or send data to a web service.
+ex: Get-Content settings.json -Raw | ConvertFrom-Json
+o:
+theme   : dark
+fontSize: 14
+plugins : {git, markdown}
+
+@@ powershell | Invoke-WebRequest (iwr)
+w: Sends an HTTP request to a web address and returns the response: status code, headers and content. -OutFile saves it to a file.
+y: Downloading files from a script, testing whether a website responds, or reading a web page's raw HTML.
+ex: Invoke-WebRequest https://example.com -OutFile page.html
+o:
+StatusCode        : 200
+StatusDescription : OK
+Content           : <!doctype html><html><head><title>Example Domain</title>...
+Headers           : {[Content-Type, text/html; charset=UTF-8], ...}
+
+@@ powershell | Invoke-RestMethod (irm)
+w: Calls a web API and automatically converts the JSON or XML reply into objects you can read directly.
+y: Working with web services: GitHub, weather APIs, your company's REST APIs, webhooks for Teams or Discord.
+ex: Invoke-RestMethod https://api.github.com/repos/PowerShell/PowerShell | Select-Object name, stargazers_count
+o:
+name       stargazers_count
+----       ----------------
+PowerShell            47000
+
+@@ powershell | Get-ComputerInfo
+w: Collects a big summary of the computer: Windows edition and build, BIOS, CPU, memory, time zone, domain and more.
+y: Quick system inventory, or checking the exact Windows version when troubleshooting.
+ex: Get-ComputerInfo -Property OsName, OsVersion, CsTotalPhysicalMemory
+o:
+OsName                     OsVersion   CsTotalPhysicalMemory
+------                     ---------   ---------------------
+Microsoft Windows 11 Pro   10.0.26100  34221297664
+
+@@ powershell | Get-CimInstance Win32_OperatingSystem
+w: Queries Windows Management Instrumentation (WMI) through CIM. Win32_OperatingSystem is one of hundreds of classes describing the system: Win32_BIOS, Win32_LogicalDisk, Win32_Processor and so on.
+y: Getting details other commands don't show, such as last boot time, serial numbers or disk space, locally or on remote computers with -ComputerName.
+ex: Get-CimInstance Win32_OperatingSystem | Select-Object Caption, LastBootUpTime
+o:
+Caption                  LastBootUpTime
+-------                  --------------
+Microsoft Windows 11 Pro 12/12/2026 7:42:10 AM
+
+@@ powershell | Get-WinEvent -LogName System -MaxEvents 20
+w: Reads entries from Windows event logs (System, Application, Security and hundreds of others). -FilterHashtable filters fast by log, ID, level and time.
+y: Troubleshooting crashes, failed logins, unexpected restarts and driver errors without opening Event Viewer.
+ex: Get-WinEvent -FilterHashtable @{LogName='System'; Level=2; StartTime=(Get-Date).AddDays(-1)}
+t: The Security log needs an admin PowerShell.
+o:
+   ProviderName: Microsoft-Windows-Kernel-Power
+
+TimeCreated            Id LevelDisplayName Message
+-----------            -- ---------------- -------
+12/13/2026 6:01:44 AM  41 Critical         The system has rebooted without cleanly shutting down first...
+
+@@ powershell | Get-HotFix
+w: Lists the Windows updates (hotfixes) installed on the computer, with their KB number and install date.
+y: Checking whether a specific security update is installed, or when the machine was last patched.
+ex: Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 5
+o:
+Source  Description      HotFixID   InstalledBy          InstalledOn
+------  -----------      --------   -----------          -----------
+DESKTOP Security Update  KB5048667  NT AUTHORITY\SYSTEM  12/11/2026
+
+@@ powershell | Get-ExecutionPolicy
+w: Shows the script execution policy: Restricted (no scripts), RemoteSigned (your own scripts run, downloaded ones must be signed), AllSigned, Unrestricted or Bypass. -List shows the policy at every scope.
+y: When a script won't run and you see "running scripts is disabled on this system", this tells you why.
+ex: Get-ExecutionPolicy -List
+o:
+        Scope ExecutionPolicy
+        ----- ---------------
+MachinePolicy       Undefined
+   UserPolicy       Undefined
+      Process       Undefined
+  CurrentUser    RemoteSigned
+ LocalMachine       Restricted
+
+@@ powershell | Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+w: Lets scripts you wrote run, while scripts downloaded from the internet still need a digital signature. -Scope CurrentUser changes it just for you and doesn't need admin.
+y: The standard one-time setup so your own .ps1 scripts work.
+ex: Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+t: The execution policy is a safety catch, not a security wall. Don't set Unrestricted or Bypass permanently.
+o:
+Execution Policy Change
+Do you want to change the execution policy?
+[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "N"):
+
+@@ powershell | Get-History (h)
+w: Lists the commands you've typed in this session, numbered. Invoke-History (r) with a number runs one again.
+y: Rerunning or copying a long command you used earlier, or saving what you did into a script.
+ex: Get-History | Select-Object -Last 5
+t: PSReadLine also keeps history across sessions; Ctrl+R searches it.
+o:
+  Id CommandLine
+  -- -----------
+  12 Get-Service Spooler
+  13 Restart-Service Spooler
+  14 Get-Process | Sort-Object CPU -Descending
+
+@@ powershell | Get-Alias
+w: Lists the short names (aliases) that point to full commands, such as ls for Get-ChildItem and % for ForEach-Object.
+y: To find out what an alias in someone's script actually runs, or which alias exists for a command (Get-Alias -Definition Get-ChildItem).
+ex: Get-Alias -Definition Get-ChildItem
+o:
+CommandType Name
+----------- ----
+Alias       dir -> Get-ChildItem
+Alias       gci -> Get-ChildItem
+Alias       ls -> Get-ChildItem
+
+@@ powershell | Get-FileHash
+w: Calculates a file's cryptographic hash (SHA256 by default; MD5 and SHA1 with -Algorithm). Any change to the file, even one byte, gives a completely different hash.
+y: Verifying a download: compare the hash with the one published on the vendor's website. If they match, the file wasn't corrupted or tampered with.
+ex: Get-FileHash .\ubuntu-24.04.iso -Algorithm SHA256
+o:
+Algorithm Hash                                                             Path
+--------- ----                                                             ----
+SHA256    E240E4B801F7BB68C20D1356B60968AD0C33A41D00D828E74CEB3364A0317BE9 C:\Users\James\Downloads\ubuntu-24.04.iso
+
+@@ powershell | Compress-Archive / Expand-Archive
+w: Compress-Archive makes a .zip from files or folders. Expand-Archive unzips one to a folder.
+y: Packaging logs to send to support, making simple backups, or unpacking downloads from a script.
+ex: Compress-Archive -Path C:\Logs\* -DestinationPath logs.zip
+t: Add -Update to add files to an existing zip, or -Force to overwrite it.
+o:
+(no output; logs.zip appears)
+
+@@ powershell | Get-Clipboard / Set-Clipboard
+w: Read the clipboard's text into PowerShell, or put command output on the clipboard.
+y: Pasting a list from an email into a command, or copying results straight into Teams, Excel or a ticket.
+ex: Get-Process | Select-Object -First 5 Name | Out-String | Set-Clipboard
+o:
+(no output; the text is ready to paste)
+
+@@ powershell | Get-Date
+w: Gets the current date and time as an object. You can format it (-Format 'yyyy-MM-dd') and do date math with methods like .AddDays(30).
+y: Timestamps in file names and logs, and calculations like "files older than 90 days".
+ex: Get-Date -Format 'yyyy-MM-dd_HHmm'
+o:
+2026-12-13_0915
+
+@@ powershell | Get-Volume / Get-Disk
+w: Get-Volume lists drive letters with file system, size and free space. Get-Disk lists the physical disks with their partition style and status.
+y: Checking free space, and finding which disk number to use before partitioning a new drive.
+ex: Get-Volume | Where-Object DriveLetter
+o:
+DriveLetter FriendlyName FileSystemType DriveType HealthStatus SizeRemaining     Size
+----------- ------------ -------------- --------- ------------ -------------     ----
+C           Windows      NTFS           Fixed     Healthy          182.44 GB 475.7 GB
+D           Data         NTFS           Fixed     Healthy          610.20 GB 931.5 GB
+
+@@ powershell | Get-PhysicalDisk
+w: Lists physical drives with their type (SSD or HDD), bus, size and health status as reported by the drive.
+y: A quick health check when a computer gets slow or a drive makes noises. Anything other than Healthy is a reason to back up now.
+ex: Get-PhysicalDisk | Select-Object FriendlyName, MediaType, HealthStatus, Size
+o:
+FriendlyName         MediaType HealthStatus         Size
+------------         --------- ------------         ----
+Samsung SSD 980 PRO  SSD       Healthy       500107862016
+WDC WD10EZEX         HDD       Healthy      1000204886016
+
+@@ powershell | Get-LocalUser / New-LocalUser
+w: Get-LocalUser lists the accounts on this computer and whether they're enabled. New-LocalUser creates one (admin needed).
+y: Auditing who can log in to a machine, and setting up accounts from a script.
+ex: Get-LocalUser | Select-Object Name, Enabled, LastLogon
+o:
+Name               Enabled LastLogon
+----               ------- ---------
+Administrator      False
+DefaultAccount     False
+Guest              False
+James              True    12/13/2026 7:42:31 AM
+
+@@ powershell | Get-Acl
+w: Shows the access control list of a file, folder or registry key: who owns it and who has which permissions.
+y: Troubleshooting "access denied" errors and checking that sensitive folders aren't readable by everyone.
+ex: (Get-Acl C:\Shared).Access | Select-Object IdentityReference, FileSystemRights, AccessControlType
+o:
+IdentityReference      FileSystemRights AccessControlType
+-----------------      ---------------- -----------------
+BUILTIN\Administrators      FullControl             Allow
+OFFICE\Staff        ReadAndExecute, Synchronize     Allow
+
+@@ powershell | Clear-RecycleBin
+w: Permanently empties the Recycle Bin, for all drives or one (-DriveLetter C). -Force skips the confirmation.
+y: Freeing disk space from a script or a cleanup routine.
+ex: Clear-RecycleBin -Force
+o:
+(no output when it works)
+
+@@ powershell | Restart-Computer / Stop-Computer
+w: Restart or shut down this computer, or remote ones with -ComputerName. -Force closes programs without waiting.
+y: Applying updates, or rebooting a remote server without logging in to it.
+ex: Restart-Computer -ComputerName SRV01 -Wait -For PowerShell -Timeout 300
+o:
+(the computer restarts; with -Wait the prompt returns once it's back online)
+
+@@ powershell | Enter-PSSession
+w: Opens an interactive PowerShell session on another computer, like SSH for Windows. Your prompt changes to show the remote computer's name and every command runs there until you type Exit-PSSession.
+y: Managing servers without Remote Desktop: faster, lighter and scriptable.
+ex: Enter-PSSession -ComputerName SRV01
+t: The remote computer needs PowerShell remoting turned on (Enable-PSRemoting), which domain servers usually have.
+o:
+[SRV01]: PS C:\Users\admin\Documents> hostname
+SRV01
+[SRV01]: PS C:\Users\admin\Documents> Exit-PSSession
+PS C:\>
+
+@@ powershell | Invoke-Command
+w: Runs a script block on one or many remote computers at the same time and brings the results back, each tagged with the computer it came from (PSComputerName).
+y: Fleet management: check a setting, install an update or restart a service on 50 servers in one command.
+ex: Invoke-Command -ComputerName SRV01,SRV02 -ScriptBlock { Get-Service Spooler }
+o:
+Status   Name     DisplayName      PSComputerName
+------   ----     -----------      --------------
+Running  Spooler  Print Spooler    SRV01
+Stopped  Spooler  Print Spooler    SRV02
+
+@@ powershell | Measure-Command { ... }
+w: Runs the commands in the braces and reports how long they took. The commands' own output is hidden.
+y: Comparing two ways of doing something to see which is faster, or timing a slow step in a script.
+ex: Measure-Command { Get-ChildItem C:\Windows -Recurse -ErrorAction SilentlyContinue }
+o:
+Days              : 0
+Hours             : 0
+Minutes           : 0
+Seconds           : 18
+Milliseconds      : 412
+TotalSeconds      : 18.412
+
+@@ powershell | $PSVersionTable
+w: A built-in variable that holds the PowerShell version, edition (Desktop for Windows PowerShell 5.1, Core for 7) and operating system.
+y: Some commands and parameters only exist in PowerShell 7. Check this first when a command from the internet doesn't work.
+ex: $PSVersionTable.PSVersion
+o:
+Major  Minor  Patch  PreReleaseLabel BuildLabel
+-----  -----  -----  --------------- ----------
+7      5      0
+
+@@ powershell | $PROFILE
+w: Holds the path to your profile script, a .ps1 file that runs every time PowerShell starts. The file doesn't exist until you create it.
+y: Put your favorite aliases, functions, prompt tweaks and module imports there so they're always loaded.
+ex: if (!(Test-Path $PROFILE)) { New-Item $PROFILE -Force }; notepad $PROFILE
+o:
+C:\Users\James\Documents\PowerShell\Microsoft.PowerShell_profile.ps1

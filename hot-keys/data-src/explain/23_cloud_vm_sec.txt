@@ -1,0 +1,722 @@
+// AWS CLI, Azure CLI, VirtualBox/VMware CLIs, Nessus CLI and security checks.
+
+@@ awscli | aws configure
+w: Asks four questions and saves the answers: your access key ID and secret access key (credentials for an IAM user), the default region (such as us-east-1) and the default output format (json, table or text). They are stored in ~/.aws/credentials and ~/.aws/config.
+y: The first thing you run after installing the AWS CLI, so every later command knows who you are and which region to use. Add --profile work to keep several accounts side by side.
+ex: aws configure
+t: Long-lived access keys are risky if they leak. Where your organisation offers it, prefer aws configure sso.
+o:
+AWS Access Key ID [None]: AKIAIOSFODNN7EXAMPLE
+AWS Secret Access Key [None]: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+Default region name [None]: us-east-1
+Default output format [None]: json
+
+@@ awscli | aws configure sso
+w: Sets up a profile that signs in through IAM Identity Center (single sign-on) instead of storing access keys. It asks for your SSO start URL and region, opens a browser to approve, then lets you pick the account and role.
+y: The recommended way for people (rather than programs) to use the CLI: credentials are temporary and nothing secret sits on disk for long.
+ex: aws configure sso
+o:
+SSO session name (Recommended): my-sso
+SSO start URL [None]: https://my-company.awsapps.com/start
+SSO region [None]: us-east-1
+Attempting to automatically open the SSO authorization page in your default browser.
+There are 2 AWS accounts available to you.
+> Dev, dev@example.com (111122223333)
+CLI default client Region [None]: us-east-1
+CLI profile name [AdministratorAccess-111122223333]: dev
+
+@@ awscli | aws sso login
+w: Signs in again for an SSO profile you already set up: it opens the browser, you approve, and the CLI gets fresh temporary credentials (they usually last several hours).
+y: Run it when commands start failing with "The SSO session associated with this profile has expired".
+ex: aws sso login --profile dev
+o:
+Attempting to automatically open the SSO authorization page in your default browser.
+If the browser does not open or you wish to use a different device to authorize this request, open the following URL:
+https://device.sso.us-east-1.amazonaws.com/
+Then enter the code:
+WDDD-HRQV
+Successfully logged into Start URL: https://my-company.awsapps.com/start
+
+@@ awscli | aws sts get-caller-identity
+w: Asks AWS who the current credentials belong to: the account number, the user or role ID, and its full ARN (Amazon Resource Name).
+y: Before doing anything risky, confirm you are in the right account with the right role. It's also the quickest test that your credentials work at all.
+ex: aws sts get-caller-identity
+o:
+{
+    "UserId": "AIDASAMPLEUSERID",
+    "Account": "111122223333",
+    "Arn": "arn:aws:iam::111122223333:user/sam"
+}
+
+@@ awscli | aws s3 ls
+w: Lists all S3 buckets in the account, with the date each was created.
+y: See what storage exists, or find a bucket's exact name.
+ex: aws s3 ls
+o:
+2025-03-02 09:14:11 company-backups
+2026-01-18 15:40:02 my-bucket
+2026-11-30 11:05:47 website-assets
+
+@@ awscli | aws s3 ls s3://my-bucket/
+w: Lists the files (objects) and folders (prefixes, shown as PRE) at the top of a bucket, with dates and sizes in bytes.
+y: Check what's in a bucket or whether an upload arrived. Add --recursive --human-readable --summarize for every file with readable sizes and a total.
+ex: aws s3 ls s3://my-bucket/
+o:
+                           PRE old/
+                           PRE reports/
+2026-12-13 10:02:11     184512 report.pdf
+2026-12-12 17:44:30       1204 notes.txt
+
+@@ awscli | aws s3 cp report.pdf s3://my-bucket/
+w: Copies report.pdf from your computer into the bucket. cp works in both directions (put the s3:// path first to download) and between buckets.
+y: Upload or download single files from scripts or the terminal. Add --recursive to copy a whole folder.
+ex: aws s3 cp report.pdf s3://my-bucket/
+o:
+upload: ./report.pdf to s3://my-bucket/report.pdf
+
+@@ awscli | aws s3 sync ./site s3://my-bucket/
+w: Makes the bucket match the local folder ./site by uploading only files that are new or changed. Files already the same are skipped.
+y: Deploy a static website or keep a backup current without re-uploading everything. --delete also removes files from the bucket that no longer exist locally, so try --dryrun first.
+ex: aws s3 sync ./site s3://my-bucket/ --dryrun
+o:
+(dryrun) upload: site/index.html to s3://my-bucket/index.html
+(dryrun) upload: site/css/style.css to s3://my-bucket/css/style.css
+
+@@ awscli | aws s3 rm s3://my-bucket/old/ --recursive
+w: Deletes every object whose path starts with old/ in my-bucket. Without --recursive it deletes just one object.
+y: Clear out old files. There is no recycle bin unless versioning is on for the bucket, so check with --dryrun first.
+ex: aws s3 rm s3://my-bucket/old/ --recursive --dryrun
+o:
+(dryrun) delete: s3://my-bucket/old/2024-report.pdf
+(dryrun) delete: s3://my-bucket/old/logo-v1.png
+
+@@ awscli | aws s3 mb s3://my-new-bucket
+w: Makes a new bucket (mb = make bucket) in your default region. Bucket names are global across all of AWS, so the name must be unused by anyone, lowercase, and 3 to 63 characters.
+y: Quick bucket creation from the terminal or a setup script. New buckets block public access by default.
+ex: aws s3 mb s3://my-new-bucket --region us-east-1
+o:
+make_bucket: my-new-bucket
+
+@@ awscli | aws ec2 describe-instances --output table
+w: Describes every EC2 virtual server in the current region, shown as a table instead of JSON. It includes IDs, types, states, IP addresses, tags and much more.
+y: An overview of your servers. The full output is long, so for everyday use combine it with --query (next entry) to pick only the columns you need.
+ex: aws ec2 describe-instances --output table
+t: It only shows one region. Add --region eu-west-1 to look elsewhere.
+o:
+-------------------------------------------------------------
+|                     DescribeInstances                     |
++-----------------------------------------------------------+
+||                      Reservations                       ||
+|||                       Instances                       |||
+|||  InstanceId    |  i-0123456789abcdef0                 |||
+|||  InstanceType  |  t3.micro                            |||
+|||  PrivateIpAddress |  172.31.20.14                     |||
+
+@@ awscli | aws ec2 describe-instances --query "Reservations[].Instances[].[InstanceId,State.Name]"
+w: --query filters the JSON output with JMESPath. This one walks into every reservation and instance and keeps just the instance ID and its state name.
+y: Get exactly the data you need for a quick look or a script. Add --output table or --output text to make it even easier to read.
+ex: aws ec2 describe-instances --query "Reservations[].Instances[].[InstanceId,State.Name]" --output table
+o:
+-------------------------------------
+|         DescribeInstances         |
++----------------------+------------+
+|  i-0123456789abcdef0 |  running   |
+|  i-0fedcba9876543210 |  stopped   |
++----------------------+------------+
+
+@@ awscli | aws ec2 start-instances --instance-ids i-0123456789abcdef0
+w: Starts a stopped EC2 instance and shows its state changing. stop-instances stops it (you stop paying for compute but still pay for its disk), reboot-instances restarts it.
+y: Start a test server only when you need it to save money, by hand or on a schedule.
+ex: aws ec2 start-instances --instance-ids i-0123456789abcdef0
+o:
+{
+    "StartingInstances": [
+        {
+            "CurrentState": { "Code": 0, "Name": "pending" },
+            "InstanceId": "i-0123456789abcdef0",
+            "PreviousState": { "Code": 80, "Name": "stopped" }
+        }
+    ]
+}
+
+@@ awscli | aws iam list-users
+w: Lists the IAM users in the account, with their IDs, ARNs, creation dates and when each last used a password.
+y: Audit who has access: look for old users, users who never sign in, or people who have left.
+ex: aws iam list-users --query "Users[].[UserName,CreateDate,PasswordLastUsed]" --output table
+o:
+-----------------------------------------------------------------------------
+|                                 ListUsers                                 |
++--------+-----------------------------+------------------------------------+
+|  sam   |  2025-03-02T09:14:11+00:00  |  2026-12-13T08:02:40+00:00         |
+|  build |  2024-06-11T12:00:00+00:00  |  None                              |
++--------+-----------------------------+------------------------------------+
+
+@@ awscli | aws lambda list-functions
+w: Lists the Lambda functions in the current region with their runtime, memory, timeout, handler and last change.
+y: See what serverless code exists and which runtimes are getting old and need updating.
+ex: aws lambda list-functions --query "Functions[].[FunctionName,Runtime]" --output table
+o:
+---------------------------------
+|         ListFunctions         |
++--------------+----------------+
+|  my-func     |  python3.12    |
+|  resize-img  |  nodejs20.x    |
++--------------+----------------+
+
+@@ awscli | aws logs tail /aws/lambda/my-func --follow
+w: Shows recent entries from a CloudWatch Logs group and keeps printing new ones as they arrive (--follow), like tail -f. Lambda functions log to /aws/lambda/ followed by the function name.
+y: Debug a Lambda function or any service live from the terminal while you test it. --since 1h shows the last hour first.
+ex: aws logs tail /aws/lambda/my-func --follow --since 10m
+o:
+2026-12-13T10:41:02.118000+00:00 2026/12/13/[$LATEST]a1b2c3 START RequestId: 5f1e... Version: $LATEST
+2026-12-13T10:41:02.220000+00:00 2026/12/13/[$LATEST]a1b2c3 Processing order 1042
+2026-12-13T10:41:02.301000+00:00 2026/12/13/[$LATEST]a1b2c3 END RequestId: 5f1e...
+
+@@ awscli | aws help
+w: Opens the built-in manual. aws s3 help shows the S3 commands, aws s3 cp help shows every option of one command with examples. Press q to quit and space for the next page.
+y: The CLI has thousands of commands; the help pages are always for exactly the version you have installed.
+ex: aws s3 cp help
+o:
+CP()                                                                      CP()
+
+NAME
+       cp -
+
+DESCRIPTION
+       Copies a local file or S3 object to another location locally or in S3.
+
+SYNOPSIS
+            cp
+          <LocalPath> <S3Uri> or <S3Uri> <LocalPath> or <S3Uri> <S3Uri>
+
+@@ azcli | az login
+w: Signs you in to Azure. It opens a browser for you to sign in, then lists the subscriptions you can use and picks a default. On a computer without a browser use az login --use-device-code.
+y: Needed once before any other az command, and again when your sign-in expires.
+ex: az login
+o:
+A web browser has been opened at https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize. Please continue the login in the web browser.
+
+[Tenant and subscription selection]
+
+No     Subscription name    Subscription ID                       Tenant
+-----  -------------------  ------------------------------------  ---------
+[1] *  My Sub               00000000-1111-2222-3333-444444444444  Contoso
+
+@@ azcli | az account show
+w: Shows the subscription that commands will act on right now, with its name, ID, tenant and the signed-in user.
+y: Check you are in the right subscription before creating or deleting anything.
+ex: az account show -o table
+o:
+EnvironmentName    IsDefault    Name    State    TenantId
+-----------------  -----------  ------  -------  ------------------------------------
+AzureCloud         True         My Sub  Enabled  aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+
+@@ azcli | az account list -o table
+w: Lists every subscription your account can see, as a table (-o table). IsDefault shows which one is active.
+y: Find the name or ID to switch to with az account set.
+ex: az account list -o table
+o:
+Name       CloudName    SubscriptionId                        State    IsDefault
+---------  -----------  ------------------------------------  -------  -----------
+My Sub     AzureCloud   00000000-1111-2222-3333-444444444444  Enabled  True
+Test Sub   AzureCloud   55555555-6666-7777-8888-999999999999  Enabled  False
+
+@@ azcli | az account set --subscription "My Sub"
+w: Makes "My Sub" the active subscription for later commands. You can give the name or the ID.
+y: Move between work, test and personal subscriptions. Prints nothing on success; check with az account show.
+ex: az account set --subscription "My Sub"
+o:
+(no output when it succeeds)
+
+@@ azcli | az group list -o table
+w: Lists the resource groups (folders that hold related Azure resources) in the active subscription, with their location.
+y: See how a subscription is organised, or find the group a resource lives in.
+ex: az group list -o table
+o:
+Name       Location    Status
+---------  ----------  ---------
+my-rg      eastus      Succeeded
+web-prod   westeurope  Succeeded
+
+@@ azcli | az group create -n my-rg -l eastus
+w: Creates a resource group named my-rg (-n) in the eastus region (-l, location).
+y: Every Azure resource must live in a resource group. Grouping a project's resources together means you can delete it all in one go later (az group delete).
+ex: az group create -n my-rg -l eastus
+o:
+{
+  "id": "/subscriptions/00000000-1111-2222-3333-444444444444/resourceGroups/my-rg",
+  "location": "eastus",
+  "name": "my-rg",
+  "properties": { "provisioningState": "Succeeded" }
+}
+
+@@ azcli | az vm list -o table
+w: Lists the virtual machines in the subscription with their resource group and location. Add -d (show details) to include power state and IP addresses.
+y: Quick inventory of your VMs, and which ones are running and costing money.
+ex: az vm list -d -o table
+o:
+Name    ResourceGroup    PowerState      PublicIps     Location
+------  ---------------  --------------  ------------  ----------
+my-vm   my-rg            VM running      20.12.34.56   eastus
+test1   my-rg            VM deallocated                eastus
+
+@@ azcli | az vm start -g my-rg -n my-vm
+w: Starts the VM my-vm in resource group my-rg (-g) and waits until it is running.
+y: Bring a VM back after it was deallocated, by hand or in a schedule. Add --no-wait to return straight away.
+ex: az vm start -g my-rg -n my-vm
+o:
+(no output when it succeeds; az vm list -d -o table now shows VM running)
+
+@@ azcli | az vm deallocate -g my-rg -n my-vm
+w: Shuts the VM down and releases its hardware, so you stop paying for compute (you still pay for its disks). az vm stop only powers off the operating system and keeps the hardware reserved, so billing continues.
+y: Save money on VMs you don't need overnight or at weekends. A dynamic public IP may change when it starts again.
+ex: az vm deallocate -g my-rg -n my-vm
+o:
+(no output when it succeeds; az vm list -d -o table now shows VM deallocated)
+
+@@ azcli | az storage account list -o table
+w: Lists storage accounts (which hold blobs, files, queues and tables) with their resource group, location and type.
+y: Inventory and auditing: find old or unexpected storage accounts.
+ex: az storage account list -o table
+o:
+AccessTier    Kind       Location    Name          ResourceGroup
+------------  ---------  ----------  ------------  ---------------
+Hot           StorageV2  eastus      mystorage01   my-rg
+
+@@ azcli | az webapp list -o table
+w: Lists App Service web apps with their resource group, state and web address.
+y: See which websites and APIs are hosted, whether they are running, and their URLs.
+ex: az webapp list -o table
+o:
+Name       Location    State    ResourceGroup    DefaultHostName
+---------  ----------  -------  ---------------  ---------------------------
+my-site    East US     Running  my-rg            my-site.azurewebsites.net
+
+@@ azcli | az aks get-credentials -g my-rg -n my-cluster
+w: Downloads the connection details for the AKS (Azure Kubernetes Service) cluster my-cluster and merges them into your kubeconfig file, so kubectl talks to that cluster.
+y: The step before any kubectl command against an AKS cluster.
+ex: az aks get-credentials -g my-rg -n my-cluster
+t: kubectl config get-contexts lists the clusters you can switch between.
+o:
+Merged "my-cluster" as current context in /home/sam/.kube/config
+
+@@ azcli | az find "create vm"
+w: Searches Azure's knowledge of popular commands for your words and shows the most-used commands and example lines that match.
+y: When you know what you want to do but not the command's name or options.
+ex: az find "create vm"
+o:
+Finding examples...
+
+Here are the most common ways to use [create vm]:
+
+Create a VM with the latest Ubuntu image
+az vm create --resource-group MyResourceGroup --name MyVm --image Ubuntu2204 --generate-ssh-keys
+
+@@ azcli | az interactive
+w: Opens an interactive shell for the Azure CLI with autocomplete for commands and parameters, inline help and examples as you type.
+y: Learning the CLI, or exploring a service you don't know yet. Type exit or press Ctrl+D to leave.
+ex: az interactive
+o:
+az>> vm li
+        list                 : List details of Virtual Machines.
+        list-ip-addresses    : List IP addresses associated with a VM.
+        list-sizes           : List available sizes for VMs.
+
+@@ azcli | az upgrade
+w: Checks for a newer Azure CLI version and upgrades it, along with installed extensions.
+y: Fix bugs and get new commands. Some errors simply go away after upgrading.
+ex: az upgrade
+o:
+This command is in preview and under development.
+Your current Azure CLI version is 2.66.0. Latest version available is 2.67.0.
+Do you want to continue? (Y/n): Y
+Upgrade finished.
+
+@@ vmcli | VBoxManage list vms
+w: Lists every VirtualBox VM registered on this computer, with its name in quotes and its unique ID in braces.
+y: Get the exact name or ID that other VBoxManage commands need.
+ex: VBoxManage list vms
+t: On Windows VBoxManage isn't on the PATH by default; it lives in C:\Program Files\Oracle\VirtualBox.
+o:
+"Ubuntu" {3c4b1e2a-7f0d-4c6e-9a51-8f2b0e6d1a77}
+"Win11 Lab" {9a0c2d4e-1b3f-4a5c-8d7e-6f1a2b3c4d5e}
+
+@@ vmcli | VBoxManage list runningvms
+w: Lists only the VMs that are running right now.
+y: See what is using your RAM and CPU before starting another VM or shutting the host down.
+ex: VBoxManage list runningvms
+o:
+"Ubuntu" {3c4b1e2a-7f0d-4c6e-9a51-8f2b0e6d1a77}
+
+@@ vmcli | VBoxManage startvm "Ubuntu" --type headless
+w: Starts the VM named Ubuntu with no window (headless). It runs in the background and you connect to it over SSH or Remote Desktop.
+y: Servers and lab machines that don't need a screen, or starting VMs from a script at boot. Use --type gui for a normal window.
+ex: VBoxManage startvm "Ubuntu" --type headless
+o:
+Waiting for VM "Ubuntu" to power on...
+VM "Ubuntu" has been successfully started.
+
+@@ vmcli | VBoxManage controlvm "Ubuntu" acpipowerbutton
+w: Sends a virtual press of the power button, so the guest operating system shuts down cleanly, like pressing the button on a real PC.
+y: The safe way to stop a headless VM. The guest must respond to ACPI (normal desktop and server systems do).
+ex: VBoxManage controlvm "Ubuntu" acpipowerbutton
+o:
+(no output; the guest shuts down by itself, after which list runningvms no longer shows it)
+
+@@ vmcli | VBoxManage controlvm "Ubuntu" poweroff
+w: Switches the VM off instantly, like pulling the plug. The guest gets no chance to save anything.
+y: Only when the VM is frozen and won't respond to acpipowerbutton. Unsaved work in the guest is lost.
+ex: VBoxManage controlvm "Ubuntu" poweroff
+o:
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+
+@@ vmcli | VBoxManage controlvm "Ubuntu" savestate
+w: Freezes the VM and saves its whole memory to disk, then stops it. Next time you start it, everything continues exactly where it was, like hibernating.
+y: Free your computer's resources without closing the programs inside the VM.
+ex: VBoxManage controlvm "Ubuntu" savestate
+o:
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+
+@@ vmcli | VBoxManage snapshot "Ubuntu" take before-update
+w: Takes a snapshot named before-update: a saved point of the VM's disks (and memory, if it's running) that you can go back to later.
+y: Before updates, installs or experiments in a lab. If something breaks, restore the snapshot and it's as if nothing happened.
+ex: VBoxManage snapshot "Ubuntu" take before-update --description "Before December updates"
+t: VBoxManage snapshot "Ubuntu" list shows the snapshots. Don't keep dozens: each one makes the VM's disk files bigger.
+o:
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Snapshot taken. UUID: 7d1e4a2b-3c5f-4e6a-8b9c-0d1e2f3a4b5c
+
+@@ vmcli | VBoxManage snapshot "Ubuntu" restore before-update
+w: Puts the VM back exactly as it was when the before-update snapshot was taken. Anything changed since is thrown away. The VM must be powered off first.
+y: Undo a bad update, a broken configuration or a lab exercise so you can start fresh.
+ex: VBoxManage snapshot "Ubuntu" restore before-update
+o:
+Restoring snapshot 'before-update' (7d1e4a2b-3c5f-4e6a-8b9c-0d1e2f3a4b5c)
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+
+@@ vmcli | VBoxManage modifyvm "Ubuntu" --memory 4096 --cpus 2
+w: Changes the VM's settings: 4096 MB (4 GB) of RAM and 2 virtual CPUs. modifyvm can change almost any setting (network, boot order, graphics) but only while the VM is off.
+y: Give a slow VM more resources, or script the same settings for many VMs.
+ex: VBoxManage modifyvm "Ubuntu" --memory 4096 --cpus 2
+t: Leave enough RAM and CPU for your own computer, roughly half at most.
+o:
+(no output when it succeeds; VBoxManage showvminfo "Ubuntu" shows the new values)
+
+@@ vmcli | VBoxManage clonevm "Ubuntu" --name "Ubuntu2" --register
+w: Makes a full copy of the VM called Ubuntu2 and registers it (--register) so it appears in VirtualBox straight away. The copy gets new MAC addresses.
+y: Build one clean template VM and clone it whenever you need a new lab machine.
+ex: VBoxManage clonevm "Ubuntu" --name "Ubuntu2" --register
+o:
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Machine has been successfully cloned as "Ubuntu2"
+
+@@ vmcli | vmrun list
+w: VMware Workstation, Player or Fusion. Lists the running VMs by the path of their .vmx file (the file that defines each VM).
+y: See what's running and get the exact .vmx path the other vmrun commands need.
+ex: vmrun list
+t: On Windows vmrun lives in the VMware Workstation install folder, for example C:\Program Files (x86)\VMware\VMware Workstation.
+o:
+Total running VMs: 1
+C:\VMs\Win11\Win11.vmx
+
+@@ vmcli | vmrun start "C:\VMs\Win11\Win11.vmx" nogui
+w: Starts the VM defined by that .vmx file in the background, without opening its window (nogui).
+y: Start lab VMs from a script or at boot. Use gui instead to show the window.
+ex: vmrun start "C:\VMs\Win11\Win11.vmx" nogui
+o:
+(no output when it succeeds; vmrun list now shows the VM)
+
+@@ vmcli | vmrun stop "C:\VMs\Win11\Win11.vmx" soft
+w: Asks the guest operating system to shut down cleanly (soft). hard switches it off instantly, like pulling the plug.
+y: Safe shutdown of background VMs. soft needs VMware Tools installed in the guest.
+ex: vmrun stop "C:\VMs\Win11\Win11.vmx" soft
+o:
+(no output when it succeeds; vmrun list no longer shows the VM)
+
+@@ vmcli | vmrun snapshot "C:\VMs\Win11\Win11.vmx" clean
+w: Takes a snapshot named clean of the VM. vmrun revertToSnapshot with the same name goes back to it, and listSnapshots shows them all.
+y: Save a known-good state before experiments, so a lab can be reset in seconds.
+ex: vmrun snapshot "C:\VMs\Win11\Win11.vmx" clean
+o:
+(no output when it succeeds; vmrun listSnapshots "C:\VMs\Win11\Win11.vmx" now lists clean)
+
+@@ nessuscli | nessuscli fetch --register CODE
+w: Activates Nessus with your activation code (from Tenable, by email) and then downloads the plugins, the checks Nessus uses to find vulnerabilities.
+y: The first setup step on a command-line install, or when moving Nessus to a new activation code. The plugin download and compile can take a long time.
+ex: nessuscli fetch --register XXXX-XXXX-XXXX-XXXX
+t: nessuscli lives in /opt/nessus/sbin on Linux and C:\Program Files\Tenable\Nessus on Windows. Run it as root or administrator.
+o:
+Your Activation Code has been registered properly - thank you.
+----- Fetching the newest updates from nessus.org -----
+Nessus Plugins: Downloading (100%)
+* Nessus Plugins: Complete
+Nessus Core Components: Complete
+Nessus can now be used. Please restart the service.
+
+@@ nessuscli | nessuscli fetch --challenge
+w: Prints a challenge code that identifies this Nessus install. With it, plus your activation code, you get a license file from Tenable's offline registration page on another computer.
+y: Activating Nessus on a network with no internet access.
+ex: nessuscli fetch --challenge
+o:
+Challenge code: 3f6a2b1c9d8e7f0a1b2c3d4e5f6a7b8c9d0e1f2a
+
+You can copy the challenge code above and paste it alongside your
+Activation Code at:
+https://plugins.nessus.org/v2/offline.php
+
+@@ nessuscli | nessuscli fetch --register-offline nessus.license
+w: Activates an offline Nessus using the license file you got from Tenable's offline page (after nessuscli fetch --challenge).
+y: The second half of offline activation. Plugins are then installed by hand with nessuscli update and a downloaded plugin file.
+ex: nessuscli fetch --register-offline nessus.license
+o:
+Your Activation Code has been registered properly - thank you.
+
+@@ nessuscli | nessuscli fetch --code-in-use
+w: Shows the activation code this Nessus install is currently registered with.
+y: Check which license is in use before moving Nessus to a new server, or when talking to Tenable support.
+ex: nessuscli fetch --code-in-use
+o:
+Nessus is registered with Activation Code: XXXX-XXXX-XXXX-XXXX
+
+@@ nessuscli | nessuscli update
+w: Updates Nessus according to its update settings: the plugins and, if allowed, the software itself.
+y: New vulnerabilities are found daily, so scans with old plugins miss things. Nessus normally updates itself every day; run this by hand after a long time offline.
+ex: nessuscli update
+o:
+----- Fetching the newest updates from nessus.org -----
+Nessus Plugins: Complete
+* Nessus Core Components: Complete
+
+@@ nessuscli | nessuscli update --plugins-only
+w: Updates only the plugins, leaving the Nessus software version alone.
+y: Get the newest checks without risking a software upgrade in the middle of a project.
+ex: nessuscli update --plugins-only
+o:
+----- Fetching the newest updates from nessus.org -----
+Nessus Plugins: Complete
+
+@@ nessuscli | nessuscli update --all
+w: Forces a full update of both the plugins and the Nessus software, whatever the update settings say.
+y: Bring a neglected install completely up to date.
+ex: nessuscli update --all
+o:
+----- Fetching the newest updates from nessus.org -----
+Nessus Plugins: Complete
+Nessus Core Components: Complete
+
+@@ nessuscli | nessuscli adduser NAME
+w: Creates a new Nessus web user called NAME. It asks for the password twice, whether the user should be an administrator, and for optional rules limiting what they may scan.
+y: Give a colleague their own account, or create an admin account when you can't sign in to the web interface.
+ex: nessuscli adduser alex
+o:
+Login password:
+Login password (again):
+Do you want this user to be a Nessus 'system administrator' user (can upload plugins, etc.)? (y/n) [n]: n
+User rules
+----------
+Enter the rules for this user, and enter a BLANK LINE once you are done:
+(the user can have an empty rules set)
+
+Login             : alex
+Password          : ***********
+Is that ok? (y/n) [n]: y
+User added
+
+@@ nessuscli | nessuscli rmuser NAME
+w: Deletes the Nessus user called NAME.
+y: Remove access for someone who no longer needs it.
+ex: nessuscli rmuser alex
+o:
+User removed
+
+@@ nessuscli | nessuscli chpasswd NAME
+w: Sets a new password for the Nessus user NAME. It asks for the new password twice; you don't need the old one.
+y: The fix when you are locked out of the web interface: run it on the server as root or administrator.
+ex: nessuscli chpasswd admin
+o:
+New password for admin:
+New password for admin (again):
+Password changed for admin
+
+@@ nessuscli | nessuscli lsuser
+w: Lists the usernames of all Nessus users.
+y: Check who has an account, or find the exact name before chpasswd or rmuser.
+ex: nessuscli lsuser
+o:
+admin
+alex
+
+@@ nessuscli | nessuscli fix --list
+w: Lists Nessus's advanced server settings and their current values (things like listening port, scan limits, and log settings).
+y: Review or troubleshoot the server configuration from the command line.
+ex: nessuscli fix --list
+o:
+xmlrpc_listen_port: 8834
+max_hosts: 100
+max_checks: 5
+log_whole_attack: no
+ssl_cipher_list: strong
+
+@@ nessuscli | nessuscli fix --get SETTING
+w: Shows the value of a single advanced setting.
+y: Check one value quickly instead of scrolling through the whole list.
+ex: nessuscli fix --get xmlrpc_listen_port
+o:
+xmlrpc_listen_port: 8834
+
+@@ nessuscli | nessuscli fix --set SETTING=VALUE
+w: Changes an advanced setting. Most changes need a Nessus service restart to take effect.
+y: Change things the web interface doesn't expose, such as the web port when 8834 clashes with another program.
+ex: nessuscli fix --set xmlrpc_listen_port=8443
+o:
+Successfully set xmlrpc_listen_port to 8443. Restart the Nessus service for the change to take effect.
+
+@@ nessuscli | nessuscli bug-report-generator
+w: Collects Nessus logs, settings and system information into a single archive file for Tenable support. It asks a few questions, such as whether to include scan data.
+y: When opening a support case: it gives support everything they need in one file.
+ex: nessuscli bug-report-generator
+o:
+Collecting system information...
+Collecting Nessus logs...
+Bug report generated: /opt/nessus/var/nessus/logs/nessus-bug-report-archive.tar.gz
+
+@@ nessuscli | nessuscli -v
+w: Prints the installed Nessus version.
+y: Check whether you're up to date, or tell support which version you run.
+ex: nessuscli -v
+o:
+Nessus 10.8.3
+
+@@ nessuscli | systemctl start nessusd
+w: Starts the Nessus service (nessusd) on Linux through systemd. Swap start for stop, restart or status.
+y: Start Nessus after installing it, or restart it after changing settings. Needs sudo.
+ex: sudo systemctl status nessusd
+o:
+● nessusd.service - The Nessus Vulnerability Scanner
+     Loaded: loaded (/lib/systemd/system/nessusd.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-12-13 08:01:22 UTC; 2h 41min ago
+
+@@ nessuscli | net start "Tenable Nessus"
+w: Starts the Windows service named Tenable Nessus. net stop "Tenable Nessus" stops it.
+y: Restart Nessus after a settings change or when the web interface stops responding. Run from an administrator command prompt.
+ex: net start "Tenable Nessus"
+o:
+The Tenable Nessus service is starting.
+The Tenable Nessus service was started successfully.
+
+@@ nessuscli | launchctl start com.tenablesecurity.nessusd
+w: Starts the Nessus service on a Mac through launchd. launchctl stop com.tenablesecurity.nessusd stops it.
+y: Start or restart Nessus on macOS. Run with sudo.
+ex: sudo launchctl start com.tenablesecurity.nessusd
+o:
+(no output when it succeeds; https://localhost:8834 responds after a minute)
+
+@@ nessuscli | https://localhost:8834
+w: The address of the Nessus web interface on the computer where it is installed. From another computer use that computer's name or IP address instead of localhost.
+y: Where you create scans, view results and change settings. Your browser will warn about the certificate at first because Nessus uses its own self-signed one.
+ex: https://localhost:8834
+o:
+(the Nessus sign-in page; the first visit runs the setup wizard)
+
+@@ cmdfiles2 | certutil -hashfile file SHA256
++@ security | certutil -hashfile file SHA256
+
+@@ powershell | Get-FileHash
++@ security | Get-FileHash file
+
+@@ security | sha256sum file
+w: Calculates the SHA-256 checksum of a file: a 64-character fingerprint that changes completely if even one byte of the file changes.
+y: Check a download wasn't damaged or tampered with by comparing it to the checksum the publisher lists. sha256sum -c SHA256SUMS checks a whole list at once.
+ex: sha256sum ubuntu.iso
+o:
+3a1f4b0c9e2d7f6a5b8c1d0e9f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c  ubuntu.iso
+
+@@ security | shasum -a 256 file
+w: macOS. Calculates the SHA-256 checksum (-a 256) of a file.
+y: Same as sha256sum on Linux: compare it with the checksum on the download page.
+ex: shasum -a 256 installer.dmg
+o:
+3a1f4b0c9e2d7f6a5b8c1d0e9f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c  installer.dmg
+
+@@ security | gpg --verify file.sig file
+w: Checks a digital signature: that file was signed by the owner of a specific key, and hasn't changed since. You need the publisher's public key imported first (gpg --import key.asc).
+y: Stronger than a checksum, because an attacker who changes a download can also change a checksum on the same site, but can't fake the signature. Many Linux ISOs and security tools ship .sig or .asc files.
+ex: gpg --verify file.sig file
+t: "Good signature" is what matters. The "not certified with a trusted signature" warning only means you haven't personally marked that key as trusted.
+o:
+gpg: Signature made Fri 12 Dec 2026 06:14:22 PM UTC
+gpg:                using RSA key 843938DF228D22F7B3742BC0D94AA3F0EFE21092
+gpg: Good signature from "Ubuntu CD Image Automatic Signing Key (2012) <cdimage@ubuntu.com>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+
+@@ security | openssl rand -base64 24
+w: Generates 24 random bytes from a cryptographically secure source and prints them as base64 text, 32 characters long.
+y: A quick strong password, API secret or random token. A password manager is still the best place to generate and keep passwords.
+ex: openssl rand -base64 24
+o:
+q3Xf9Lr0ZbW+e2Hk7sTn1vYcPdA8uGjM
+
+@@ bash | ssh-keygen -t ed25519
++@ security | ssh-keygen -t ed25519
+
+@@ security | sudo lastb / last
+w: last lists recent successful sign-ins (from /var/log/wtmp), including where they came from and how long they lasted. sudo lastb lists failed sign-in attempts (from /var/log/btmp).
+y: Check who has signed in to a Linux server and spot password-guessing against it. Many failures from one address is a sign to tighten SSH.
+ex: sudo lastb | head
+o:
+admin    ssh:notty    203.0.113.45     Sat Dec 13 10:41 - 10:41  (00:00)
+root     ssh:notty    203.0.113.45     Sat Dec 13 10:41 - 10:41  (00:00)
+test     ssh:notty    198.51.100.7     Sat Dec 13 10:39 - 10:39  (00:00)
+
+btmp begins Mon Dec  1 00:00:01 2026
+
+@@ security | sudo grep "Failed password" /var/log/auth.log
+w: Searches the authentication log on Debian and Ubuntu for lines about failed SSH password attempts, showing time, account and source address.
+y: See whether someone is guessing passwords against your server. On Red Hat-based systems the file is /var/log/secure; on systems without these files use journalctl -u ssh.
+ex: sudo grep "Failed password" /var/log/auth.log | tail -3
+t: To count attempts per address: sudo grep "Failed password" /var/log/auth.log | grep -oE "from [0-9.]+" | sort | uniq -c | sort -rn
+o:
+Dec 13 10:41:02 server sshd[2231]: Failed password for root from 203.0.113.45 port 51522 ssh2
+Dec 13 10:41:05 server sshd[2231]: Failed password for root from 203.0.113.45 port 51522 ssh2
+Dec 13 10:41:09 server sshd[2235]: Failed password for invalid user admin from 203.0.113.45 port 51530 ssh2
+
+@@ cmdusers | whoami /priv
++@ security | whoami /priv
+
+@@ security | Get-MpComputerStatus
+w: PowerShell. Shows Microsoft Defender's status: whether real-time protection and the antivirus engine are on, the signature versions and dates, and when the last scans ran.
+y: Check that Defender is actually protecting a PC and its definitions are current, for example after another antivirus was removed.
+ex: Get-MpComputerStatus | Select-Object AMServiceEnabled, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated, QuickScanEndTime
+o:
+AMServiceEnabled              : True
+RealTimeProtectionEnabled     : True
+AntivirusSignatureLastUpdated : 12/13/2026 6:02:11 AM
+QuickScanEndTime              : 12/12/2026 2:14:40 PM
+
+@@ security | Start-MpScan -ScanType QuickScan
+w: PowerShell. Runs a Microsoft Defender quick scan, which checks the places malware usually hides (running programs, startup locations, some system folders). FullScan checks every file and takes much longer.
+y: Scan from a script or remote session, or right after something suspicious. Results appear with Get-MpThreatDetection.
+ex: Start-MpScan -ScanType QuickScan
+t: Update-MpSignature first, so the scan uses the latest definitions.
+o:
+(a progress bar while it runs; no output if nothing is found)
+
+@@ cmddisk | manage-bde -status
++@ security | manage-bde -status
+
+@@ security | fdesetup status
+w: macOS. Shows whether FileVault disk encryption is on, off, or still encrypting.
+y: Confirm a Mac's disk is encrypted, so data is safe if the laptop is lost or stolen.
+ex: fdesetup status
+o:
+FileVault is On.
+
+@@ security | sudo ss -tunap
+w: Lists every TCP (-t) and UDP (-u) socket, both connected and listening (-a), with numeric addresses (-n) and the program using each one (-p, which needs sudo).
+y: See which programs are listening for connections and what they are connected to, the first step when checking a Linux machine for anything unexpected.
+ex: sudo ss -tunap
+o:
+Netid State  Recv-Q Send-Q Local Address:Port   Peer Address:Port  Process
+udp   UNCONN 0      0          127.0.0.53:53         0.0.0.0:*      users:(("systemd-resolve",pid=612,fd=13))
+tcp   LISTEN 0      128           0.0.0.0:22         0.0.0.0:*      users:(("sshd",pid=905,fd=3))
+tcp   ESTAB  0      0        192.168.1.10:22     192.168.1.50:51522 users:(("sshd",pid=2231,fd=4))

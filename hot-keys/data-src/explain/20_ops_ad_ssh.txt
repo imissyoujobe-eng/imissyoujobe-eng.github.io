@@ -1,0 +1,565 @@
+// Shell operators, Active Directory, Group Policy, Remote Desktop, SSH/PuTTY.
+
+@@ batch | @echo off
++@ cmdops | @echo off
+@@ batch | command > out.txt 2>&1
++@ cmdops | command > out.txt 2>&1
+@@ lxshell | cmd1 || cmd2
++@ cmdops | cmd1 || cmd2
+@@ lxshell | cmd1; cmd2
++@ cmdops | cmd1 ; cmd2
+@@ lxshell | cmd1 && cmd2
++@ cmdops | cmd1 && cmd2
+@@ cmd | gpupdate /force
++@ gpo | gpupdate /force
+@@ cmd | gpresult /r
++@ gpo | gpresult /r
+@@ cmdsys2 | query user
++@ rdp | query user
+@@ netwin | mstsc /v:host
++@ rdp | mstsc /v:PC01
++@ rdp | mstsc /v:PC01 /f
+@@ cmdusers | whoami /all
++@ ad | whoami /groups
+@@ netnix | ssh -L 8080:localhost:80 user@host
++@ sshadv | ssh -L 8080:localhost:80 user@host
+@@ bash | rsync -avz src/ user@host:dest/
++@ sshadv | rsync -avz folder/ user@host:/backup/
+@@ bash | scp file user@host:/path
++@ sshadv | scp file.txt user@host:/home/user/
++@ sshadv | scp -r folder user@host:~
+
+@@ cmdops | command > file.txt
+w: > redirects a command's output into a file instead of the screen, creating the file or replacing everything in it. Works in CMD, PowerShell and Bash.
+y: Saving results to read later, attach to a ticket, or compare with another run.
+ex: ipconfig /all > network.txt
+o:
+(nothing on screen; list.txt now holds the output)
+
+@@ cmdops | command >> file.txt
+w: >> appends output to the end of a file, keeping what's already there.
+y: Building up logs over time from scripts and scheduled tasks.
+ex: echo %date% %time% backup done >> log.txt
+o:
+(nothing on screen; a new line is added to log.txt)
+
+@@ cmdops | command < file.txt
+w: < feeds a file's contents to a command as if you typed them. (PowerShell doesn't support <; use Get-Content file | command.)
+y: Running commands that read input, such as sort or a database client loading a script.
+ex: mysql -u root -p mydb < backup.sql
+o:
+Alice
+Bob
+Charlie
+
+@@ cmdops | cmd1 | cmd2
+w: The pipe sends the output of the first command straight into the second as its input. You can chain many: cmd | filter | sort | save.
+y: The heart of the command line: small tools combined to do big jobs.
+ex: netstat -ano | findstr :443
+o:
+chrome.exe                   10432 Console                    1    312,448 K
+
+@@ cmdops | cmd1 & cmd2
+w: In CMD, & runs the first command, then the second, whether or not the first worked. (In Bash, a single & means "run in the background" instead.)
+y: Putting several independent commands on one line in CMD.
+ex: cd C:\Logs & dir
+o:
+(the output of both commands)
+
+@@ cmdops | command 2> errors.txt
+w: 2> redirects only error messages (stream 2) to a file; normal output still shows on screen.
+y: Keeping a separate error log, or checking later what went wrong.
+ex: robocopy C:\Data D:\Backup /e 2> copy-errors.txt
+o:
+(normal output on screen; errors.txt holds only the errors)
+
+@@ cmdops | command > nul / > /dev/null
+w: Sends output to the "nothing" device: nul in CMD, /dev/null in Bash (PowerShell accepts $null or | Out-Null). Add 2>&1 to hide errors too.
+y: Running commands silently when you only care whether they worked.
+ex: ping -n 3 127.0.0.1 > nul
+o:
+(nothing)
+
+@@ cmdops | %VAR% / $env:VAR / $VAR
+w: How each shell reads environment variables: %USERNAME% in CMD, $env:USERNAME in PowerShell, $USER in Bash.
+y: Using paths and names that change per user or machine, so scripts work everywhere.
+ex: echo %USERPROFILE%
+o:
+James
+
+@@ cmdops | ^ / ` / \
+w: The escape and line-continuation character for each shell: ^ in CMD, ` (backtick) in PowerShell, \ in Bash. At the end of a line it continues the command on the next line; before a special character it makes it literal.
+y: Splitting long commands over several lines for readability, and using characters like & or | literally.
+ex: echo Fish ^& Chips
+o:
+PS> Get-ChildItem C:\Logs `
+>>   -Recurse -Filter *.log
+
+@@ ad | dsa.msc
+w: Opens Active Directory Users and Computers (ADUC), the classic window for managing users, groups, computers and OUs in a Windows domain. Needs RSAT on a PC, or run it on a domain controller.
+y: Day-to-day help desk work: resetting passwords, unlocking accounts, moving users between OUs.
+ex: dsa.msc
+o:
+(the Active Directory Users and Computers window opens)
+
+@@ ad | Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0
+w: Installs the Remote Server Administration Tools for Active Directory on Windows 10/11 Pro or Enterprise: ADUC and the ActiveDirectory PowerShell module. Needs admin and internet.
+y: Managing AD from your own PC instead of logging onto a domain controller.
+ex: Get-WindowsCapability -Online -Name Rsat* | Select-Object Name, State
+o:
+Path          :
+Online        : True
+RestartNeeded : False
+
+@@ ad | Import-Module ActiveDirectory
+w: Loads the Active Directory PowerShell commands (Get-ADUser and friends) into the session. Newer PowerShell loads it automatically when you use a command.
+y: Needed in scripts that run in older PowerShell or with auto-loading turned off.
+ex: Get-Command -Module ActiveDirectory | Measure-Object
+o:
+(no output when it works)
+
+@@ ad | Get-ADUser jdoe -Properties *
+w: Gets one user account by its logon name and shows every attribute (-Properties *): email, department, last logon, password last set, lockout status, group memberships and more.
+y: Answering help desk questions: when did they last sign in, when does their password expire, are they locked out?
+ex: Get-ADUser jdoe -Properties LastLogonDate, PasswordLastSet, LockedOut
+o:
+DistinguishedName : CN=Jane Doe,OU=Sales,DC=company,DC=local
+Enabled           : True
+LastLogonDate     : 12/13/2026 8:02:11 AM
+LockedOut         : False
+PasswordLastSet   : 11/20/2026 9:14:55 AM
+SamAccountName    : jdoe
+
+@@ ad | Get-ADUser -Filter 'Name -like "Jane*"'
+w: Searches for users with a filter. Filters use PowerShell-style operators (-eq, -like) on AD attributes. -SearchBase limits it to one OU.
+y: Finding accounts when you only know part of a name, or listing everyone in a department.
+ex: Get-ADUser -Filter 'Department -eq "Sales"' -SearchBase "OU=Sales,DC=company,DC=local"
+o:
+Name       SamAccountName Enabled
+----       -------------- -------
+Jane Doe   jdoe           True
+Jane Smith jsmith         True
+
+@@ ad | Search-ADAccount -LockedOut
+w: Lists accounts currently locked out after too many wrong passwords.
+y: The help desk's first check when someone can't sign in.
+ex: Search-ADAccount -LockedOut | Select-Object Name, SamAccountName, LastLogonDate
+o:
+Name     SamAccountName LockedOut LastLogonDate
+----     -------------- --------- -------------
+Jane Doe jdoe           True      12/13/2026 8:02:11 AM
+
+@@ ad | Unlock-ADAccount jdoe
+w: Unlocks a locked-out account so the user can try signing in again. It doesn't change the password.
+y: The everyday fix for "I'm locked out". If it keeps happening, look for an old saved password on a phone or mapped drive.
+ex: Search-ADAccount -LockedOut | Unlock-ADAccount
+o:
+(no output when it works)
+
+@@ ad | Set-ADAccountPassword jdoe -Reset -NewPassword (Read-Host -AsSecureString "New password")
+w: Resets a user's password to a new one you type (hidden as you type). Usually combined with forcing a change at next sign-in.
+y: Password resets for users who forgot theirs.
+ex: Set-ADAccountPassword jdoe -Reset -NewPassword (Read-Host -AsSecureString "New password"); Set-ADUser jdoe -ChangePasswordAtLogon $true
+o:
+New password: ************
+
+@@ ad | Set-ADUser jdoe -ChangePasswordAtLogon $true
+w: Forces the user to choose a new password the next time they sign in.
+y: After a reset, so only the user knows their real password.
+ex: Set-ADUser jdoe -ChangePasswordAtLogon $true
+o:
+(no output when it works)
+
+@@ ad | New-ADUser -Name "Jane Doe" -SamAccountName jdoe -AccountPassword (Read-Host -AsSecureString "Password") -Enabled $true
+w: Creates a new domain user with a display name, logon name and password, enabled straight away. Add -Path to choose the OU and -UserPrincipalName, -EmailAddress, -Department for more details.
+y: Onboarding new staff, especially in bulk from a CSV with Import-Csv | ForEach-Object.
+ex: Import-Csv newstaff.csv | ForEach-Object { New-ADUser -Name $_.Name -SamAccountName $_.User -Path "OU=Staff,DC=company,DC=local" -AccountPassword (ConvertTo-SecureString $_.TempPass -AsPlainText -Force) -Enabled $true }
+o:
+Password: ************
+(no further output; the user appears in AD)
+
+@@ ad | Disable-ADAccount jdoe
+w: Disables an account so it can't sign in, while keeping it, its groups and its data. Enable-ADAccount reverses it.
+y: The first step when someone leaves: disable straight away, delete later.
+ex: Disable-ADAccount jdoe; Move-ADObject (Get-ADUser jdoe) -TargetPath "OU=Disabled,DC=company,DC=local"
+o:
+(no output when it works)
+
+@@ ad | Get-ADGroupMember "Domain Admins"
+w: Lists the members of a group. -Recursive includes members of nested groups.
+y: Auditing privileged groups like Domain Admins, which should have very few members.
+ex: Get-ADGroupMember "Domain Admins" -Recursive | Select-Object Name, SamAccountName
+o:
+name           SamAccountName objectClass
+----           -------------- -----------
+Administrator  Administrator  user
+IT Admin       itadmin        user
+
+@@ ad | Add-ADGroupMember "Sales" -Members jdoe
+w: Adds one or more users (or computers or groups) to a group. The user gets the new access at their next sign-in.
+y: Granting access to shared folders, apps and mailboxes through groups.
+ex: Add-ADGroupMember "Sales" -Members jdoe, jsmith
+o:
+(no output when it works)
+
+@@ ad | Remove-ADGroupMember "Sales" -Members jdoe
+w: Removes members from a group. Asks for confirmation unless you add -Confirm:$false.
+y: Taking away access when someone changes role.
+ex: Remove-ADGroupMember "Sales" -Members jdoe -Confirm:$false
+o:
+Confirm
+Are you sure you want to perform this action?
+Performing the operation "Set" on target "CN=Sales,OU=Groups,DC=company,DC=local".
+[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"):
+
+@@ ad | Get-ADPrincipalGroupMembership jdoe
+w: Lists every group a user belongs to directly.
+y: Comparing two users' access ("give the new hire the same groups as Jane") or reviewing permissions.
+ex: Get-ADPrincipalGroupMembership jdoe | Select-Object Name
+o:
+name
+----
+Domain Users
+Sales
+VPN Users
+
+@@ ad | Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly
+w: Finds user accounts that haven't signed in for 90 days (days.hours:minutes:seconds).
+y: Cleaning up stale accounts, a key security task: unused accounts are easy targets.
+ex: Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly | Select-Object Name, LastLogonDate | Export-Csv stale.csv
+o:
+Name        LastLogonDate         Enabled
+----        -------------         -------
+Old Intern  8/02/2026 4:12:01 PM  True
+Temp Admin  6/15/2026 9:00:44 AM  True
+
+@@ ad | Get-ADComputer -Filter *
+w: Lists every computer account in the domain. Add -Properties OperatingSystem, LastLogonDate for useful detail.
+y: Inventory: which machines exist, which OS they run, and which haven't been seen in months.
+ex: Get-ADComputer -Filter * -Properties OperatingSystem | Group-Object OperatingSystem
+o:
+Name   DNSHostName              Enabled
+----   -----------              -------
+DC01   DC01.company.local       True
+PC01   PC01.company.local       True
+PC02   PC02.company.local       True
+
+@@ ad | Get-ADDomainController -Filter *
+w: Lists all domain controllers with their site, IP address, OS and whether they're a global catalog.
+y: Knowing your DCs, and checking that they're all present before maintenance.
+ex: Get-ADDomainController -Filter * | Select-Object Name, Site, IPv4Address
+o:
+Name  Site          IPv4Address   IsGlobalCatalog
+----  ----          -----------   ---------------
+DC01  HQ            10.0.0.10     True
+DC02  Branch        10.1.0.10     True
+
+@@ ad | net user jdoe /domain
+w: Shows a domain account's details from CMD: full name, whether it's active, password last set and expiry, last logon, and group memberships. Works on any domain PC, no RSAT needed.
+y: Quick help desk lookup from any machine.
+ex: net user jdoe /domain
+o:
+User name                    jdoe
+Full Name                    Jane Doe
+Account active               Yes
+Password last set            11/20/2026 9:14:55 AM
+Password expires             2/18/2027 9:14:55 AM
+Last logon                   12/13/2026 8:02:11 AM
+Global Group memberships     *Domain Users  *Sales
+
+@@ ad | net group "Domain Admins" /domain
+w: Lists the members of a domain group from CMD.
+y: Checking group membership from any domain PC without PowerShell modules.
+ex: net group "VPN Users" /domain
+o:
+Group name     Domain Admins
+Members
+-------------------------------------------------------------------------------
+Administrator            itadmin
+The command completed successfully.
+
+@@ ad | nltest /dsgetdc:company.local
+w: Shows which domain controller this PC is using, and its site and flags.
+y: Troubleshooting slow sign-ins or policy problems caused by a PC talking to a distant or broken DC.
+ex: nltest /sc_verify:company.local
+o:
+           DC: \\DC01.company.local
+      Address: \\10.0.0.10
+     Dom Name: company.local
+  Forest Name: company.local
+ Dc Site Name: HQ
+
+@@ ad | Test-ComputerSecureChannel -Repair
+w: Checks the trust between this PC and the domain and, with -Repair, resets the computer's account password to fix it. Run it on the affected PC as admin with -Credential for a domain admin.
+y: Fixes "The trust relationship between this workstation and the primary domain failed" without rejoining the domain.
+ex: Test-ComputerSecureChannel -Repair -Credential company\admin
+o:
+True
+
+@@ gpo | gpresult /h report.html
+w: Writes a full HTML report of applied Group Policy for the current user and computer: which GPOs applied, which were filtered out and why, and every setting with the GPO that set it.
+y: The best way to answer "why is this setting on my PC?" or "why didn't the policy apply?".
+ex: gpresult /h %USERPROFILE%\Desktop\gp.html /f
+o:
+(no output; open report.html in a browser)
+
+@@ gpo | gpresult /scope computer /v
+w: Prints detailed (verbose) results for the computer side of policy only, including security groups and every applied setting.
+y: Troubleshooting computer policies like software installs or firewall settings. Needs admin.
+ex: gpresult /scope user /v
+o:
+COMPUTER SETTINGS
+------------------
+    Last time Group Policy was applied: 12/13/2026 at 9:58:02 AM
+    Applied Group Policy Objects
+        Workstation Security Baseline
+        Default Domain Policy
+
+@@ gpo | rsop.msc
+w: Opens Resultant Set of Policy: a Group Policy-style window showing only the settings that actually ended up applied to this user and PC.
+y: Browsing the final, winning settings visually.
+ex: rsop.msc
+o:
+(the Resultant Set of Policy window opens after a short scan)
+
+@@ gpo | gpedit.msc
+w: Opens the Local Group Policy Editor, which sets policies for this PC only. Not in Windows Home.
+y: Tweaking settings with no domain: turning off features, setting update behavior, controlling USB storage.
+ex: gpedit.msc
+o:
+(the Local Group Policy Editor opens)
+
+@@ gpo | gpmc.msc
+w: Opens the Group Policy Management Console for creating, linking, filtering and backing up domain GPOs. Needs RSAT or a DC.
+y: Managing policies for the whole organization.
+ex: gpmc.msc
+o:
+(the Group Policy Management window opens)
+
+@@ gpo | Get-GPO -All
+w: Lists every Group Policy Object in the domain with its status and when it was created and last changed. Needs the GroupPolicy module (RSAT).
+y: Auditing GPOs, or finding recently changed ones when something suddenly changes everywhere.
+ex: Get-GPO -All | Sort-Object ModificationTime -Descending | Select-Object -First 5 DisplayName, ModificationTime
+o:
+DisplayName      : Workstations
+GpoStatus        : AllSettingsEnabled
+CreationTime     : 3/02/2025 10:11:00 AM
+ModificationTime : 12/12/2026 4:40:12 PM
+
+@@ gpo | Get-GPOReport -Name "Workstations" -ReportType Html -Path gpo.html
+w: Exports one GPO's settings and links as an HTML (or XML) report.
+y: Documenting a policy, or comparing two GPOs.
+ex: Get-GPOReport -All -ReportType Html -Path all-gpos.html
+o:
+(no output; open gpo.html in a browser)
+
+@@ gpo | Backup-GPO -All -Path C:\GPOBackup
+w: Backs up every GPO (settings, permissions and links info) to a folder. Restore-GPO brings one back.
+y: Do it before big changes and on a schedule: a deleted or broken GPO can affect every PC.
+ex: Backup-GPO -Name "Workstations" -Path C:\GPOBackup -Comment "Before USB change"
+o:
+DisplayName     : Workstations
+GpoId           : 31b2f340-016d-11d2-945f-00c04fb984f9
+BackupDirectory : C:\GPOBackup
+CreationTime    : 12/13/2026 10:20:01 AM
+
+@@ gpo | Invoke-GPUpdate -Computer PC01 -Force
+w: Triggers a Group Policy refresh on a remote computer (it schedules gpupdate there). -RandomDelayInMinutes 0 runs it straight away.
+y: Pushing a policy change out to a PC without visiting it.
+ex: Get-ADComputer -Filter * -SearchBase "OU=Sales,DC=company,DC=local" | ForEach-Object { Invoke-GPUpdate -Computer $_.Name -Force -RandomDelayInMinutes 0 }
+o:
+(no output when it works)
+
+@@ rdp | mstsc
+w: Opens the Remote Desktop Connection window, where you type a computer name, set display and resource options, and save connections as .rdp files.
+y: Connecting to Windows PCs and servers remotely.
+ex: mstsc
+o:
+(the Remote Desktop Connection window opens)
+
+@@ rdp | mstsc /multimon
+w: Connects using all of your monitors for the remote session.
+y: Working on a remote PC with the same multi-screen setup as at your desk.
+ex: mstsc /v:PC01 /multimon
+o:
+(the remote desktop spreads across all your monitors)
+
+@@ rdp | mstsc /admin
+w: Connects to a server's administrative session, which doesn't use a Remote Desktop Services license and works even when the normal sessions are full.
+y: Getting onto a busy terminal server to fix it.
+ex: mstsc /v:SRV01 /admin
+o:
+(connects to the server's admin session)
+
+@@ rdp | logoff 2
+w: Signs out the session with that ID (find IDs with query user). /server:name works on remote machines.
+y: Clearing a stuck or disconnected session that's holding files or licenses.
+ex: logoff 3 /server:SRV01
+o:
+(no output; the session ends)
+
+@@ rdp | tsdiscon
+w: Disconnects your Remote Desktop session but leaves it running, with all your programs open, so you can reconnect later.
+y: Leaving a long task running on a server without staying connected.
+ex: tsdiscon
+o:
+(your Remote Desktop window closes; the session keeps running)
+
+@@ rdp | cmdkey /generic:TERMSRV/PC01 /user:jdoe /pass
+w: Saves a user name and password in Credential Manager for Remote Desktop to PC01, so mstsc connects without asking. /pass with no value prompts for it.
+y: Faster connections to machines you use daily. Don't do this on shared computers.
+ex: cmdkey /generic:TERMSRV/SRV01 /user:company\jdoe /pass
+o:
+Enter the password for 'jdoe' to connect to 'TERMSRV/PC01':
+CMDKEY: Credential added successfully.
+
+@@ sshadv | ssh -p 2222 user@host
+w: Connects to an SSH server on a port other than the default 22.
+y: Many servers move SSH to another port to cut down on automated login attempts.
+ex: ssh -p 2222 admin@server.example.com
+o:
+admin@server.example.com's password:
+admin@server:~$
+
+@@ sshadv | ssh -i ~/.ssh/mykey user@host
+w: Uses a specific private key file to log in, instead of the default ~/.ssh/id_ed25519 or id_rsa.
+y: Cloud servers often give you a key file (.pem) per server or project.
+ex: ssh -i ~/Downloads/aws-key.pem ubuntu@3.91.12.4
+o:
+Welcome to Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-1018-aws x86_64)
+ubuntu@ip-172-31-12-4:~$
+
+@@ sshadv | ssh -v user@host
+w: Verbose mode prints each step of the connection: which keys are tried, which authentication methods the server accepts, and where it fails. -vvv gives even more.
+y: Debugging "Permission denied (publickey)" and other login failures.
+ex: ssh -vvv admin@server
+o:
+debug1: Connecting to host [10.0.0.5] port 22.
+debug1: Connection established.
+debug1: Offering public key: /home/james/.ssh/id_ed25519 ED25519 SHA256:Xq3...
+debug1: Authentications that can continue: publickey,password
+debug1: Next authentication method: password
+
+@@ sshadv | ssh -J jumpuser@jumphost user@internal
+w: Connects to an internal server by hopping through a jump host (bastion) in one command. The connection to the internal server is end-to-end encrypted through the jump host.
+y: Reaching servers on a private network that only the bastion can access.
+ex: ssh -J admin@bastion.company.com admin@10.0.5.20
+o:
+admin@internal:~$
+
+@@ sshadv | ssh -R 9000:localhost:3000 user@host
+w: Remote port forward: connections to port 9000 on the server are sent back through the tunnel to port 3000 on your machine.
+y: Letting a server or colleague reach something running on your laptop, such as a dev web server, without opening your firewall.
+ex: ssh -R 8080:localhost:3000 user@myvps.example.com
+o:
+(a normal SSH session; meanwhile the server's localhost:9000 reaches your port 3000)
+
+@@ sshadv | ssh -D 1080 user@host
+w: Starts a SOCKS proxy on your port 1080. Apps or browsers set to use it send their traffic through the SSH server.
+y: Browsing securely through your own server on untrusted Wi-Fi, or reaching internal web pages through a server.
+ex: ssh -D 1080 -N user@myvps.example.com
+o:
+(no output with -N; set your browser's SOCKS proxy to localhost:1080)
+
+@@ sshadv | scp user@host:/var/log/syslog .
+w: Downloads a file from a server to the current folder (the dot). Swap the order to upload.
+y: Grabbing logs or config files from a server to look at locally.
+ex: scp admin@10.0.0.5:/etc/nginx/nginx.conf ./
+o:
+syslog                          100%  812KB   9.4MB/s   00:00
+
+@@ sshadv | sftp user@host
+w: Opens an interactive file transfer session over SSH. Commands: ls and cd (server), lls and lcd (your computer), get (download), put (upload), exit.
+y: Browsing and moving several files when you're not sure exactly which ones you need.
+ex: sftp -P 2222 admin@server
+o:
+Connected to host.
+sftp> cd /var/www
+sftp> get index.html
+Fetching /var/www/index.html to index.html
+sftp> put style.css
+
+@@ sshadv | ssh-add ~/.ssh/mykey
+w: Loads a private key into the SSH agent, which holds it in memory, so you only type its passphrase once per session. ssh-add -l lists loaded keys.
+y: Using passphrase-protected keys without typing the passphrase on every connection.
+ex: ssh-add -l
+o:
+Enter passphrase for /home/james/.ssh/mykey:
+Identity added: /home/james/.ssh/mykey (james laptop)
+
+@@ sshadv | ssh-keygen -R host
+w: Removes a server's old host key from your known_hosts file.
+y: After a server is rebuilt, SSH refuses with "REMOTE HOST IDENTIFICATION HAS CHANGED". If you know the rebuild is why, this clears it. If you don't know why it changed, investigate first.
+ex: ssh-keygen -R 192.168.1.50
+o:
+# Host 192.168.1.50 found: line 12
+/home/james/.ssh/known_hosts updated.
+Original contents retained as /home/james/.ssh/known_hosts.old
+
+@@ sshadv | chmod 600 ~/.ssh/mykey
+w: Makes a private key readable and writable only by you. SSH refuses keys that other users could read.
+y: Fixes "WARNING: UNPROTECTED PRIVATE KEY FILE! Permissions 0644 are too open".
+ex: chmod 700 ~/.ssh && chmod 600 ~/.ssh/*
+o:
+(no output; ssh now accepts the key)
+
+@@ sshadv | ~.
+w: An SSH escape sequence typed at the start of a line (press Enter first): ~. closes the connection immediately, even when the remote side is frozen. ~? lists other escapes.
+y: Getting your terminal back when a connection hangs after a network drop or server reboot.
+ex: Enter, then ~ then .
+o:
+Connection to 10.0.0.5 closed.
+
+@@ sshadv | ~/.ssh/config
+w: A config file where you save settings per server: a short name, the real host, user, port, key and jump host. Then ssh web uses all of them.
+y: No more remembering long addresses, ports and key paths.
+ex: Host web / HostName 10.0.0.5 / User admin / Port 2222 / IdentityFile ~/.ssh/web_key
+o:
+Host web
+    HostName 10.0.0.5
+    User admin
+    Port 2222
+$ ssh web
+admin@web:~$
+
+@@ sshadv | PuTTY: save a session
+w: In PuTTY, enter the host name and port, type a name under Saved Sessions and click Save. Settings like colors, key file and username are saved with it.
+y: One double-click to connect to servers you use often.
+ex: Host: 10.0.0.5, Port: 22, Saved Sessions: web, Save
+o:
+(the session appears in the Saved Sessions list)
+
+@@ sshadv | PuTTY: copy and paste
+w: In PuTTY, selecting text with the mouse copies it automatically, and a right-click pastes. Ctrl+C and Ctrl+V don't work the usual way, since the remote program receives them.
+y: Avoiding the classic mistake of Ctrl+C killing a running command.
+ex: select text, then right-click in the window
+o:
+(the copied text is typed into the session)
+
+@@ sshadv | PuTTYgen
+w: PuTTY's key tool. It generates SSH keys and converts between PuTTY's .ppk format and OpenSSH format (Conversions menu > Import or Export).
+y: Using keys made by OpenSSH or cloud providers in PuTTY, or the other way around.
+ex: Conversions > Import key, then Save private key
+o:
+(the PuTTY Key Generator window, showing the public key to paste into authorized_keys)
+
+@@ sshadv | Pageant
+w: PuTTY's SSH agent. It runs in the system tray, holds your loaded .ppk keys, and lets PuTTY, WinSCP and plink use them without asking for the passphrase again.
+y: Passwordless, passphrase-once logins on Windows.
+ex: double-click a .ppk file to load it into Pageant
+o:
+(a computer-with-hat icon in the tray; right-click > View Keys lists loaded keys)
+
+@@ sshadv | pscp file.txt user@host:/tmp/
+w: PuTTY's command-line SCP tool for copying files to and from SSH servers on Windows.
+y: Scripted file transfers on older Windows without OpenSSH.
+ex: pscp -i mykey.ppk report.pdf admin@10.0.0.5:/tmp/
+o:
+file.txt                  | 1 kB |   1.2 kB/s | ETA: 00:00:00 | 100%
+
+@@ sshadv | plink user@host "uptime"
+w: PuTTY's command-line SSH client. It runs a command on the server and prints the result, ideal for batch files.
+y: Automating server checks from Windows scripts and scheduled tasks.
+ex: plink -batch -i mykey.ppk admin@10.0.0.5 "df -h /"
+o:
+ 10:22:01 up 6 days,  2:55,  1 user,  load average: 0.31, 0.40, 0.45
