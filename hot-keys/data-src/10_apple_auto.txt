@@ -18,6 +18,20 @@ Quick actions on an app | Touch and hold an app icon. | 1
 Edit the Home Screen | Touch and hold an empty spot until the icons jiggle. | 1
 Back Tap | Settings > Accessibility > Touch > Back Tap. Double- or triple-tap the back of the phone to take a screenshot, open Control Center or run a shortcut. | 2
 
+Dynamic Island | On iPhone 14 Pro and later, tap it to open what's playing or a live activity; touch and hold to expand it. | 2
+Flashlight and camera on the Lock Screen | Touch and hold the buttons in the bottom corners, or swipe left for the camera. | 1
+Signal strength as a number (Field Test) | In the Phone app dial *3001#12345#* and call to see your signal in dBm (closer to zero is stronger). | 3
+Siri | Say "Siri" or "Hey Siri", or hold the side button. Turn on Type to Siri in Settings > Accessibility > Siri. | 1
+Action button | On iPhone 15 Pro and later, set the Action button in Settings to mute, torch, camera, a Focus or a shortcut. | 2
+QuickTake video and burst | In the Camera, hold the shutter to film; slide it left and release for a burst; press a volume button as the shutter. | 2
+Scan a document | In Notes or Files tap the camera icon, or point the Camera at a QR code and tap the banner. | 1
+StandBy | Stand the iPhone on a charger in landscape to show a clock, photos or widgets. | 2
+Edit the Lock Screen | Touch and hold the Lock Screen to change the wallpaper, widgets and its linked Focus. | 2
+Focus modes | In Control Center tap Focus to turn on Do Not Disturb, Sleep, Work or a custom one. | 1
+App Library | Swipe left past the last Home Screen page to find every app grouped automatically. | 1
+Low Power Mode | Settings > Battery, or add it to Control Center, to stretch the battery. | 1
+Silence unknown callers | Settings > Apps > Phone > Silence Unknown Callers sends numbers you don't know to voicemail. | 2
+
 ## iostext | iPhone & iPad typing tricks | mobile | a | i | Faster typing and editing on the touch keyboard.
 Trackpad mode | Touch and hold the space bar, then slide your finger to move the cursor precisely. | 1
 Undo and redo | Swipe left with three fingers to undo, right to redo. Or shake the iPhone to undo. | 2
@@ -31,6 +45,11 @@ Dictation | Tap the microphone on the keyboard and talk. Say "period" or "new li
 Copy text from a photo or camera (Live Text) | Touch and hold text in a photo, or tap the Live Text button in the Camera. | 2
 Lift a subject out of a photo | Touch and hold the person or object in a photo, then drag it into another app or tap Copy. | 2
 Spotlight is a calculator | Swipe down on the Home Screen and type a sum or a conversion like 20 usd in eur. | 1
+
+Scan text into a box (Live Text) | Tap in a text field, then tap the scan-text icon above the keyboard to type printed text with the camera. | 2
+One-handed keyboard | Touch and hold the emoji or globe key and pick a left or right keyboard to reach across a big screen. | 2
+Redo | Tap or swipe right with three fingers to redo (undo is a three-finger swipe left). | 2
+Slide to type numbers and symbols | Touch and hold the 123 key, slide to the symbol, and let go to go back to letters. | 2
 
 ## ipadkeys | iPad keyboard shortcuts | mobile | a | k | For a hardware keyboard (Magic Keyboard or Bluetooth). Hold Cmd in any app to see that app's shortcuts. Globe is the 🌐 / Fn key.
 Show an app's shortcuts | Hold Cmd
@@ -51,6 +70,16 @@ Copy, cut, paste, undo | Cmd+C / Cmd+X / Cmd+V / Cmd+Z
 Find on page | Cmd+F
 New tab or note (in most apps) | Cmd+T / Cmd+N
 
+Address bar or search field | Cmd+L | 2
+Reload the page | Cmd+R | 2
+Close or reopen a tab | Cmd+W / Cmd+Shift+T | 2
+Next or previous tab | Cmd+Shift+] / Cmd+Shift+[ | 2
+Select all | Cmd+A | 1
+Bold, italic, underline | Cmd+B / Cmd+I / Cmd+U | 2
+Move by word or to line ends | Option+Left or Right / Cmd+Left or Right | 2
+Delete the word before the cursor | Option+Delete | 2
+Hide or show the Dock | Globe+A | 2
+
 ## ipadgest | iPad multitasking gestures | mobile | a | i | Gestures that make an iPad feel like a computer.
 Go home with fingers | Pinch with four or five fingers. | 2
 Switch apps with fingers | Swipe left or right with four fingers. | 2
@@ -58,6 +87,11 @@ Multitasking menu | Tap the three dots at the top of an app to pick Full Screen,
 Quick Note | Swipe up from the bottom-right corner with your finger or Apple Pencil. | 2
 Screenshot with Apple Pencil | Swipe up from a bottom corner with the Pencil. | 2
 Trackpad cursor tricks | Two-finger tap for right-click; swipe up with three fingers to go home. | 2
+
+Show the Dock | Swipe up a short way from the bottom edge without leaving the app. | 2
+Split View | Drag an app from the Dock to the left or right edge to run two apps side by side. | 2
+Slide Over | Drag an app from the Dock to the middle to float it; swipe it off the right edge to hide it, swipe back in from the right to return it. | 2
+Spotlight search | Swipe down on the Home Screen, or press Cmd+Space with a keyboard. | 1
 
 ## apple | Apple ecosystem tricks | mobile | a | i | Things that work across iPhone, iPad and Mac.
 Universal Clipboard | Copy on one device and paste on another nearby (same Apple Account, Bluetooth and Wi-Fi on). | 2
@@ -68,6 +102,32 @@ Continuity Camera | Use the iPhone as the Mac's webcam, or right-click in a Mac 
 Sidecar | Use an iPad as a second Mac display from Control Center > Screen Mirroring. | 2
 Find My | Locate, ring or lock a lost iPhone, iPad, Mac or AirPods from any device or icloud.com/find. | 1
 Share Wi-Fi passwords | Bring your unlocked iPhone near a friend's Apple device trying to join your Wi-Fi and tap Share Password. Saved passwords are in the Passwords app. | 1
+
+Apple Watch auto-unlock | Unlock your Mac and approve prompts just by wearing your unlocked Apple Watch nearby. | 2
+Instant Hotspot | Your iPhone's Personal Hotspot appears on your nearby iPad or Mac with no password to type. | 2
+
+## ioscc | iPhone Control Center & quick toggles | mobile | a | i | The panel of switches you swipe in from the top-right corner (or up from the bottom on iPhones with a Home button). Recent iOS lets you fully rearrange it.
+Customize the controls | Touch and hold an empty area, tap the + to add controls, drag to move them, or drag a corner to resize. Recent iOS lets you build several pages. | 2
+Expand a control | Touch and hold a tile such as brightness, volume or the connectivity block for its full options. | 1
+Flashlight | Tap the torch; hold it to change the brightness. | 1
+Voice Isolation on calls | During a call, open Control Center, tap Mic Mode and choose Voice Isolation to cut background noise. | 2
+Screen Mirroring | Tap Screen Mirroring to send the screen to an Apple TV or AirPlay display. | 1
+Screen Recording | Add the control, tap it for a three-second countdown; hold it to record the microphone too. | 2
+Add a timer, note or shortcut | Add the Timer, Notes or a Shortcut control to launch it in one tap. | 2
+Wi-Fi and Bluetooth really off | The tiles only disconnect until the next day; fully turn them off in Settings. | 2
+
+## iosacc | iPhone & iPad accessibility | mobile | a | i | Built-in helpers in Settings > Accessibility. Triple-click the side (or Home) button to toggle the ones you pick.
+VoiceOver | The screen reader: tap to hear an item, double-tap to open it, swipe with three fingers to scroll. Turn on in Settings > Accessibility > VoiceOver. | 2
+Zoom | Magnify the screen: double-tap with three fingers to zoom, drag with three fingers to move around. | 2
+Magnifier | Turns the camera into a magnifying glass with a torch and filters; add it to Control Center or the Accessibility Shortcut. | 2
+AssistiveTouch | Adds an on-screen button for gestures and hardware buttons; Settings > Accessibility > Touch > AssistiveTouch. | 2
+Back Tap | Settings > Accessibility > Touch > Back Tap: double- or triple-tap the back of the phone to run a screenshot, Control Center or a shortcut. | 2
+Bigger, bolder text | Settings > Accessibility > Display & Text Size for larger text, bold text, reduce motion and colour filters. | 1
+Live Captions | Show automatic captions for any audio, video or call; Settings > Accessibility > Live Captions. | 2
+Spoken Content | Have text read aloud: turn on Speak Screen, then swipe down with two fingers from the top. | 2
+Guided Access | Lock the phone to a single app (handy for kids or a kiosk); triple-click to start once it's set up. | 2
+Sound Recognition | The phone listens for alarms, a doorbell or a crying baby and alerts you; Settings > Accessibility > Sound Recognition. | 3
+Voice Control | Run the whole phone by voice with on-screen labels; Settings > Accessibility > Voice Control. | 3
 
 ## kmaestro | Keyboard Maestro | automation | m | i | Paid Mac automation app. Build "macros": a trigger plus a list of actions.
 What it does | Automates anything on a Mac: type text, click menus, move windows, open apps and files, rename files, and run scripts. | 1
