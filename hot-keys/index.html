@@ -109,6 +109,10 @@ header kbd{background:#eef2ff;color:#1240e0;border-color:#c9d3fb;box-shadow:none
 .then{color:var(--mute);font-size:12px;font-style:italic}
 .or{color:var(--mute);font-size:13px;margin:0 2px}
 .note{color:var(--mute);font-size:13px}
+#totop{position:fixed;right:16px;bottom:16px;z-index:40;border:0;background:var(--cob);color:#fff;border-radius:999px;min-height:46px;padding:0 18px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .18s,transform .18s}
+#totop.show{opacity:1;transform:none;pointer-events:auto}
+#totop::before{content:"↑ "}
+@media print{#totop{display:none!important}}
 .promo{max-width:1320px;margin:14px auto 0;padding:10px max(4vw,16px);display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;font-size:14.5px;color:var(--ink)}
 .promo .msg{line-height:1.45}
 .promo .plink{border:0;background:var(--cob);color:#fff;border-radius:999px;min-height:34px;padding:0 15px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -118,7 +122,10 @@ header kbd{background:#eef2ff;color:#1240e0;border-color:#c9d3fb;box-shadow:none
 .txt{font-size:14px}
 .cmd{display:flex;gap:8px;align-items:stretch;background:var(--pale);border-radius:10px;padding:4px 4px 4px 12px}
 .cmd code{flex:1;align-self:center;padding:6px 0;font-size:14px}
-.copy{border:0;background:var(--card);border-radius:8px;min-width:58px;min-height:36px;font-size:13px;font-weight:600;color:var(--acc)}
+.copy{border:0;background:var(--card);border-radius:8px;min-width:58px;min-height:36px;font-size:13px;font-weight:600;color:var(--acc);cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.share{background:var(--pale);color:var(--acc)}
+.share::before{content:"⤴ "}
 .ex{font-size:13.5px;color:var(--mute)}
 .ex code{color:var(--ink)}
 .body{white-space:pre-line;font-size:15px;color:var(--ink)}
@@ -248,7 +255,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 @keyframes rise{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translateY(-110px) translateX(12px);opacity:0}}
 :root[data-theme=hot] footer{padding-bottom:110px}
 @media(prefers-reduced-motion:reduce){.flames i,.ember{animation:none}}
-@media print{.flames{display:none!important}.card,.sheet .row{background:none!important;border-left:0!important}header,nav,.tools,.fav,.copy,footer,.navtoggle,.group button,.more{display:none!important}.wrap{display:block;padding:0}body{background:#fff;color:#000}.sheet{columns:2}kbd{box-shadow:none}}
+@media print{.flames{display:none!important}.card,.sheet .row{background:none!important;border-left:0!important}header,nav,.tools,.fav,.copy,.acts,.xpbtn,footer,.navtoggle,.group button,.more{display:none!important}.wrap{display:block;padding:0}body{background:#fff;color:#000}.sheet{columns:2}kbd{box-shadow:none}}
 /* ---------- walkthrough tour ---------- */
 .theme.help{padding:0 12px}
 #tour{position:fixed;inset:0;z-index:1000;display:none}
@@ -312,6 +319,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 <dialog id="xp" aria-labelledby="xph"><div id="xpbody"></div><div class="fbbtns"><button type="button" class="btn ghost" id="xpclose">Close</button></div></dialog>
 <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tourh"><div class="hole"></div><div class="tbub"><div class="tstep" id="tourn"></div><h3 id="tourh"></h3><div id="tourb"></div><div class="tdots" id="tourd"></div><div class="tbtns"><button type="button" class="skip" id="tourskip">Skip tour</button><button type="button" class="btn ghost" id="tourback">Back</button><button type="button" class="btn" id="tournext">Next</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
+<button id="totop" aria-label="Back to top" title="Back to top">Top</button>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -365,12 +373,12 @@ function keyBlock(e){
 function lvHTML(e){return '<div class="lv" title="'+LV[e.lv]+'"><i class="on"></i><i class="'+(e.lv>1?'on':'')+'"></i><i class="'+(e.lv>2?'on':'')+'"></i>'+LV[e.lv]+'</div>'}
 function explain(e){
  const x=e.xp,s=SEC[e.s];
- let h='<div class="crumb">'+esc(s.t)+'</div><h3 id="xph">'+esc(e.d)+'</h3><code class="xc">'+esc(e.x)+'</code>';
+ let h='<div class="crumb">'+esc(s.t)+'</div><h3 id="xph">'+esc(e.d)+'</h3>'+(e.x!=null?'<code class="xc">'+esc(e.x)+'</code>':(e.k?'<div class="xk">'+keyBlock(e)+'</div>':''));
  if(x.w)h+='<h4>What it does</h4><p>'+esc(x.w)+'</p>';
  if(x.o)h+='<h4>What you\'ll see</h4><pre>'+esc(x.o)+'</pre>';
  if(x.y)h+='<h4>When and why to use it</h4><p>'+esc(x.y)+'</p>';
  const ex=x.ex||e.ex;
- if(ex)h+='<h4>'+(ex===e.x?'Try it':'Example')+'</h4><div class="cmd"><code>'+esc(ex)+'</code><button class="copy" data-copyx="'+esc(ex)+'">Copy</button></div>';
+ if(ex)h+='<h4>'+(ex===e.x?'Try it':'Example')+'</h4><div class="cmd"><code>'+esc(ex)+'</code><button class="copy" data-copyx="'+esc(ex)+'">Copy</button><button class="copy share" data-sharex="'+esc(ex)+'">Share</button></div>';
  if(x.t)h+='<div class="xtip"><b>Tip:</b> '+esc(x.t)+'</div>';
  $('#xpbody').innerHTML=h;
  try{$('#xp').showModal()}catch(err){$('#xp').setAttribute('open','')}
@@ -378,9 +386,9 @@ function explain(e){
 }
 function card(e,showSec){
  const s=SEC[e.s];let inner='';
- if(e.k)inner=keyBlock(e);
- else if(e.x!=null)inner='<div class="cmd"><code>'+esc(e.x)+'</code><button class="copy" data-copy="'+e.id+'">Copy</button></div>'+(e.ex?'<div class="ex">Example: <code>'+esc(e.ex)+'</code></div>':'')+(e.xp?'<button class="xpbtn" data-explain="'+e.id+'">Explain</button>':'');
- else inner='<div class="body">'+esc(e.body)+'</div>';
+ if(e.k)inner=keyBlock(e)+'<div class="acts">'+(e.xp?'<button class="xpbtn" data-explain="'+e.id+'">Explain</button>':'')+'<button class="copy share" data-share="'+e.id+'">Share</button></div>';
+ else if(e.x!=null)inner='<div class="cmd"><code>'+esc(e.x)+'</code><button class="copy" data-copy="'+e.id+'">Copy</button><button class="copy share" data-share="'+e.id+'">Share</button></div>'+(e.ex?'<div class="ex">Example: <code>'+esc(e.ex)+'</code></div>':'')+(e.xp?'<div class="acts"><button class="xpbtn" data-explain="'+e.id+'">Explain</button></div>':'');
+ else inner='<div class="body">'+esc(e.body)+'</div><div class="acts"><button class="copy share" data-share="'+e.id+'">Share</button></div>';
  const f=st.fav.has(e.id);
  return '<article class="card"><button class="fav" data-fav="'+e.id+'" aria-pressed="'+f+'" aria-label="'+(f?'Remove from':'Add to')+' favorites">'+(f?'★':'☆')+'</button><div class="d">'+esc(e.d)+'</div>'+(showSec?'<div class="sec">'+esc(s.t)+'</div>':'')+inner+lvHTML(e)+'</article>';
 }
@@ -437,7 +445,7 @@ function vSearch(){
 }
 function vFav(){
  const list=D.e.filter(e=>st.fav.has(e.id));
- let h=head('Your collection','Favorites','Tap the star on any card to keep it here. Great for building your own personal cheat sheet.',list.length?'<button class="btn ghost" data-copyfav>Copy as text</button>':'');
+ let h=head('Your collection','Favorites','Tap the star on any card to keep it here. Great for building your own personal cheat sheet.',list.length?'<button class="btn ghost" data-copyfav>Copy as text</button><button class="btn ghost" data-sharefav>Share</button>':'');
  if(!list.length)return h+'<div class="empty"><h3>No favorites yet</h3><p>Star the shortcuts you want to learn. They collect here so you can review them, copy them as a list, or quiz yourself.</p></div>';
  const groups={};list.forEach(e=>(groups[e.s]=groups[e.s]||[]).push(e));
  return h+Object.keys(groups).map(id=>'<div class="group"><h3>'+esc(SEC[id].t)+'</h3></div><div class="grid">'+groups[id].map(e=>card(e)).join('')+'</div>').join('');
@@ -450,7 +458,7 @@ function sheetKeys(e){
 }
 function vCheat(){
  const s=SEC[st.sec];const list=secEntries(s.id).filter(lvOk);
- let h=head('Cheat sheet · '+(st.plat==='all'?'all platforms':PL[st.plat]),s.t,'A compact one-page view. Copy it as text to paste anywhere, or print the page (Ctrl+P / Cmd+P) on a computer.',lvChips()+'<button class="btn" data-copysheet>Copy as text</button>');
+ let h=head('Cheat sheet · '+(st.plat==='all'?'all platforms':PL[st.plat]),s.t,'A compact one-page view. Copy it as text to paste anywhere, or print the page (Ctrl+P / Cmd+P) on a computer.',lvChips()+'<button class="btn" data-copysheet>Copy as text</button><button class="btn ghost" data-sharesheet>Share</button>');
  if(!list.length)return h+emptyPlat(s);
  return h+'<div class="sheet">'+list.map(e=>{
   if(e.k)return '<div class="row"><span>'+esc(e.d)+'</span><span class="keys">'+sheetKeys(e)+'</span>'+favBtn(e)+'</div>';
@@ -582,6 +590,23 @@ function copy(text){
  try{navigator.clipboard.writeText(text).then(done,()=>fallback(text))}catch(e){fallback(text)}
 }
 function fallback(text){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Select and copy by hand')}ta.remove()}
+const HKURL='https://imissyoujobe-eng.github.io/hot-keys/';
+/* a plain-text version of one entry, good for sending to a friend or saving to a notes/drive app */
+function entryText(e){
+ const s=SEC[e.s];let t;
+ if(e.k){const k=e.k.a||['w','m','l'].filter(p=>e.k[p]).map(p=>PL[p]+': '+e.k[p]).join('\n');t=e.d+'\n'+k}
+ else if(e.x!=null){t=e.d+'\n\n'+e.x+(e.ex?'\n\nExample: '+e.ex:'')}
+ else{t=e.d+'\n\n'+e.body}
+ return t+'\n\n('+s.t+' · via Hot Keys)\n'+HKURL;
+}
+/* open the native share sheet (Android app bridge, then Web Share API), falling back to copy on desktop */
+function shareText(text,title){
+ title=title||'Hot Keys';
+ try{if(window.HotKeysShare&&window.HotKeysShare.share){window.HotKeysShare.share(text,title);return}}catch(e){}
+ if(navigator.share){navigator.share({title:title,text:text}).catch(()=>{});return}
+ copy(text);toast('Copied — paste it to share');
+}
+function shareEntry(e){shareText(entryText(e),e.d)}
 function answer(i){
  const q=st.quiz,c=q.cur;if(!c||c.pick!=null)return;
  c.pick=i;q.n++;if(c.opts[i]===ans(c.e)){q.right++;if(q.scope==='lesson'&&q.from&&q.right===q.ids.length){markLearned(q.from[0],q.from[1],true);setTimeout(()=>toast('Nice! Lesson marked as learned ✓'),50)}q.streak++;if(q.streak>q.best){q.best=q.streak;store.set('best',q.best)}}else q.streak=0;
@@ -605,6 +630,7 @@ document.addEventListener('click',ev=>{
  if(b.id==='promox'){$('#promo').classList.add('gone');store.set('promohid',1);return}
  if(b.id==='aboutbtn'){try{$('#about').showModal()}catch(e){$('#about').setAttribute('open','')}return}
  if(b.id==='aboutclose'){$('#about').close();return}
+ if(b.id==='totop'){scrollTo({top:0,behavior:'smooth'});return}
  const d=b.dataset;
  if(d.p){st.plat=d.p;store.set('plat',st.plat);st.quiz.cur=null;render();return}
  if(d.p2){st.plat=d.p2;store.set('plat',st.plat);render();return}
@@ -614,8 +640,11 @@ document.addEventListener('click',ev=>{
  if(d.lv!=null){st.lv=+d.lv;st.quiz.cur=null;render();return}
  if(d.fav){st.fav.has(d.fav)?st.fav.delete(d.fav):st.fav.add(d.fav);store.set('fav',[...st.fav]);const y=scrollY;render();scrollTo(0,y);return}
  if(d.copy){copy(byId[d.copy].x);return}
+ if(d.share){shareEntry(byId[d.share]);return}
  if(d.copysheet!=null){copy(SEC[st.sec].t+'\n\n'+sheetText(secEntries(st.sec).filter(lvOk)));return}
+ if(d.sharesheet!=null){shareText(SEC[st.sec].t+'\n\n'+sheetText(secEntries(st.sec).filter(lvOk))+'\n\n'+HKURL,SEC[st.sec].t+' · Hot Keys');return}
  if(d.copyfav!=null){copy('My Hot Keys favorites\n\n'+sheetText(D.e.filter(e=>st.fav.has(e.id))));return}
+ if(d.sharefav!=null){shareText('My Hot Keys favorites\n\n'+sheetText(D.e.filter(e=>st.fav.has(e.id)))+'\n\n'+HKURL,'My Hot Keys favorites');return}
  if(d.more!=null){st.limit+=200;const y=scrollY;render();scrollTo(0,y);return}
  if(d.opt!=null){answer(+d.opt);return}
  if(d.next!=null){newQ();render();return}
@@ -632,6 +661,7 @@ document.addEventListener('click',ev=>{
  if(d.explain){explain(byId[d.explain]);return}
  if(b.id==='xpclose'){$('#xp').close();return}
  if(d.copyx!=null){copy(d.copyx);return}
+ if(d.sharex!=null){shareText(d.sharex,'Hot Keys');return}
  if(b.id==='fbcopy'){const t=$('#fbtext').value.trim();if(!t){toast('Write your message first');return}copy('Hot Keys suggestion (send to imissyoujobe@gmail.com)\n\n'+t);return}
  if(b.id==='navt'){const n=$('#nav');n.classList.toggle('closed');b.setAttribute('aria-expanded',!n.classList.contains('closed'));return}
 });
@@ -652,6 +682,7 @@ document.addEventListener('keydown',ev=>{
   else if(ev.key==='Enter'&&st.quiz.cur&&st.quiz.cur.pick!=null){ev.preventDefault();newQ();render()}
  }
 });
+addEventListener('scroll',()=>{$('#totop').classList.toggle('show',scrollY>500)},{passive:true});
 addEventListener('hashchange',()=>{fromHash();render()});
 /* Android back button: the app asks the page first, and closes only when this returns false */
 window.hkBack=()=>{
@@ -684,6 +715,7 @@ const TOUR=[
  {prep:()=>go('browse','cmd'),el:'main .card',t:'Reading a card',b:()=>'<p>Each card shows what it does, then the keys to press or the command to type. The dots at the bottom show the level: <b>Beginner</b>, <b>Intermediate</b> or <b>Pro</b>.</p>'},
  {el:'main .card .fav',t:'Star your favorites',b:()=>'<p>Tap the star to save a card to Favorites. Tap it again to remove it.</p>'},
  {el:'main .card .copy',t:'Copy commands',b:()=>'<p>Commands have a <b>Copy</b> button so you can paste them straight into Command Prompt, PowerShell or a terminal.</p>'},
+ {el:'main .card .share',t:'⤴ Share',b:()=>'<p>Every card has a <b>Share</b> button. Send a shortcut to a friend, drop it into your notes, or save it to Drive, right from the share sheet.</p>'},
  {el:'main .xpbtn',t:'💡 Explain',b:()=>'<p>Not sure what a command does? Tap <b>Explain</b> for the full story:</p><ul><li>what it does</li><li>what you will see when you run it</li><li>when and why to use it</li><li>an example you can copy</li></ul>'},
  {el:()=>tFirst('main .chip[data-lv]'),t:'Filter by level',b:()=>'<p>Show only <b>Beginner</b>, <b>Intermediate</b> or <b>Pro</b> items, or all of them. Handy when a section is long.</p>'},
  {el:'#theme',t:'Themes',b:()=>'<p>Tap to switch between <b>Auto</b> (follows your device), <b>Light</b>, <b>Dark</b> and the fiery <b>Hot</b> mode 🔥.</p>'},
