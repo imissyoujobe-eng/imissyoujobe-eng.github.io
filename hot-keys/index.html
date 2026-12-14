@@ -288,7 +288,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
   <button data-v="favorites" aria-pressed="false"><span class="ic" aria-hidden="true">★</span>Favorites<span class="n" id="favn"></span></button>
  </div>
 </header>
-<div class="promo" id="promo"><span class="msg"><b>Hot Keys is free, forever.</b> Missing a command? <button class="plink" id="suggesttop">Suggest a shortcut</button> and we'll add it.</span><button class="px" id="promox" aria-label="Hide this message" title="Hide">×</button></div>
+<div class="promo" id="promo"><span class="msg"><b>Hot Keys is free, no ads.</b> Missing a command? <button class="plink" id="suggesttop">Suggest a shortcut</button> and we'll add it.</span><button class="px" id="promox" aria-label="Hide this message" title="Hide">×</button></div>
 <div class="wrap">
  <nav id="nav"><button class="navtoggle" id="navt" aria-expanded="false"><span class="nt"><small>You're viewing</small><b id="navlabel">All sections</b></span><span class="ntb">Change ▾</span></button><div class="navwrap" id="navlist"></div></nav>
  <main id="main"><p>Loading the shortcut library…</p></main>
@@ -304,7 +304,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 </dialog>
 <dialog id="about" aria-labelledby="abouth">
  <h3 id="abouth">About Hot Keys</h3>
- <p><b>Hot Keys is free, forever</b> — no ads, no accounts, no sign-up. It's a growing, community-built library of keyboard shortcuts, commands and tricks for Windows, Mac and Linux.</p>
+ <p><b>Hot Keys is free</b> — no ads, no accounts, no sign-up. It's a growing, community-built library of keyboard shortcuts, commands and tricks for Windows, Mac and Linux.</p>
  <p>It gets better because people like you suggest what to add. Missing a command or spotted a mistake? Send it over and we'll add it.</p>
  <p class="note">Favorites and quiz scores are saved on your device only. Linux keys are for GNOME (Ubuntu, Fedora) unless a section says otherwise.</p>
  <div class="fbbtns"><button type="button" class="btn" id="aboutsuggest">Suggest a shortcut</button><a class="btn ghost" href="privacy.html">Privacy policy</a><button type="button" class="btn ghost" id="aboutclose">Close</button></div>
@@ -687,7 +687,7 @@ const TOUR=[
  {el:'main .xpbtn',t:'💡 Explain',b:()=>'<p>Not sure what a command does? Tap <b>Explain</b> for the full story:</p><ul><li>what it does</li><li>what you will see when you run it</li><li>when and why to use it</li><li>an example you can copy</li></ul>'},
  {el:()=>tFirst('main .chip[data-lv]'),t:'Filter by level',b:()=>'<p>Show only <b>Beginner</b>, <b>Intermediate</b> or <b>Pro</b> items, or all of them. Handy when a section is long.</p>'},
  {el:'#theme',t:'Themes',b:()=>'<p>Tap to switch between <b>Auto</b> (follows your device), <b>Light</b>, <b>Dark</b> and the fiery <b>Hot</b> mode 🔥.</p>'},
- {el:()=>tFirst('#suggesttop')||tFirst('#fbopen'),t:'Suggest a shortcut',b:()=>'<p>Hot Keys is <b>free, forever</b>, and community-built. Missing an app, a shortcut or a command, or found a mistake? Suggest it and we\'ll add it.</p>'},
+ {el:()=>tFirst('#suggesttop')||tFirst('#fbopen'),t:'Suggest a shortcut',b:()=>'<p>Hot Keys is <b>free, with no ads</b>, and community-built. Missing an app, a shortcut or a command, or found a mistake? Suggest it and we\'ll add it.</p>'},
  {el:'#aboutbtn',t:'About & free',b:()=>'<p>Tap <b>About</b> any time for what Hot Keys is, the free + community promise, and the suggestion link.</p>'},
  {el:'#help',t:"You're all set",b:()=>'<p>Tap <b>? Help</b> whenever you want this tour again. Have fun, and may your fingers never touch the mouse. ⌨️</p>'}
 ];
