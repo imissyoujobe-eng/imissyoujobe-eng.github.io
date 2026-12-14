@@ -96,7 +96,7 @@ At a Glance | The home-screen widget on Pixel and others shows weather, calendar
 Motorola: Moto gestures | Chop twice for the torch, twist your wrist twice for the camera. | 2
 Three-finger screenshot | Many phones (Xiaomi, OnePlus, Motorola) take a screenshot when you swipe down with three fingers; turn it on in gesture settings. | 2
 
-## dialcodes | Android dialer codes | mobile | a | c | Type these in the Phone dialer; most show info or open a test menu the instant you finish. They vary by maker and Android version and some are blocked on newer phones. WARNING: never dial a code a stranger gives you — some codes can reset your phone or redirect your calls. This list has only safe, read-only or test codes.
+## dialcodes | Android dialer codes | mobile | a | c | Type these in the Phone dialer; most show info or open a test menu the instant you finish. They vary by maker and Android version, and some are blocked on newer phones. SAFETY: a common scam asks you to dial a *21* code, which silently forwards your calls (including bank OTP calls) to the scammer — never dial a code someone gives you over the phone. If your calls stop coming through, dial ##002# to cancel all forwarding. Every code listed here only shows information or runs a hardware test; data-wiping and factory-reset codes are left out on purpose.
 *#06# | Shows your IMEI (and serial / MEID). Works on any phone, even with no SIM. | | 1
 *#07# | Shows the phone's SAR radiation rating and regulatory info, where supported. | | 2
 *#*#4636#*#* | Opens the Testing menu: phone, battery, usage and Wi-Fi info. Limited or removed on some newer phones. | | 2
