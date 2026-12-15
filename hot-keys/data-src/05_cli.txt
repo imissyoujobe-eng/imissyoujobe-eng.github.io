@@ -349,6 +349,9 @@ nice -n 10 cmd / renice | Run with lower priority | | 3
 umask | Default permissions for new files | | 3
 update-alternatives --config editor | Pick the default program | | 3
 xdg-open file | Open a file with the default app | xdg-open . | 2
+sudo apt purge pkg | Remove a package and its settings files | 2
+apt show pkg | Details about a package before installing | 1
+sudo apt full-upgrade | Upgrade everything, adding or removing packages if needed | 2
 
 ## macterm | Mac Terminal power commands | cli | m | c | macOS-only commands for Terminal.
 open . | Open this folder in Finder

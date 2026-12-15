@@ -159,6 +159,30 @@ Complete entry and move up | Shift+Enter | Shift+Return
 =SUBTOTAL(9,A2:A100) | Sum that ignores hidden or filtered rows | | 3
 =TEXT(A1,"mm/dd/yyyy") | Format a number or date as text | | 2
 =LET(x,A1*2,x+1) | Name parts of a formula to reuse them | | 3
+=MIN(A1:A10) / =MAX(A1:A10) | Smallest and largest value | 1
+=COUNTBLANK(A2:A10) | Count empty cells | 1
+=ROUNDUP(A1,0) / =ROUNDDOWN(A1,0) | Always round up, or always down | 2
+=ABS(A1) | Absolute value (drop the minus sign) | 1
+=PRODUCT(A2:A5) | Multiply all the numbers together | 1
+=AND(A2>0,B2>0) / =OR(A2>0,B2>0) / =NOT(A2>0) | Combine or reverse tests | =IF(AND(A2>=50,B2="Yes"),"Pass","Fail") | 2
+=IFNA(VLOOKUP(A2,D:E,2,0),"Not found") | Replace only #N/A errors | 2
+=IFS(A1>=90,"A",A1>=80,"B",TRUE,"C") | Several IF tests without nesting | 2
+=SWITCH(A2,1,"Jan",2,"Feb",3,"Mar","Other") | Pick a result for each exact value | 2
+=COUNTIFS(A:A,"North",B:B,"2024") | Count rows that meet several conditions | 2
+=AVERAGEIF(A:A,"North",C:C) | Average of the rows that match | =AVERAGEIFS(C:C,A:A,"North",B:B,"2024") | 2
+=MAXIFS(C:C,A:A,"North") / =MINIFS(C:C,A:A,"North") | Largest or smallest value that matches | 2
+=HLOOKUP(A2,A1:F10,3,FALSE) | Lookup across the top row | 2
+=INDEX(B2:B100,5) | Get the item at a position | 2
+=MATCH(A2,D2:D100,0) | Find the position of a value | =XMATCH(A2,D2:D100) | 2
+=CLEAN(A2) | Remove hidden non-printing characters | =TRIM(CLEAN(A2)) | 2
+=FIND("@",A2) / =SEARCH("del",A2) | Position of text inside text | =LEFT(A2,FIND("@",A2)-1) | 2
+=SUBSTITUTE(A2,"-","") | Replace text inside a cell | 1
+=DATE(2026,1,31) | Build a date from year, month and day | =DATE(YEAR(A2),MONTH(A2)+1,1) | 2
+=YEAR(A2) / =MONTH(A2) / =DAY(A2) | Pull the year, month or day from a date | 1
+=EDATE(A2,3) | Same day a number of months later | 2
+=EOMONTH(A2,0) | Last day of the month | 2
+=WEEKDAY(A2,2) | Day of the week as a number | =TEXT(A2,"dddd") | 2
+=WORKDAY(A2,10) | Date after a number of working days | =WORKDAY(A2,10,Holidays) | 2
 
 ## ppt | Microsoft PowerPoint | office | wm | k | Building slides and presenting them.
 New slide | Ctrl+M | Cmd+Shift+N

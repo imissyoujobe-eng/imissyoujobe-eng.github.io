@@ -1,0 +1,178 @@
+// New sections from James's Cheatsheets.zip cross-check (2026-12-15).
+
+## pydata | Python lists, dicts, tuples & files | dev | a | c | The everyday methods for Python's main data types and for working with files and folders.
+items.insert(1, "x") | Add an item at a position | 1
+items.extend(["c", "d"]) | Add several items to the end | 1
+items.remove("b") | Remove the first item with this value | 1
+del items[0] | Delete by position | del items[1:3] | 1
+items.index("c") / items.count("a") | Position of a value / how many times it appears | 1
+items.reverse() / items.copy() / items.clear() | Reverse in place, copy, empty the list | 2
+min(nums) / max(nums) / sum(nums) | Smallest, largest and total | 1
+sorted(items, reverse=True) | Sorted copy, leaving the original alone | sorted(words, key=len) | 1
+nums[::2] / nums[::-1] | Every second item / reversed copy | 2
+t = (10,) | A one-item tuple needs a comma | 2
+x, y = point | Unpack a tuple (or list) into variables | a, b = b, a | 1
+d.keys() / d.values() / d.items() | All keys, all values, or key-value pairs | 1
+d.update({"age": 22}) | Add or change several keys at once | 1
+d.pop("age") / d.popitem() | Remove a key (and get its value) / the last pair | 2
+d.setdefault("tags", []) | Get a key, creating it with a default if missing | 2
+dict.fromkeys(["a", "b"], 0) | New dictionary with these keys and one value | 2
+"name" in d | Check if a key exists | 1
+{k: v for k, v in d.items() if v} | Dictionary comprehension | 2
+a \| b / a & b / a - b | Set union, intersection, difference | 2
+open("f.txt", "a") | File modes: "r" read, "w" overwrite, "a" append, "b" binary | open("img.png", "rb") | 1
+for line in f: print(line.strip()) | Read a file line by line | 1
+os.path.exists("notes.txt") | Check if a file or folder exists | import os; os.path.getsize("notes.txt") | 1
+os.getcwd() / os.listdir(".") | Current folder / files in a folder | 1
+os.mkdir("data") / os.makedirs("data/reports", exist_ok=True) | Create a folder / nested folders | 1
+os.rename("a.txt", "b.txt") / os.remove("b.txt") | Rename or delete a file | 1
+import numpy as np | Import with a short alias | from math import sqrt, pi | 1
+7 // 2 / 7 % 2 / 2 ** 3 | Floor division, remainder, power | 1
+def add(a, b=0, *args, **kwargs): | Default, extra positional and keyword arguments | add(1, b=2) | 2
+raise ValueError("bad input") | Stop with your own error | 2
+
+## javascript | JavaScript basics | dev | a | c | Core JavaScript for the browser console (F12) and Node.js. Arrays, objects, strings and the DOM.
+let x = 5; const y = 10; | Variables: let can change, const cannot be reassigned | 1
+`Hi ${name}` | Template string: put variables inside text | 1
+const fruits = ["Apple", "Banana"]; | Create an array | 1
+arr[0] / arr.length / arr.at(-1) | First item, how many, last item | 1
+arr.push(x) / arr.pop() | Add to the end / remove from the end | 1
+arr.unshift(x) / arr.shift() | Add to the start / remove from the start | 1
+arr.splice(1, 2) | Remove (or insert) items in the middle | arr.splice(1, 0, "new") | 2
+arr.slice(1, 3) | Copy part of an array | 1
+arr.includes(x) / arr.indexOf(x) | Is it in the array / where | 1
+arr.forEach(x => console.log(x)) | Run code for each item | for (const x of arr) { } | 1
+arr.map(n => n * 2) | New array with every item changed | 1
+arr.filter(n => n > 2) | New array with only matching items | 1
+arr.find(u => u.id === 2) | First item that matches | 1
+arr.reduce((sum, n) => sum + n, 0) | Boil an array down to one value | 2
+arr.sort((a, b) => a - b) | Sort numbers correctly | arr.sort((a, b) => a.name.localeCompare(b.name)) | 2
+arr.join(", ") / str.split(",") | Array to text / text to array | 1
+const user = { name: "Amit", age: 25 }; | Create an object | 1
+const { name, age } = user; | Destructuring: pull values out into variables | const [first, second] = arr; | 2
+[...arr, 4] / { ...user, age: 26 } | Spread: copy and extend arrays or objects | 2
+Object.keys(user) / Object.entries(user) | List an object's keys or key-value pairs | 2
+const add = (a, b) => a + b; | Arrow function | function add(a, b) { return a + b; } | 1
+a === b | Strict equal (also checks the type) | 1
+user?.address?.city ?? "unknown" | Safe access and default values | 2
+document.querySelector("#id") | Find an element on the page | document.querySelectorAll(".item") | 1
+el.addEventListener("click", fn) | Run code when something happens | 1
+el.textContent = "Hi" | Change an element's text | el.classList.toggle("dark") | 1
+const res = await fetch(url); const data = await res.json(); | Call a web API | 2
+JSON.stringify(obj) / JSON.parse(text) | Object to JSON text and back | 1
+localStorage.setItem("k", "v") | Save small data in the browser | localStorage.getItem("k") | 2
+try { } catch (err) { } | Handle errors | 1
+
+## termux | Termux (Linux on Android) | cli | a | c | Termux is a terminal app for Android (install it from F-Droid; the Play Store version is outdated). It uses pkg, a wrapper around apt. No root needed.
+pkg update && pkg upgrade | Update the package list and all packages | 1
+pkg install python | Install a package | pkg install git nodejs openssh | 1
+pkg search name | Find a package | 1
+pkg uninstall name | Remove a package | 1
+pkg list-installed | List installed packages | 2
+termux-setup-storage | Give Termux access to your phone storage | 1
+termux-change-repo | Pick a faster or working package mirror | 2
+pkg install proot-distro && proot-distro install ubuntu | Run a full Linux distro inside Termux | proot-distro login ubuntu | 2
+pkg install termux-api | Phone features from the command line (also install the Termux:API app) | termux-battery-status | 2
+sshd | Start an SSH server on port 8022 | 3
+termux-wake-lock | Keep Termux running with the screen off | termux-wake-unlock | 2
+fastfetch | System summary with logo (pkg install fastfetch) | 1
+btm | Live CPU, memory and process monitor (pkg install bottom) | 2
+
+## rust | Rust & Cargo | dev | a | c | Install Rust with rustup (rustup.rs, or pkg install rust in Termux). Cargo is Rust's build tool and package manager.
+rustc --version / cargo --version | Check the installed Rust and Cargo versions | 1
+cargo new myproject | Create a new project | cargo new mylib --lib | 1
+cargo build | Compile the project (debug build) | cargo build --release | 1
+cargo run | Build and run in one step | cargo run --release -- arg1 | 1
+cargo check | Check for errors without building | 1
+cargo add serde | Add a dependency (crate) | 1
+cargo test | Run the tests | 1
+cargo fmt / cargo clippy | Format the code / lint it | 2
+cargo install bottom | Install a command-line tool from crates.io | 2
+cargo update | Update dependencies within allowed versions | 2
+rustup update | Update Rust itself | 1
+cargo doc --open | Build and open documentation | 2
+
+## claudecode | Claude Code keys | dev | a | k | Claude Code is Anthropic's coding agent for the terminal. On a Mac, the Alt shortcuts need Option set as Meta in your terminal. Press ? on an empty prompt for the list.
+Stop Claude mid-answer (work so far is kept) | Esc
+Clear the prompt, or rewind to an earlier point | Esc Esc | 2
+Interrupt, or clear input (press twice to exit) | Ctrl+C
+Cycle permission modes (normal, accept edits, plan) | Shift+Tab | 2
+New line without sending | Shift+Enter / \ then Enter / Ctrl+J
+Run a shell command directly | ! at the start
+Mention a file (autocomplete) | @
+Commands and skills menu | / at the start
+Show the shortcut help | ? on an empty prompt
+Search earlier prompts | Ctrl+R | 2
+Paste an image | Ctrl+V (Alt+V on Windows) | 2
+Edit the prompt in your text editor | Ctrl+G | 2
+Show the full transcript | Ctrl+O | 2
+Show or hide Claude's to-do list | Ctrl+T | 2
+Send a running command or agent to the background | Ctrl+B | 3
+Stash the prompt, and bring it back | Ctrl+S | 3
+Switch model | Alt+P (Option+P on Mac) | 2
+Turn fast mode on or off | Alt+O (Option+O on Mac) | 3
+Redraw a garbled screen | Ctrl+L | 3
+Exit Claude Code | Ctrl+D twice
+
+## claudecodecmd | Claude Code commands & project files | dev | a | c | Type these at the start of the Claude Code prompt. Type / to see every command you have, including your own and plugins'.
+/help | Show help and available commands | 1
+/init | Create a CLAUDE.md guide for this project | 1
+/clear | Start a fresh conversation | 1
+/compact | Summarize the conversation to free up context | /compact focus on the API changes | 2
+/context | See how full the context window is | 2
+/resume | Go back to an earlier conversation | 1
+/rewind | Undo the conversation and/or code to an earlier point | 2
+/model | Switch the AI model | 1
+/plan | Plan before changing anything | /plan fix the login bug | 2
+/memory | Edit CLAUDE.md files and auto memory | 2
+/permissions | Allow, ask or deny tools and commands | 2
+/mcp | Manage MCP connections (GitHub, Slack, databases...) | 2
+/agents | Create or manage subagents | 3
+/hooks | View hooks (scripts that run on events) | 3
+/skills | List available skills | 2
+/plugin | Browse and install plugins | 2
+/review | Review code for bugs | /security-review | 2
+/usage | Session cost and plan usage | 1
+/status | Version, model, account and connection | /doctor | 1
+/add-dir ../other | Let Claude work in another folder too | 2
+/export | Save the conversation as text | 2
+/btw | Ask a side question without adding to the conversation | /btw what does this flag do? | 3
+/terminal-setup | Make Shift+Enter add a new line | 2
+CLAUDE.md | Project instructions file (loaded every session) | CLAUDE.local.md | 1
+.mcp.json | Project MCP servers, shared through Git | 2
+.claude/settings.json | Project permissions, model and hooks | .claude/settings.local.json | 2
+.claude/commands/ and .claude/skills/ | Your own slash commands and skills | 3
+
+## wifisec | Wi-Fi security checklist | net | a | i | Best practices for a home or small-office wireless network. Settings are in your router's admin page (often 192.168.0.1 or 192.168.1.1).
+Use WPA3 (or WPA2) | Set security to WPA3-Personal, or WPA2/WPA3 mixed if older devices need it. Never WEP or an open network. | 1
+Long Wi-Fi password | Use 15+ characters, a passphrase of random words works well. Avoid names, addresses and phone numbers. | 1
+Change the router's admin password | The default login to the router itself is often printed on it or published online. Change it, and the username if you can. | 1
+Turn off WPS | Wi-Fi Protected Setup (the push button or 8-digit PIN) has known weaknesses. Turn it off and type the password instead. | 2
+Keep firmware updated | Install router updates or turn on auto-update. Replace routers that no longer get updates. | 1
+Guest network | Put visitors on a separate guest network so they cannot see your PCs, printers or shared files. | 1
+Separate smart devices | Cameras, TVs and plugs are rarely updated. Put them on the guest network or their own IoT network or VLAN. | 2
+Neutral network name | Leave your name and address out of the SSID. Hiding the SSID adds almost no security. | 1
+Check connected devices | Look at the router's device list now and then and remove anything you don't recognize, then change the password. | 1
+Turn off remote admin and UPnP | Disable remote management from the internet, and UPnP unless a game or app needs it. | 2
+MAC filtering is weak | Allow-listing MAC addresses keeps casual guests out, but MACs are easy to copy and phones randomize them. Use it only on top of WPA3. | 2
+
+## lxsecurity | Linux sandboxing & security tools | defense | l | i | What the common Linux isolation and monitoring tools do, and when to use each.
+Namespaces | Kernel feature that gives a process its own view of processes, network, mounts and users. Containers are built on it. | 2
+Seccomp | Filters which system calls a program may make. Docker and browsers use it to shrink the attack surface. | 3
+AppArmor | Per-program profiles that limit files and capabilities. Default on Ubuntu and Debian. Check with sudo aa-status. | 2
+SELinux | Label-based access control, default on Fedora and RHEL. getenforce shows the mode; check audit.log before turning it off. | 2
+Landlock | Lets a program restrict its own file access, no root needed (newer kernels). | 3
+Firejail | Runs a desktop app in a sandbox: firejail firefox. | 2
+Bubblewrap | The minimal sandbox Flatpak uses under the hood. | 3
+Flatpak and Snap | Packaged desktop apps that run with limited permissions. Flatseal shows and changes Flatpak permissions. | 1
+Docker and systemd-nspawn | Containers for apps (Docker) or a whole OS tree (nspawn). Isolated, but they share the host kernel. | 2
+gVisor | Gives containers their own user-space kernel for stronger isolation. | 3
+eBPF | Safe small programs that run in the kernel. Powers modern monitoring tools like Falco. | 3
+Wazuh | Free SIEM/XDR: collects logs, checks file integrity and finds vulnerabilities on many machines. | 2
+auditd | Linux audit daemon: logs who did what (file access, commands). Search with ausearch, report with aureport. | 2
+AIDE and Tripwire | File-integrity checkers: they record hashes of system files and report changes. | 2
+Falco | Runtime threat detection for containers and Kubernetes using kernel events. | 3
+CrowdSec | Reads logs, blocks attacking IPs and shares blocklists with the community, like a modern fail2ban. | 2
+Graylog and OpenSearch | Central log collection and search. | 2
+ClamAV | Free antivirus scanner: sudo freshclam to update, clamscan -r /path to scan. | 1
+Rspamd and OpenDKIM | Mail server spam filtering and DKIM email signing. | 3

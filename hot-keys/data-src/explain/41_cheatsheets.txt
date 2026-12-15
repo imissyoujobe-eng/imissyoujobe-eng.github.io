@@ -1,0 +1,845 @@
+// Added 2026-12-15 from James's Cheatsheets.zip cross-check (build pending).
+
+@@ cmdsys2 | wmic os get caption,version,buildnumber
+w: Asks WMI for the operating system name (caption), version and build. wmic is deprecated and missing from new Windows 11 installs, so it may say "not recognized".
+y: Quick inventory on older PCs. On new ones use ver, winver, or PowerShell: Get-CimInstance Win32_OperatingSystem | Select Caption,Version,BuildNumber.
+ex: wmic os get caption,version,buildnumber
+o:
+BuildNumber  Caption                   Version
+22631        Microsoft Windows 11 Pro  10.0.22631
+
+@@ cmdsys2 | wmic computersystem get manufacturer,model
+w: Reads the manufacturer and model from the BIOS through WMI. Deprecated like all wmic commands.
+y: Finding the exact model to download drivers or check warranty. PowerShell: Get-CimInstance Win32_ComputerSystem | Select Manufacturer,Model.
+ex: wmic computersystem get manufacturer,model
+o:
+Manufacturer  Model
+Dell Inc.     Latitude 5440
+
+@@ cmdsys2 | sc query type= service state= running
+w: Lists Windows services filtered to the ones currently running. The space after each = is required; sc fails without it.
+y: Seeing what is actually active when troubleshooting, or spotting an unexpected service.
+ex: sc query type= service state= running
+o:
+SERVICE_NAME: Spooler
+DISPLAY_NAME: Print Spooler
+        STATE              : 4  RUNNING
+
+@@ cmdsys2 | net start "Print Spooler"
+w: Starts a Windows service using its display name or short name. net stop stops it, and net start with nothing after it lists running services. Needs an admin prompt.
+y: Restarting a stuck service, like the Print Spooler when print jobs are frozen: net stop, then net start.
+ex: net stop "Print Spooler"
+o:
+The Print Spooler service is starting.
+The Print Spooler service was started successfully.
+
+@@ cmdsys2 | runas /user:Administrator cmd
+w: Starts a program under another account. It asks for that account's password, then the program runs with that user's rights.
+y: Help desk: open an admin tool with your admin account while the user stays logged in. Add /savecred only on PCs you trust.
+ex: runas /user:DOMAIN\helpdesk "mmc compmgmt.msc"
+o:
+Enter the password for Administrator:
+Attempting to start cmd as user "PC\Administrator" ...
+
+@@ cmdsys2 | qprocess *
+w: Lists processes with the user and session they belong to. Same as query process. Works best on Remote Desktop Session Host servers.
+y: Finding which RDP user is running a heavy program on a shared server.
+ex: qprocess *
+o:
+ USERNAME    SESSIONNAME   ID   PID  IMAGE
+>jsmith      rdp-tcp#3      2  4120  excel.exe
+
+@@ cmdsys2 | wt
+w: Launches Windows Terminal, the tabbed app for CMD, PowerShell and WSL. -p picks a profile, and new-tab or split-pane open more panes.
+y: A nicer, tabbed console. Run it from Win+R too.
+ex: wt -p "Command Prompt"
+
+@@ cmdsys2 | mmc
+w: Opens a blank Microsoft Management Console. File > Add/Remove Snap-in lets you build your own console with Services, Event Viewer, Certificates and more.
+y: Admins build one saved .msc with all the tools they use, or manage another computer's certificates.
+ex: mmc
+
+@@ cmdsys2 | echo %PATH%
+w: Prints the PATH variable: the folders CMD searches, in order, when you type a program name. %NAME% reads any environment variable.
+y: When a command says "not recognized", check that its folder is listed here.
+ex: echo %PATH%
+o:
+C:\Windows\system32;C:\Windows;C:\Program Files\Git\cmd;...
+
+@@ cmdfiles2 | cipher /e C:\Secret
+w: Turns on Encrypting File System for a folder, so new files in it are encrypted to your user account. /d decrypts. Needs Windows Pro or higher and NTFS.
+y: Keep files private from other users of the same PC. Back up your EFS certificate first, or a reset password can lock you out. For whole drives use BitLocker.
+ex: cipher /d C:\Secret
+o:
+Setting the directory C:\Secret to encrypt new files [OK]
+
+@@ cmdusers | net use * /delete
+w: Removes all network connections made with net use. /y answers yes to the confirmation so it runs without a prompt in scripts.
+y: Clearing stale or wrong-credential connections before mapping drives again.
+ex: net use * /delete /y
+o:
+You have these remote connections:
+    Z:    \\server\share
+Continue? (Y/N) [N]: Y
+The command completed successfully.
+
+@@ eventviewer | wevtutil qe System /c:50 /rd:true /f:text
+w: Queries (qe) an event log: /c is how many events, /rd:true means newest first, /f:text prints readable text instead of XML. The Security log needs an admin prompt.
+y: A quick look at recent errors or logons without opening Event Viewer. Add > events.txt to save them.
+ex: wevtutil qe Security /c:50 /rd:true /f:text
+o:
+Event[0]:
+  Log Name: System
+  Source: Service Control Manager
+  Date: 2026-12-15T09:12:44
+  Event ID: 7036 ...
+
+@@ linuxadmin | sudo apt purge pkg
+w: Uninstalls a package like apt remove, and also deletes its system-wide config files.
+y: A clean reinstall, or getting rid of a program completely. Files in your home folder stay.
+ex: sudo apt purge pkg
+o:
+The following packages will be REMOVED:
+  pkg*
+
+@@ linuxadmin | apt show pkg
+w: Shows a package's version, size, dependencies, homepage and description.
+y: Checking what something is before you install it.
+ex: apt show pkg
+o:
+Package: htop
+Version: 3.3.0-4
+Installed-Size: 434 kB
+Description: interactive processes viewer
+
+@@ linuxadmin | sudo apt full-upgrade
+w: Like apt upgrade, but allowed to remove or add packages so that changed dependencies can be solved. Run sudo apt update first.
+y: Bigger updates, such as new kernels or point releases, that plain upgrade holds back.
+ex: sudo apt full-upgrade
+
+@@ excelfx | =MIN(A1:A10) / =MAX(A1:A10)
+w: MIN returns the lowest number in a range, MAX the highest. Text and blanks are ignored.
+y: Cheapest and most expensive item, earliest and latest date.
+ex: =MIN(A1:A10) / =MAX(A1:A10)
+o:
+5, 12, 3, 9  →  MIN 3, MAX 12
+
+@@ excelfx | =COUNTBLANK(A2:A10)
+w: Counts cells that are empty, including ones whose formula returns "".
+y: Spot missing answers or data you still need to fill in.
+ex: =COUNTBLANK(A2:A10)
+o:
+A2:A10 has 2 empty cells  →  2
+
+@@ excelfx | =ROUNDUP(A1,0) / =ROUNDDOWN(A1,0)
+w: ROUNDUP moves away from zero, ROUNDDOWN toward zero, to the number of decimals you give (0 = whole number).
+y: Boxes or hours needed (always round up); ignoring partial units (round down).
+ex: =ROUNDUP(A1,0) / =ROUNDDOWN(A1,0)
+o:
+A1 = 4.2  →  ROUNDUP 5, ROUNDDOWN 4
+
+@@ excelfx | =ABS(A1)
+w: Returns the number without its sign.
+y: Size of a difference no matter which way it went.
+ex: =ABS(A1)
+o:
+A1 = -42  →  42
+
+@@ excelfx | =PRODUCT(A2:A5)
+w: Multiplies every number in the range.
+y: Compound factors, or quantity × price × rate in one go.
+ex: =PRODUCT(A2:A5)
+o:
+2, 3, 4  →  24
+
+@@ excelfx | =AND(A2>0,B2>0) / =OR(A2>0,B2>0) / =NOT(A2>0)
+w: AND is TRUE only if every test is true; OR if any test is; NOT flips TRUE and FALSE. They are usually used inside IF.
+y: Rules with several conditions, like passed AND attended.
+ex: =IF(AND(A2>=50,B2="Yes"),"Pass","Fail")
+o:
+A2=60, B2="Yes"  →  Pass
+
+@@ excelfx | =IFNA(VLOOKUP(A2,D:E,2,0),"Not found")
+w: Like IFERROR, but it catches only #N/A, the "no match" error. Other errors still show, so real mistakes are not hidden.
+y: Lookups where a missing value is normal.
+ex: =IFNA(VLOOKUP(A2,D:E,2,0),"Not found")
+o:
+ID not in the table  →  Not found
+
+@@ excelfx | =IFS(A1>=90,"A",A1>=80,"B",TRUE,"C")
+w: Checks test/result pairs in order and returns the result of the first true one. TRUE at the end acts as "everything else".
+y: Grades, tiers and price bands, without nested IFs.
+ex: =IFS(A1>=90,"A",A1>=80,"B",TRUE,"C")
+o:
+A1 = 85  →  B
+
+@@ excelfx | =SWITCH(A2,1,"Jan",2,"Feb",3,"Mar","Other")
+w: Compares one value against a list of matches and returns the paired result; the last lone value is the default.
+y: Turning codes into names: 1→Jan, "N"→North.
+ex: =SWITCH(A2,1,"Jan",2,"Feb",3,"Mar","Other")
+o:
+A2 = 2  →  Feb
+
+@@ excelfx | =COUNTIFS(A:A,"North",B:B,"2024")
+w: Counts rows where every range/condition pair matches.
+y: How many North sales in 2024, how many open tickets for one tech.
+ex: =COUNTIFS(A:A,"North",B:B,"2024")
+o:
+3 rows are North and 2024  →  3
+
+@@ excelfx | =AVERAGEIF(A:A,"North",C:C)
+w: AVERAGEIF averages C where A matches; AVERAGEIFS takes several conditions (the average range comes first).
+y: Average sale per region, average score per class.
+ex: =AVERAGEIFS(C:C,A:A,"North",B:B,"2024")
+o:
+North rows in C: 100, 200  →  150
+
+@@ excelfx | =MAXIFS(C:C,A:A,"North") / =MINIFS(C:C,A:A,"North")
+w: Returns the max or min of the first range, only for rows where the conditions match.
+y: Biggest sale in one region, earliest date for one customer.
+ex: =MAXIFS(C:C,A:A,"North") / =MINIFS(C:C,A:A,"North")
+o:
+North values 100, 250, 90  →  MAXIFS 250, MINIFS 90
+
+@@ excelfx | =HLOOKUP(A2,A1:F10,3,FALSE)
+w: Like VLOOKUP turned sideways: finds the value in the first row, then returns the item from the row number you give. FALSE means exact match.
+y: Tables laid out with headings across the top. XLOOKUP can do both directions.
+ex: =HLOOKUP(A2,A1:F10,3,FALSE)
+o:
+Finds "Mar" in row 1, returns row 3 under it
+
+@@ excelfx | =INDEX(B2:B100,5)
+w: Returns the value at a given row (and column) of a range.
+y: Usually combined with MATCH for flexible lookups.
+ex: =INDEX(B2:B100,5)
+o:
+5th cell of B2:B100 = B6
+
+@@ excelfx | =MATCH(A2,D2:D100,0)
+w: Returns where a value sits in a list (1 = first). 0 means exact match. XMATCH is the modern version and can search from the end.
+y: Feeding INDEX, or checking whether something is in a list.
+ex: =XMATCH(A2,D2:D100)
+o:
+"Kiwi" is the 4th item  →  4
+
+@@ excelfx | =CLEAN(A2)
+w: Strips line breaks and other invisible control characters, common in data pasted from websites or other systems.
+y: Fixing text that looks right but will not match or sort correctly.
+ex: =TRIM(CLEAN(A2))
+
+@@ excelfx | =FIND("@",A2) / =SEARCH("del",A2)
+w: Returns where text starts. FIND is case-sensitive; SEARCH is not and allows * and ? wildcards. Both give #VALUE! if not found.
+y: Splitting emails, names and codes with LEFT, MID and RIGHT.
+ex: =LEFT(A2,FIND("@",A2)-1)
+o:
+A2 = sam@mail.com  →  FIND gives 4; the example gives sam
+
+@@ excelfx | =SUBSTITUTE(A2,"-","")
+w: Replaces every copy of some text with new text (or only the Nth copy if you add a number).
+y: Remove dashes from phone numbers, swap old names for new.
+ex: =SUBSTITUTE(A2,"-","")
+o:
+555-123-4567  →  5551234567
+
+@@ excelfx | =DATE(2026,1,31)
+w: Makes a real date value from numbers. Extra months or days roll over correctly.
+y: Building dates from separate columns, or the first of next month.
+ex: =DATE(YEAR(A2),MONTH(A2)+1,1)
+o:
+→ 1/31/2026
+
+@@ excelfx | =YEAR(A2) / =MONTH(A2) / =DAY(A2)
+w: Return one part of a date as a number.
+y: Grouping by year or month, or building new dates.
+ex: =YEAR(A2) / =MONTH(A2) / =DAY(A2)
+o:
+A2 = 3/14/2026  →  2026, 3, 14
+
+@@ excelfx | =EDATE(A2,3)
+w: Moves a date forward (or back, with a negative number) by whole months.
+y: Due dates, renewals, warranty end dates.
+ex: =EDATE(A2,3)
+o:
+1/15/2026  →  4/15/2026
+
+@@ excelfx | =EOMONTH(A2,0)
+w: Returns the month-end date, 0 = this month, 1 = next month, -1 = last month.
+y: Billing periods and month-end reports.
+ex: =EOMONTH(A2,0)
+o:
+2/10/2026  →  2/28/2026
+
+@@ excelfx | =WEEKDAY(A2,2)
+w: Returns 1-7 for the weekday. Type 2 makes Monday 1 and Sunday 7. TEXT with "dddd" gives the name instead.
+y: Flag weekends, or schedule by weekday.
+ex: =TEXT(A2,"dddd")
+o:
+A Saturday  →  6 (or "Saturday")
+
+@@ excelfx | =WORKDAY(A2,10)
+w: Adds working days, skipping weekends and any holiday dates you list.
+y: Deadlines like "10 business days from today".
+ex: =WORKDAY(A2,10,Holidays)
+
+@@ pydata | items.insert(1, "x")
+w: Puts an item at the given index and shifts the rest right.
+y: Adding to the front (index 0) or middle of a list.
+ex: items.insert(1, "x")
+o:
+["a","b"] → ["a","x","b"]
+
+@@ pydata | items.extend(["c", "d"])
+w: Appends every item from another list (or any iterable). append would add the whole list as one item.
+y: Joining lists.
+ex: items.extend(["c", "d"])
+o:
+["a","b"] → ["a","b","c","d"]
+
+@@ pydata | items.remove("b")
+w: Deletes the first matching value. ValueError if it is not there, so check with in first.
+y: Removing by value when you do not know the position.
+ex: items.remove("b")
+o:
+["a","b","c"] → ["a","c"]
+
+@@ pydata | del items[0]
+w: Deletes the item (or slice) at an index. Nothing is returned, unlike pop.
+y: Removing items you know the position of.
+ex: del items[1:3]
+o:
+["a","b","c"] → ["b","c"]
+
+@@ pydata | items.index("c") / items.count("a")
+w: index returns the first position (ValueError if missing); count returns how many copies there are.
+y: Finding where something is, or counting duplicates.
+ex: items.index("c") / items.count("a")
+o:
+["a","b","a"].count("a") → 2
+
+@@ pydata | items.reverse() / items.copy() / items.clear()
+w: reverse flips the list itself; copy returns a new shallow copy; clear removes everything.
+y: copy() avoids the classic bug where b = a makes both names point to one list.
+ex: items.reverse() / items.copy() / items.clear()
+o:
+a=[1,2]; b=a.copy(); b.append(3) → a is still [1,2]
+
+@@ pydata | min(nums) / max(nums) / sum(nums)
+w: Built-in functions that work on lists, tuples and sets of numbers.
+y: Quick stats without a loop.
+ex: min(nums) / max(nums) / sum(nums)
+o:
+[5,2,9] → 2, 9, 16
+
+@@ pydata | sorted(items, reverse=True)
+w: Returns a new sorted list; reverse=True for descending, key= to sort by something like length.
+y: When you need the original order too. list.sort() sorts in place.
+ex: sorted(words, key=len)
+o:
+sorted([3,1,2]) → [1,2,3]
+
+@@ pydata | nums[::2] / nums[::-1]
+w: Slicing is start:end:step. Leaving start and end empty means the whole list; a step of -1 walks backwards.
+y: Picking every Nth item or reversing a list or string.
+ex: nums[::2] / nums[::-1]
+o:
+[0,1,2,3,4][::2] → [0,2,4]
+
+@@ pydata | t = (10,)
+w: (10) is just the number 10 in brackets; the comma is what makes a tuple.
+y: Avoids a common beginner bug.
+ex: t = (10,)
+o:
+type((10,)) → tuple
+
+@@ pydata | x, y = point
+w: Assigns each item to a variable, in order. The example swaps two variables without a temp.
+y: Getting several values back from a function.
+ex: a, b = b, a
+o:
+point = (3,7) → x=3, y=7
+
+@@ pydata | d.keys() / d.values() / d.items()
+w: Views of a dictionary's contents. items() gives (key, value) pairs for looping.
+y: Looping over a dictionary or listing its fields.
+ex: d.keys() / d.values() / d.items()
+o:
+{"a":1}.items() → dict_items([("a",1)])
+
+@@ pydata | d.update({"age": 22})
+w: Merges another dictionary in, overwriting matching keys.
+y: Applying changes or merging settings.
+ex: d.update({"age": 22})
+
+@@ pydata | d.pop("age") / d.popitem()
+w: pop removes a key and returns its value (pop("k", None) avoids an error if missing); popitem removes the most recently added pair.
+y: Taking items out while you process them.
+ex: d.pop("age") / d.popitem()
+
+@@ pydata | d.setdefault("tags", [])
+w: Returns the value if the key exists; otherwise inserts the default and returns it.
+y: Grouping: d.setdefault(k, []).append(x).
+ex: d.setdefault("tags", [])
+
+@@ pydata | dict.fromkeys(["a", "b"], 0)
+w: Builds a dictionary from a list of keys, all set to the same starting value.
+y: Counters and checklists.
+ex: dict.fromkeys(["a", "b"], 0)
+o:
+{"a": 0, "b": 0}
+
+@@ pydata | "name" in d
+w: True if the key is in the dictionary (checks keys, not values).
+y: Avoiding KeyError before reading d["name"].
+ex: "name" in d
+
+@@ pydata | {k: v for k, v in d.items() if v}
+w: Builds a dictionary in one line, like a list comprehension.
+y: Filtering or transforming a dictionary.
+ex: {k: v for k, v in d.items() if v}
+
+@@ pydata | a | b / a & b / a - b
+w: For sets: everything in either, things in both, things in a but not b.
+y: Comparing two lists of names or IDs.
+ex: a | b / a & b / a - b
+o:
+{1,2}|{2,3} → {1,2,3}
+
+@@ pydata | open("f.txt", "a")
+w: The second argument of open picks the mode. "w" empties the file first; "a" adds to the end; add "b" for images and other binary files; "r+" reads and writes.
+y: Choosing correctly avoids wiping a file by accident.
+ex: open("img.png", "rb")
+
+@@ pydata | for line in f: print(line.strip())
+w: Looping over an open file gives one line at a time, so even huge files use little memory. strip() removes the newline.
+y: Processing logs and CSV-like text.
+ex: with open("log.txt") as f:
+    for line in f:
+        print(line.strip())
+
+@@ pydata | os.path.exists("notes.txt")
+w: True if the path exists. os.path.getsize gives the size in bytes.
+y: Avoid errors before reading or deleting.
+ex: import os; os.path.getsize("notes.txt")
+
+@@ pydata | os.getcwd() / os.listdir(".")
+w: getcwd returns the folder the script is running in; listdir lists names in a folder.
+y: Relative paths are relative to getcwd(), a common source of "file not found".
+ex: os.getcwd() / os.listdir(".")
+
+@@ pydata | os.mkdir("data") / os.makedirs("data/reports", exist_ok=True)
+w: mkdir creates one folder; makedirs creates every missing parent too. exist_ok=True means no error if it is already there.
+y: Setting up output folders in scripts.
+ex: os.mkdir("data") / os.makedirs("data/reports", exist_ok=True)
+
+@@ pydata | os.rename("a.txt", "b.txt") / os.remove("b.txt")
+w: rename moves or renames; remove deletes a file (folders use os.rmdir or shutil.rmtree).
+y: File organizer scripts.
+ex: os.rename("a.txt", "b.txt") / os.remove("b.txt")
+
+@@ pydata | import numpy as np
+w: as gives a module a shorter name; from ... import pulls in just the names you need. Avoid from module import *.
+y: Standard short names: np (NumPy), pd (pandas), plt (matplotlib).
+ex: from math import sqrt, pi
+
+@@ pydata | 7 // 2 / 7 % 2 / 2 ** 3
+w: // divides and drops the remainder (3), % gives the remainder (1), ** raises to a power (8).
+y: Even/odd checks (n % 2), splitting into groups.
+ex: 7 // 2 / 7 % 2 / 2 ** 3
+
+@@ pydata | def add(a, b=0, *args, **kwargs):
+w: b=0 is a default; *args collects extra positional arguments as a tuple; **kwargs collects extra named ones as a dictionary. Call with names (b=2) for clarity.
+y: Flexible functions and wrappers.
+ex: add(1, b=2)
+
+@@ pydata | raise ValueError("bad input")
+w: Raises an exception that the caller can catch with try/except.
+y: Rejecting invalid input early with a clear message.
+ex: raise ValueError("bad input")
+
+@@ javascript | let x = 5; const y = 10;
+w: let declares a variable you can reassign; const one you cannot (but a const array or object can still be changed inside). Avoid the old var.
+y: Use const by default, let when the value changes.
+ex: let x = 5; const y = 10;
+
+@@ javascript | `Hi ${name}`
+w: Backtick strings insert ${expressions} and can span several lines.
+y: Building messages and HTML snippets.
+ex: `Hi ${name}`
+o:
+name="Ann" → Hi Ann
+
+@@ javascript | const fruits = ["Apple", "Banana"];
+w: An ordered list that can hold any mix of values, objects included. Index starts at 0.
+y: Lists of anything.
+ex: const fruits = ["Apple", "Banana"];
+
+@@ javascript | arr[0] / arr.length / arr.at(-1)
+w: Square brackets read by index; length is the count; at(-1) reads from the end.
+ex: arr[0] / arr.length / arr.at(-1)
+
+@@ javascript | arr.push(x) / arr.pop()
+w: push appends and returns the new length; pop removes and returns the last item.
+y: Stacks and building lists.
+ex: arr.push(x) / arr.pop()
+o:
+[1,2].push(3) → [1,2,3]
+
+@@ javascript | arr.unshift(x) / arr.shift()
+w: unshift puts items at the front; shift removes the first one and returns it.
+y: Queues.
+ex: arr.unshift(x) / arr.shift()
+
+@@ javascript | arr.splice(1, 2)
+w: splice(start, deleteCount, ...items) changes the array in place and returns what it removed.
+y: Deleting or inserting at a position.
+ex: arr.splice(1, 0, "new")
+
+@@ javascript | arr.slice(1, 3)
+w: Returns a new array from start up to (not including) end. The original is unchanged.
+ex: arr.slice(1, 3)
+
+@@ javascript | arr.includes(x) / arr.indexOf(x)
+w: includes returns true or false; indexOf returns the position or -1.
+ex: arr.includes(x) / arr.indexOf(x)
+
+@@ javascript | arr.forEach(x => console.log(x))
+w: Calls a function once per item. for...of does the same with a normal loop (and supports break).
+ex: for (const x of arr) { }
+
+@@ javascript | arr.map(n => n * 2)
+w: Returns a new array of the results.
+y: Transforming data, like prices with tax.
+ex: arr.map(n => n * 2)
+o:
+[1,2,3] → [2,4,6]
+
+@@ javascript | arr.filter(n => n > 2)
+w: Keeps items where the function returns true.
+y: Search results, active users.
+ex: arr.filter(n => n > 2)
+o:
+[1,2,3,4] → [3,4]
+
+@@ javascript | arr.find(u => u.id === 2)
+w: Returns the first matching item, or undefined.
+y: Look up one object in a list.
+ex: arr.find(u => u.id === 2)
+
+@@ javascript | arr.reduce((sum, n) => sum + n, 0)
+w: Carries a running value through every item; 0 is the starting value.
+y: Totals, counts, grouping.
+ex: arr.reduce((sum, n) => sum + n, 0)
+o:
+[1,2,3] → 6
+
+@@ javascript | arr.sort((a, b) => a - b)
+w: Without a compare function sort treats items as text, so 10 comes before 9. a - b sorts numbers ascending. sort changes the array.
+ex: arr.sort((a, b) => a.name.localeCompare(b.name))
+
+@@ javascript | arr.join(", ") / str.split(",")
+w: join glues items with a separator; split cuts text into an array.
+y: CSV-style text.
+ex: arr.join(", ") / str.split(",")
+
+@@ javascript | const user = { name: "Amit", age: 25 };
+w: Key-value pairs. Read with user.name or user["name"].
+y: Records and settings.
+ex: const user = { name: "Amit", age: 25 };
+
+@@ javascript | const { name, age } = user;
+w: Copies properties (or array items) into variables of the same name.
+y: Cleaner code with objects and function results.
+ex: const [first, second] = arr;
+
+@@ javascript | [...arr, 4] / { ...user, age: 26 }
+w: ... spreads the items or properties into a new array or object.
+y: Copying without changing the original.
+ex: [...arr, 4] / { ...user, age: 26 }
+
+@@ javascript | Object.keys(user) / Object.entries(user)
+w: Turn an object into arrays you can loop over.
+ex: Object.keys(user) / Object.entries(user)
+
+@@ javascript | const add = (a, b) => a + b;
+w: A short way to write a function; a single expression is returned automatically.
+ex: function add(a, b) { return a + b; }
+
+@@ javascript | a === b
+w: === compares value and type; == converts types first, so "5" == 5 is true. Use === and !==.
+y: Avoids surprising comparisons.
+ex: a === b
+
+@@ javascript | user?.address?.city ?? "unknown"
+w: ?. stops with undefined instead of an error if something is missing; ?? gives a default for null or undefined.
+y: Reading data from APIs.
+ex: user?.address?.city ?? "unknown"
+
+@@ javascript | document.querySelector("#id")
+w: Returns the first element matching a CSS selector; querySelectorAll returns all of them.
+y: Changing a page from the console or a script.
+ex: document.querySelectorAll(".item")
+
+@@ javascript | el.addEventListener("click", fn)
+w: Calls fn on click, input, submit, keydown and other events.
+y: Buttons and forms.
+ex: el.addEventListener("click", fn)
+
+@@ javascript | el.textContent = "Hi"
+w: textContent sets plain text (safer than innerHTML); classList adds, removes or toggles CSS classes.
+ex: el.classList.toggle("dark")
+
+@@ javascript | const res = await fetch(url); const data = await res.json();
+w: fetch requests a URL and returns a promise; await waits for it inside an async function. res.json() reads JSON.
+y: Loading data from APIs.
+ex: const res = await fetch(url); const data = await res.json();
+
+@@ javascript | JSON.stringify(obj) / JSON.parse(text)
+w: stringify turns data into JSON text; parse turns JSON text into data.
+y: Saving to localStorage or sending to an API.
+ex: JSON.stringify(obj) / JSON.parse(text)
+
+@@ javascript | localStorage.setItem("k", "v")
+w: Stores text that survives page reloads, per website.
+y: Settings, favorites, simple apps.
+ex: localStorage.getItem("k")
+
+@@ javascript | try { } catch (err) { }
+w: Code that throws inside try jumps to catch with the error instead of crashing.
+ex: try { } catch (err) { }
+
+@@ termux | pkg update && pkg upgrade
+w: Refreshes the package lists and upgrades everything installed. Run it first after installing Termux.
+y: Fixes most "package not found" and broken-install errors.
+ex: pkg update && pkg upgrade
+
+@@ termux | pkg install python
+w: Downloads and installs packages from the Termux repos.
+y: Get Python, Git, Node, SSH and more on your phone.
+ex: pkg install git nodejs openssh
+
+@@ termux | pkg search name
+w: Searches package names and descriptions.
+ex: pkg search name
+
+@@ termux | pkg uninstall name
+w: Uninstalls a package.
+ex: pkg uninstall name
+
+@@ termux | pkg list-installed
+w: Shows everything you have installed.
+ex: pkg list-installed
+
+@@ termux | termux-setup-storage
+w: Asks for storage permission and creates ~/storage with links to shared, downloads, dcim and more.
+y: Opening or saving files in Downloads or your photos.
+ex: termux-setup-storage
+o:
+ls ~/storage/downloads
+
+@@ termux | termux-change-repo
+w: Opens a menu to choose which mirror Termux downloads from.
+y: Fixes slow or failing pkg downloads.
+ex: termux-change-repo
+
+@@ termux | pkg install proot-distro && proot-distro install ubuntu
+w: proot-distro installs Ubuntu, Debian, Arch, Alpine and others without root. proot-distro list shows them; login starts one.
+y: Using normal apt and Linux tools on your phone.
+ex: proot-distro login ubuntu
+
+@@ termux | pkg install termux-api
+w: Commands like termux-battery-status, termux-clipboard-get, termux-notification and termux-vibrate talk to Android.
+y: Scripts that use your phone's hardware.
+ex: termux-battery-status
+
+@@ termux | sshd
+w: Runs the SSH server from the openssh package. Set a password with passwd and connect from a PC with ssh -p 8022 user@phone-ip.
+y: Type on a real keyboard from your computer.
+ex: sshd
+
+@@ termux | termux-wake-lock
+w: Stops Android from pausing Termux.
+y: Long downloads or servers.
+ex: termux-wake-unlock
+
+@@ termux | fastfetch
+w: Prints OS, device, kernel, CPU, memory and storage.
+y: Quick look at your phone's specs.
+ex: fastfetch
+
+@@ termux | btm
+w: Bottom is a terminal system monitor written in Rust, like htop with graphs. q quits.
+y: Seeing what is using resources.
+ex: btm
+
+@@ rust | rustc --version / cargo --version
+w: Prints the compiler and Cargo versions, confirming Rust is installed and on your PATH.
+ex: rustc --version / cargo --version
+
+@@ rust | cargo new myproject
+w: Makes a folder with Cargo.toml, src/main.rs and a Git repo. --lib makes a library.
+y: Start every Rust project.
+ex: cargo new mylib --lib
+
+@@ rust | cargo build
+w: Compiles into target/debug. --release makes a slower-to-build but fast program in target/release.
+ex: cargo build --release
+
+@@ rust | cargo run
+w: Compiles if needed, then runs the program. Arguments after -- go to your program.
+y: The everyday command while coding.
+ex: cargo run --release -- arg1
+
+@@ rust | cargo check
+w: Type-checks much faster than a full build.
+y: Quick feedback while editing.
+ex: cargo check
+
+@@ rust | cargo add serde
+w: Adds the latest version of a crate to Cargo.toml.
+y: Using libraries from crates.io.
+ex: cargo add serde
+
+@@ rust | cargo test
+w: Builds and runs every #[test] function and doc test.
+ex: cargo test
+
+@@ rust | cargo fmt / cargo clippy
+w: fmt applies the standard style; clippy suggests fixes for common mistakes.
+ex: cargo fmt / cargo clippy
+
+@@ rust | cargo install bottom
+w: Builds and installs a program into ~/.cargo/bin (here bottom, which gives the btm command).
+ex: cargo install bottom
+
+@@ rust | cargo update
+w: Updates Cargo.lock to the newest compatible versions.
+ex: cargo update
+
+@@ rust | rustup update
+w: Updates the compiler, Cargo and the standard library.
+ex: rustup update
+
+@@ rust | cargo doc --open
+w: Generates HTML docs for your code and every dependency.
+ex: cargo doc --open
+
+@@ claudecodecmd | /help
+w: Lists commands and how to get more help.
+ex: /help
+
+@@ claudecodecmd | /init
+w: Claude studies the repo and writes CLAUDE.md: overview, build and test commands, conventions. It loads at the start of every session.
+y: Run it once in each project so you do not repeat explanations.
+ex: /init
+
+@@ claudecodecmd | /clear
+w: Empties the context. The old conversation stays in /resume.
+y: When switching to an unrelated task.
+ex: /clear
+
+@@ claudecodecmd | /compact
+w: Replaces the history with a summary; you can say what to keep.
+y: Long sessions that are getting slow or near the limit.
+ex: /compact focus on the API changes
+
+@@ claudecodecmd | /context
+w: Shows context use as a grid, with tips for what is taking space.
+ex: /context
+
+@@ claudecodecmd | /resume
+w: Opens a picker of past sessions (or resume one by name or ID). claude -c continues the last one from the shell.
+ex: /resume
+
+@@ claudecodecmd | /rewind
+w: Restores a checkpoint. Esc Esc on an empty prompt does the same.
+y: When an approach went wrong.
+ex: /rewind
+
+@@ claudecodecmd | /model
+w: Picks the model and saves it as your default; left and right arrows adjust effort where supported.
+ex: /model
+
+@@ claudecodecmd | /plan
+w: Enters plan mode: Claude reads and proposes a plan, then waits for approval before editing.
+y: Big or risky changes.
+ex: /plan fix the login bug
+
+@@ claudecodecmd | /memory
+w: Opens the memory files Claude loads every session.
+y: Teach it your conventions once.
+ex: /memory
+
+@@ claudecodecmd | /permissions
+w: Manage rules such as always allowing npm test or blocking rm.
+y: Fewer prompts, with safety.
+ex: /permissions
+
+@@ claudecodecmd | /mcp
+w: Lists MCP servers, their status and sign-in.
+ex: /mcp
+
+@@ claudecodecmd | /agents
+w: Subagents are specialised helpers with their own context, saved in .claude/agents/.
+y: A code reviewer or test writer you reuse.
+ex: /agents
+
+@@ claudecodecmd | /hooks
+w: Hooks run your scripts before or after tool use: lint, format, or block unsafe commands.
+y: Rules that must always happen.
+ex: /hooks
+
+@@ claudecodecmd | /skills
+w: Skills are folders with a SKILL.md that load automatically when the task matches.
+ex: /skills
+
+@@ claudecodecmd | /plugin
+w: Plugins bundle commands, skills, agents, hooks and MCP servers.
+ex: /plugin
+
+@@ claudecodecmd | /review
+w: Reviews the current changes or a pull request. /security-review looks for vulnerabilities in your branch.
+y: Before you commit or merge.
+ex: /security-review
+
+@@ claudecodecmd | /usage
+w: Shows what this session used and your plan limits. /cost is the same.
+ex: /usage
+
+@@ claudecodecmd | /status
+w: Status shows the setup; /doctor checks the install and settings for problems.
+y: Troubleshooting.
+ex: /doctor
+
+@@ claudecodecmd | /add-dir ../other
+w: Adds a working directory for file access.
+y: Projects split across folders.
+ex: /add-dir ../other
+
+@@ claudecodecmd | /export
+w: Writes the conversation to a file or the clipboard.
+ex: /export
+
+@@ claudecodecmd | /btw
+w: Quick answers that do not clutter the main context.
+ex: /btw what does this flag do?
+
+@@ claudecodecmd | /terminal-setup
+w: Installs the key binding in VS Code, Cursor and some other terminals.
+ex: /terminal-setup
+
+@@ claudecodecmd | CLAUDE.md
+w: Plain Markdown in the project root: overview, commands, style. CLAUDE.local.md is for personal notes you keep out of Git.
+ex: CLAUDE.local.md
+
+@@ claudecodecmd | .mcp.json
+w: Lists the MCP servers (GitHub, Jira, databases) everyone on the project gets.
+ex: .mcp.json
+
+@@ claudecodecmd | .claude/settings.json
+w: Shared settings; settings.local.json overrides them for just you.
+ex: .claude/settings.local.json
+
+@@ claudecodecmd | .claude/commands/ and .claude/skills/
+w: A .md file in commands/ becomes a /command; a folder with SKILL.md in skills/ is a skill Claude loads when relevant. Subagents go in .claude/agents/.
+y: Repeatable workflows like /review or deploy steps.
+ex: .claude/commands/ and .claude/skills/

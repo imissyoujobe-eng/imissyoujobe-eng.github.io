@@ -137,3 +137,7 @@ Custom instructions and memory | Set your preferences once in settings (for exam
 Break big jobs up | Do one step at a time and check each before moving on. | 2
 Check the facts | AI can be confidently wrong. Ask for sources and check anything important, especially commands you'll run. | 1
 Don't paste secrets | Leave passwords, API keys and private customer data out of chats. | 1
+Slash "secret codes" | Lists of /REASON, /SUMMARIZE or /DEEPDIVE codes are not hidden commands in ChatGPT or Claude chat. They are just words in your prompt, and they help only because they say what you want. Plain words like "Summarize this in 5 bullets" work the same or better. | 1
+Real slash commands | Real ones exist in apps that list them when you type /, such as Claude Code (/help, /clear, /compact) and some ChatGPT features. If nothing pops up when you type /, it is not a command. | 2
+Image style words | For AI images, add a style, lighting and camera: "product photo, studio lighting, soft shadows, overhead shot" or "watercolor", "comic-book style", "golden hour", "shallow depth of field". | 1
+Reusable prompt templates | Save prompts you use often with [brackets] to fill in: "Act as a [role]. Turn [idea] into a step-by-step plan with timeline and resources." | 1
