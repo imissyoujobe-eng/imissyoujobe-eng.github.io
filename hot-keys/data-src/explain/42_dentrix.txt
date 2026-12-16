@@ -1,0 +1,27 @@
+// Explain blocks for Dentrix Ascend keys (official Dentrix Ascend release notes).
+
+@@ dentrixascend | Select the tooth to the left or right (Chart, Quick Exam)
+w: Moves the selection one tooth left or right on the odontogram (the tooth chart) in the Chart and Quick Exam tabs.
+y: Lets you walk along the arch and chart tooth by tooth without clicking each tooth. It stops at the last tooth on that side.
+
+@@ dentrixascend | Jump between the upper and lower arch (Chart, Quick Exam)
+w: Up moves the selection from a lower tooth to the upper arch; Down moves it from an upper tooth to the lower arch.
+y: Quick way to switch arches while charting, without reaching for the mouse.
+
+@@ dentrixascend | Add the next tooth to the selection (Chart, Quick Exam)
+w: Holding Shift while pressing an arrow selects the next tooth in that direction and keeps the teeth already selected.
+y: Use it to chart one procedure or condition on several teeth in a row, such as a bridge or a quadrant.
+t: Pressing the opposite arrow while still holding Shift takes the last tooth back off the selection.
+
+@@ dentrixascend | Open Image Peek for the selected tooth (Chart, Quick Exam)
+w: Opens Image Peek, a quick view of the X-rays and photos assigned to the selected tooth.
+y: Check a tooth's images while charting without going to the Imaging tab. Only works if the tooth has images assigned.
+t: Use Left/Right arrows to step through the images and Esc to close.
+
+@@ dentrixascend | Start acquiring images in one step (Chart, Progress Notes, Quick Exam, Perio, Tx Planner, Imaging)
+w: Starts the image acquisition process (taking X-rays or photos) and skips the two clicks it normally takes.
+y: Saves time chairside when you're ready to take images. Works only while a patient's clinical record is open on one of those tabs.
+
+@@ dentrixascend | Insurance payment: move to the next procedure row
+w: When entering an insurance payment, Enter moves down to the next procedure in the claim's list.
+y: Lets you type the paid amounts for each procedure row after row without the mouse. Tab still moves across columns.

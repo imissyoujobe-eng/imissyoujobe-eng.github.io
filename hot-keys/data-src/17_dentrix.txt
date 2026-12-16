@@ -1,0 +1,29 @@
+// Dentrix Ascend (Henry Schein One's cloud dental practice software). Keys taken only from official Dentrix Ascend release notes / help (learn.dentrixascend.com). Ascend runs in the browser, so it has few keys; tips cover the rest.
+
+## dentrixascend | Dentrix Ascend | office | a | k | Henry Schein One's cloud dental software, used in the web browser. It has only a handful of keyboard shortcuts, and you can't make your own, so the most useful ones are below. See "Dentrix Ascend tips" for time-savers.
+Select the tooth to the left or right (Chart, Quick Exam) | Left / Right arrow
+Jump between the upper and lower arch (Chart, Quick Exam) | Up / Down arrow
+Add the next tooth to the selection (Chart, Quick Exam) | Shift+Left / Right / Up / Down arrow | 2
+Un-select the last tooth added while holding Shift | Shift+opposite arrow | 2
+Open Image Peek for the selected tooth (Chart, Quick Exam) | I
+Previous / next image in Image Peek or a Chairside image preview | Left / Right arrow
+Close Image Peek or the Chairside image preview | Esc
+Start acquiring images in one step (Chart, Progress Notes, Quick Exam, Perio, Tx Planner, Imaging) | Alt+X | 2
+Insurance payment: move to the next procedure row | Enter | 2
+Insurance payment: move to the next column | Tab | 2
+
+## dentrixascendtips | Dentrix Ascend tips | office | a | i | Built-in features that save clicks in Dentrix Ascend, plus browser keys that help because Ascend runs in a web page.
+Find any patient fast | Use the patient search box in the main toolbar. It opens the patient's record from anywhere, with no separate module to open. | 1
+Look at the schedule from any page | Schedule Peek and the Status Tracker show the appointment book without leaving the page you're on. | 1
+Routing panel | During a visit, the Routing panel reminds you what's left at each stage, such as missing contact info or taking a payment. | 1
+Patient Walkout | At checkout, Walkout steps you through sending claims, entering payments and making statements. | 1
+Quick Exam | Charts a full exam from one screen. The tooth arrow keys, Shift+arrows and I (Image Peek) work here too. | 1
+Favorite Procedures | Each user can make their own procedure buttons for the codes they chart most. | 2
+Clinical Decision Support | Pick a diagnosis to see a short list of the procedures usually charted for it. | 2
+Fill Openings widget | Combines the ASAP list and broken or no-show appointments so you can fill holes in the schedule from one place. | 2
+Dashboard widgets | Unscheduled Recare, Clinical Note Tasks and Unresolved Claims show the work that still needs attention. | 2
+Document tags | Tag documents so you can filter a patient's document list by tag. | 2
+Find text on the page | Ctrl+F (Cmd+F on Mac) is the browser's find, handy in long ledgers and notes. | 1
+Make the screen bigger or smaller | Ctrl+Plus and Ctrl+Minus (Cmd on Mac) zoom the page; Ctrl+0 resets it. Useful on small chairside monitors. | 1
+Two screens at once | Open Ascend in a second browser tab or window (Ctrl+T or Ctrl+N) to keep the schedule up while you work in a chart. | 2
+Refresh carefully | F5 (Cmd+R on Mac) reloads the page. Save what you're typing first, or it may be lost. | 1
