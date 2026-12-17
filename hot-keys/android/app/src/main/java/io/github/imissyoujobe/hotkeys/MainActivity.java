@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
+import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -57,6 +58,9 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setUserAgentString(s.getUserAgentString() + " HotKeysApp");
+        // Lets the page's Share buttons open the Android share sheet. Safe: the WebView only ever loads
+        // the app's own bundled files (no internet permission, external links go out to the browser).
+        web.addJavascriptInterface(new ShareBridge(), "HotKeysShare");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -124,6 +128,24 @@ public class MainActivity extends Activity {
     static boolean inApp(Uri u) {
         return u != null && "https".equals(u.getScheme()) && HOST.equals(u.getHost())
                 && u.getPath() != null && u.getPath().startsWith(SCOPE);
+    }
+
+    /** Exposed to the page as window.HotKeysShare so Share buttons can fire the system share sheet (ACTION_SEND). */
+    private class ShareBridge {
+        @JavascriptInterface
+        public void share(final String text, final String title) {
+            if (text == null || text.isEmpty()) return;
+            runOnUiThread(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                if (title != null && !title.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, title);
+                try {
+                    startActivity(Intent.createChooser(send, "Share"));
+                } catch (ActivityNotFoundException ignored) {
+                }
+            });
+        }
     }
 
     private void openOutside(Uri u) {

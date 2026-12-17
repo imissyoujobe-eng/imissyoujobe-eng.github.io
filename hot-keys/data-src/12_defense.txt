@@ -34,6 +34,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} | PowerShell: all fa
 Get-WinEvent -FilterHashtable @{LogName='System';Id=41,6008} | PowerShell: unexpected shutdowns and crashes | | 2
 Get-WinEvent -ListLog * | PowerShell: list logs with their sizes and record counts | | 3
 Get-WinEvent -Path C:\logs\sec.evtx | PowerShell: read a saved .evtx file | | 3
+wevtutil qe System /c:50 /rd:true /f:text | Newest 50 System log events as text | wevtutil qe Security /c:50 /rd:true /f:text | 2
 ## sysinternals | Sysinternals tools | defense | w | c | Free Microsoft tools for seeing what Windows is really doing. Download the Suite from learn.microsoft.com/sysinternals or run any tool straight from \\live.sysinternals.com\tools.
 procexp | Process Explorer: Task Manager on steroids. Shows the process tree, DLLs, handles and a VirusTotal check | | 1
 procmon | Process Monitor: live log of every file, registry and process action. Use filters or it floods | | 2

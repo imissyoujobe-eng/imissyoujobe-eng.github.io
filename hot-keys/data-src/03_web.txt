@@ -123,6 +123,7 @@ Next video in a playlist | Shift+N | 2
 Previous video in a playlist | Shift+P | 2
 Search | /
 Show all shortcuts | Shift+?
+Previous or next chapter | Ctrl+Left / Ctrl+Right (Option on Mac) | 2
 
 ## gmail | Gmail | web | a | k | Turn on keyboard shortcuts in Gmail settings first (except Ctrl+Enter).
 Compose | C

@@ -1,0 +1,132 @@
+// Explain blocks for PowerPoint keyboard shortcuts (key entries, keyed by section | description). First batch of the Explain-on-shortcuts rollout.
+
+@@ ppt | New slide
+w: Adds a new slide right after the current one, using the same layout as the slide you're on.
+y: The fastest way to keep building a deck without reaching for the ribbon. To choose a different layout, use the New Slide dropdown instead.
+t: Ctrl+M on Windows, Cmd+Shift+N on Mac.
+
+@@ ppt | Duplicate the selected object or slide
+w: Makes an exact copy of whatever is selected — a shape, a text box, a group, or a whole slide in the thumbnail pane.
+y: Great for keeping a consistent look: duplicate a styled shape or a finished slide and just change the content, instead of rebuilding and re-formatting it.
+
+@@ ppt | Group objects
+w: Combines the shapes you've selected into a single object, so they move, resize and rotate together.
+y: Use it once a logo, diagram or callout is arranged the way you want, so you can reposition the whole thing without knocking its pieces out of alignment.
+t: Ungroup with Ctrl+Shift+G (Cmd+Option+Shift+G on Mac) when you need to edit a piece again.
+
+@@ ppt | Ungroup objects
+w: Breaks a grouped object back into its separate shapes so you can edit each one on its own.
+y: Use it to tweak one piece of a group, or to pull apart a pasted graphic or SmartArt into editable shapes.
+
+@@ ppt | Start the show from the beginning
+w: Launches the full-screen slide show starting at slide 1, no matter which slide you're editing.
+y: The way to rehearse or present from the top. Use "from the current slide" instead to start where you are.
+t: F5 on Windows, Cmd+Shift+Return on Mac.
+
+@@ ppt | Start the show from the current slide
+w: Starts the full-screen slide show from the slide you're on, not from the beginning.
+y: Handy when rehearsing or jumping back into a specific part of the deck without clicking through everything before it.
+t: Shift+F5 on Windows.
+
+@@ ppt | Presenter view
+w: Shows the audience the slides on one screen while you see your notes, a timer, and the next slide on your own screen.
+y: Use it when presenting with a projector or second display so you can read your speaker notes and pace yourself.
+
+@@ ppt | End the slide show
+w: Exits the full-screen show and returns to the editing view.
+y: A quick way out without clicking to the last slide. Esc works in almost every full-screen app.
+
+@@ ppt | Go to slide number N during a show
+w: Jumps straight to a specific slide mid-show: type the slide's number and press Enter.
+y: Lets you skip ahead or back to answer a question without clicking through every slide in between.
+
+@@ ppt | Black screen during a show
+w: Blanks the screen to solid black during a presentation; press the key again to return to the slide.
+y: Use it to pull attention back to you during a discussion, so the audience stops reading the slide.
+
+@@ ppt | White screen during a show
+w: Blanks the screen to solid white during a presentation; press again to bring the slide back.
+y: Handy as an impromptu whiteboard backdrop, or to brighten a dim room for a moment.
+
+@@ ppt | Turn the pointer into a pen
+w: Switches the mouse pointer into a pen so you can draw or annotate directly on the slide during a show.
+y: Circle a figure or underline a key point live. Press Esc to go back to the normal pointer; PowerPoint asks whether to keep your ink when you end.
+
+@@ ppt | Laser pointer
+w: Turns the pointer into a glowing dot that acts like a laser pointer on the slide.
+y: Point things out smoothly without drawing permanent marks. Hold the key (or Ctrl and the left mouse button) during the show.
+
+@@ ppt | Erase ink on the slide
+w: Clears any pen or highlighter marks you've drawn on the current slide during a show.
+y: Wipe your annotations and start fresh without leaving the slide.
+
+@@ ppt | Hide the pointer
+w: Hides the mouse pointer and the navigation buttons during a show so nothing distracts from the slide.
+y: Use it for a clean full-screen look; move the mouse or press the key again to bring the pointer back.
+
+@@ ppt | Next slide
+w: Advances to the next slide (or the next animation step) during a show.
+y: The core "move forward" action. Space, Enter, Page Down and the arrow keys all do it, so you can use whatever's comfortable or what a clicker sends.
+
+@@ ppt | Previous slide
+w: Goes back to the previous slide or animation step during a show.
+y: Step back to revisit a point. Backspace, Page Up and the left or up arrow all work.
+
+@@ ppt | Copy formatting
+w: Copies the look of the selected text or shape — font, color, size, borders and fills — ready to paint onto something else.
+y: Half of the Format Painter shortcut: grab a style once, then apply it to many items so your slide stays consistent.
+t: Ctrl+Shift+C on Windows, Cmd+Shift+C on Mac; then select the target and paste the formatting.
+
+@@ ppt | Paste formatting
+w: Applies the formatting you copied onto the currently selected text or shape, without changing its content.
+y: Pairs with Copy formatting to match styles across a deck faster than the Format Painter button.
+
+@@ ppt | Bigger font
+w: Increases the font size of the selected text one step at a time.
+y: Nudge a title or label up in size without opening the font-size box, so you can eyeball the fit on the slide.
+
+@@ ppt | Smaller font
+w: Decreases the font size of the selected text one step at a time.
+y: Shrink text that's overflowing its box without hunting for the exact point size.
+
+@@ ppt | Nudge an object
+w: Moves the selected object a small, even amount with the arrow keys.
+y: Fine-tune placement when dragging with the mouse feels too coarse.
+t: Hold Ctrl while pressing the arrows for tiny, pixel-level nudges.
+
+@@ ppt | Nudge in tiny steps
+w: Moves the selected object by the smallest possible amount for precise alignment.
+y: Use it for the final pixel of lining shapes up, when the normal arrow-key nudge jumps too far.
+
+@@ ppt | Draw a perfect square or circle, or keep proportions
+w: Holding Shift while you draw or resize locks the shape to even proportions — a true square, circle, or a picture that keeps its aspect ratio.
+y: Stops rectangles from coming out slightly off-square and keeps photos from stretching when you resize them.
+
+@@ ppt | Copy an object while dragging
+w: Hold Ctrl (Option on Mac) while dragging an object to drop a copy of it where you release, leaving the original in place.
+y: The quickest way to duplicate and position in one motion. Add Shift to also keep the copy aligned in a straight line.
+
+@@ ppt | Bring to front
+w: Moves the selected object to the top of the stack so it sits in front of everything overlapping it.
+y: Use it when a shape or image is hidden behind others and you need it on top.
+
+@@ ppt | Send to back
+w: Moves the selected object to the bottom of the stack, behind everything else.
+y: Perfect for pushing a background shape or photo behind your text and other elements.
+
+@@ ppt | Move between placeholders on a slide
+w: Tab moves the selection from one placeholder or object to the next; Shift+Tab goes back.
+y: Fill in a slide's title and content boxes from the keyboard without clicking each one, and a fast way to find an empty placeholder.
+
+@@ ppt | Normal view
+w: Switches to the standard editing view with the slide, the thumbnail pane and the notes area.
+y: The view you build slides in; use it to return from Slide Sorter or other views.
+
+@@ ppt | Slide sorter view
+w: Shows every slide as a thumbnail in a grid.
+y: Best for reordering slides, adding sections, and getting a bird's-eye view of the whole deck's flow.
+
+@@ ppt | Insert a hyperlink
+w: Opens the Insert Hyperlink box for the selected text or object, so you can link it to a web page, a file, an email, or another slide.
+y: Turn a word or button shape into a clickable link — including links that jump to another slide inside the same show.
+t: Ctrl+K on Windows, Cmd+K on Mac.

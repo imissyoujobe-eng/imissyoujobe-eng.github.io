@@ -7,12 +7,12 @@ android {
     compileSdk 36
 
     defaultConfig {
-        // Raise versionCode for every upload to Play (1 = 1.0.0, the first release).
+        // Raise versionCode for every upload to Play (1 was used by the first closed-testing upload; next upload use 11).
         applicationId 'io.github.imissyoujobe.hotkeys'
         minSdk 26
         targetSdk 36
-        versionCode 1
-        versionName '1.0.0'
+        versionCode 10
+        versionName '1.0.1'
         resValue 'string', 'app_name', 'Hot Keys'
     }
 
