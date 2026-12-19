@@ -1,62 +1,86 @@
-// Guided Q&A wizard with talk-to-text, preview and checkout.
+// Prenup in Minutes: the whole flow on one page.
+// Order (James, 2026-12-19, same as Divorce Me!): quick walkthrough -> state and county -> scan ID ->
+// pay $19.99 -> the rest of the questions -> PDF with signing, notary and filing instructions.
 const $ = (id) => document.getElementById(id);
-let cfg, step = 0;
-// STATIC is set by the browser-only build (no server): PDFs are made on the device, payment is skipped.
+let cfg;
+// STATIC is set by the browser-only build (GitHub site, Android app, Claude test link): PDFs are made on
+// the device and payment is a test step. Without it the server takes payment through Stripe.
 const STATIC = window.STATIC_CONFIG || null;
-let answers = {};
-try { answers = JSON.parse(localStorage.getItem('prenupAnswers') || '{}'); } catch (e) {}
-const save = () => { try { localStorage.setItem('prenupAnswers', JSON.stringify(answers)); } catch (e) {} };
-// Where the app runs: the Android app (native bridge), a Claude-hosted page, or a normal browser.
-const NATIVE = window.PrenupApp || null;
+const NATIVE = window.PrenupApp || null; // the Android app's bridge
 const IN_CLAUDE = !!(STATIC && window.claude && !NATIVE);
-let Speech = NATIVE ? true : IN_CLAUDE ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
-let dictation = null; // Claude-hosted pages: speech comes from the page host instead of the browser
-if (IN_CLAUDE) {
-  claude.use('dictation').then((d) => { if (d) { dictation = d; Speech = true; if (cfg && !$('wizard').classList.contains('hidden')) render(); } }).catch(() => {});
-}
 
-// Language: English or Spanish. Remembered on this device.
+// ---------- saved progress ----------
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let answers = load('prenupAnswers', {});
+// stage: welcome | start (state+county) | id | pay | q (questions after paying) | done
+let flow = load('prenupFlow', { stage: 'welcome', step: 1, paid: false });
+const save = () => { store('prenupAnswers', answers); store('prenupFlow', flow); };
+
+// ---------- language ----------
 let lang = 'en';
 try { lang = localStorage.getItem('prenupLang') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
 if (lang !== 'es') lang = 'en';
 const t = (k, ...args) => { const v = (I18N[lang] || I18N.en)[k] ?? I18N.en[k]; return typeof v === 'function' ? v(...args) : v; };
-// Questions in the current language (Spanish labels laid over the English structure).
-function questions() {
-  return lang === 'es' && cfg.questionsEs ? localizeQuestions(cfg.questions, cfg.questionsEs) : cfg.questions;
-}
-const stName = (s) => (lang === 'es' && s.nameEs) || s.name;
-function applyLang() {
-  document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    let k = el.dataset.i18n;
-    if (STATIC && (k === 'pay' || k === 'testNote')) k += 'Static';
-    el.textContent = t(k);
-  });
-  $('langBtn').textContent = t('switchTo');
-  $('langBtn').lang = t('switchLang');
-  if (cfg && !$('wizard').classList.contains('hidden')) render();
-  if (cfg && !$('review').classList.contains('hidden')) { loadPreview(); showEnCopy(); }
-}
+const questions = () => (lang === 'es' && cfg.questionsEs ? localizeQuestions(cfg.questions, cfg.questionsEs) : cfg.questions);
+const stName = (s) => (s ? (lang === 'es' && s.nameEs) || s.name : '');
+const curState = () => cfg.states.find((s) => s.code === answers.state);
 $('langBtn').onclick = () => {
   lang = lang === 'es' ? 'en' : 'es';
   try { localStorage.setItem('prenupLang', lang); } catch (e) {}
-  applyLang();
+  show();
 };
-const showEnCopy = () => $('enCopyWrap').classList.toggle('hidden', lang !== 'es');
+
+// ---------- speech ----------
+let Speech = NATIVE ? true : IN_CLAUDE ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+let dictation = null; // Claude-hosted pages: speech comes from the page host
+if (IN_CLAUDE) claude.use('dictation').then((d) => { if (d) { dictation = d; Speech = true; if (cfg && flow.stage === 'q') render(); } }).catch(() => {});
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const visible = (f) => !f.showIf || Object.entries(f.showIf).every(([k, v]) => answers[k] === v);
+const toTop = () => window.scrollTo(0, 0);
 
+// ---------- screens ----------
+function show() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $('langBtn').textContent = t('switchTo');
+  $('langBtn').lang = t('switchLang');
+  if (!cfg) return;
+  const s = flow.stage;
+  $('welcome').classList.toggle('hidden', s !== 'welcome');
+  $('wizard').classList.toggle('hidden', s !== 'start' && s !== 'q');
+  $('page').classList.toggle('hidden', !['id', 'pay', 'done'].includes(s));
+  if (s === 'start' || s === 'q') render();
+  if (s === 'id') renderId();
+  if (s === 'pay') renderPay();
+  if (s === 'done') renderDone();
+}
+const go = (stage, step) => { flow.stage = stage; if (step != null) flow.step = step; save(); show(); toTop(); };
+
+$('ack').onchange = (e) => { $('start').disabled = !e.target.checked; };
+$('start').onclick = () => go('start');
+
+// ---------- questions ----------
 function fieldHtml(f) {
   const v = answers[f.id] ?? '';
   const req = f.required ? ' *' : '';
   let input;
   if (f.type === 'radio') {
-    const st = cfg.states.find((s) => s.code === answers.state);
+    const st = curState();
     const opts = f.id === 'support' && st && st.supportWaiver === 'blocked' ? f.options.filter((o) => o.value === 'law') : f.options;
     input = opts.map((o) => `<label class="radio"><input type="radio" name="${f.id}" value="${esc(o.value)}" ${v === o.value ? 'checked' : ''}> ${esc(o.label)}</label>`).join('');
   } else if (f.type === 'state') {
     input = `<select name="${f.id}"><option value="">${esc(t('chooseState'))}</option>${cfg.states.map((s) => `<option value="${s.code}" ${v === s.code ? 'selected' : ''} ${s.available ? '' : 'disabled'}>${esc(stName(s))}${s.available ? '' : esc(t('notAvailable'))}</option>`).join('')}</select>`;
+  } else if (f.type === 'county') {
+    const list = (cfg.counties || {})[answers.state] || [];
+    const other = v && !list.includes(v);
+    input = list.length ? `<select name="${f.id}" data-county="1"><option value="">${esc(t('chooseCounty'))}</option>${list.map((c) => `<option ${c === v ? 'selected' : ''}>${esc(c)}</option>`).join('')}<option value="__other" ${other || answers.__countyOther ? 'selected' : ''}>${esc(t('otherCounty'))}</option></select>` : '';
+    if (!list.length || other || answers.__countyOther) input += `<input type="text" name="${f.id}" value="${esc(v)}" placeholder="${esc(t('typeCounty'))}" style="margin-top:8px">`;
+  } else if (f.type === 'license') {
+    const done = answers.__bScanned;
+    input = `<label class="filebtn secondary">${esc(done ? t('idAgain') : t('idPartnerBtn'))}<input type="file" accept="image/*" capture="environment" data-lic="${f.party}" hidden></label> <span class="licstatus" id="lic-${f.party}">${done ? esc(t('idPartnerDone')) : ''}</span>`;
+    return `<div class="field">${input}</div>`;
   } else if (f.type === 'textarea') {
     input = `<div class="voicewrap"><textarea name="${f.id}">${esc(v)}</textarea>${micBtn(f)}</div>`;
   } else {
@@ -66,7 +90,7 @@ function fieldHtml(f) {
 }
 // State-specific heads-up shown under a question.
 function noteFor(f) {
-  const st = cfg.states.find((s) => s.code === answers.state);
+  const st = curState();
   if (!st) return '';
   let n = '';
   const name = stName(st);
@@ -79,105 +103,183 @@ function noteFor(f) {
 }
 const micBtn = (f) => (f.voice && Speech ? `<button type="button" class="mic" data-for="${f.id}" title="${esc(t('mic'))}">🎤</button>` : '');
 
+// Section shown now: the state/county section before paying, the others after.
+const secIndex = () => (flow.stage === 'start' ? 0 : flow.step);
 function render() {
-  const qs = questions(), sec = qs[step];
+  const qs = questions(), i = secIndex(), sec = qs[i];
   $('secTitle').textContent = sec.section;
-  $('secIntro').textContent = sec.intro || '';
+  $('secIntro').textContent = flow.stage === 'q' && i === 1 && flow.justPaid ? t('paidNote') : (sec.intro || '');
   $('form').innerHTML = sec.fields.filter(visible).map(fieldHtml).join('');
-  $('bar').style.width = `${(step / qs.length) * 100}%`;
-  $('back').style.visibility = step === 0 ? 'hidden' : 'visible';
+  $('bar').style.width = `${flow.stage === 'start' ? 5 : 30 + ((i - 1) / (qs.length - 1)) * 70}%`;
+  $('next').textContent = flow.stage === 'q' && i === qs.length - 1 ? t('finish') : t('next');
   $('errors').textContent = '';
 }
 
 $('form').addEventListener('input', (e) => {
-  if (!e.target.name) return;
-  answers[e.target.name] = e.target.value;
+  const el = e.target;
+  if (!el.name) return;
+  if (el.dataset.county) {
+    answers.__countyOther = el.value === '__other';
+    answers.county = el.value === '__other' ? '' : el.value;
+    save(); render(); return;
+  }
+  answers[el.name] = el.value;
+  if (el.name === 'state') { answers.county = ''; answers.__countyOther = false; }
   save();
-  if (e.target.type === 'radio' || e.target.tagName === 'SELECT') render(); // re-evaluate showIf fields
+  if (el.type === 'radio' || el.tagName === 'SELECT') render(); // re-evaluate showIf fields and notes
+});
+$('form').addEventListener('change', (e) => {
+  const f = e.target;
+  if (f.dataset && f.dataset.lic && f.files && f.files[0]) scanInto(f.files[0], f.dataset.lic, $('lic-' + f.dataset.lic));
 });
 
-// Talk-to-text: tap mic, speak, words are appended to the field.
+// Talk-to-text: tap mic, speak, words are added to the field.
 let rec = null;
+const addWords = (el, text) => {
+  if (!el || !text) return;
+  el.value = (el.value ? el.value.trim() + ' ' : '') + text.trim();
+  answers[el.name] = el.value; save();
+};
+window.onNativeSpeech = (name, text) => addWords($('form').querySelector(`[name="${name}"]`), text);
 $('form').addEventListener('click', (e) => {
   const btn = e.target.closest('.mic');
   if (!btn) return;
   if (rec) { rec.stop(); return; }
   const el = $('form').querySelector(`[name="${btn.dataset.for}"]`);
-  if (dictation) { dictate(btn, el); return; }
+  if (dictation) {
+    const offs = [];
+    rec = { stop: () => dictation.stop().catch(() => {}) };
+    btn.classList.add('on');
+    offs.push(dictation.onFinal(({ text }) => addWords(el, text)));
+    offs.push(dictation.onState(({ state }) => { if (state === 'idle') { btn.classList.remove('on'); rec = null; offs.forEach((o) => typeof o === 'function' && o()); } }));
+    dictation.start().catch(() => { btn.classList.remove('on'); rec = null; });
+    return;
+  }
   if (NATIVE) { NATIVE.listen(el.name, lang === 'es' ? 'es-US' : 'en-US'); return; }
   rec = new Speech();
   rec.lang = lang === 'es' ? 'es-US' : 'en-US'; rec.interimResults = false; rec.continuous = el.tagName === 'TEXTAREA';
   btn.classList.add('on');
-  rec.onresult = (ev) => {
-    const said = Array.from(ev.results).slice(ev.resultIndex).map((r) => r[0].transcript).join(' ').trim();
-    el.value = (el.value ? el.value.trim() + ' ' : '') + said;
-    answers[el.name] = el.value; save();
-  };
+  rec.onresult = (ev) => addWords(el, Array.from(ev.results).slice(ev.resultIndex).map((r) => r[0].transcript).join(' '));
   rec.onend = rec.onerror = () => { btn.classList.remove('on'); rec = null; };
   rec.start();
 });
 
-// The Android app sends recognized speech back here.
-window.onNativeSpeech = (name, text) => {
-  const el = $('form').querySelector(`[name="${name}"]`);
-  if (!el || !text) return;
-  el.value = (el.value ? el.value.trim() + ' ' : '') + text.trim();
-  answers[name] = el.value; save();
-};
-
-function dictate(btn, el) {
-  const offs = [];
-  rec = { stop: () => dictation.stop().catch(() => {}) };
-  btn.classList.add('on');
-  offs.push(dictation.onFinal(({ text }) => {
-    el.value = (el.value ? el.value.trim() + ' ' : '') + text.trim();
-    answers[el.name] = el.value; save();
-  }));
-  offs.push(dictation.onState(({ state }) => {
-    if (state === 'idle') { btn.classList.remove('on'); rec = null; offs.forEach((o) => typeof o === 'function' && o()); }
-  }));
-  dictation.start().catch(() => { btn.classList.remove('on'); rec = null; });
-}
-
 function checkStep() {
-  const qs = questions();
-  const missing = qs[step].fields.filter((f) => f.required && visible(f) && !String(answers[f.id] ?? '').trim());
-  const st = cfg.states.find((s) => s.code === answers.state);
-  if (st && !st.available && qs[step].fields.some((f) => f.id === 'state')) { $('errors').textContent = (lang === 'es' ? st.unavailableMessageEs : st.unavailableMessage) || t('notInState', stName(st)); return false; }
+  const qs = questions(), sec = qs[secIndex()];
+  const st = curState();
+  if (st && !st.available && sec.fields.some((f) => f.id === 'state')) { $('errors').textContent = (lang === 'es' ? st.unavailableMessageEs : st.unavailableMessage) || t('notInState', stName(st)); return false; }
+  const missing = sec.fields.filter((f) => f.required && visible(f) && !String(answers[f.id] ?? '').trim());
   $('errors').textContent = missing.length ? t('pleaseAnswer') + missing.map((f) => f.label).join('; ') : '';
   return !missing.length;
 }
 
-$('start').onclick = () => { $('welcome').classList.add('hidden'); $('wizard').classList.remove('hidden'); render(); };
-$('back').onclick = () => { step--; render(); };
-$('next').onclick = () => {
+$('back').onclick = () => window.prenupBack();
+$('next').onclick = async () => {
   if (!checkStep()) return;
-  if (step < cfg.questions.length - 1) { step++; render(); window.scrollTo(0, 0); return; }
-  showEnCopy();
-  $('wizard').classList.add('hidden'); $('review').classList.remove('hidden'); loadPreview();
-};
-// Phone back button (Android app): step back through the questions. Returns false when there's nowhere to go.
-window.prenupBack = () => {
-  if (!$('review').classList.contains('hidden')) { $('review').classList.add('hidden'); $('wizard').classList.remove('hidden'); render(); return true; }
-  if (!$('wizard').classList.contains('hidden')) {
-    if (step > 0) { step--; render(); } else { $('wizard').classList.add('hidden'); $('welcome').classList.remove('hidden'); }
-    return true;
+  if (flow.stage === 'start') return go(flow.paid ? 'q' : 'id');
+  const last = questions().length - 1;
+  flow.justPaid = false;
+  if (flow.step < last) return go('q', flow.step + 1);
+  // Last page: check everything, then the agreement is ready.
+  if (STATIC) {
+    const errs = validateAnswers(answers, STATIC.stateRules, questions(), lang);
+    if (errs.length) { $('errors').textContent = errs.join(' '); return; }
+  } else {
+    $('next').disabled = true;
+    const r = await fetch(`/api/order/${encodeURIComponent(flow.orderId || '')}/answers`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...answers, lang }) }).catch(() => null);
+    $('next').disabled = false;
+    const d = r ? await r.json().catch(() => ({})) : {};
+    if (!r || !r.ok) { $('errors').textContent = (d.errors || [t('notSaved')]).join(' '); return; }
   }
-  return false;
+  go('done');
 };
-$('editBtn').onclick = () => { step = 0; $('review').classList.add('hidden'); $('wizard').classList.remove('hidden'); render(); };
 
-let previewUrl;
-let previewBlob;
-async function makePdf(preview, pdfLang = lang) {
-  const errs = window.validateAnswers(answers, STATIC.stateRules, questions(), lang);
-  if (errs.length) throw errs;
-  return PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { preview, lang: pdfLang });
+// Phone back button (Android app) and the Back buttons. Returns false when there's nowhere to go.
+window.prenupBack = () => {
+  const s = flow.stage;
+  if (s === 'welcome') return false;
+  if (s === 'start') go('welcome');
+  else if (s === 'id') go('start');
+  else if (s === 'pay') go('id');
+  else if (s === 'q') { if (flow.step > 1) go('q', flow.step - 1); else go('start'); }
+  else if (s === 'done') go('q', questions().length - 1);
+  return true;
+};
+
+// ---------- ID scan ----------
+const fullName = (p) => [p.first, p.middle, p.last].filter(Boolean).join(' ');
+const oneLine = (p) => [p.street, p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+const fmtDob = (d) => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }); };
+async function scanInto(file, party, status) {
+  if (status) { status.className = 'licstatus'; status.textContent = t('idReading'); }
+  let got = null;
+  try { got = await window.LicenseScan.decodeImageFile(file); } catch (e) { if (status) { status.className = 'licstatus err'; status.textContent = t('idNoReader'); } return; }
+  if (!got) { if (status) { status.className = 'licstatus err'; status.textContent = t('idFail'); } return; }
+  // Only the name and address go into the agreement. Birth date and the last 4 of the ID number are only shown.
+  if (party === 'a') { answers.aName = fullName(got); answers.aAddress = oneLine(got); flow.idShown = { name: answers.aName, addr: answers.aAddress, dob: got.dob, dl: got.dl ? '••••' + String(got.dl).slice(-4) : '' }; }
+  else { answers.bName = fullName(got); answers.bAddress = oneLine(got); answers.__bScanned = true; }
+  save();
+  if (party === 'a') renderId(); else render();
 }
+function renderId() {
+  const p = flow.idShown;
+  $('page').innerHTML = `<div class="progress"><div style="width:15%"></div></div>
+    <h2>${esc(t('idH'))}</h2><p class="muted">${esc(t('idIntro'))}</p>
+    <label class="filebtn">${esc(p ? t('idAgain') : t('idBtn'))}<input type="file" accept="image/*" capture="environment" id="idFile" hidden></label>
+    <p class="licstatus" id="idStatus"></p>
+    ${p ? `<div class="idcard"><div class="muted">${esc(t('idFrom'))}</div><div class="big">${esc(p.name)}</div>
+      <table>${[[t('idDob'), fmtDob(p.dob)], [t('idAddr'), p.addr], [t('idNum'), p.dl]].filter((r) => r[1]).map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>
+      <p class="fine">${esc(t('idEdit'))}</p></div>` : `<p class="fine">${esc(t('idSkip'))}</p>`}
+    <div class="nav"><button type="button" id="idBack">${esc(t('back'))}</button><button type="button" class="primary" id="idNext">${esc(t('cont'))}</button></div>`;
+  $('idFile').onchange = (e) => e.target.files[0] && scanInto(e.target.files[0], 'a', $('idStatus'));
+  $('idBack').onclick = () => window.prenupBack();
+  $('idNext').onclick = () => (flow.paid ? go('q', 1) : go('pay'));
+}
+
+// ---------- pay ----------
+function renderPay() {
+  const st = curState(), s = stName(st);
+  const row = (l, v) => `<div class="fp-row"><span class="fp-lbl">${esc(l)}</span><span class="fp-val ${v ? '' : 'fp-empty'}">${esc(v || '')}</span></div>`;
+  const county = answers.county ? (lang === 'es' ? 'Condado de ' + answers.county : answers.county + (/(county|city|borough|area|parish)$/i.test(answers.county) ? '' : ' County')) : '';
+  $('page').innerHTML = `<div class="progress"><div style="width:25%"></div></div>
+    <h2>${esc(t('payH'))}</h2><p class="muted">${esc(t('payIntro', s))}</p>
+    <div class="fp" aria-label="${esc(t('fpTag'))}"><div class="fp-tag">${esc(t('fpTag'))}</div>
+      <div class="fp-title">${esc(t('fpTitle'))}</div><div class="fp-sub">${esc(t('fpPlace', s, county))}</div>
+      ${row(t('fpA'), answers.aName)}${row(t('fpAddr'), answers.aAddress)}${row(t('fpB'), '')}
+      <div class="fp-more">${esc(t('fpMore'))}</div></div>
+    <div class="bigprice">$19.99</div>
+    <p>${esc(t('payText', s))}</p>
+    ${STATIC || cfg.testMode ? `<div class="notice">${t('payTest')}</div>` : ''}
+    <div class="errors" id="payErr"></div>
+    <div class="nav"><button type="button" id="payBack">${esc(t('back'))}</button><button type="button" class="primary" id="payBtn">${esc(t('payBtn'))}</button></div>
+    <p class="fine">${esc(t('payAfter'))}</p>`;
+  $('payBack').onclick = () => window.prenupBack();
+  $('payBtn').onclick = async () => {
+    if (STATIC) { flow.paid = true; flow.justPaid = true; return go('q', 1); } // test version: no charge
+    $('payBtn').disabled = true;
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...answers, lang }) }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    if (!r || !r.ok || !d.url) { $('payErr').textContent = (d.errors || [t('payStartFail')]).join(' '); $('payBtn').disabled = false; return; }
+    flow.orderId = d.orderId; save();
+    location.href = d.url;
+  };
+}
+// Back from Stripe (server version): /?order=<id>
+let payPending = false;
+async function checkReturn() {
+  const id = new URLSearchParams(location.search).get('order');
+  if (!id || STATIC) return;
+  history.replaceState(null, '', location.pathname);
+  const r = await fetch('/api/order/' + encodeURIComponent(id)).catch(() => null);
+  const o = r && r.ok ? await r.json() : null;
+  if (o && o.paid) { flow.paid = true; flow.justPaid = true; flow.orderId = id; flow.stage = 'q'; flow.step = 1; save(); }
+  else if (o) { flow.stage = 'pay'; payPending = true; save(); }
+}
+
+// ---------- done ----------
 const pdfName = (l) => answers.agreementType === 'postnup'
   ? (l === 'es' ? 'acuerdo-posnupcial.pdf' : 'postnuptial-agreement.pdf')
   : (l === 'es' ? 'acuerdo-prenupcial.pdf' : 'prenuptial-agreement.pdf');
-const body = () => JSON.stringify({ ...answers, lang });
 async function saveFile(blob, filename) {
   if (NATIVE) {
     const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
@@ -188,59 +290,45 @@ async function saveFile(blob, filename) {
   if (dl) return dl.save({ filename, data: blob });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
 }
-async function loadPreview() {
-  $('payErrors').textContent = '';
-  let blob;
-  if (STATIC) {
-    try { blob = await makePdf(true); } catch (e) { $('payErrors').textContent = [].concat(e).join('; '); return; }
-  } else {
-    const r = await fetch('/api/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body() });
-    if (!r.ok) { $('payErrors').textContent = ((await r.json()).errors || []).join('; '); return; }
-    blob = await r.blob();
-  }
-  previewBlob = blob;
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = URL.createObjectURL(blob);
-  if (NATIVE) $('previewFrame').classList.add('hidden'); // Android's WebView can't show PDFs inline; "Open free preview" saves it
-  else $('previewFrame').src = previewUrl;
+async function download(l) {
+  $('doneMsg').textContent = '';
+  if (!STATIC) { location.href = `/api/download/${encodeURIComponent(flow.orderId || '')}?lang=${l}`; return; }
+  try {
+    const blob = await PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { lang: l });
+    await saveFile(blob, pdfName(l));
+    if (NATIVE) $('doneMsg').textContent = t('savedNative');
+  } catch (e) { $('doneMsg').textContent = t('notSaved'); }
 }
-$('previewBtn').onclick = () => {
-  if (!previewBlob) return;
-  if (STATIC) saveFile(previewBlob, lang === 'es' ? 'vista-previa.pdf' : 'preview.pdf').catch(() => {});
-  else window.open(previewUrl, '_blank');
-};
-// Spanish users can also save the same agreement in English (US courts work in English).
-$('enCopy').onclick = async () => {
-  $('payErrors').textContent = '';
-  if (!STATIC) { // server version: the English copy comes with the paid download page
-    $('payErrors').textContent = t('englishCopyNote');
-    return;
-  }
-  try { await saveFile(await makePdf(false, 'en'), pdfName('en')); } catch (e) { $('payErrors').textContent = Array.isArray(e) ? e.join('; ') : t('notSaved'); }
-};
-$('agree').onchange = (e) => { $('pay').disabled = !e.target.checked; };
-$('pay').onclick = async () => {
-  $('pay').disabled = true; $('payErrors').textContent = '';
-  if (STATIC) {
-    try {
-      const blob = await makePdf(false);
-      await saveFile(blob, pdfName(lang));
-      $('payErrors').textContent = NATIVE ? t('savedNative') : t('created');
-    } catch (e) { $('payErrors').textContent = Array.isArray(e) ? e.join('; ') : t('notSaved'); }
-    $('pay').disabled = false;
-    return;
-  }
-  const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body() });
-  const d = await r.json().catch(() => ({ errors: [t('payStartFail')] }));
-  if (!r.ok) { $('payErrors').textContent = (d.errors || []).join('; '); $('pay').disabled = false; return; }
-  location.href = d.url;
-};
+function renderDone() {
+  const st = curState(), s = stName(st);
+  const steps = STATIC && window.PrenupPdf && PrenupPdf.instructions ? PrenupPdf.instructions(answers, STATIC.stateRules[answers.state], lang).steps : [];
+  $('page').innerHTML = `<div class="progress"><div style="width:100%"></div></div>
+    <h2>${esc(t('doneH'))}</h2><p>${esc(t('doneIntro', s))}</p>
+    <div class="btnrow"><button type="button" class="primary big" id="dlBtn">${esc(t('download'))}</button>
+    ${lang === 'es' ? `<button type="button" id="dlEn">${esc(t('englishCopy'))}</button>` : ''}</div>
+    ${lang === 'es' ? `<p class="fine">${esc(t('englishCopyNote'))}</p>` : ''}
+    <p class="errors" id="doneMsg"></p>
+    ${steps.length ? `<h3>${esc(t('nextH'))}</h3><ol class="steps">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+    <div class="nav"><button type="button" id="doneEdit">${esc(t('editAnswers'))}</button><button type="button" id="doneNew">${esc(t('startOver'))}</button></div>`;
+  $('dlBtn').onclick = () => download(lang);
+  if ($('dlEn')) $('dlEn').onclick = () => download('en');
+  $('doneEdit').onclick = () => go('q', 1);
+  let armed = false;
+  $('doneNew').onclick = () => {
+    if (!armed) { armed = true; $('doneMsg').textContent = t('startOverConfirm'); return; }
+    answers = {}; flow = { stage: 'welcome', step: 1, paid: false }; save(); $('ack').checked = false; $('start').disabled = true; show(); toTop();
+  };
+}
 
-(STATIC ? Promise.resolve(STATIC.config) : fetch('/api/config').then((r) => r.json())).then((c) => {
+// ---------- start ----------
+(STATIC ? Promise.resolve(STATIC.config) : fetch('/api/config').then((r) => r.json())).then(async (c) => {
   cfg = c;
-  if (c.testMode) $('testNote').classList.remove('hidden');
-  applyLang();
+  await checkReturn();
+  if ((flow.stage === 'q' || flow.stage === 'done') && !flow.paid) flow.stage = 'pay';
+  show();
+  if (payPending && $('payErr')) $('payErr').textContent = t('payPending');
 });
+show();
 
 // Installable app (home screen). Not on Claude-hosted pages or inside the Android app.
 if (!IN_CLAUDE && !NATIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register(STATIC ? 'sw.js' : '/sw.js').catch(() => {});

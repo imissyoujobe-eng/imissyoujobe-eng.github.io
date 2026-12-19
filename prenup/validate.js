@@ -17,6 +17,18 @@ const MSG = {
   }
 };
 
+// Before paying only the state and county are needed.
+function validateStart(a, STATES, lang = 'en') {
+  const M = MSG[lang] || MSG.en;
+  if (!a || typeof a !== 'object') return [M.missing];
+  const st = STATES[a.state];
+  if (!st) return [M.pick];
+  if (st.available === false) return [(lang === 'es' && st.es && st.es.unavailableMessage) || st.unavailableMessage || M.na(st.name)];
+  if (!String(a.county || '').trim()) return [lang === 'es' ? 'Elija su condado' : 'Pick your county'];
+  for (const k of ['county', 'aName', 'aAddress']) if (a[k] != null && String(a[k]).length > 300) return [M.long(k)];
+  return [];
+}
+
 // Lays the Spanish labels (data/questions.es.json) over the English question list.
 function localizeQuestions(Q, E) {
   if (!E) return Q;
@@ -48,7 +60,7 @@ function validateAnswers(a, STATES, QUESTIONS, lang = 'en') {
   return errs;
 }
 
-if (typeof module !== 'undefined') module.exports = { validateAnswers, localizeQuestions };
+if (typeof module !== 'undefined') module.exports = { validateAnswers, validateStart, localizeQuestions };
 else { window.validateAnswers = validateAnswers; window.localizeQuestions = localizeQuestions; }
 
 })();

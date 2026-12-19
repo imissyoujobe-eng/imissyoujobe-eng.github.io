@@ -20,3 +20,17 @@ iframe{width:100%;height:520px;border:1px solid #ddd;border-radius:8px;margin:16
 .check{display:flex;gap:10px;align-items:flex-start;margin:12px 0}
 .note{background:#fff7e0;border-left:3px solid #e0a800;padding:8px 10px;margin:8px 0 0;font-size:.9rem;border-radius:4px}
 .hright{display:flex;align-items:center;gap:12px}.lang{padding:6px 12px;font-size:.9rem;background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.small-h{font-size:1.05rem;margin:18px 0 6px}.steps{padding-left:1.3em;margin:0 0 14px}.steps li{margin:6px 0}
+.filebtn{display:inline-block;padding:12px 18px;border-radius:8px;background:#c0573e;color:#fff;cursor:pointer;font-weight:600}
+.filebtn.secondary{background:#fff;color:#c0573e;border:1px solid #c0573e;font-weight:500;padding:8px 14px}
+.licstatus{margin:10px 0;color:#555}.licstatus.err{color:#b00020}
+.idcard{border:1px solid #e3e3e3;border-radius:10px;padding:14px;margin:14px 0;background:#fbfaf8}.idcard .big{font-size:1.25rem;font-weight:700}
+.idcard table{width:100%;border-collapse:collapse;margin-top:6px}.idcard th{text-align:left;font-weight:500;color:#666;padding:4px 8px 4px 0;width:40%}.idcard td{padding:4px 0}
+.fp{border:1px solid #d9d4cc;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:20px 22px;margin:14px 0;font-family:Georgia,'Times New Roman',serif;position:relative}
+.fp-tag{position:absolute;top:8px;right:10px;font:600 .72rem system-ui,sans-serif;color:#c0573e}
+.fp-title{text-align:center;font-weight:700;font-size:1.15rem;letter-spacing:.04em}.fp-sub{text-align:center;color:#555;margin-bottom:12px;font-size:.92rem}
+.fp-row{display:flex;gap:10px;border-bottom:1px dotted #ccc;padding:6px 0}.fp-lbl{color:#666;min-width:9em;font-size:.9rem}.fp-val{font-weight:600}.fp-empty::after{content:'';display:inline-block;width:8em}
+.fp-more{color:#777;font-style:italic;margin-top:10px;font-size:.88rem}
+.bigprice{font-size:2.2rem;font-weight:800;color:#c0573e;margin:6px 0}
+.notice{background:#eef6ee;border-left:3px solid #4a8f4a;padding:8px 10px;border-radius:4px;margin:10px 0;font-size:.92rem}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}

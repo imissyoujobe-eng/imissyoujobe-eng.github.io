@@ -11,6 +11,16 @@ const fmtDate = (d, lang) => {
   return isNaN(dt) ? d : dt.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 };
 
+// "King" -> "King County"; names that already say County, City, Borough, Census Area or Parish stay as they are.
+// Louisiana has parishes. In Spanish: "condado de King".
+function countyLabel(c, code, lang) {
+  if (!c) return '';
+  const full = /(county|city|borough|census area|parish|municipality)$/i.test(c) || code === 'DC';
+  if (lang === 'es') return full ? c : (code === 'LA' ? 'parroquia de ' : 'condado de ') + c;
+  return full ? c : c + (code === 'LA' ? ' Parish' : ' County');
+}
+const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+
 // State text in the chosen language (falls back to English when a translation is missing).
 function stateText(st, lang) {
   const es = lang === 'es' && st.es ? st.es : null;
@@ -25,7 +35,7 @@ function stateText(st, lang) {
 const T = {
   en: {
     title: (pre) => pre ? 'PRENUPTIAL AGREEMENT' : 'POSTNUPTIAL AGREEMENT',
-    place: (s, county) => `State of ${s}${county ? ' · County of ' + county : ''}`,
+    place: (s, county) => `State of ${s}${county ? ' · ' + county : ''}`,
     opening: (pre, a) => `This ${pre ? 'Prenuptial' : 'Postnuptial'} Agreement ("Agreement") is made on ____________, 20____, between ${a.aName}, of ${a.aAddress}, and ${a.bName}, of ${a.bAddress}.`,
     purpose: ['Purpose', (pre, A, B, date) => pre
       ? `${A} and ${B} (together, "the Parties") plan to marry on or about ${date}. They make this Agreement to decide now how their property, debts and support will be handled if the marriage ends by divorce, separation or death. This Agreement takes effect only when the Parties marry.`
@@ -103,7 +113,7 @@ const T = {
     initialPages: 'Each of you initials the bottom of every page, including the Schedules.',
     copies: 'Make copies. Each of you keeps a signed original in a safe place.',
     recordRule: (s, t) => `${s} recording rule: ${t}`,
-    noFile: (county) => `Do not file it with a court and do not attach it to your marriage license. The ${county ? county + ' County' : 'county'} clerk does not need a copy. Keep the signed originals.`,
+    noFile: (county) => `Do not file it with a court and do not attach it to your marriage license. The ${county || 'county'} clerk does not need a copy. Keep the signed originals.`,
     recordSays: (s, t) => `What ${s} says about recording: ${t}`,
     estate: 'Give a copy to your estate-planning lawyer, and update wills and beneficiary designations so they match this agreement.',
     languageNote: null,
@@ -113,7 +123,7 @@ const T = {
   },
   es: {
     title: (pre) => pre ? 'ACUERDO PRENUPCIAL' : 'ACUERDO POSNUPCIAL',
-    place: (s, county) => `Estado de ${s}${county ? ' · Condado de ' + county : ''}`,
+    place: (s, county) => `Estado de ${s}${county ? ' · ' + cap(county) : ''}`,
     opening: (pre, a) => `Este Acuerdo ${pre ? 'Prenupcial' : 'Posnupcial'} (el "Acuerdo") se celebra el ____ de ____________ de 20____, entre ${a.aName}, con domicilio en ${a.aAddress}, y ${a.bName}, con domicilio en ${a.bAddress}.`,
     purpose: ['Propósito', (pre, A, B, date) => pre
       ? `${A} y ${B} (juntos, "las Partes") planean casarse alrededor del ${date}. Celebran este Acuerdo para decidir desde ahora cómo se manejarán sus bienes, deudas y manutención si el matrimonio termina por divorcio, separación o muerte. Este Acuerdo entra en vigor solo cuando las Partes se casen.`
@@ -191,7 +201,7 @@ const T = {
     initialPages: 'Cada uno ponga sus iniciales al pie de cada página, incluidos los Anexos.',
     copies: 'Saquen copias. Cada uno guarde un original firmado en un lugar seguro.',
     recordRule: (s, t) => `Regla de registro de ${s}: ${t}`,
-    noFile: (county) => `No lo presenten ante un tribunal y no lo adjunten a su licencia de matrimonio. La oficina del ${county ? 'condado de ' + county : 'condado'} no necesita una copia. Guarden los originales firmados.`,
+    noFile: (county) => `No lo presenten ante un tribunal y no lo adjunten a su licencia de matrimonio. La oficina del ${county || 'condado'} no necesita una copia. Guarden los originales firmados.`,
     recordSays: (s, t) => `Lo que dice ${s} sobre el registro: ${t}`,
     estate: 'Denle una copia a su abogado de planificación patrimonial y actualicen sus testamentos y designaciones de beneficiarios para que coincidan con este acuerdo.',
     languageNote: 'Los tribunales de EE. UU. trabajan en inglés. Guarden también la copia en inglés de este acuerdo, con las mismas respuestas, y consideren firmar ambas versiones. Si algún día un tribunal necesita la versión en español, puede pedir una traducción certificada.',
@@ -255,7 +265,7 @@ function instructions(a, st, lang = 'en') {
     L.copies
   ].filter(Boolean);
   const filing = [
-    st.filing.recordingRequired ? L.recordRule(S.name, S.filingText) : L.noFile(a.county),
+    st.filing.recordingRequired ? L.recordRule(S.name, S.filingText) : L.noFile(countyLabel(a.county, a.state, lang)),
     st.filing.recordingRequired ? null : L.recordSays(S.name, S.filingText),
     L.estate,
     L.languageNote
@@ -270,7 +280,7 @@ function generatePdf(a, st, { preview = false, lang = 'en' } = {}) {
   const h = (t) => doc.moveDown(0.6).font('Times-Bold').fontSize(12).text(t).moveDown(0.2).font('Times-Roman').fontSize(11.5);
 
   doc.font('Times-Bold').fontSize(16).text(L.title(pre), { align: 'center' });
-  doc.font('Times-Roman').fontSize(11).text(L.place(S.name, a.county), { align: 'center' }).moveDown(1);
+  doc.font('Times-Roman').fontSize(11).text(L.place(S.name, countyLabel(a.county, a.state, lang)), { align: 'center' }).moveDown(1);
   doc.fontSize(11.5).text(L.opening(pre, a), { align: 'justify' });
 
   buildClauses(a, st, lang).forEach(([t, body], i) => { h(`${i + 1}. ${t}`); doc.text(body, { align: 'justify' }); });
@@ -361,6 +371,6 @@ function pdfBlob(a, st, opts) {
 }
 
 if (typeof module !== 'undefined') module.exports = { generatePdf, buildClauses, instructions };
-else window.PrenupPdf = { generatePdf, pdfBlob };
+else window.PrenupPdf = { generatePdf, pdfBlob, instructions };
 
 })();
