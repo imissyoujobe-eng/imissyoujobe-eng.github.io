@@ -12,6 +12,8 @@ import android.speech.RecognizerIntent;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -31,6 +33,7 @@ import java.util.ArrayList;
 /**
  * Prenup in Minutes: the question flow and PDF maker in a WebView.
  * Every file is served from the copy built into the app (assets/www), so it works with no internet at all.
+ * "Scan your ID" opens the phone's photo picker (the barcode is read in the page; the photo isn't kept).
  * The page reaches the phone through window.PrenupApp:
  *   savePdf(base64, filename)  opens the system "Save to" screen, then writes the PDF there
  *   listen(field)              opens the phone's voice typing screen; the words go back to onNativeSpeech
@@ -40,11 +43,12 @@ public class MainActivity extends Activity {
     static final String HOST = "imissyoujobe-eng.github.io";
     static final String SCOPE = "/prenup/";
     static final int BRAND = 0xFF2C3E50;
-    static final int REQ_SAVE = 1, REQ_SPEECH = 2;
+    static final int REQ_SAVE = 1, REQ_SPEECH = 2, REQ_PHOTO = 3;
 
     private WebView web;
     private byte[] pendingPdf;
     private String pendingField;
+    private ValueCallback<Uri[]> pendingPhoto;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -82,6 +86,23 @@ public class MainActivity extends Activity {
                 WebResourceResponse res = bundled(u);
                 return res != null ? res : new WebResourceResponse("text/plain", "utf-8", 404, "Not found",
                         null, new java.io.ByteArrayInputStream(new byte[0]));
+            }
+        });
+        // Photo picker for the ID scan. Uses the system picker, so the app needs no camera or storage permission.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (pendingPhoto != null) pendingPhoto.onReceiveValue(null);
+                pendingPhoto = cb;
+                Intent pick = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                try {
+                    startActivityForResult(Intent.createChooser(pick, null), REQ_PHOTO);
+                } catch (ActivityNotFoundException e) {
+                    pendingPhoto = null;
+                    cb.onReceiveValue(null);
+                    return false;
+                }
+                return true;
             }
         });
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
@@ -136,15 +157,23 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void listen(String field) {
+            listen(field, "en-US");
+        }
+
+        /** lang is "en-US" or "es-US", matching the language the app is shown in. */
+        @JavascriptInterface
+        public void listen(String field, String lang) {
+            final boolean es = lang != null && lang.startsWith("es");
             runOnUiThread(() -> {
                 pendingField = field;
                 Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                        .putExtra(RecognizerIntent.EXTRA_PROMPT, "Say your answer");
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, es ? "es-US" : "en-US")
+                        .putExtra(RecognizerIntent.EXTRA_PROMPT, es ? "Diga su respuesta" : "Say your answer");
                 try {
                     startActivityForResult(i, REQ_SPEECH);
                 } catch (ActivityNotFoundException e) {
-                    toast("Voice typing isn't available on this phone. You can type instead.");
+                    toast(es ? "El dictado por voz no está disponible en este teléfono. Puede escribir." : "Voice typing isn't available on this phone. You can type instead.");
                 }
             });
         }
@@ -154,7 +183,11 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
-        if (req == REQ_SAVE) {
+        if (req == REQ_PHOTO) {
+            ValueCallback<Uri[]> cb = pendingPhoto;
+            pendingPhoto = null;
+            if (cb != null) cb.onReceiveValue(result == RESULT_OK && data != null && data.getData() != null ? new Uri[]{data.getData()} : null);
+        } else if (req == REQ_SAVE) {
             byte[] pdf = pendingPdf;
             pendingPdf = null;
             if (result != RESULT_OK || data == null || data.getData() == null || pdf == null) return;

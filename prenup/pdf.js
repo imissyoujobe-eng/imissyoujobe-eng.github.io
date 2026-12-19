@@ -1,136 +1,304 @@
 (function(){
-// Builds the agreement PDF from the user's answers and the state rules.
+// Builds the agreement PDF from the user's answers and the state rules, in English or Spanish.
+// opts.lang: 'en' (default) or 'es'. The Spanish text is a translation for the couple's understanding;
+// the instructions recommend also keeping the English copy, since US courts work in English.
 const PDFDocument = typeof window !== 'undefined' ? window.PDFDocument : require('pdfkit');
 
 const money = (n) => '$' + Number(n || 0).toLocaleString('en-US');
-const fmtDate = (d) => {
+const fmtDate = (d, lang) => {
   if (!d) return '____________';
   const dt = new Date(d + 'T12:00:00');
-  return isNaN(dt) ? d : dt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  return isNaN(dt) ? d : dt.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 };
 
-function buildClauses(a, st) {
+// "King" -> "King County"; names that already say County, City, Borough, Census Area or Parish stay as they are.
+// Louisiana has parishes. In Spanish: "condado de King".
+function countyLabel(c, code, lang) {
+  if (!c) return '';
+  const full = /(county|city|borough|census area|parish|municipality)$/i.test(c) || code === 'DC';
+  if (lang === 'es') return full ? c : (code === 'LA' ? 'parroquia de ' : 'condado de ') + c;
+  return full ? c : c + (code === 'LA' ? ' Parish' : ' County');
+}
+const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+
+// State text in the chosen language (falls back to English when a translation is missing).
+function stateText(st, lang) {
+  const es = lang === 'es' && st.es ? st.es : null;
+  return {
+    name: (es && es.name) || st.name,
+    warnings: es ? es.warnings : st.warnings,
+    filingText: (es && es.filingText) || st.filing.text,
+    postnupRules: (es && es.postnupRules) || st.postnupRules
+  };
+}
+
+const T = {
+  en: {
+    title: (pre) => pre ? 'PRENUPTIAL AGREEMENT' : 'POSTNUPTIAL AGREEMENT',
+    place: (s, county) => `State of ${s}${county ? ' · ' + county : ''}`,
+    opening: (pre, a) => `This ${pre ? 'Prenuptial' : 'Postnuptial'} Agreement ("Agreement") is made on ____________, 20____, between ${a.aName}, of ${a.aAddress}, and ${a.bName}, of ${a.bAddress}.`,
+    purpose: ['Purpose', (pre, A, B, date) => pre
+      ? `${A} and ${B} (together, "the Parties") plan to marry on or about ${date}. They make this Agreement to decide now how their property, debts and support will be handled if the marriage ends by divorce, separation or death. This Agreement takes effect only when the Parties marry.`
+      : `${A} and ${B} (together, "the Parties") were married on ${date}. They make this Agreement to decide how their property, debts and support will be handled if the marriage ends by divorce, separation or death. This Agreement takes effect when both Parties have signed it.`],
+    disclosure: ['Full disclosure', (A, B) => `Each Party has given the other a fair and reasonable disclosure of their property, income and debts, summarized in Schedule A (${A}) and Schedule B (${B}). Each Party had the chance to ask questions and request more information before signing.`],
+    separate: ['Separate property', {
+      separate: (pre) => `All property each Party owned before the ${pre ? 'marriage' : 'date of marriage'}, including the items listed in that Party's Schedule, and all gifts and inheritances received by one Party at any time, is that Party's separate property. It stays separate even if it is used for the family or held in a joint account, unless the owner states otherwise in a signed writing.`,
+      shared: () => `Property each Party owned before the marriage, as listed in the Schedules, will be treated as shared marital property and divided equally if the marriage ends.`
+    }],
+    growth: ['Growth in value', {
+      owner: `Any increase in value of a Party's separate property, including increases from the work or effort of either Party, stays that Party's separate property.`,
+      shared: `Any increase in value of a Party's separate property during the marriage will be shared equally by the Parties.`
+    }],
+    income: ['Income and property during the marriage', {
+      state: (s, cp) => `Income earned and property acquired during the marriage will be treated according to the law of ${s}${cp ? ', which is a community property state' : ''}.`,
+      separate: () => `Income each Party earns during the marriage, and property bought with that income, is that Party's separate property. Property titled in both names is owned equally.`,
+      shared: () => `All income earned and property acquired by either Party during the marriage is shared marital property, owned equally, regardless of whose name it is in.`
+    }],
+    business: ['Business interests', (b) => `The following business interests remain the separate property of the owning Party, including their growth in value: ${b}`],
+    home: 'Residence',
+    debts: ['Debts', {
+      own: `Each Party remains solely responsible for debts they had before the marriage, including those listed in their Schedule, and will protect the other Party from any claim on those debts.`,
+      shared: `The Parties will share responsibility for debts each had before the marriage.`
+    }],
+    support: ['Spousal support', {
+      law: (s) => `This Agreement does not change either Party's right to ask for spousal support (alimony). Support, if any, will be decided under the law of ${s}.`,
+      waive: () => `Each Party gives up any right to spousal support, alimony or maintenance from the other, now and in the future, to the fullest extent the law allows.`,
+      limit: (s, d) => `Spousal support, alimony or maintenance will be limited as follows: ${d || '[describe]'}.`
+    }],
+    death: ['Death of a Party', {
+      waive: `Each Party gives up all rights to the other's estate that they would have only because of the marriage, including any elective share, homestead, family allowance and right to serve as administrator. Either Party may still leave property to the other by will or beneficiary designation.`,
+      keep: `This Agreement does not change either Party's rights to inherit from the other under the law or under any will.`
+    }],
+    children: ['Children', `Nothing in this Agreement decides child support, custody or parenting time. Those matters are always decided based on the best interests of the child at the time.`],
+    extra: 'Other agreed terms',
+    gives: { separate: "a share of the other Party's separate property", income: "a share of the other Party's income and what is bought with it during the marriage", growth: "a share of any growth in value of the other Party's separate property", waive: 'spousal support (alimony)', limit: 'spousal support above the limit stated above', death: 'inheritance rights such as an elective share' },
+    rights: ['Rights each Party is giving up', (s, g) => g.length
+      ? `In plain language: by signing, each Party may be giving up rights they would otherwise have under ${s} law, including ${g.join('; ')}. Each Party understands this.`
+      : `This Agreement mostly follows ${s} law. Each Party understands which rights it changes, as described above.`],
+    advisedBy: (n, l) => `${n} was advised by ${l}.`,
+    advice: ['Legal advice', (c) => `Each Party was told they may have their own independent lawyer review this Agreement before signing. ${c || 'Each Party chose to sign without a lawyer, and does so knowingly.'} Each Party signs voluntarily, free of pressure, and understands this Agreement.`],
+    law: ['Governing law', (s, statute) => `This Agreement is governed by the law of the State of ${s}${statute ? ` (${statute})` : ''}, regardless of where the Parties later live.`],
+    severability: ['Severability', `If a court finds any part of this Agreement unenforceable, the rest of the Agreement stays in effect.`],
+    entire: ['Entire agreement', (notary) => `This is the Parties' complete agreement on these subjects. It can be changed or revoked only by a written agreement signed by both Parties${notary ? ' and notarized' : ''}.`],
+    signatures: 'SIGNATURES',
+    signIntro: 'By signing below, each Party confirms they have read and understand this Agreement and the Schedules, made a full disclosure, and sign voluntarily.',
+    sigLine: '_____________________________________        Date: _______________',
+    witness: (n) => `Witness ${n}: _____________________________   Printed name: ____________________`,
+    notaryTitle: 'NOTARY ACKNOWLEDGMENT',
+    notaryPlace: (s) => `State of ${s}, County of ____________________`,
+    notaryText: (n) => `On ____________, 20____, before me, the undersigned notary public, personally appeared ${n}, proven to me on the basis of satisfactory evidence to be the person whose name is signed on this Agreement, and acknowledged that they signed it voluntarily.`,
+    notarySign: 'Notary signature: _________________________   My commission expires: __________   (Seal)',
+    waiverTitle: 'NOTICE OF WAIVER OF RIGHTS AND WAIVER OF INDEPENDENT COUNSEL',
+    waiverImportant: 'IMPORTANT: READ BEFORE SIGNING.',
+    waiverText: (n, s) => `I, ${n}, understand that this Agreement changes rights I would otherwise have under ${s} law, including rights described in the section "Rights each Party is giving up." I was told I have the right to have my own independent lawyer review this Agreement. I am choosing not to, knowingly and voluntarily. I received a written explanation of the terms and effect of this Agreement in a language I read well.`,
+    waiverPrepared: 'This Agreement and explanation were prepared by: ______________________________________',
+    waiverLang: 'Language of the explanation: ____________________   Date I received the final Agreement: ____________',
+    schedule: (l, n) => `SCHEDULE ${l}: FINANCIAL DISCLOSURE OF ${n.toUpperCase()}`,
+    yearly: 'Yearly income', assets: 'Property and assets', debtsH: 'Debts', none: 'None listed.', initials: 'Initials',
+    howTo: (s) => `How to sign and file in ${s}`,
+    keep: 'Keep these instruction pages; they are not part of the agreement.',
+    rulesToKnow: (s) => `${s} rules to know`,
+    postnupPrefix: 'Postnuptial agreements: ',
+    checklist: 'Signing checklist', filingH: 'Filing and storage',
+    waitWedding: (n) => `Sign at least ${n} days before the wedding. Earlier is better.`,
+    waitSigning: (n) => `Wait at least ${n} full calendar days after you both receive this final version before you sign. Write down the date you received it.`,
+    waitPost: 'Give each other time to review it before signing.',
+    waitPre: 'Give each other time to review. Signing well before the wedding (30+ days is common) makes the agreement much harder to challenge.',
+    read: 'Both of you read the full agreement and the Schedules. Make sure every name, number and description is correct.',
+    postnupLawyers: (s) => `In ${s}, each spouse must have their own separate lawyer for a postnuptial agreement. Do not sign until both lawyers have reviewed it.`,
+    lawyer: "Strongly consider having each person's own lawyer review it. This is the single best protection against the agreement being thrown out later.",
+    notaryReq: 'Sign in front of a notary public (required in your state). Both of you bring a government photo ID. Do not sign before you are in front of the notary.',
+    notaryRec: 'Sign in front of a notary public. It is not strictly required in your state, but it makes the agreement much harder to challenge.',
+    witnesses: (n) => `Have ${n} adult witnesses who are not related to you and are not named in the agreement watch you both sign, and have them sign the witness lines.`,
+    initialPages: 'Each of you initials the bottom of every page, including the Schedules.',
+    copies: 'Make copies. Each of you keeps a signed original in a safe place.',
+    recordRule: (s, t) => `${s} recording rule: ${t}`,
+    noFile: (county) => `Do not file it with a court and do not attach it to your marriage license. The ${county || 'county'} clerk does not need a copy. Keep the signed originals.`,
+    recordSays: (s, t) => `What ${s} says about recording: ${t}`,
+    estate: 'Give a copy to your estate-planning lawyer, and update wills and beneficiary designations so they match this agreement.',
+    languageNote: null,
+    disclaimer: (verified) => 'This document was prepared from your answers by a self-help document service. We are not a law firm and do not give legal advice. Laws change and vary by state and county; a court may refuse to enforce an agreement that was signed under pressure, without full disclosure, or that is very unfair. Having a licensed attorney in your state review the agreement is strongly recommended.' + (verified ? '' : ' State-specific rules for this state are pending legal review.'),
+    page: (i, n) => `Page ${i} of ${n}`,
+    preview: 'PREVIEW'
+  },
+  es: {
+    title: (pre) => pre ? 'ACUERDO PRENUPCIAL' : 'ACUERDO POSNUPCIAL',
+    place: (s, county) => `Estado de ${s}${county ? ' · ' + cap(county) : ''}`,
+    opening: (pre, a) => `Este Acuerdo ${pre ? 'Prenupcial' : 'Posnupcial'} (el "Acuerdo") se celebra el ____ de ____________ de 20____, entre ${a.aName}, con domicilio en ${a.aAddress}, y ${a.bName}, con domicilio en ${a.bAddress}.`,
+    purpose: ['Propósito', (pre, A, B, date) => pre
+      ? `${A} y ${B} (juntos, "las Partes") planean casarse alrededor del ${date}. Celebran este Acuerdo para decidir desde ahora cómo se manejarán sus bienes, deudas y manutención si el matrimonio termina por divorcio, separación o muerte. Este Acuerdo entra en vigor solo cuando las Partes se casen.`
+      : `${A} y ${B} (juntos, "las Partes") se casaron el ${date}. Celebran este Acuerdo para decidir cómo se manejarán sus bienes, deudas y manutención si el matrimonio termina por divorcio, separación o muerte. Este Acuerdo entra en vigor cuando ambas Partes lo hayan firmado.`],
+    disclosure: ['Divulgación completa', (A, B) => `Cada Parte le ha dado a la otra una divulgación justa y razonable de sus bienes, ingresos y deudas, resumida en el Anexo A (${A}) y el Anexo B (${B}). Cada Parte tuvo la oportunidad de hacer preguntas y pedir más información antes de firmar.`],
+    separate: ['Bienes propios', {
+      separate: (pre) => `Todos los bienes que cada Parte tenía antes del ${pre ? 'matrimonio' : 'día de la boda'}, incluidos los que aparecen en el Anexo de esa Parte, y todos los regalos y herencias que reciba una Parte en cualquier momento, son bienes propios de esa Parte. Siguen siendo propios aunque se usen para la familia o estén en una cuenta conjunta, salvo que el dueño diga lo contrario en un documento firmado.`,
+      shared: () => `Los bienes que cada Parte tenía antes del matrimonio, según los Anexos, se considerarán bienes matrimoniales compartidos y se dividirán por partes iguales si el matrimonio termina.`
+    }],
+    growth: ['Aumento de valor', {
+      owner: `Cualquier aumento de valor de los bienes propios de una Parte, incluso si se debe al trabajo o esfuerzo de cualquiera de las Partes, sigue siendo bien propio de esa Parte.`,
+      shared: `Cualquier aumento de valor de los bienes propios de una Parte durante el matrimonio se compartirá por partes iguales entre las Partes.`
+    }],
+    income: ['Ingresos y bienes durante el matrimonio', {
+      state: (s, cp) => `Los ingresos obtenidos y los bienes adquiridos durante el matrimonio se tratarán según la ley de ${s}${cp ? ', que es un estado de bienes gananciales' : ''}.`,
+      separate: () => `Los ingresos que cada Parte gane durante el matrimonio, y los bienes comprados con esos ingresos, son bienes propios de esa Parte. Los bienes a nombre de ambos pertenecen a los dos por partes iguales.`,
+      shared: () => `Todos los ingresos obtenidos y los bienes adquiridos por cualquiera de las Partes durante el matrimonio son bienes matrimoniales compartidos, de ambos por partes iguales, sin importar a nombre de quién estén.`
+    }],
+    business: ['Negocios', (b) => `Los siguientes negocios siguen siendo bienes propios de la Parte que es dueña, incluido su aumento de valor: ${b}`],
+    home: 'Vivienda',
+    debts: ['Deudas', {
+      own: `Cada Parte sigue siendo la única responsable de las deudas que tenía antes del matrimonio, incluidas las de su Anexo, y protegerá a la otra Parte de cualquier reclamo por esas deudas.`,
+      shared: `Las Partes compartirán la responsabilidad de las deudas que cada una tenía antes del matrimonio.`
+    }],
+    support: ['Pensión conyugal', {
+      law: (s) => `Este Acuerdo no cambia el derecho de ninguna de las Partes a pedir pensión conyugal (alimentos). La pensión, si corresponde, se decidirá según la ley de ${s}.`,
+      waive: () => `Cada Parte renuncia a cualquier derecho a recibir pensión conyugal, alimentos o manutención de la otra, ahora y en el futuro, en la mayor medida que permita la ley.`,
+      limit: (s, d) => `La pensión conyugal, alimentos o manutención se limitará de la siguiente manera: ${d || '[describir]'}.`
+    }],
+    death: ['Muerte de una de las Partes', {
+      waive: `Cada Parte renuncia a todos los derechos sobre la herencia de la otra que tendría solo por estar casada, incluida cualquier porción legítima (elective share), derecho a la vivienda familiar (homestead), asignación familiar y derecho a ser administrador. Cualquiera de las Partes puede de todos modos dejarle bienes a la otra por testamento o designación de beneficiario.`,
+      keep: `Este Acuerdo no cambia los derechos de ninguna de las Partes a heredar de la otra según la ley o según cualquier testamento.`
+    }],
+    children: ['Hijos', `Nada en este Acuerdo decide la manutención, la custodia ni el tiempo de crianza de los hijos. Esos asuntos siempre se deciden según el interés superior del niño en ese momento.`],
+    extra: 'Otros términos acordados',
+    gives: { separate: 'una parte de los bienes propios de la otra Parte', income: 'una parte de los ingresos de la otra Parte y de lo que se compre con ellos durante el matrimonio', growth: 'una parte de cualquier aumento de valor de los bienes propios de la otra Parte', waive: 'la pensión conyugal (alimentos)', limit: 'la pensión conyugal por encima del límite indicado', death: 'derechos de herencia, como la porción legítima (elective share)' },
+    rights: ['Derechos a los que renuncia cada Parte', (s, g) => g.length
+      ? `En palabras sencillas: al firmar, cada Parte puede estar renunciando a derechos que de otro modo tendría según la ley de ${s}, incluidos: ${g.join('; ')}. Cada Parte lo entiende.`
+      : `Este Acuerdo sigue en su mayoría la ley de ${s}. Cada Parte entiende qué derechos cambia, como se describe arriba.`],
+    advisedBy: (n, l) => `${n} recibió asesoría de ${l}.`,
+    advice: ['Asesoría legal', (c) => `A cada Parte se le informó que puede pedir a su propio abogado independiente que revise este Acuerdo antes de firmar. ${c || 'Cada Parte decidió firmar sin abogado, y lo hace con conocimiento.'} Cada Parte firma voluntariamente, sin presiones, y entiende este Acuerdo.`],
+    law: ['Ley aplicable', (s, statute) => `Este Acuerdo se rige por la ley del Estado de ${s}${statute ? ` (${statute})` : ''}, sin importar dónde vivan las Partes después.`],
+    severability: ['Divisibilidad', `Si un tribunal decide que alguna parte de este Acuerdo no se puede hacer cumplir, el resto del Acuerdo sigue vigente.`],
+    entire: ['Acuerdo completo', (notary) => `Este es el acuerdo completo de las Partes sobre estos temas. Solo se puede cambiar o anular mediante un acuerdo escrito firmado por ambas Partes${notary ? ' y notarizado' : ''}.`],
+    signatures: 'FIRMAS',
+    signIntro: 'Al firmar abajo, cada Parte confirma que leyó y entiende este Acuerdo y los Anexos, que hizo una divulgación completa y que firma voluntariamente.',
+    sigLine: '_____________________________________        Fecha: _______________',
+    witness: (n) => `Testigo ${n}: _____________________________   Nombre en letra de molde: __________________`,
+    notaryTitle: 'RECONOCIMIENTO ANTE NOTARIO',
+    notaryPlace: (s) => `Estado de ${s}, Condado de ____________________`,
+    notaryText: (n) => `El ____ de ____________ de 20____, ante mí, el notario público que suscribe, compareció personalmente ${n}, cuya identidad me fue comprobada con evidencia satisfactoria como la persona cuyo nombre aparece firmado en este Acuerdo, y reconoció que lo firmó voluntariamente.`,
+    notarySign: 'Firma del notario: _________________________   Mi nombramiento vence: __________   (Sello)',
+    waiverTitle: 'AVISO DE RENUNCIA A DERECHOS Y RENUNCIA A ABOGADO INDEPENDIENTE',
+    waiverImportant: 'IMPORTANTE: LEA ANTES DE FIRMAR.',
+    waiverText: (n, s) => `Yo, ${n}, entiendo que este Acuerdo cambia derechos que de otro modo tendría según la ley de ${s}, incluidos los descritos en la sección "Derechos a los que renuncia cada Parte". Se me informó que tengo derecho a que mi propio abogado independiente revise este Acuerdo. Decido no hacerlo, con conocimiento y voluntariamente. Recibí una explicación escrita de los términos y efectos de este Acuerdo en un idioma que leo bien.`,
+    waiverPrepared: 'Este Acuerdo y la explicación fueron preparados por: __________________________________',
+    waiverLang: 'Idioma de la explicación: ____________________   Fecha en que recibí el Acuerdo final: ____________',
+    schedule: (l, n) => `ANEXO ${l}: DIVULGACIÓN FINANCIERA DE ${n.toUpperCase()}`,
+    yearly: 'Ingreso anual', assets: 'Bienes', debtsH: 'Deudas', none: 'No se anotó nada.', initials: 'Iniciales',
+    howTo: (s) => `Cómo firmar y registrar en ${s}`,
+    keep: 'Guarde estas páginas de instrucciones; no forman parte del acuerdo.',
+    rulesToKnow: (s) => `Reglas de ${s} que debe conocer`,
+    postnupPrefix: 'Acuerdos posnupciales: ',
+    checklist: 'Lista para firmar', filingH: 'Registro y resguardo',
+    waitWedding: (n) => `Firmen al menos ${n} días antes de la boda. Mientras antes, mejor.`,
+    waitSigning: (n) => `Esperen al menos ${n} días naturales completos después de que ambos reciban esta versión final antes de firmar. Anoten la fecha en que la recibieron.`,
+    waitPost: 'Dense tiempo para revisarlo antes de firmar.',
+    waitPre: 'Dense tiempo para revisarlo. Firmar con bastante anticipación a la boda (lo común es 30 días o más) hace que el acuerdo sea mucho más difícil de impugnar.',
+    read: 'Ambos lean todo el acuerdo y los Anexos. Revisen que cada nombre, número y descripción sea correcto.',
+    postnupLawyers: (s) => `En ${s}, cada cónyuge debe tener su propio abogado para un acuerdo posnupcial. No firmen hasta que ambos abogados lo hayan revisado.`,
+    lawyer: 'Consideren seriamente que el abogado de cada uno lo revise. Es la mejor protección para que el acuerdo no sea anulado después.',
+    notaryReq: 'Firmen ante un notario público (es obligatorio en su estado). Ambos lleven una identificación oficial con foto. No firmen antes de estar frente al notario.',
+    notaryRec: 'Firmen ante un notario público. No es estrictamente obligatorio en su estado, pero hace que el acuerdo sea mucho más difícil de impugnar.',
+    witnesses: (n) => `Pidan a ${n} testigos adultos que no sean sus familiares ni aparezcan en el acuerdo que los vean firmar a ambos, y que firmen en las líneas de testigos.`,
+    initialPages: 'Cada uno ponga sus iniciales al pie de cada página, incluidos los Anexos.',
+    copies: 'Saquen copias. Cada uno guarde un original firmado en un lugar seguro.',
+    recordRule: (s, t) => `Regla de registro de ${s}: ${t}`,
+    noFile: (county) => `No lo presenten ante un tribunal y no lo adjunten a su licencia de matrimonio. La oficina del ${county || 'condado'} no necesita una copia. Guarden los originales firmados.`,
+    recordSays: (s, t) => `Lo que dice ${s} sobre el registro: ${t}`,
+    estate: 'Denle una copia a su abogado de planificación patrimonial y actualicen sus testamentos y designaciones de beneficiarios para que coincidan con este acuerdo.',
+    languageNote: 'Los tribunales de EE. UU. trabajan en inglés. Guarden también la copia en inglés de este acuerdo, con las mismas respuestas, y consideren firmar ambas versiones. Si algún día un tribunal necesita la versión en español, puede pedir una traducción certificada.',
+    disclaimer: (verified) => 'Este documento se preparó a partir de sus respuestas por un servicio de documentos de autoayuda. No somos un bufete de abogados y no damos asesoría legal. Las leyes cambian y varían según el estado y el condado; un tribunal puede negarse a hacer cumplir un acuerdo firmado bajo presión, sin divulgación completa o que sea muy injusto. Se recomienda mucho que un abogado con licencia en su estado revise el acuerdo.' + (verified ? '' : ' Las reglas específicas de este estado están pendientes de revisión legal.'),
+    page: (i, n) => `Página ${i} de ${n}`,
+    preview: 'VISTA PREVIA'
+  }
+};
+
+function buildClauses(a, st, lang = 'en') {
+  const L = T[lang] || T.en, S = stateText(st, lang);
   const pre = a.agreementType !== 'postnup';
   const A = a.aName, B = a.bName;
   const c = [];
+  c.push([L.purpose[0], L.purpose[1](pre, A, B, fmtDate(a.marriageDate, lang))]);
+  c.push([L.disclosure[0], L.disclosure[1](A, B)]);
+  c.push([L.separate[0], (L.separate[1][a.premaritalProperty] || L.separate[1].separate)(pre)]);
+  c.push([L.growth[0], L.growth[1][a.appreciation] || L.growth[1].owner]);
+  c.push([L.income[0], (L.income[1][a.maritalIncome] || L.income[1].state)(S.name, st.communityProperty)]);
+  if (a.business) c.push([L.business[0], L.business[1](a.business)]);
+  if (a.home) c.push([L.home, a.home]);
+  c.push([L.debts[0], L.debts[1][a.debts] || L.debts[1].own]);
+  c.push([L.support[0], (L.support[1][a.support] || L.support[1].law)(S.name, a.supportDetails)]);
+  c.push([L.death[0], L.death[1][a.death] || L.death[1].keep]);
+  c.push(L.children);
+  if (a.extra) c.push([L.extra, a.extra]);
 
-  c.push(['Purpose', pre
-    ? `${A} and ${B} (together, "the Parties") plan to marry on or about ${fmtDate(a.marriageDate)}. They make this Agreement to decide now how their property, debts and support will be handled if the marriage ends by divorce, separation or death. This Agreement takes effect only when the Parties marry.`
-    : `${A} and ${B} (together, "the Parties") were married on ${fmtDate(a.marriageDate)}. They make this Agreement to decide how their property, debts and support will be handled if the marriage ends by divorce, separation or death. This Agreement takes effect when both Parties have signed it.`]);
+  const g = [];
+  if (a.premaritalProperty === 'separate') g.push(L.gives.separate);
+  if (a.maritalIncome === 'separate') g.push(L.gives.income);
+  if (a.appreciation === 'owner') g.push(L.gives.growth);
+  if (a.support === 'waive') g.push(L.gives.waive);
+  if (a.support === 'limit') g.push(L.gives.limit);
+  if (a.death === 'waive') g.push(L.gives.death);
+  c.push([L.rights[0], L.rights[1](S.name, g)]);
 
-  c.push(['Full disclosure', `Each Party has given the other a fair and reasonable disclosure of their property, income and debts, summarized in Schedule A (${A}) and Schedule B (${B}). Each Party had the chance to ask questions and request more information before signing.`]);
-
-  c.push(['Separate property', a.premaritalProperty === 'separate'
-    ? `All property each Party owned before the ${pre ? 'marriage' : 'date of marriage'}, including the items listed in that Party's Schedule, and all gifts and inheritances received by one Party at any time, is that Party's separate property. It stays separate even if it is used for the family or held in a joint account, unless the owner states otherwise in a signed writing.`
-    : `Property each Party owned before the marriage, as listed in the Schedules, will be treated as shared marital property and divided equally if the marriage ends.`]);
-
-  c.push(['Growth in value', a.appreciation === 'owner'
-    ? `Any increase in value of a Party's separate property, including increases from the work or effort of either Party, stays that Party's separate property.`
-    : `Any increase in value of a Party's separate property during the marriage will be shared equally by the Parties.`]);
-
-  const mi = {
-    state: `Income earned and property acquired during the marriage will be treated according to the law of ${st.name}${st.communityProperty ? ', which is a community property state' : ''}.`,
-    separate: `Income each Party earns during the marriage, and property bought with that income, is that Party's separate property. Property titled in both names is owned equally.`,
-    shared: `All income earned and property acquired by either Party during the marriage is shared marital property, owned equally, regardless of whose name it is in.`
-  };
-  c.push(['Income and property during the marriage', mi[a.maritalIncome] || mi.state]);
-
-  if (a.business) c.push(['Business interests', `The following business interests remain the separate property of the owning Party, including their growth in value: ${a.business}`]);
-  if (a.home) c.push(['Residence', a.home]);
-
-  c.push(['Debts', a.debts === 'own'
-    ? `Each Party remains solely responsible for debts they had before the marriage, including those listed in their Schedule, and will protect the other Party from any claim on those debts.`
-    : `The Parties will share responsibility for debts each had before the marriage.`]);
-
-  const sup = {
-    law: `This Agreement does not change either Party's right to ask for spousal support (alimony). Support, if any, will be decided under the law of ${st.name}.`,
-    waive: `Each Party gives up any right to spousal support, alimony or maintenance from the other, now and in the future, to the fullest extent the law allows.`,
-    limit: `Spousal support, alimony or maintenance will be limited as follows: ${a.supportDetails || '[describe]'}.`
-  };
-  c.push(['Spousal support', sup[a.support] || sup.law]);
-
-  c.push(['Death of a Party', a.death === 'waive'
-    ? `Each Party gives up all rights to the other's estate that they would have only because of the marriage, including any elective share, homestead, family allowance and right to serve as administrator. Either Party may still leave property to the other by will or beneficiary designation.`
-    : `This Agreement does not change either Party's rights to inherit from the other under the law or under any will.`]);
-
-  c.push(['Children', `Nothing in this Agreement decides child support, custody or parenting time. Those matters are always decided based on the best interests of the child at the time.`]);
-
-  if (a.extra) c.push(['Other agreed terms', a.extra]);
-
-  const gives = [];
-  if (a.premaritalProperty === 'separate') gives.push('a share of the other Party\'s separate property');
-  if (a.maritalIncome === 'separate') gives.push('a share of the other Party\'s income and what is bought with it during the marriage');
-  if (a.appreciation === 'owner') gives.push('a share of any growth in value of the other Party\'s separate property');
-  if (a.support === 'waive') gives.push('spousal support (alimony)');
-  if (a.support === 'limit') gives.push('spousal support above the limit stated above');
-  if (a.death === 'waive') gives.push('inheritance rights such as an elective share');
-  c.push(['Rights each Party is giving up', gives.length
-    ? `In plain language: by signing, each Party may be giving up rights they would otherwise have under ${st.name} law, including ${gives.join('; ')}. Each Party understands this.`
-    : `This Agreement mostly follows ${st.name} law. Each Party understands which rights it changes, as described above.`]);
-
-  const counsel = [a.aLawyer && `${A} was advised by ${a.aLawyer}.`, a.bLawyer && `${B} was advised by ${a.bLawyer}.`].filter(Boolean).join(' ');
-  c.push(['Legal advice', `Each Party was told they may have their own independent lawyer review this Agreement before signing. ${counsel || 'Each Party chose to sign without a lawyer, and does so knowingly.'} Each Party signs voluntarily, free of pressure, and understands this Agreement.`]);
-
-  c.push(['Governing law', `This Agreement is governed by the law of the State of ${st.name}${st.statute ? ` (${st.statute})` : ''}, regardless of where the Parties later live.`]);
-  c.push(['Severability', `If a court finds any part of this Agreement unenforceable, the rest of the Agreement stays in effect.`]);
-  c.push(['Entire agreement', `This is the Parties' complete agreement on these subjects. It can be changed or revoked only by a written agreement signed by both Parties${st.execution.notaryRequired ? ' and notarized' : ''}.`]);
+  const counsel = [a.aLawyer && L.advisedBy(A, a.aLawyer), a.bLawyer && L.advisedBy(B, a.bLawyer)].filter(Boolean).join(' ');
+  c.push([L.advice[0], L.advice[1](counsel)]);
+  c.push([L.law[0], L.law[1](S.name, st.statute)]);
+  c.push(L.severability);
+  c.push([L.entire[0], L.entire[1](st.execution.notaryRequired)]);
   return c;
 }
 
-function instructions(a, st) {
+function instructions(a, st, lang = 'en') {
+  const L = T[lang] || T.en, S = stateText(st, lang);
   const ex = st.execution;
   const post = a.agreementType === 'postnup';
   const notary = ex.notaryRequired || (post && st.postnupNotary);
   let wait;
-  if (ex.waitingPeriodDays && ex.waitingRule === 'beforeWedding') wait = `Sign at least ${ex.waitingPeriodDays} days before the wedding. Earlier is better.`;
-  else if (ex.waitingPeriodDays) wait = `Wait at least ${ex.waitingPeriodDays} full calendar days after you both receive this final version before you sign. Write down the date you received it.`;
-  else wait = post ? 'Give each other time to review it before signing.' : 'Give each other time to review. Signing well before the wedding (30+ days is common) makes the agreement much harder to challenge.';
-  const steps = st.signingSteps.length ? st.signingSteps.slice() : [
-    'Both of you read the full agreement and the Schedules. Make sure every name, number and description is correct.',
+  if (ex.waitingPeriodDays && ex.waitingRule === 'beforeWedding') wait = L.waitWedding(ex.waitingPeriodDays);
+  else if (ex.waitingPeriodDays) wait = L.waitSigning(ex.waitingPeriodDays);
+  else wait = post ? L.waitPost : L.waitPre;
+  const steps = [
+    L.read,
     wait,
-    (post && st.postnupNeedsLawyers) ? `In ${st.name}, each spouse must have their own separate lawyer for a postnuptial agreement. Do not sign until both lawyers have reviewed it.` :
-      'Strongly consider having each person\'s own lawyer review it. This is the single best protection against the agreement being thrown out later.',
-    notary ? 'Sign in front of a notary public (required in your state). Both of you bring a government photo ID. Do not sign before you are in front of the notary.' : 'Sign in front of a notary public. It is not strictly required in your state, but it makes the agreement much harder to challenge.',
-    ex.witnessesRequired ? `Have ${ex.witnessesRequired} adult witnesses who are not related to you and are not named in the agreement watch you both sign, and have them sign the witness lines.` : null,
-    'Each of you initials the bottom of every page, including the Schedules.',
-    'Make copies. Each of you keeps a signed original in a safe place.'
+    (post && st.postnupNeedsLawyers) ? L.postnupLawyers(S.name) : L.lawyer,
+    notary ? L.notaryReq : L.notaryRec,
+    ex.witnessesRequired ? L.witnesses(ex.witnessesRequired) : null,
+    L.initialPages,
+    L.copies
   ].filter(Boolean);
-  const filing = st.filingSteps.length ? st.filingSteps.slice() : [
-    st.filing.recordingRequired ? `${st.name} recording rule: ${st.filing.text}` : `Do not file it with a court and do not attach it to your marriage license. The ${a.county ? a.county + ' County' : 'county'} clerk does not need a copy. Keep the signed originals.`,
-    st.filing.recordingRequired ? null : `What ${st.name} says about recording: ${st.filing.text}`,
-    'Give a copy to your estate-planning lawyer, and update wills and beneficiary designations so they match this agreement.'
+  const filing = [
+    st.filing.recordingRequired ? L.recordRule(S.name, S.filingText) : L.noFile(countyLabel(a.county, a.state, lang)),
+    st.filing.recordingRequired ? null : L.recordSays(S.name, S.filingText),
+    L.estate,
+    L.languageNote
   ].filter(Boolean);
   return { steps, filing };
 }
 
-function generatePdf(a, st, { preview = false } = {}) {
-  const doc = new PDFDocument({ size: 'LETTER', margins: { top: 72, bottom: 72, left: 72, right: 72 }, bufferPages: true });
+function generatePdf(a, st, { preview = false, lang = 'en' } = {}) {
+  const L = T[lang] || T.en, S = stateText(st, lang);
+  const doc = new PDFDocument({ size: 'LETTER', margins: { top: 72, bottom: 72, left: 72, right: 72 }, bufferPages: true, lang: lang === 'es' ? 'es-US' : 'en-US' });
   const pre = a.agreementType !== 'postnup';
-  const title = pre ? 'PRENUPTIAL AGREEMENT' : 'POSTNUPTIAL AGREEMENT';
   const h = (t) => doc.moveDown(0.6).font('Times-Bold').fontSize(12).text(t).moveDown(0.2).font('Times-Roman').fontSize(11.5);
 
-  doc.font('Times-Bold').fontSize(16).text(title, { align: 'center' });
-  doc.font('Times-Roman').fontSize(11).text(`State of ${st.name}${a.county ? ' · County of ' + a.county : ''}`, { align: 'center' }).moveDown(1);
-  doc.fontSize(11.5).text(`This ${pre ? 'Prenuptial' : 'Postnuptial'} Agreement ("Agreement") is made on ____________, 20____, between ${a.aName}, of ${a.aAddress}, and ${a.bName}, of ${a.bAddress}.`, { align: 'justify' });
+  doc.font('Times-Bold').fontSize(16).text(L.title(pre), { align: 'center' });
+  doc.font('Times-Roman').fontSize(11).text(L.place(S.name, countyLabel(a.county, a.state, lang)), { align: 'center' }).moveDown(1);
+  doc.fontSize(11.5).text(L.opening(pre, a), { align: 'justify' });
 
-  buildClauses(a, st).forEach(([t, body], i) => { h(`${i + 1}. ${t}`); doc.text(body, { align: 'justify' }); });
+  buildClauses(a, st, lang).forEach(([t, body], i) => { h(`${i + 1}. ${t}`); doc.text(body, { align: 'justify' }); });
 
   // Signatures
   doc.addPage();
-  doc.font('Times-Bold').fontSize(13).text('SIGNATURES', { align: 'center' }).moveDown(1).font('Times-Roman').fontSize(11.5);
-  doc.text('By signing below, each Party confirms they have read and understand this Agreement and the Schedules, made a full disclosure, and sign voluntarily.').moveDown(1.5);
+  doc.font('Times-Bold').fontSize(13).text(L.signatures, { align: 'center' }).moveDown(1).font('Times-Roman').fontSize(11.5);
+  doc.text(L.signIntro).moveDown(1.5);
   for (const n of [a.aName, a.bName]) {
-    doc.text('_____________________________________        Date: _______________');
+    doc.text(L.sigLine);
     doc.text(n).moveDown(1.5);
   }
-  for (let w = 0; w < (st.execution.witnessesRequired || 0); w++) {
-    doc.text(`Witness ${w + 1}: _____________________________   Printed name: ____________________`).moveDown(1);
-  }
-  h('NOTARY ACKNOWLEDGMENT');
+  for (let w = 0; w < (st.execution.witnessesRequired || 0); w++) doc.text(L.witness(w + 1)).moveDown(1);
+  h(L.notaryTitle);
   for (const n of [a.aName, a.bName]) {
-    doc.text(`State of ${st.name}, County of ____________________`).moveDown(0.3);
-    doc.text(`On ____________, 20____, before me, the undersigned notary public, personally appeared ${n}, proven to me on the basis of satisfactory evidence to be the person whose name is signed on this Agreement, and acknowledged that they signed it voluntarily.`, { align: 'justify' }).moveDown(0.5);
-    doc.text('Notary signature: _________________________   My commission expires: __________   (Seal)').moveDown(1.2);
+    doc.text(L.notaryPlace(S.name)).moveDown(0.3);
+    doc.text(L.notaryText(n), { align: 'justify' }).moveDown(0.5);
+    doc.text(L.notarySign).moveDown(1.2);
   }
 
   // Notice and waiver of counsel for any party without a lawyer, where the state calls for one
@@ -138,43 +306,41 @@ function generatePdf(a, st, { preview = false } = {}) {
     for (const [n, lawyer] of [[a.aName, a.aLawyer], [a.bName, a.bLawyer]]) {
       if (lawyer) continue;
       doc.addPage();
-      doc.font('Times-Bold').fontSize(13).text('NOTICE OF WAIVER OF RIGHTS AND WAIVER OF INDEPENDENT COUNSEL', { align: 'center' }).moveDown(1).font('Times-Roman').fontSize(11.5);
-      doc.font('Times-Bold').text('IMPORTANT: READ BEFORE SIGNING.').font('Times-Roman').moveDown(0.4);
-      doc.text(`I, ${n}, understand that this Agreement changes rights I would otherwise have under ${st.name} law, including rights described in the section "Rights each Party is giving up." I was told I have the right to have my own independent lawyer review this Agreement. I am choosing not to, knowingly and voluntarily. I received a written explanation of the terms and effect of this Agreement in a language I read well.`, { align: 'justify' }).moveDown(0.8);
-      doc.text('This Agreement and explanation were prepared by: ______________________________________').moveDown(0.3);
-      doc.text('Language of the explanation: ____________________   Date I received the final Agreement: ____________').moveDown(1.5);
-      doc.text('_____________________________________        Date: _______________').text(n);
+      doc.font('Times-Bold').fontSize(13).text(L.waiverTitle, { align: 'center' }).moveDown(1).font('Times-Roman').fontSize(11.5);
+      doc.font('Times-Bold').text(L.waiverImportant).font('Times-Roman').moveDown(0.4);
+      doc.text(L.waiverText(n, S.name), { align: 'justify' }).moveDown(0.8);
+      doc.text(L.waiverPrepared).moveDown(0.3);
+      doc.text(L.waiverLang).moveDown(1.5);
+      doc.text(L.sigLine).text(n);
     }
   }
 
   // Schedules
   for (const [lbl, name, inc, assets, debts] of [['A', a.aName, a.aIncome, a.aAssets, a.aDebts], ['B', a.bName, a.bIncome, a.bAssets, a.bDebts]]) {
     doc.addPage();
-    doc.font('Times-Bold').fontSize(13).text(`SCHEDULE ${lbl}: FINANCIAL DISCLOSURE OF ${name.toUpperCase()}`, { align: 'center' }).moveDown(1);
-    h('Yearly income'); doc.text(money(inc));
-    h('Property and assets'); doc.text(assets || 'None listed.');
-    h('Debts'); doc.text(debts || 'None listed.');
-    doc.moveDown(2).text(`Initials: ${a.aName.split(' ')[0]} ______   ${a.bName.split(' ')[0]} ______`);
+    doc.font('Times-Bold').fontSize(13).text(L.schedule(lbl, name), { align: 'center' }).moveDown(1);
+    h(L.yearly); doc.text(money(inc));
+    h(L.assets); doc.text(assets || L.none);
+    h(L.debtsH); doc.text(debts || L.none);
+    doc.moveDown(2).text(`${L.initials}: ${a.aName.split(' ')[0]} ______   ${a.bName.split(' ')[0]} ______`);
   }
 
   // Instructions
-  const ins = instructions(a, st);
+  const ins = instructions(a, st, lang);
   doc.addPage();
-  doc.font('Helvetica-Bold').fontSize(14).text(`How to sign and file in ${st.name}`).moveDown(0.3);
-  doc.font('Helvetica').fontSize(9).fillColor('#666').text('Keep these instruction pages; they are not part of the agreement.').fillColor('black').moveDown(0.8);
-  const warns = st.warnings.concat(a.agreementType === 'postnup' && st.postnupRules ? ['Postnuptial agreements: ' + st.postnupRules] : []);
+  doc.font('Helvetica-Bold').fontSize(14).text(L.howTo(S.name)).moveDown(0.3);
+  doc.font('Helvetica').fontSize(9).fillColor('#666').text(L.keep).fillColor('black').moveDown(0.8);
+  const warns = S.warnings.concat(a.agreementType === 'postnup' && S.postnupRules ? [L.postnupPrefix + S.postnupRules] : []);
   if (warns.length) {
-    doc.font('Helvetica-Bold').fontSize(11).text(`${st.name} rules to know`).font('Helvetica').fontSize(10.5);
+    doc.font('Helvetica-Bold').fontSize(11).text(L.rulesToKnow(S.name)).font('Helvetica').fontSize(10.5);
     warns.forEach((w) => doc.text('•  ' + w, { indent: 6 }).moveDown(0.2));
     doc.moveDown(0.6);
   }
-  doc.font('Helvetica-Bold').fontSize(11).text('Signing checklist').font('Helvetica').fontSize(10.5);
+  doc.font('Helvetica-Bold').fontSize(11).text(L.checklist).font('Helvetica').fontSize(10.5);
   ins.steps.forEach((s, i) => doc.text(`${i + 1}.  ${s}`, { indent: 6 }).moveDown(0.2));
-  doc.moveDown(0.6).font('Helvetica-Bold').fontSize(11).text('Filing and storage').font('Helvetica').fontSize(10.5);
+  doc.moveDown(0.6).font('Helvetica-Bold').fontSize(11).text(L.filingH).font('Helvetica').fontSize(10.5);
   ins.filing.forEach((s, i) => doc.text(`${i + 1}.  ${s}`, { indent: 6 }).moveDown(0.2));
-  doc.moveDown(1).font('Helvetica-Oblique').fontSize(8.5).fillColor('#555').text(
-    'This document was prepared from your answers by a self-help document service. We are not a law firm and do not give legal advice. Laws change and vary by state and county; a court may refuse to enforce an agreement that was signed under pressure, without full disclosure, or that is very unfair. Having a licensed attorney in your state review the agreement is strongly recommended.' +
-    (st.verified ? '' : ' State-specific rules for this state are pending legal review.'));
+  doc.moveDown(1).font('Helvetica-Oblique').fontSize(8.5).fillColor('#555').text(L.disclaimer(st.verified));
 
   // Footer + watermark on every page
   const range = doc.bufferedPageRange();
@@ -182,11 +348,11 @@ function generatePdf(a, st, { preview = false } = {}) {
     doc.switchToPage(i);
     const bottom = doc.page.margins.bottom;
     doc.page.margins.bottom = 0;
-    doc.font('Helvetica').fontSize(8).fillColor('#888').text(`Page ${i + 1} of ${range.count}`, 72, doc.page.height - 45, { align: 'center', width: doc.page.width - 144 });
+    doc.font('Helvetica').fontSize(8).fillColor('#888').text(L.page(i + 1, range.count), 72, doc.page.height - 45, { align: 'center', width: doc.page.width - 144 });
     doc.page.margins.bottom = bottom;
     if (preview) {
-      doc.save().rotate(-35, { origin: [306, 396] }).font('Helvetica-Bold').fontSize(64).fillColor('#d33', 0.18)
-        .text('PREVIEW', 0, 360, { align: 'center', width: 612 }).restore();
+      doc.save().rotate(-35, { origin: [306, 396] }).font('Helvetica-Bold').fontSize(lang === 'es' ? 54 : 64).fillColor('#d33', 0.18)
+        .text(L.preview, 0, 360, { align: 'center', width: 612 }).restore();
     }
     doc.fillColor('black', 1);
   }
@@ -205,6 +371,6 @@ function pdfBlob(a, st, opts) {
 }
 
 if (typeof module !== 'undefined') module.exports = { generatePdf, buildClauses, instructions };
-else window.PrenupPdf = { generatePdf, pdfBlob };
+else window.PrenupPdf = { generatePdf, pdfBlob, instructions };
 
 })();

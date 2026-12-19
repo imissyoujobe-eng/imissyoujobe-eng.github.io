@@ -4,36 +4,42 @@
 <link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2c3e50">
 <link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Prenup"></head>
 <body>
-<header><div class="brand">Prenup in Minutes</div><div class="price">$19.99 · printable PDF</div></header>
+<header><div class="brand">Prenup in Minutes</div><div class="hright"><span class="price" data-i18n="price">$19.99 · printable PDF</span><button id="langBtn" type="button" class="lang" lang="es">Español</button></div></header>
 <main>
+  <!-- 1. Quick walkthrough -->
   <section id="welcome" class="card">
-    <h1>Your prenup or postnup, done in about 15 minutes</h1>
-    <p>Answer plain-English questions by typing or just talking. We turn your answers into a printable agreement written for your state, with step-by-step signing and filing instructions.</p>
-    <ul class="ticks"><li>Prenuptial and postnuptial agreements</li><li>State-specific signing rules (notary, witnesses, waiting periods)</li><li>Talk-to-text on every answer</li><li>Free preview before you pay</li></ul>
-    <button id="start" class="primary">Get started</button>
-    <p class="fine">We are a self-help document service, not a law firm, and we don't give legal advice. Having each person's own lawyer review the agreement is strongly recommended.</p>
+    <h1 data-i18n="h1">Your prenup or postnup, done in about 15 minutes</h1>
+    <p data-i18n="intro">Answer simple questions by typing or just talking. We turn your answers into a printable agreement written for your state, with step-by-step instructions to sign, notarize and file it.</p>
+    <h2 class="small-h" data-i18n="howH">How it works</h2>
+    <ol class="steps">
+      <li data-i18n="step1">Pick your state and county.</li>
+      <li data-i18n="step2">Scan your ID. We fill in your name and address.</li>
+      <li data-i18n="step3">Pay $19.99.</li>
+      <li data-i18n="step4">Answer the rest of the questions. Most take one tap, and you can talk instead of typing.</li>
+      <li data-i18n="step5">Download your PDF with instructions to sign, notarize and file it in your state.</li>
+    </ol>
+    <label class="check"><input type="checkbox" id="ack"> <span data-i18n="ack">I understand this app is not a lawyer and does not give legal advice. It prepares the agreement from the answers I choose.</span></label>
+    <button id="start" class="primary big" disabled data-i18n="start">Get started</button>
   </section>
+
+  <!-- 2. Questions (state and county first; the rest after paying) -->
   <section id="wizard" class="card hidden">
     <div class="progress"><div id="bar"></div></div>
     <h2 id="secTitle"></h2><p id="secIntro" class="muted"></p>
     <form id="form" novalidate></form>
     <div id="errors" class="errors"></div>
-    <div class="nav"><button id="back" type="button">Back</button><button id="next" type="button" class="primary">Next</button></div>
+    <div class="nav"><button id="back" type="button" data-i18n="back">Back</button><button id="next" type="button" class="primary" data-i18n="next">Next</button></div>
   </section>
-  <section id="review" class="card hidden">
-    <h2>Review and checkout</h2>
-    <p>Look over your free preview. If anything is wrong, go back and fix it.</p>
-    <div class="nav"><button id="editBtn" type="button">Edit answers</button><button id="previewBtn" type="button">Open free preview</button></div>
-    <iframe id="previewFrame" title="Preview"></iframe>
-    <label class="check"><input type="checkbox" id="agree"> I understand this is a self-help document, not legal advice, and both of us should read it fully before signing.</label>
-    <button id="pay" class="primary big" disabled>Create my PDF</button>
-    <p id="testNote" class="fine hidden">Test version: no payment is taken. The PDF is created on your device.</p>
-    <div id="payErrors" class="errors"></div>
-  </section>
+
+  <!-- 3. ID scan, 4. pay, 6. done: drawn by app.js -->
+  <section id="page" class="card hidden"></section>
 </main>
 <script src="pdfkit.standalone.js"></script>
+<script src="zxing.min.js"></script>
+<script src="idscan.js"></script>
 <script src="config.js"></script>
 <script src="validate.js"></script>
 <script src="pdf.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body></html>
