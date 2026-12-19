@@ -15,6 +15,35 @@ if (IN_CLAUDE) {
   claude.use('dictation').then((d) => { if (d) { dictation = d; Speech = true; if (cfg && !$('wizard').classList.contains('hidden')) render(); } }).catch(() => {});
 }
 
+// Language: English or Spanish. Remembered on this device.
+let lang = 'en';
+try { lang = localStorage.getItem('prenupLang') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
+if (lang !== 'es') lang = 'en';
+const t = (k, ...args) => { const v = (I18N[lang] || I18N.en)[k] ?? I18N.en[k]; return typeof v === 'function' ? v(...args) : v; };
+// Questions in the current language (Spanish labels laid over the English structure).
+function questions() {
+  return lang === 'es' && cfg.questionsEs ? localizeQuestions(cfg.questions, cfg.questionsEs) : cfg.questions;
+}
+const stName = (s) => (lang === 'es' && s.nameEs) || s.name;
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    let k = el.dataset.i18n;
+    if (STATIC && (k === 'pay' || k === 'testNote')) k += 'Static';
+    el.textContent = t(k);
+  });
+  $('langBtn').textContent = t('switchTo');
+  $('langBtn').lang = t('switchLang');
+  if (cfg && !$('wizard').classList.contains('hidden')) render();
+  if (cfg && !$('review').classList.contains('hidden')) { loadPreview(); showEnCopy(); }
+}
+$('langBtn').onclick = () => {
+  lang = lang === 'es' ? 'en' : 'es';
+  try { localStorage.setItem('prenupLang', lang); } catch (e) {}
+  applyLang();
+};
+const showEnCopy = () => $('enCopyWrap').classList.toggle('hidden', lang !== 'es');
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const visible = (f) => !f.showIf || Object.entries(f.showIf).every(([k, v]) => answers[k] === v);
 
@@ -27,7 +56,7 @@ function fieldHtml(f) {
     const opts = f.id === 'support' && st && st.supportWaiver === 'blocked' ? f.options.filter((o) => o.value === 'law') : f.options;
     input = opts.map((o) => `<label class="radio"><input type="radio" name="${f.id}" value="${esc(o.value)}" ${v === o.value ? 'checked' : ''}> ${esc(o.label)}</label>`).join('');
   } else if (f.type === 'state') {
-    input = `<select name="${f.id}"><option value="">Choose a state…</option>${cfg.states.map((s) => `<option value="${s.code}" ${v === s.code ? 'selected' : ''} ${s.available ? '' : 'disabled'}>${esc(s.name)}${s.available ? '' : ' (not available)'}</option>`).join('')}</select>`;
+    input = `<select name="${f.id}"><option value="">${esc(t('chooseState'))}</option>${cfg.states.map((s) => `<option value="${s.code}" ${v === s.code ? 'selected' : ''} ${s.available ? '' : 'disabled'}>${esc(stName(s))}${s.available ? '' : esc(t('notAvailable'))}</option>`).join('')}</select>`;
   } else if (f.type === 'textarea') {
     input = `<div class="voicewrap"><textarea name="${f.id}">${esc(v)}</textarea>${micBtn(f)}</div>`;
   } else {
@@ -40,21 +69,22 @@ function noteFor(f) {
   const st = cfg.states.find((s) => s.code === answers.state);
   if (!st) return '';
   let n = '';
-  if (f.id === 'state' && !st.available) n = st.unavailableMessage || `Sorry, we're not available in ${st.name} yet.`;
-  if (f.id === 'marriageDate' && st.waitingPeriodDays) n = st.waitingRule === 'beforeWedding' ? `${st.name}: you must sign at least ${st.waitingPeriodDays} days before the wedding.` : `${st.name}: you must wait ${st.waitingPeriodDays} days between getting the final agreement and signing it.`;
-  if (f.id === 'support' && st.supportWaiver === 'blocked') n = `${st.name} law doesn't let a prenup waive or limit spousal support, so this follows state law.`;
-  if (f.id === 'support' && st.supportWaiver === 'counsel') n = `${st.name}: a support waiver or limit only holds up if each of you has your own lawyer.`;
-  if (f.id === 'aLawyer' && answers.agreementType === 'postnup' && st.postnupNeedsLawyers) n = `${st.name} requires each spouse to have their own lawyer for a postnup.`;
+  const name = stName(st);
+  if (f.id === 'state' && !st.available) n = (lang === 'es' ? st.unavailableMessageEs : st.unavailableMessage) || t('notInState', name);
+  if (f.id === 'marriageDate' && st.waitingPeriodDays) n = st.waitingRule === 'beforeWedding' ? t('waitWedding', name, st.waitingPeriodDays) : t('waitSigning', name, st.waitingPeriodDays);
+  if (f.id === 'support' && st.supportWaiver === 'blocked') n = t('supportBlocked', name);
+  if (f.id === 'support' && st.supportWaiver === 'counsel') n = t('supportCounsel', name);
+  if (f.id === 'aLawyer' && answers.agreementType === 'postnup' && st.postnupNeedsLawyers) n = t('postnupLawyers', name);
   return n ? `<p class="note">${esc(n)}</p>` : '';
 }
-const micBtn = (f) => (f.voice && Speech ? `<button type="button" class="mic" data-for="${f.id}" title="Tap and talk">🎤</button>` : '');
+const micBtn = (f) => (f.voice && Speech ? `<button type="button" class="mic" data-for="${f.id}" title="${esc(t('mic'))}">🎤</button>` : '');
 
 function render() {
-  const sec = cfg.questions[step];
+  const qs = questions(), sec = qs[step];
   $('secTitle').textContent = sec.section;
   $('secIntro').textContent = sec.intro || '';
   $('form').innerHTML = sec.fields.filter(visible).map(fieldHtml).join('');
-  $('bar').style.width = `${(step / cfg.questions.length) * 100}%`;
+  $('bar').style.width = `${(step / qs.length) * 100}%`;
   $('back').style.visibility = step === 0 ? 'hidden' : 'visible';
   $('errors').textContent = '';
 }
@@ -74,9 +104,9 @@ $('form').addEventListener('click', (e) => {
   if (rec) { rec.stop(); return; }
   const el = $('form').querySelector(`[name="${btn.dataset.for}"]`);
   if (dictation) { dictate(btn, el); return; }
-  if (NATIVE) { NATIVE.listen(el.name); return; }
+  if (NATIVE) { NATIVE.listen(el.name, lang === 'es' ? 'es-US' : 'en-US'); return; }
   rec = new Speech();
-  rec.lang = 'en-US'; rec.interimResults = false; rec.continuous = el.tagName === 'TEXTAREA';
+  rec.lang = lang === 'es' ? 'es-US' : 'en-US'; rec.interimResults = false; rec.continuous = el.tagName === 'TEXTAREA';
   btn.classList.add('on');
   rec.onresult = (ev) => {
     const said = Array.from(ev.results).slice(ev.resultIndex).map((r) => r[0].transcript).join(' ').trim();
@@ -110,10 +140,11 @@ function dictate(btn, el) {
 }
 
 function checkStep() {
-  const missing = cfg.questions[step].fields.filter((f) => f.required && visible(f) && !String(answers[f.id] ?? '').trim());
+  const qs = questions();
+  const missing = qs[step].fields.filter((f) => f.required && visible(f) && !String(answers[f.id] ?? '').trim());
   const st = cfg.states.find((s) => s.code === answers.state);
-  if (st && !st.available && cfg.questions[step].fields.some((f) => f.id === 'state')) { $('errors').textContent = st.unavailableMessage || `Sorry, we're not available in ${st.name} yet.`; return false; }
-  $('errors').textContent = missing.length ? 'Please answer: ' + missing.map((f) => f.label).join('; ') : '';
+  if (st && !st.available && qs[step].fields.some((f) => f.id === 'state')) { $('errors').textContent = (lang === 'es' ? st.unavailableMessageEs : st.unavailableMessage) || t('notInState', stName(st)); return false; }
+  $('errors').textContent = missing.length ? t('pleaseAnswer') + missing.map((f) => f.label).join('; ') : '';
   return !missing.length;
 }
 
@@ -122,6 +153,7 @@ $('back').onclick = () => { step--; render(); };
 $('next').onclick = () => {
   if (!checkStep()) return;
   if (step < cfg.questions.length - 1) { step++; render(); window.scrollTo(0, 0); return; }
+  showEnCopy();
   $('wizard').classList.add('hidden'); $('review').classList.remove('hidden'); loadPreview();
 };
 // Phone back button (Android app): step back through the questions. Returns false when there's nowhere to go.
@@ -137,11 +169,15 @@ $('editBtn').onclick = () => { step = 0; $('review').classList.add('hidden'); $(
 
 let previewUrl;
 let previewBlob;
-async function makePdf(preview) {
-  const errs = window.validateAnswers(answers, STATIC.stateRules, cfg.questions);
+async function makePdf(preview, pdfLang = lang) {
+  const errs = window.validateAnswers(answers, STATIC.stateRules, questions(), lang);
   if (errs.length) throw errs;
-  return PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { preview });
+  return PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { preview, lang: pdfLang });
 }
+const pdfName = (l) => answers.agreementType === 'postnup'
+  ? (l === 'es' ? 'acuerdo-posnupcial.pdf' : 'postnuptial-agreement.pdf')
+  : (l === 'es' ? 'acuerdo-prenupcial.pdf' : 'prenuptial-agreement.pdf');
+const body = () => JSON.stringify({ ...answers, lang });
 async function saveFile(blob, filename) {
   if (NATIVE) {
     const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
@@ -158,7 +194,7 @@ async function loadPreview() {
   if (STATIC) {
     try { blob = await makePdf(true); } catch (e) { $('payErrors').textContent = [].concat(e).join('; '); return; }
   } else {
-    const r = await fetch('/api/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answers) });
+    const r = await fetch('/api/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body() });
     if (!r.ok) { $('payErrors').textContent = ((await r.json()).errors || []).join('; '); return; }
     blob = await r.blob();
   }
@@ -170,8 +206,17 @@ async function loadPreview() {
 }
 $('previewBtn').onclick = () => {
   if (!previewBlob) return;
-  if (STATIC) saveFile(previewBlob, 'preview.pdf').catch(() => {});
+  if (STATIC) saveFile(previewBlob, lang === 'es' ? 'vista-previa.pdf' : 'preview.pdf').catch(() => {});
   else window.open(previewUrl, '_blank');
+};
+// Spanish users can also save the same agreement in English (US courts work in English).
+$('enCopy').onclick = async () => {
+  $('payErrors').textContent = '';
+  if (!STATIC) { // server version: the English copy comes with the paid download page
+    $('payErrors').textContent = t('englishCopyNote');
+    return;
+  }
+  try { await saveFile(await makePdf(false, 'en'), pdfName('en')); } catch (e) { $('payErrors').textContent = Array.isArray(e) ? e.join('; ') : t('notSaved'); }
 };
 $('agree').onchange = (e) => { $('pay').disabled = !e.target.checked; };
 $('pay').onclick = async () => {
@@ -179,14 +224,14 @@ $('pay').onclick = async () => {
   if (STATIC) {
     try {
       const blob = await makePdf(false);
-      await saveFile(blob, (answers.agreementType === 'postnup' ? 'postnuptial' : 'prenuptial') + '-agreement.pdf');
-      $('payErrors').textContent = NATIVE ? 'Choose where to save your PDF.' : 'Your PDF was created. No payment was taken.';
-    } catch (e) { $('payErrors').textContent = Array.isArray(e) ? e.join('; ') : 'The download was not saved.'; }
+      await saveFile(blob, pdfName(lang));
+      $('payErrors').textContent = NATIVE ? t('savedNative') : t('created');
+    } catch (e) { $('payErrors').textContent = Array.isArray(e) ? e.join('; ') : t('notSaved'); }
     $('pay').disabled = false;
     return;
   }
-  const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answers) });
-  const d = await r.json();
+  const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body() });
+  const d = await r.json().catch(() => ({ errors: [t('payStartFail')] }));
   if (!r.ok) { $('payErrors').textContent = (d.errors || []).join('; '); $('pay').disabled = false; return; }
   location.href = d.url;
 };
@@ -194,6 +239,7 @@ $('pay').onclick = async () => {
 (STATIC ? Promise.resolve(STATIC.config) : fetch('/api/config').then((r) => r.json())).then((c) => {
   cfg = c;
   if (c.testMode) $('testNote').classList.remove('hidden');
+  applyLang();
 });
 
 // Installable app (home screen). Not on Claude-hosted pages or inside the Android app.

@@ -136,15 +136,23 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void listen(String field) {
+            listen(field, "en-US");
+        }
+
+        /** lang is "en-US" or "es-US", matching the language the app is shown in. */
+        @JavascriptInterface
+        public void listen(String field, String lang) {
+            final boolean es = lang != null && lang.startsWith("es");
             runOnUiThread(() -> {
                 pendingField = field;
                 Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                        .putExtra(RecognizerIntent.EXTRA_PROMPT, "Say your answer");
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, es ? "es-US" : "en-US")
+                        .putExtra(RecognizerIntent.EXTRA_PROMPT, es ? "Diga su respuesta" : "Say your answer");
                 try {
                     startActivityForResult(i, REQ_SPEECH);
                 } catch (ActivityNotFoundException e) {
-                    toast("Voice typing isn't available on this phone. You can type instead.");
+                    toast(es ? "El dictado por voz no está disponible en este teléfono. Puede escribir." : "Voice typing isn't available on this phone. You can type instead.");
                 }
             });
         }
