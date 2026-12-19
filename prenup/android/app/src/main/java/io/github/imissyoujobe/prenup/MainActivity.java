@@ -1,0 +1,259 @@
+package io.github.imissyoujobe.prenup;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Insets;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.speech.RecognizerIntent;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.MimeTypeMap;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+import android.window.OnBackInvokedDispatcher;
+
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+
+/**
+ * Prenup in Minutes: the question flow and PDF maker in a WebView.
+ * Every file is served from the copy built into the app (assets/www), so it works with no internet at all.
+ * The page reaches the phone through window.PrenupApp:
+ *   savePdf(base64, filename)  opens the system "Save to" screen, then writes the PDF there
+ *   listen(field)              opens the phone's voice typing screen; the words go back to onNativeSpeech
+ */
+public class MainActivity extends Activity {
+    static final String HOME = "https://imissyoujobe-eng.github.io/prenup/index.html";
+    static final String HOST = "imissyoujobe-eng.github.io";
+    static final String SCOPE = "/prenup/";
+    static final int BRAND = 0xFF2C3E50;
+    static final int REQ_SAVE = 1, REQ_SPEECH = 2;
+
+    private WebView web;
+    private byte[] pendingPdf;
+    private String pendingField;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setBackgroundDrawable(new ColorDrawable(BRAND));
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(BRAND);
+
+        web = new WebView(this);
+        web.setBackgroundColor(0xFFF6F4F1);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);   // keeps answers while you work (localStorage)
+        s.setSupportZoom(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setUserAgentString(s.getUserAgentString() + " PrenupApp");
+        web.addJavascriptInterface(new Bridge(), "PrenupApp");
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (inApp(u)) return false;
+                openOutside(u);
+                return true;
+            }
+
+            /** Serve the app's own files from the built-in copy. The app has no internet permission, so nothing else loads. */
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (!inApp(u) || !"GET".equals(r.getMethod())) return null;
+                WebResourceResponse res = bundled(u);
+                return res != null ? res : new WebResourceResponse("text/plain", "utf-8", 404, "Not found",
+                        null, new java.io.ByteArrayInputStream(new byte[0]));
+            }
+        });
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+
+        // Android 15+ draws apps edge to edge: keep the page clear of the status bar, navigation bar and keyboard.
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Insets b = insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+            } else {
+                v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            }
+            return insets;
+        });
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        }
+
+        if (state != null) web.restoreState(state);
+        if (web.getUrl() == null) web.loadUrl(HOME);
+    }
+
+    /** Called from the page's JavaScript (on a background thread). */
+    class Bridge {
+        @JavascriptInterface
+        public void savePdf(String base64, String filename) {
+            byte[] bytes;
+            try {
+                bytes = Base64.decode(base64, Base64.DEFAULT);
+            } catch (IllegalArgumentException e) {
+                return;
+            }
+            final byte[] pdf = bytes;
+            final String name = filename == null || filename.isEmpty() ? "agreement.pdf" : filename;
+            runOnUiThread(() -> {
+                pendingPdf = pdf;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/pdf")
+                        .putExtra(Intent.EXTRA_TITLE, name);
+                try {
+                    startActivityForResult(i, REQ_SAVE);
+                } catch (ActivityNotFoundException e) {
+                    toast("This phone has no way to save files.");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void listen(String field) {
+            runOnUiThread(() -> {
+                pendingField = field;
+                Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        .putExtra(RecognizerIntent.EXTRA_PROMPT, "Say your answer");
+                try {
+                    startActivityForResult(i, REQ_SPEECH);
+                } catch (ActivityNotFoundException e) {
+                    toast("Voice typing isn't available on this phone. You can type instead.");
+                }
+            });
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int req, int result, Intent data) {
+        super.onActivityResult(req, result, data);
+        if (req == REQ_SAVE) {
+            byte[] pdf = pendingPdf;
+            pendingPdf = null;
+            if (result != RESULT_OK || data == null || data.getData() == null || pdf == null) return;
+            Uri dest = data.getData();
+            try (OutputStream out = getContentResolver().openOutputStream(dest)) {
+                out.write(pdf);
+                toast("PDF saved");
+                Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(dest, "application/pdf")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try { startActivity(view); } catch (ActivityNotFoundException ignored) { }
+            } catch (IOException | NullPointerException e) {
+                toast("The PDF couldn't be saved there. Try another folder.");
+            }
+        } else if (req == REQ_SPEECH) {
+            String field = pendingField;
+            pendingField = null;
+            if (result != RESULT_OK || data == null || field == null) return;
+            ArrayList<String> words = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (words == null || words.isEmpty()) return;
+            String js = "window.onNativeSpeech && window.onNativeSpeech(" + JSONObject.quote(field) + "," + JSONObject.quote(words.get(0)) + ")";
+            web.evaluateJavascript(js, null);
+        }
+    }
+
+    private void toast(String msg) {
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+    }
+
+    /** The files are copied into assets/www at build time (see app/build.gradle). Null when a file isn't bundled. */
+    private WebResourceResponse bundled(Uri u) {
+        String path = u.getPath().substring(SCOPE.length());
+        if (path.isEmpty() || path.endsWith("/")) path += "index.html";
+        if (path.contains("..")) return null;
+        try {
+            InputStream in = getAssets().open("www/" + path);
+            String ext = MimeTypeMap.getFileExtensionFromUrl(path);
+            String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+            if ("js".equals(ext)) mime = "application/javascript";
+            else if ("json".equals(ext)) mime = "application/json";
+            else if ("css".equals(ext)) mime = "text/css";
+            if (mime == null) mime = "application/octet-stream";
+            boolean text = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json");
+            return new WebResourceResponse(mime, text ? "utf-8" : null, in);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    static boolean inApp(Uri u) {
+        return u != null && "https".equals(u.getScheme()) && HOST.equals(u.getHost())
+                && u.getPath() != null && u.getPath().startsWith(SCOPE);
+    }
+
+    private void openOutside(Uri u) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (ActivityNotFoundException ignored) {
+        }
+    }
+
+    /** Back steps back through the questions (prenupBack in app.js), then leaves the app. */
+    private void goBack() {
+        web.evaluateJavascript("(window.prenupBack && window.prenupBack()) ? 'y' : 'n'", r -> {
+            if (r != null && r.contains("y")) return;
+            if (web.canGoBack()) web.goBack();
+            else finish();
+        });
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() { // Android 12 and older
+        goBack();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        web.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) {
+            web.stopLoading();
+            web.destroy();
+        }
+        super.onDestroy();
+    }
+}

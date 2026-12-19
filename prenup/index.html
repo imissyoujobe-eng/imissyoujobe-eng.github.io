@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prenup in Minutes</title>
+<link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2c3e50">
+<link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Prenup"></head>
+<body>
+<header><div class="brand">Prenup in Minutes</div><div class="price">$19.99 · printable PDF</div></header>
+<main>
+  <section id="welcome" class="card">
+    <h1>Your prenup or postnup, done in about 15 minutes</h1>
+    <p>Answer plain-English questions by typing or just talking. We turn your answers into a printable agreement written for your state, with step-by-step signing and filing instructions.</p>
+    <ul class="ticks"><li>Prenuptial and postnuptial agreements</li><li>State-specific signing rules (notary, witnesses, waiting periods)</li><li>Talk-to-text on every answer</li><li>Free preview before you pay</li></ul>
+    <button id="start" class="primary">Get started</button>
+    <p class="fine">We are a self-help document service, not a law firm, and we don't give legal advice. Having each person's own lawyer review the agreement is strongly recommended.</p>
+  </section>
+  <section id="wizard" class="card hidden">
+    <div class="progress"><div id="bar"></div></div>
+    <h2 id="secTitle"></h2><p id="secIntro" class="muted"></p>
+    <form id="form" novalidate></form>
+    <div id="errors" class="errors"></div>
+    <div class="nav"><button id="back" type="button">Back</button><button id="next" type="button" class="primary">Next</button></div>
+  </section>
+  <section id="review" class="card hidden">
+    <h2>Review and checkout</h2>
+    <p>Look over your free preview. If anything is wrong, go back and fix it.</p>
+    <div class="nav"><button id="editBtn" type="button">Edit answers</button><button id="previewBtn" type="button">Open free preview</button></div>
+    <iframe id="previewFrame" title="Preview"></iframe>
+    <label class="check"><input type="checkbox" id="agree"> I understand this is a self-help document, not legal advice, and both of us should read it fully before signing.</label>
+    <button id="pay" class="primary big" disabled>Create my PDF</button>
+    <p id="testNote" class="fine hidden">Test version: no payment is taken. The PDF is created on your device.</p>
+    <div id="payErrors" class="errors"></div>
+  </section>
+</main>
+<script src="pdfkit.standalone.js"></script>
+<script src="config.js"></script>
+<script src="validate.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+</body></html>

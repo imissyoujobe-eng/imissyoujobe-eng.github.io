@@ -1,0 +1,76 @@
+# Builds the Prenup in Minutes Android app whenever anything in prenup/ changes.
+# Download the results from the Releases page (or the run's Artifacts):
+#   prenup-aab  -> app-release.aab (unsigned; sign it with your upload key, then upload to Play)
+#   prenup-apk  -> app-debug.apk   ("Prenup test", installs next to the Play version for testing)
+name: Prenup Android build
+
+on:
+  push:
+    paths:
+      - 'prenup/**'
+      - '.github/workflows/prenup-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prenup/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # The runner already has the Android SDK; Gradle fetches any missing platform itself.
+      # Fixed test signing key (shared with Hot Keys): if the HOTKEYS_TEST_KEYSTORE secret is set, every test APK is
+      # signed with the same key, so new test builds install over old ones. (Test only, not the Play key.)
+      - name: Use the fixed test key
+        env:
+          KS: ${{ secrets.HOTKEYS_TEST_KEYSTORE }}
+        run: |
+          if [ -n "$KS" ]; then
+            printf '%s' "$KS" | tr -d ' \r\n' | base64 -d > test.keystore
+            # Fail loudly if the secret isn't a readable keystore, instead of silently using a random key
+            keytool -list -v -keystore test.keystore -storepass android -alias androiddebugkey | grep -E "Owner|SHA256:"
+            echo "Signing the test APK with the fixed test key"
+          else
+            echo "HOTKEYS_TEST_KEYSTORE not set: the test APK gets a new random key"
+          fi
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleDebug
+      - name: Name the files
+        run: |
+          cp app/build/outputs/bundle/release/app-release.aab Prenup-${{ github.run_number }}-unsigned.aab
+          cp app/build/outputs/apk/debug/app-debug.apk Prenup-test-${{ github.run_number }}.apk
+      - name: Show which key signed the test APK
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -E "DN|SHA-256"
+      - name: Publish them as downloads (Releases page)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: prenup-${{ github.run_number }}
+          name: Prenup build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          body: |
+            Prenup-test-N.apk: install on your phone to try it ("Prenup test", sits next to the Play version).
+            Prenup-N-unsigned.aab: sign with your upload key, then upload to Google Play.
+          files: |
+            prenup/android/Prenup-*.aab
+            prenup/android/Prenup-test-*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prenup-aab
+          path: prenup/android/app/build/outputs/bundle/release/app-release.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prenup-apk
+          path: prenup/android/app/build/outputs/apk/debug/app-debug.apk
