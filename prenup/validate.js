@@ -25,6 +25,7 @@ function validateStart(a, STATES, lang = 'en') {
   if (!st) return [M.pick];
   if (st.available === false) return [(lang === 'es' && st.es && st.es.unavailableMessage) || st.unavailableMessage || M.na(st.name)];
   if (!String(a.county || '').trim()) return [lang === 'es' ? 'Elija su condado' : 'Pick your county'];
+  if (a.agreementType !== 'prenup' && a.agreementType !== 'postnup') return [lang === 'es' ? 'Elija prenupcial o posnupcial' : 'Pick prenup or postnup'];
   for (const k of ['county', 'aName', 'aAddress']) if (a[k] != null && String(a[k]).length > 300) return [M.long(k)];
   return [];
 }
