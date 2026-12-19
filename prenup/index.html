@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-look="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prenup in Minutes</title>
-<link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2c3e50">
+<link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#3b1d4a">
 <link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Prenup"></head>
 <body>
-<header><div class="brand">Prenup in Minutes</div><div class="hright"><span class="price" data-i18n="price">$19.99 · printable PDF</span><button id="langBtn" type="button" class="lang" lang="es">Español</button></div></header>
+<header><div class="brand"><span class="rings" aria-hidden="true"></span>Prenup in Minutes</div>
+  <div class="hright"><span class="price" data-i18n="price">$19.99 · printable PDF</span>
+    <div id="looks" class="looks" role="group"><button type="button" data-look="light">☀️</button><button type="button" data-look="dark">🌙</button><button type="button" data-look="fire">🔥</button></div>
+    <button id="langBtn" type="button" class="lang" lang="es">Español</button></div></header>
 <main>
   <!-- 1. Quick walkthrough -->
   <section id="welcome" class="card">
@@ -34,6 +37,13 @@
   <!-- 3. ID scan, 4. pay, 6. done: drawn by app.js -->
   <section id="page" class="card hidden"></section>
 </main>
+<!-- Live camera for the ID barcode -->
+<div id="cam" class="cam hidden" role="dialog" aria-modal="true">
+  <video id="camVideo" playsinline muted></video>
+  <div class="camframe"></div>
+  <p id="camHint" class="camhint"></p>
+  <button type="button" id="camCancel" class="camcancel">Cancel</button>
+</div>
 <script src="pdfkit.standalone.js"></script>
 <script src="zxing.min.js"></script>
 <script src="idscan.js"></script>

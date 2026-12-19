@@ -31,6 +31,27 @@ $('langBtn').onclick = () => {
   show();
 };
 
+// ---------- look: light, dark or hot (fire) ----------
+// Remembered on this device. Until someone picks, it follows the phone's light or dark setting.
+let theme = null;
+try { theme = localStorage.getItem('prenupTheme'); } catch (e) {}
+function applyTheme() {
+  const th = ['light', 'dark', 'fire'].includes(theme) ? theme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.look = th;
+  document.querySelectorAll('#looks button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.look === th)); b.title = t('theme' + b.dataset.look[0].toUpperCase() + b.dataset.look.slice(1)); });
+  $('looks').setAttribute('aria-label', t('themeLabel'));
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.content = { light: '#3b1d4a', dark: '#0d0b10', fire: '#b81d00' }[th];
+}
+$('looks').onclick = (e) => {
+  const b = e.target.closest('button[data-look]');
+  if (!b) return;
+  theme = b.dataset.look;
+  try { localStorage.setItem('prenupTheme', theme); } catch (e) {}
+  applyTheme();
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+
 // ---------- speech ----------
 let Speech = NATIVE ? true : IN_CLAUDE ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
 let dictation = null; // Claude-hosted pages: speech comes from the page host
@@ -46,6 +67,7 @@ function show() {
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   $('langBtn').textContent = t('switchTo');
   $('langBtn').lang = t('switchLang');
+  applyTheme();
   if (!cfg) return;
   const s = flow.stage;
   $('welcome').classList.toggle('hidden', s !== 'welcome');
@@ -59,7 +81,7 @@ function show() {
 const go = (stage, step) => { flow.stage = stage; if (step != null) flow.step = step; save(); show(); toTop(); };
 
 $('ack').onchange = (e) => { $('start').disabled = !e.target.checked; };
-$('start').onclick = () => go('start');
+$('start').onclick = () => { flow.startStep = 0; go('start'); };
 
 // ---------- questions ----------
 function fieldHtml(f) {
@@ -79,7 +101,9 @@ function fieldHtml(f) {
     if (!list.length || other || answers.__countyOther) input += `<input type="text" name="${f.id}" value="${esc(v)}" placeholder="${esc(t('typeCounty'))}" style="margin-top:8px">`;
   } else if (f.type === 'license') {
     const done = answers.__bScanned;
-    input = `<label class="filebtn secondary">${esc(done ? t('idAgain') : t('idPartnerBtn'))}<input type="file" accept="image/*" capture="environment" data-lic="${f.party}" hidden></label> <span class="licstatus" id="lic-${f.party}">${done ? esc(t('idPartnerDone')) : ''}</span>`;
+    input = `<button type="button" class="filebtn secondary" data-cam="${f.party}">📷 ${esc(done ? t('idAgain') : t('idPartnerBtn'))}</button>
+      <label class="linkish">${esc(t('idUpload'))}<input type="file" accept="image/*" data-lic="${f.party}" hidden></label>
+      <span class="licstatus" id="lic-${f.party}">${done ? esc(t('idPartnerDone')) : ''}</span>`;
     return `<div class="field">${input}</div>`;
   } else if (f.type === 'textarea') {
     input = `<div class="voicewrap"><textarea name="${f.id}">${esc(v)}</textarea>${micBtn(f)}</div>`;
@@ -103,14 +127,16 @@ function noteFor(f) {
 }
 const micBtn = (f) => (f.voice && Speech ? `<button type="button" class="mic" data-for="${f.id}" title="${esc(t('mic'))}">🎤</button>` : '');
 
-// Section shown now: the state/county section before paying, the others after.
-const secIndex = () => (flow.stage === 'start' ? 0 : flow.step);
+// Sections marked stage "start" (state and county, then prenup or postnup) come before the ID scan and paying;
+// the rest come after. flow.startStep counts through the first group, flow.step through the second.
+const firstQ = () => cfg.questions.filter((x) => x.stage === 'start').length;
+const secIndex = () => (flow.stage === 'start' ? (flow.startStep || 0) : Math.max(flow.step, firstQ()));
 function render() {
   const qs = questions(), i = secIndex(), sec = qs[i];
   $('secTitle').textContent = sec.section;
-  $('secIntro').textContent = flow.stage === 'q' && i === 1 && flow.justPaid ? t('paidNote') : (sec.intro || '');
+  $('secIntro').textContent = flow.stage === 'q' && i === firstQ() && flow.justPaid ? t('paidNote') : (sec.intro || '');
   $('form').innerHTML = sec.fields.filter(visible).map(fieldHtml).join('');
-  $('bar').style.width = `${flow.stage === 'start' ? 5 : 30 + ((i - 1) / (qs.length - 1)) * 70}%`;
+  $('bar').style.width = `${flow.stage === 'start' ? 4 + i * 5 : 30 + ((i - firstQ()) / Math.max(1, qs.length - 1 - firstQ())) * 70}%`;
   $('next').textContent = flow.stage === 'q' && i === qs.length - 1 ? t('finish') : t('next');
   $('errors').textContent = '';
 }
@@ -142,6 +168,8 @@ const addWords = (el, text) => {
 };
 window.onNativeSpeech = (name, text) => addWords($('form').querySelector(`[name="${name}"]`), text);
 $('form').addEventListener('click', (e) => {
+  const cam = e.target.closest('[data-cam]');
+  if (cam) { openCamera(cam.dataset.cam, $('lic-' + cam.dataset.cam)); return; }
   const btn = e.target.closest('.mic');
   if (!btn) return;
   if (rec) { rec.stop(); return; }
@@ -176,10 +204,13 @@ function checkStep() {
 $('back').onclick = () => window.prenupBack();
 $('next').onclick = async () => {
   if (!checkStep()) return;
-  if (flow.stage === 'start') return go(flow.paid ? 'q' : 'id');
+  if (flow.stage === 'start') {
+    if ((flow.startStep || 0) < firstQ() - 1) { flow.startStep = (flow.startStep || 0) + 1; return go('start'); }
+    return go(flow.paid ? 'q' : 'id', flow.paid ? firstQ() : null);
+  }
   const last = questions().length - 1;
   flow.justPaid = false;
-  if (flow.step < last) return go('q', flow.step + 1);
+  if (secIndex() < last) return go('q', secIndex() + 1);
   // Last page: check everything, then the agreement is ready.
   if (STATIC) {
     const errs = validateAnswers(answers, STATIC.stateRules, questions(), lang);
@@ -196,12 +227,13 @@ $('next').onclick = async () => {
 
 // Phone back button (Android app) and the Back buttons. Returns false when there's nowhere to go.
 window.prenupBack = () => {
+  if (stopCam || !$('cam').classList.contains('hidden')) { closeCamera(); return true; }
   const s = flow.stage;
   if (s === 'welcome') return false;
-  if (s === 'start') go('welcome');
-  else if (s === 'id') go('start');
+  if (s === 'start') { if (flow.startStep > 0) { flow.startStep--; go('start'); } else go('welcome'); }
+  else if (s === 'id') { flow.startStep = firstQ() - 1; go('start'); }
   else if (s === 'pay') go('id');
-  else if (s === 'q') { if (flow.step > 1) go('q', flow.step - 1); else go('start'); }
+  else if (s === 'q') { if (secIndex() > firstQ()) go('q', secIndex() - 1); else { flow.startStep = firstQ() - 1; go('start'); } }
   else if (s === 'done') go('q', questions().length - 1);
   return true;
 };
@@ -215,6 +247,24 @@ async function scanInto(file, party, status) {
   let got = null;
   try { got = await window.LicenseScan.decodeImageFile(file); } catch (e) { if (status) { status.className = 'licstatus err'; status.textContent = t('idNoReader'); } return; }
   if (!got) { if (status) { status.className = 'licstatus err'; status.textContent = t('idFail'); } return; }
+  useId(got, party);
+}
+// Live camera: full-screen view of the back camera with a guide box; closes itself when the barcode reads.
+let stopCam = null;
+function closeCamera() { if (stopCam) stopCam(); stopCam = null; $('cam').classList.add('hidden'); document.body.classList.remove('camopen'); }
+async function openCamera(party, status) {
+  $('camHint').textContent = t('camHint');
+  $('camCancel').textContent = t('camCancel');
+  $('cam').classList.remove('hidden'); document.body.classList.add('camopen');
+  $('camCancel').onclick = closeCamera;
+  const stop = await window.LicenseScan.startCamera($('camVideo'), (got) => { closeCamera(); useId(got, party); }, (why) => {
+    closeCamera();
+    if (status) { status.className = 'licstatus err'; status.textContent = t(why === 'denied' ? 'camDenied' : 'camNone'); }
+  });
+  // Closed (cancel, back, error or a scan) while the camera was starting: turn it off now.
+  if ($('cam').classList.contains('hidden')) stop(); else stopCam = stop;
+}
+function useId(got, party) {
   // Only the name and address go into the agreement. Birth date and the last 4 of the ID number are only shown.
   if (party === 'a') { answers.aName = fullName(got); answers.aAddress = oneLine(got); flow.idShown = { name: answers.aName, addr: answers.aAddress, dob: got.dob, dl: got.dl ? '••••' + String(got.dl).slice(-4) : '' }; }
   else { answers.bName = fullName(got); answers.bAddress = oneLine(got); answers.__bScanned = true; }
@@ -225,37 +275,42 @@ function renderId() {
   const p = flow.idShown;
   $('page').innerHTML = `<div class="progress"><div style="width:15%"></div></div>
     <h2>${esc(t('idH'))}</h2><p class="muted">${esc(t('idIntro'))}</p>
-    <label class="filebtn">${esc(p ? t('idAgain') : t('idBtn'))}<input type="file" accept="image/*" capture="environment" id="idFile" hidden></label>
+    <div class="btnrow"><button type="button" class="filebtn" id="idCam">📷 ${esc(p ? t('idAgain') : t('idBtn'))}</button>
+    <label class="linkish">${esc(t('idUpload'))}<input type="file" accept="image/*" id="idFile" hidden></label></div>
     <p class="licstatus" id="idStatus"></p>
     ${p ? `<div class="idcard"><div class="muted">${esc(t('idFrom'))}</div><div class="big">${esc(p.name)}</div>
       <table>${[[t('idDob'), fmtDob(p.dob)], [t('idAddr'), p.addr], [t('idNum'), p.dl]].filter((r) => r[1]).map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>
       <p class="fine">${esc(t('idEdit'))}</p></div>` : `<p class="fine">${esc(t('idSkip'))}</p>`}
     <div class="nav"><button type="button" id="idBack">${esc(t('back'))}</button><button type="button" class="primary" id="idNext">${esc(t('cont'))}</button></div>`;
   $('idFile').onchange = (e) => e.target.files[0] && scanInto(e.target.files[0], 'a', $('idStatus'));
+  $('idCam').onclick = () => openCamera('a', $('idStatus'));
   $('idBack').onclick = () => window.prenupBack();
-  $('idNext').onclick = () => (flow.paid ? go('q', 1) : go('pay'));
+  $('idNext').onclick = () => (flow.paid ? go('q', firstQ()) : go('pay'));
 }
 
 // ---------- pay ----------
+// Prenup $19.99, postnup $22.99 (James, 2026-12-19). The server charges the same prices.
+const PRICES = { prenup: 1999, postnup: 2299 };
+const priceText = () => '$' + ((PRICES[answers.agreementType] || PRICES.prenup) / 100).toFixed(2);
 function renderPay() {
-  const st = curState(), s = stName(st);
+  const st = curState(), s = stName(st), post = answers.agreementType === 'postnup', p = priceText();
   const row = (l, v) => `<div class="fp-row"><span class="fp-lbl">${esc(l)}</span><span class="fp-val ${v ? '' : 'fp-empty'}">${esc(v || '')}</span></div>`;
   const county = answers.county ? (lang === 'es' ? 'Condado de ' + answers.county : answers.county + (/(county|city|borough|area|parish)$/i.test(answers.county) ? '' : ' County')) : '';
   $('page').innerHTML = `<div class="progress"><div style="width:25%"></div></div>
     <h2>${esc(t('payH'))}</h2><p class="muted">${esc(t('payIntro', s))}</p>
     <div class="fp" aria-label="${esc(t('fpTag'))}"><div class="fp-tag">${esc(t('fpTag'))}</div>
-      <div class="fp-title">${esc(t('fpTitle'))}</div><div class="fp-sub">${esc(t('fpPlace', s, county))}</div>
+      <div class="fp-title">${esc(t('fpTitle', answers.agreementType === 'postnup'))}</div><div class="fp-sub">${esc(t('fpPlace', s, county))}</div>
       ${row(t('fpA'), answers.aName)}${row(t('fpAddr'), answers.aAddress)}${row(t('fpB'), '')}
       <div class="fp-more">${esc(t('fpMore'))}</div></div>
-    <div class="bigprice">$19.99</div>
-    <p>${esc(t('payText', s))}</p>
+    <div class="bigprice">${esc(p)}</div>
+    <p>${esc(t('payText', s, p, post))}</p>
     ${STATIC || cfg.testMode ? `<div class="notice">${t('payTest')}</div>` : ''}
     <div class="errors" id="payErr"></div>
-    <div class="nav"><button type="button" id="payBack">${esc(t('back'))}</button><button type="button" class="primary" id="payBtn">${esc(t('payBtn'))}</button></div>
+    <div class="nav"><button type="button" id="payBack">${esc(t('back'))}</button><button type="button" class="primary" id="payBtn">${esc(t('payBtn', p))}</button></div>
     <p class="fine">${esc(t('payAfter'))}</p>`;
   $('payBack').onclick = () => window.prenupBack();
   $('payBtn').onclick = async () => {
-    if (STATIC) { flow.paid = true; flow.justPaid = true; return go('q', 1); } // test version: no charge
+    if (STATIC) { flow.paid = true; flow.justPaid = true; return go('q', firstQ()); } // test version: no charge
     $('payBtn').disabled = true;
     const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...answers, lang }) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
@@ -272,7 +327,7 @@ async function checkReturn() {
   history.replaceState(null, '', location.pathname);
   const r = await fetch('/api/order/' + encodeURIComponent(id)).catch(() => null);
   const o = r && r.ok ? await r.json() : null;
-  if (o && o.paid) { flow.paid = true; flow.justPaid = true; flow.orderId = id; flow.stage = 'q'; flow.step = 1; save(); }
+  if (o && o.paid) { flow.paid = true; flow.justPaid = true; flow.orderId = id; flow.stage = 'q'; flow.step = firstQ(); save(); }
   else if (o) { flow.stage = 'pay'; payPending = true; save(); }
 }
 
@@ -312,7 +367,7 @@ function renderDone() {
     <div class="nav"><button type="button" id="doneEdit">${esc(t('editAnswers'))}</button><button type="button" id="doneNew">${esc(t('startOver'))}</button></div>`;
   $('dlBtn').onclick = () => download(lang);
   if ($('dlEn')) $('dlEn').onclick = () => download('en');
-  $('doneEdit').onclick = () => go('q', 1);
+  $('doneEdit').onclick = () => go('q', firstQ());
   let armed = false;
   $('doneNew').onclick = () => {
     if (!armed) { armed = true; $('doneMsg').textContent = t('startOverConfirm'); return; }

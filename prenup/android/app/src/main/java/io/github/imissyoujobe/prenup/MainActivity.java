@@ -1,8 +1,10 @@
 package io.github.imissyoujobe.prenup;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
@@ -12,6 +14,7 @@ import android.speech.RecognizerIntent;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -42,13 +45,14 @@ public class MainActivity extends Activity {
     static final String HOME = "https://imissyoujobe-eng.github.io/prenup/index.html";
     static final String HOST = "imissyoujobe-eng.github.io";
     static final String SCOPE = "/prenup/";
-    static final int BRAND = 0xFF2C3E50;
-    static final int REQ_SAVE = 1, REQ_SPEECH = 2, REQ_PHOTO = 3;
+    static final int BRAND = 0xFF3B1D4A;
+    static final int REQ_SAVE = 1, REQ_SPEECH = 2, REQ_PHOTO = 3, REQ_CAMERA = 4;
 
     private WebView web;
     private byte[] pendingPdf;
     private String pendingField;
     private ValueCallback<Uri[]> pendingPhoto;
+    private PermissionRequest pendingCamera;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -64,6 +68,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);   // keeps answers while you work (localStorage)
         s.setSupportZoom(false);
+        s.setMediaPlaybackRequiresUserGesture(false); // live camera preview for the ID scan
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setUserAgentString(s.getUserAgentString() + " PrenupApp");
@@ -88,8 +93,24 @@ public class MainActivity extends Activity {
                         null, new java.io.ByteArrayInputStream(new byte[0]));
             }
         });
-        // Photo picker for the ID scan. Uses the system picker, so the app needs no camera or storage permission.
+        // ID scan: live camera (asks for camera permission the first time) or the system photo picker.
         web.setWebChromeClient(new WebChromeClient() {
+            /** The page asks for the camera to scan the barcode on the back of an ID. */
+            @Override
+            public void onPermissionRequest(PermissionRequest req) {
+                boolean wantsCamera = false;
+                for (String r : req.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) wantsCamera = true;
+                Uri o = req.getOrigin();
+                if (!wantsCamera || o == null || !HOST.equals(o.getHost())) { req.deny(); return; }
+                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    req.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                } else {
+                    if (pendingCamera != null) pendingCamera.deny();
+                    pendingCamera = req;
+                    requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
+                }
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (pendingPhoto != null) pendingPhoto.onReceiveValue(null);
@@ -176,6 +197,20 @@ public class MainActivity extends Activity {
                     toast(es ? "El dictado por voz no está disponible en este teléfono. Puede escribir." : "Voice typing isn't available on this phone. You can type instead.");
                 }
             });
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(req, perms, results);
+        if (req != REQ_CAMERA) return;
+        PermissionRequest p = pendingCamera;
+        pendingCamera = null;
+        if (p == null) return;
+        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+            p.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+        } else {
+            p.deny();
         }
     }
 

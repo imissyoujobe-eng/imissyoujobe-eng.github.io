@@ -77,5 +77,64 @@
     } finally { URL.revokeObjectURL(url); }
   }
 
-  globalThis.LicenseScan = { parseAAMVA, decodeImageFile };
+  // Live camera scan: shows the back camera in <video> and reads the barcode from the video as soon as it's
+  // clear. Uses the phone's built-in barcode reader (BarcodeDetector) when it has one, ZXing otherwise.
+  // Nothing is recorded or uploaded. Returns a stop() function.
+  async function startCamera(video, onFound, onError) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { onError('nocamera'); return () => {}; }
+    let stream, stopped = false, timer = null;
+    const stop = () => { stopped = true; clearTimeout(timer); if (stream) stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; };
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    } catch (e) { onError(e && e.name === 'NotAllowedError' ? 'denied' : 'nocamera'); return () => {}; }
+    if (stopped) { stop(); return stop; }
+    video.srcObject = stream; video.setAttribute('playsinline', ''); video.muted = true;
+    try { await video.play(); } catch (e) {}
+    // Turn on continuous focus where the phone allows it (barcodes need sharp focus up close).
+    try { const tr = stream.getVideoTracks()[0], c = tr.getCapabilities ? tr.getCapabilities() : {}; if (c.focusMode && c.focusMode.includes('continuous')) await tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+
+    let detector = null;
+    try { if ('BarcodeDetector' in globalThis && (await BarcodeDetector.getSupportedFormats()).includes('pdf417')) detector = new BarcodeDetector({ formats: ['pdf417'] }); } catch (e) {}
+    const ZX = globalThis.ZXing;
+    let reader = null;
+    if (!detector && ZX) {
+      const hints = new Map();
+      hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [ZX.BarcodeFormat.PDF_417]);
+      hints.set(ZX.DecodeHintType.TRY_HARDER, true);
+      reader = new ZX.MultiFormatReader(); reader.setHints(hints);
+    }
+    if (!detector && !reader) { stop(); onError('noreader'); return stop; }
+    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let turn = 0;
+    const tick = async () => {
+      if (stopped) return;
+      try {
+        if (video.readyState >= 2 && video.videoWidth) {
+          let text = null;
+          if (detector) {
+            const codes = await detector.detect(video);
+            if (codes.length) text = codes[0].rawValue;
+          } else {
+            const s = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+            const w = Math.round(video.videoWidth * s), h = Math.round(video.videoHeight * s);
+            // Alternate upright and sideways frames so the card can be held either way.
+            const side = turn++ % 2 === 1;
+            canvas.width = side ? h : w; canvas.height = side ? w : h;
+            ctx.save(); if (side) { ctx.translate(h, 0); ctx.rotate(Math.PI / 2); }
+            ctx.drawImage(video, 0, 0, w, h); ctx.restore();
+            try {
+              text = reader.decode(new ZX.BinaryBitmap(new ZX.HybridBinarizer(new ZX.HTMLCanvasElementLuminanceSource(canvas)))).getText();
+            } catch (e) { /* no barcode in this frame */ }
+          }
+          const parsed = text && parseAAMVA(text);
+          if (parsed) { stop(); onFound(parsed); return; }
+        }
+      } catch (e) {}
+      if (!stopped) timer = setTimeout(tick, detector ? 150 : 250);
+    };
+    tick();
+    return stop;
+  }
+
+  globalThis.LicenseScan = { parseAAMVA, decodeImageFile, startCamera };
 })();
