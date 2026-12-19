@@ -103,3 +103,5 @@ textarea{min-height:90px;resize:vertical}
 .camcancel{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#fff;color:#111;font-weight:700;padding:12px 28px;border-radius:999px;border:0}
 body.camopen{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* "Skip, I'll type it in later" on the ID pages: available, but quieter than scanning. */
+.skipbtn{background:transparent;border:1px dashed var(--line,#ccc);color:var(--muted,#666);font-weight:500}

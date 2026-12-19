@@ -231,8 +231,8 @@ window.prenupBack = () => {
   const s = flow.stage;
   if (s === 'welcome') return false;
   if (s === 'start') { if (flow.startStep > 0) { flow.startStep--; go('start'); } else go('welcome'); }
-  else if (s === 'id') { flow.startStep = firstQ() - 1; go('start'); }
-  else if (s === 'pay') go('id');
+  else if (s === 'id') { if (flow.idParty === 'b') { flow.idParty = 'a'; go('id'); } else { flow.startStep = firstQ() - 1; go('start'); } }
+  else if (s === 'pay') { flow.idParty = 'b'; go('id'); }
   else if (s === 'q') { if (secIndex() > firstQ()) go('q', secIndex() - 1); else { flow.startStep = firstQ() - 1; go('start'); } }
   else if (s === 'done') go('q', questions().length - 1);
   return true;
@@ -266,26 +266,36 @@ async function openCamera(party, status) {
 }
 function useId(got, party) {
   // Only the name and address go into the agreement. Birth date and the last 4 of the ID number are only shown.
-  if (party === 'a') { answers.aName = fullName(got); answers.aAddress = oneLine(got); flow.idShown = { name: answers.aName, addr: answers.aAddress, dob: got.dob, dl: got.dl ? '••••' + String(got.dl).slice(-4) : '' }; }
-  else { answers.bName = fullName(got); answers.bAddress = oneLine(got); answers.__bScanned = true; }
+  const name = fullName(got), addr = oneLine(got);
+  const shown = { name, addr, dob: got.dob, dl: got.dl ? '••••' + String(got.dl).slice(-4) : '' };
+  if (party === 'a') { answers.aName = name; answers.aAddress = addr; flow.idShown = shown; }
+  else { answers.bName = name; answers.bAddress = addr; answers.__bScanned = true; flow.idShownB = shown; }
   save();
-  if (party === 'a') renderId(); else render();
+  if (flow.stage === 'id') renderId(); else render();
 }
+// Two ID pages before payment: yours (flow.idParty 'a'), then your partner's ('b').
+// Scanning is the main button. Skipping is allowed but has to be chosen; the details are typed in after paying.
 function renderId() {
-  const p = flow.idShown;
-  $('page').innerHTML = `<div class="progress"><div style="width:15%"></div></div>
-    <h2>${esc(t('idH'))}</h2><p class="muted">${esc(t('idIntro'))}</p>
-    <div class="btnrow"><button type="button" class="filebtn" id="idCam">📷 ${esc(p ? t('idAgain') : t('idBtn'))}</button>
+  const party = flow.idParty === 'b' ? 'b' : 'a', B = party === 'b';
+  const p = B ? flow.idShownB : flow.idShown;
+  $('page').innerHTML = `<div class="progress"><div style="width:${B ? 20 : 15}%"></div></div>
+    <h2>${esc(t(B ? 'idHB' : 'idH'))}</h2><p class="muted">${esc(t(B ? 'idIntroB' : 'idIntro'))}</p>
+    <div class="btnrow"><button type="button" class="filebtn" id="idCam">📷 ${esc(p ? t('idAgain') : t(B ? 'idBtnB' : 'idBtn'))}</button>
     <label class="linkish">${esc(t('idUpload'))}<input type="file" accept="image/*" id="idFile" hidden></label></div>
     <p class="licstatus" id="idStatus"></p>
-    ${p ? `<div class="idcard"><div class="muted">${esc(t('idFrom'))}</div><div class="big">${esc(p.name)}</div>
+    ${p ? `<div class="idcard"><div class="muted">${esc(t(B ? 'idFromB' : 'idFrom'))}</div><div class="big">${esc(p.name)}</div>
       <table>${[[t('idDob'), fmtDob(p.dob)], [t('idAddr'), p.addr], [t('idNum'), p.dl]].filter((r) => r[1]).map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>
-      <p class="fine">${esc(t('idEdit'))}</p></div>` : `<p class="fine">${esc(t('idSkip'))}</p>`}
-    <div class="nav"><button type="button" id="idBack">${esc(t('back'))}</button><button type="button" class="primary" id="idNext">${esc(t('cont'))}</button></div>`;
-  $('idFile').onchange = (e) => e.target.files[0] && scanInto(e.target.files[0], 'a', $('idStatus'));
-  $('idCam').onclick = () => openCamera('a', $('idStatus'));
+      <p class="fine">${esc(t('idEdit'))}</p></div>` : `<p class="fine">${esc(t('idWhy'))}</p>`}
+    <div class="nav"><button type="button" id="idBack">${esc(t('back'))}</button>${p
+      ? `<button type="button" class="primary" id="idNext">${esc(t('cont'))}</button>`
+      : `<button type="button" class="skipbtn" id="idNext">${esc(t('idSkipBtn'))}</button>`}</div>`;
+  $('idFile').onchange = (e) => e.target.files[0] && scanInto(e.target.files[0], party, $('idStatus'));
+  $('idCam').onclick = () => openCamera(party, $('idStatus'));
   $('idBack').onclick = () => window.prenupBack();
-  $('idNext').onclick = () => (flow.paid ? go('q', firstQ()) : go('pay'));
+  $('idNext').onclick = () => {
+    if (!B) { flow.idParty = 'b'; go('id'); return; }
+    if (flow.paid) go('q', firstQ()); else go('pay');
+  };
 }
 
 // ---------- pay ----------
@@ -300,7 +310,7 @@ function renderPay() {
     <h2>${esc(t('payH'))}</h2><p class="muted">${esc(t('payIntro', s))}</p>
     <div class="fp" aria-label="${esc(t('fpTag'))}"><div class="fp-tag">${esc(t('fpTag'))}</div>
       <div class="fp-title">${esc(t('fpTitle', answers.agreementType === 'postnup'))}</div><div class="fp-sub">${esc(t('fpPlace', s, county))}</div>
-      ${row(t('fpA'), answers.aName)}${row(t('fpAddr'), answers.aAddress)}${row(t('fpB'), '')}
+      ${row(t('fpA'), answers.aName)}${row(t('fpAddr'), answers.aAddress)}${row(t('fpB'), answers.bName)}${row(t('fpAddr'), answers.bAddress)}
       <div class="fp-more">${esc(t('fpMore'))}</div></div>
     <div class="bigprice">${esc(p)}</div>
     <p>${esc(t('payText', s, p, post))}</p>
