@@ -118,7 +118,7 @@ function fieldHtml(f) {
 // State-specific heads-up shown under a question.
 // Extra help under some questions (James, 2026-12-20). Last 4 digits only: full account numbers don't belong in the PDF.
 function hintFor(f) {
-  const k = /Assets$/.test(f.id) ? 'hintAssets' : /Debts$/.test(f.id) ? 'hintDebts' : '';
+  const k = /Assets$/.test(f.id) ? 'hintAssets' : /Debts$/.test(f.id) ? 'hintDebts' : f.id === 'shortMarriage' ? 'hintShort' : '';
   return k ? `<p class="fine hint">${esc(t(k))}</p>` : '';
 }
 function noteFor(f) {

@@ -4,6 +4,7 @@ const MSG = {
   en: {
     missing: 'Missing answers', pick: 'Pick a state', na: (s) => `Not available in ${s}.`,
     required: (l) => `"${l}" is required`, long: (l) => `"${l}" is too long`,
+    years: 'Enter a whole number of years from 1 to 50 for the short-marriage option.',
     blocked: (s) => `${s} law does not allow a prenup to waive or limit spousal support. Please choose "Leave it to the court".`,
     counsel: (s) => `In ${s}, a spousal support waiver or limit only holds up if each person has their own lawyer. Add both lawyers' names, or choose "Leave it to the court".`,
     postnup: (s) => `In ${s}, each spouse needs their own lawyer for a postnuptial agreement. Add both lawyers' names to continue.`
@@ -11,6 +12,7 @@ const MSG = {
   es: {
     missing: 'Faltan respuestas', pick: 'Elija un estado', na: (s) => `No disponible en ${s}.`,
     required: (l) => `"${l}" es obligatorio`, long: (l) => `"${l}" es demasiado largo`,
+    years: 'Escriba un número entero de años, del 1 al 50, para la opción de matrimonio corto.',
     blocked: (s) => `La ley de ${s} no permite que un acuerdo prenupcial elimine o limite la pensión conyugal. Elija "Que lo decida el tribunal".`,
     counsel: (s) => `En ${s}, renunciar a la pensión conyugal o limitarla solo es válido si cada persona tiene su propio abogado. Agregue los nombres de ambos abogados o elija "Que lo decida el tribunal".`,
     postnup: (s) => `En ${s}, cada cónyuge necesita su propio abogado para un acuerdo posnupcial. Agregue los nombres de ambos abogados para continuar.`
@@ -51,6 +53,7 @@ function validateAnswers(a, STATES, QUESTIONS, lang = 'en') {
     if (f.required && shown && !String(a[f.id] ?? '').trim()) errs.push(M.required(f.label));
     if (a[f.id] != null && String(a[f.id]).length > 5000) errs.push(M.long(f.label));
   }
+  if (a.shortMarriage === 'custom' && String(a.shortMarriageYears ?? '').trim() && !(/^\d{1,2}$/.test(String(a.shortMarriageYears).trim()) && +a.shortMarriageYears >= 1 && +a.shortMarriageYears <= 50)) errs.push(M.years);
   const st = STATES[a.state];
   if (st) {
     const name = lang === 'es' && st.es ? st.es.name : st.name;

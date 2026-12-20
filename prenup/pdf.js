@@ -56,6 +56,7 @@ const T = {
     }],
     business: ['Business interests', (b) => `The following business interests remain the separate property of the owning Party, including their growth in value: ${b}`],
     home: 'Residence',
+    shortMarriage: ['Short marriage', (n, pre) => `If either Party files for divorce, dissolution or legal separation within ${n} year${n === 1 ? '' : 's'} after ${pre ? 'the date of the marriage' : 'the date of this Agreement'}, then, notwithstanding anything else in this Agreement about property: (a) each Party keeps only the property that Party brought into the marriage, together with any growth in its value; (b) property acquired during the marriage belongs to the Party who earned it or in whose sole name it is held; and (c) property held in both names is divided equally. Neither Party will have any other claim to the other Party's property. This section covers property only. It does not change the Spousal support section of this Agreement.`],
     debts: ['Debts', {
       own: `Each Party remains solely responsible for debts they had before the marriage, including those listed in their Schedule, and will protect the other Party from any claim on those debts.`,
       shared: `The Parties will share responsibility for debts each had before the marriage.`
@@ -71,7 +72,7 @@ const T = {
     }],
     children: ['Children', `Nothing in this Agreement decides child support, custody or parenting time. Those matters are always decided based on the best interests of the child at the time.`],
     extra: 'Other agreed terms',
-    gives: { separate: "a share of the other Party's separate property", income: "a share of the other Party's income and what is bought with it during the marriage", growth: "a share of any growth in value of the other Party's separate property", waive: 'spousal support (alimony)', limit: 'spousal support above the limit stated above', death: 'inheritance rights such as an elective share' },
+    gives: { separate: "a share of the other Party's separate property", income: "a share of the other Party's income and what is bought with it during the marriage", growth: "a share of any growth in value of the other Party's separate property", waive: 'spousal support (alimony)', limit: 'spousal support above the limit stated above', death: 'inheritance rights such as an elective share', short: 'in a short marriage, a share of property acquired during the marriage in the other Party\'s name' },
     rights: ['Rights each Party is giving up', (s, g) => g.length
       ? `In plain language: by signing, each Party may be giving up rights they would otherwise have under ${s} law, including ${g.join('; ')}. Each Party understands this.`
       : `This Agreement mostly follows ${s} law. Each Party understands which rights it changes, as described above.`],
@@ -153,6 +154,7 @@ const T = {
     }],
     business: ['Negocios', (b) => `Los siguientes negocios siguen siendo bienes propios de la Parte que es dueña, incluido su aumento de valor: ${b}`],
     home: 'Vivienda',
+    shortMarriage: ['Matrimonio corto', (n, pre) => `Si alguna de las Partes presenta una demanda de divorcio, disolución o separación legal dentro de ${n} año${n === 1 ? '' : 's'} después de ${pre ? 'la fecha del matrimonio' : 'la fecha de este Acuerdo'}, entonces, sin importar lo que diga este Acuerdo sobre los bienes en otras partes: (a) cada Parte se queda solo con los bienes que trajo al matrimonio, junto con cualquier aumento de su valor; (b) los bienes adquiridos durante el matrimonio pertenecen a la Parte que los ganó o a cuyo nombre exclusivo estén; y (c) los bienes a nombre de ambos se dividen por partes iguales. Ninguna de las Partes tendrá otro reclamo sobre los bienes de la otra. Esta sección cubre solo los bienes. No cambia la sección de Pensión conyugal de este Acuerdo.`],
     debts: ['Deudas', {
       own: `Cada Parte sigue siendo la única responsable de las deudas que tenía antes del matrimonio, incluidas las de su Anexo, y protegerá a la otra Parte de cualquier reclamo por esas deudas.`,
       shared: `Las Partes compartirán la responsabilidad de las deudas que cada una tenía antes del matrimonio.`
@@ -168,7 +170,7 @@ const T = {
     }],
     children: ['Hijos', `Nada en este Acuerdo decide la manutención, la custodia ni el tiempo de crianza de los hijos. Esos asuntos siempre se deciden según el interés superior del niño en ese momento.`],
     extra: 'Otros términos acordados',
-    gives: { separate: 'una parte de los bienes propios de la otra Parte', income: 'una parte de los ingresos de la otra Parte y de lo que se compre con ellos durante el matrimonio', growth: 'una parte de cualquier aumento de valor de los bienes propios de la otra Parte', waive: 'la pensión conyugal (alimentos)', limit: 'la pensión conyugal por encima del límite indicado', death: 'derechos de herencia, como la porción legítima (elective share)' },
+    gives: { separate: 'una parte de los bienes propios de la otra Parte', income: 'una parte de los ingresos de la otra Parte y de lo que se compre con ellos durante el matrimonio', growth: 'una parte de cualquier aumento de valor de los bienes propios de la otra Parte', waive: 'la pensión conyugal (alimentos)', limit: 'la pensión conyugal por encima del límite indicado', death: 'derechos de herencia, como la porción legítima (elective share)', short: 'en un matrimonio corto, una parte de los bienes adquiridos durante el matrimonio a nombre de la otra Parte' },
     rights: ['Derechos a los que renuncia cada Parte', (s, g) => g.length
       ? `En palabras sencillas: al firmar, cada Parte puede estar renunciando a derechos que de otro modo tendría según la ley de ${s}, incluidos: ${g.join('; ')}. Cada Parte lo entiende.`
       : `Este Acuerdo sigue en su mayoría la ley de ${s}. Cada Parte entiende qué derechos cambia, como se describe arriba.`],
@@ -241,6 +243,8 @@ function buildClauses(a, st, lang = 'en') {
   c.push([L.income[0], (L.income[1][a.maritalIncome] || L.income[1].state)(S.name, st.communityProperty)]);
   if (a.business) c.push([L.business[0], L.business[1](a.business)]);
   if (a.home) c.push([L.home, a.home]);
+  const smYears = a.shortMarriage === 'custom' ? parseInt(a.shortMarriageYears, 10) : parseInt(a.shortMarriage, 10);
+  if (smYears > 0) c.push([L.shortMarriage[0], L.shortMarriage[1](smYears, pre)]);
   c.push([L.debts[0], L.debts[1][a.debts] || L.debts[1].own]);
   c.push([L.support[0], (L.support[1][a.support] || L.support[1].law)(S.name, a.supportDetails)]);
   c.push([L.death[0], L.death[1][a.death] || L.death[1].keep]);
@@ -254,6 +258,7 @@ function buildClauses(a, st, lang = 'en') {
   if (a.support === 'waive') g.push(L.gives.waive);
   if (a.support === 'limit') g.push(L.gives.limit);
   if (a.death === 'waive') g.push(L.gives.death);
+  if (smYears > 0) g.push(L.gives.short);
   c.push([L.rights[0], L.rights[1](S.name, g)]);
 
   const counsel = [a.aLawyer && L.advisedBy(A, a.aLawyer), a.bLawyer && L.advisedBy(B, a.bLawyer)].filter(Boolean).join(' ');
