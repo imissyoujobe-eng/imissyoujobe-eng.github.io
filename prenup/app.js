@@ -113,9 +113,14 @@ function fieldHtml(f) {
   } else {
     input = `<div class="voicewrap"><input type="${f.type}" name="${f.id}" value="${esc(v)}">${micBtn(f)}</div>`;
   }
-  return `<div class="field" data-id="${f.id}"><label>${esc(f.label)}${req}</label>${input}${noteFor(f)}</div>`;
+  return `<div class="field" data-id="${f.id}"><label>${esc(f.label)}${req}</label>${hintFor(f)}${input}${noteFor(f)}</div>`;
 }
 // State-specific heads-up shown under a question.
+// Extra help under some questions (James, 2026-12-20). Last 4 digits only: full account numbers don't belong in the PDF.
+function hintFor(f) {
+  const k = /Assets$/.test(f.id) ? 'hintAssets' : /Debts$/.test(f.id) ? 'hintDebts' : '';
+  return k ? `<p class="fine hint">${esc(t(k))}</p>` : '';
+}
 function noteFor(f) {
   const st = curState();
   if (!st) return '';
