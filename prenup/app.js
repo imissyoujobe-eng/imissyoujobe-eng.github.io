@@ -247,6 +247,7 @@ async function scanInto(file, party, status) {
   let got = null;
   try { got = await window.LicenseScan.decodeImageFile(file); } catch (e) { if (status) { status.className = 'licstatus err'; status.textContent = t('idNoReader'); } return; }
   if (!got) { if (status) { status.className = 'licstatus err'; status.textContent = t('idFail'); } return; }
+  if (sameAsOther(got, party)) { if (status) { status.className = 'licstatus err'; status.textContent = t('idSame'); } return; }
   useId(got, party);
 }
 // Live camera: full-screen view of the back camera with a guide box; closes itself when the barcode reads.
@@ -257,19 +258,29 @@ async function openCamera(party, status) {
   $('camCancel').textContent = t('camCancel');
   $('cam').classList.remove('hidden'); document.body.classList.add('camopen');
   $('camCancel').onclick = closeCamera;
-  const stop = await window.LicenseScan.startCamera($('camVideo'), (got) => { closeCamera(); useId(got, party); }, (why) => {
+  const stop = await window.LicenseScan.startCamera($('camVideo'), (got) => {
+    // Same card as the other person's? Keep the camera open and ask for the other ID.
+    if (sameAsOther(got, party)) { $('camHint').textContent = t('idSameCam'); return false; }
+    closeCamera(); useId(got, party);
+  }, (why) => {
     closeCamera();
     if (status) { status.className = 'licstatus err'; status.textContent = t(why === 'denied' ? 'camDenied' : 'camNone'); }
   });
   // Closed (cancel, back, error or a scan) while the camera was starting: turn it off now.
   if ($('cam').classList.contains('hidden')) stop(); else stopCam = stop;
 }
+// A short fingerprint of an ID (name, birth date, last 4 of the ID number) to catch the same card scanned for both people.
+const idKey = (g) => [fullName(g), g.dob || '', String(g.dl || '').slice(-4)].join('|').toLowerCase();
+function sameAsOther(got, party) {
+  const other = party === 'b' ? flow.idKeyA : flow.idKeyB;
+  return !!other && other === idKey(got);
+}
 function useId(got, party) {
   // Only the name and address go into the agreement. Birth date and the last 4 of the ID number are only shown.
   const name = fullName(got), addr = oneLine(got);
   const shown = { name, addr, dob: got.dob, dl: got.dl ? '••••' + String(got.dl).slice(-4) : '' };
-  if (party === 'a') { answers.aName = name; answers.aAddress = addr; flow.idShown = shown; }
-  else { answers.bName = name; answers.bAddress = addr; answers.__bScanned = true; flow.idShownB = shown; }
+  if (party === 'a') { answers.aName = name; answers.aAddress = addr; flow.idShown = shown; flow.idKeyA = idKey(got); }
+  else { answers.bName = name; answers.bAddress = addr; answers.__bScanned = true; flow.idShownB = shown; flow.idKeyB = idKey(got); }
   save();
   if (flow.stage === 'id') renderId(); else render();
 }
