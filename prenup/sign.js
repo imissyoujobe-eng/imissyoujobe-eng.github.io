@@ -106,10 +106,13 @@
     if (flow.signed && flow.signed.how === 'esign') signedBlob = await PrenupPdf.pdfBlob(answers, rules(), { lang, sigs: flow.signed.sigs, ...pdfExtras() });
     return signedBlob;
   }
-  async function downloadSigned() {
-    const b = await signedPdf(); if (!b) return;
-    await saveFile(b, pdfName(lang).replace('.pdf', '-signed.pdf'));
-    if ($('doneMsg') && NATIVE) $('doneMsg').textContent = t('savedNative');
+  function downloadSigned() {
+    return useOnce('signed', async () => {
+      const b = await signedPdf(); if (!b) return false;
+      try { await saveFile(b, pdfName(lang).replace('.pdf', '-signed.pdf')); } catch (e) { return false; }
+      if ($('doneMsg') && NATIVE) $('doneMsg').textContent = t('savedNative');
+      return true;
+    });
   }
 
   // ---------- paper: photos or a scan of the signed pages ----------

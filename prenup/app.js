@@ -441,6 +441,11 @@ window.onNativePurchase = (type, status, orderId, token) => {
       if (flow.stage === 'done' || flow.stage === 'offer') { show(); toTop(); }
       return;
     }
+    if (flow.paid && flow.buyingCopy) {
+      if (NATIVE.finishPurchase) NATIVE.finishPurchase(token);
+      gotAnotherCopy();
+      return;
+    }
     if (!flow.paid) {
       flow.paid = true; flow.justPaid = true; flow.paidAt = today(); flow.playOrder = orderId; flow.paidType = type; save();
     }
@@ -449,6 +454,7 @@ window.onNativePurchase = (type, status, orderId, token) => {
     return;
   }
   if (btn) btn.disabled = false;
+  if (flow.buyingCopy) { flow.buyingCopy = false; save(); }
   if (err) err.textContent = t(status === 'pending' ? 'playPending' : status === 'canceled' ? 'playCanceled' : 'playFail');
 };
 function renderPay() {
@@ -500,11 +506,20 @@ async function checkReturn() {
 const pdfName = (l) => answers.agreementType === 'postnup'
   ? (l === 'es' ? 'acuerdo-posnupcial.pdf' : 'postnuptial-agreement.pdf')
   : (l === 'es' ? 'acuerdo-prenupcial.pdf' : 'prenuptial-agreement.pdf');
+// The Android app tells the page whether a save, print or share really happened
+// (window.onNativeSaved / onNativePrinted / onNativeShared). A newer request replaces an older one.
+const nativeWaits = {};
+function nativeAnswer(fn) {
+  if (nativeWaits[fn]) nativeWaits[fn](false);
+  return new Promise((res) => { nativeWaits[fn] = res; window[fn] = (ok) => { delete nativeWaits[fn]; res(!!ok); }; });
+}
 async function saveFile(blob, filename) {
   if (NATIVE) {
     const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+    const saved = nativeAnswer('onNativeSaved');
     if (NATIVE.saveFile) NATIVE.saveFile(b64, filename, blob.type || 'application/pdf'); else NATIVE.savePdf(b64, filename);
-    return;
+    if (!(await saved)) throw new Error('not saved');
+    return true;
   }
   const dl = IN_CLAUDE ? await claude.use('downloads').catch(() => null) : null;
   if (dl) return dl.save({ filename, data: blob });
@@ -562,10 +577,34 @@ async function printAgreement() {
     const blob = await PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { lang, ...pdfExtras() });
     if (NATIVE && NATIVE.printPdf) {
       const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-      return NATIVE.printPdf(b64, pdfName(lang));
+      const printed = nativeAnswer('onNativePrinted');
+      NATIVE.printPdf(b64, pdfName(lang));
+      return await printed;
     }
     const w = window.open(URL.createObjectURL(blob)); if (!w) await saveFile(blob, pdfName(lang));
-  } catch (e) { $('doneMsg').textContent = t('notSaved'); }
+    return true;
+  } catch (e) { $('doneMsg').textContent = t('notSaved'); return false; }
+}
+// "Send a copy": the phone's share screen with the agreement PDF, so they can send it to anyone.
+async function sendCopy(l) {
+  $('doneMsg').textContent = '';
+  try {
+    const blob = await PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { lang: l, ...pdfExtras() });
+    const name = pdfName(l);
+    if (NATIVE && NATIVE.shareFile) {
+      const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+      const shared = nativeAnswer('onNativeShared');
+      NATIVE.shareFile(b64, name, 'application/pdf', t('sendCopyText'));
+      return await shared;
+    }
+    const file = new File([blob], name, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: name, text: t('sendCopyText') }); return true; } catch (e) { return false; /* closed the share screen */ }
+    }
+    await saveFile(blob, name);
+    $('doneMsg').textContent = t('sendCopySaved');
+    return true;
+  } catch (e) { if (!/not saved/.test(e && e.message)) $('doneMsg').textContent = t('notSaved'); return false; }
 }
 async function download(l) {
   $('doneMsg').textContent = '';
@@ -574,7 +613,56 @@ async function download(l) {
     const blob = await PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { lang: l, ...pdfExtras() });
     await saveFile(blob, pdfName(l));
     if (NATIVE) $('doneMsg').textContent = t('savedNative');
-  } catch (e) { $('doneMsg').textContent = t('notSaved'); }
+    return true;
+  } catch (e) { if (!/not saved/.test(e && e.message)) $('doneMsg').textContent = t('notSaved'); return false; }
+}
+async function downloadWord() {
+  try {
+    await saveFile(PrenupPdf.agreementDoc(answers, STATIC.stateRules[answers.state], lang, pdfExtras()), pdfName(lang).replace('.pdf', '.doc'));
+    return true;
+  } catch (e) { return false; }
+}
+
+// ---------- one download and one send per purchase ----------
+// What a purchase includes: one copy out (download, Word or print), one send, and (after e-signing)
+// one download of the signed copy. Spanish buyers also get the English copy once. A use counts only
+// once the file was really saved, printed or sent. After that, another copy is bought again.
+const ONCE_KINDS = ['dl', 'send', 'signed', 'en'];
+const usesLeft = (k) => !flow.uses || !flow.uses[k];
+async function useOnce(k, run) {
+  if (!STATIC) return run();
+  if (!usesLeft(k)) return buyAnotherCopy(k);
+  if (!(await onceSheet(t('onceH_' + k), t('onceText_' + k, priceText()), t('onceGo'), t('onceCancel')))) return false;
+  const ok = await run();
+  if (ok) { flow.uses = { ...(flow.uses || {}), [k]: 1 }; save(); if (flow.stage === 'done') { const m = $('doneMsg') ? $('doneMsg').textContent : ''; show(); if ($('doneMsg')) $('doneMsg').textContent = m; } }
+  return ok;
+}
+function onceSheet(title, text, okLabel, cancelLabel) {
+  return new Promise((done) => {
+    const box = document.createElement('div');
+    box.className = 'sheetwrap';
+    box.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="sheetbar"></div>
+      <h3>${esc(title)}</h3><p>${esc(text)}</p>
+      <button type="button" class="primary big sheetbuy">${esc(okLabel)}</button>
+      <button type="button" class="linkish sheetcancel">${esc(cancelLabel)}</button></div>`;
+    document.body.appendChild(box);
+    const end = (ok) => { box.remove(); done(ok); };
+    box.querySelector('.sheetcancel').onclick = () => end(false);
+    box.onclick = (e) => { if (e.target === box) end(false); };
+    box.querySelector('.sheetbuy').onclick = () => end(true);
+  });
+}
+async function buyAnotherCopy(k) {
+  const p = priceText();
+  if (!(await onceSheet(t('usedH_' + k), t('usedText', p), t('usedBuy', p), t('onceCancel')))) return false;
+  if (PAY_MODE === 'play') { flow.buyingCopy = true; save(); NATIVE.buy(kind()); return false; }
+  if (!(await testCheckout(t('sheetCopy', answers.agreementType === 'postnup'), p))) { if ($('doneMsg')) $('doneMsg').textContent = t('playCanceled'); return false; }
+  gotAnotherCopy();
+  return false;
+}
+function gotAnotherCopy() {
+  flow.uses = {}; flow.buyingCopy = false; save();
+  if (flow.stage === 'done') { show(); if ($('doneMsg')) $('doneMsg').textContent = t('copyBought'); }
 }
 function renderDone() {
   if (flow.signing && window.resumeSigning) return resumeSigning();
@@ -584,9 +672,10 @@ function renderDone() {
   const steps = STATIC && window.PrenupPdf && PrenupPdf.instructions ? PrenupPdf.instructions(answers, STATIC.stateRules[answers.state], lang, pdfExtras()).steps : [];
   $('page').innerHTML = `<div class="progress"><div style="width:100%"></div></div>
     <h2>${esc(t('doneH'))}</h2><p>${esc(t('doneIntro', s))}</p>
-    ${flow.vaultDeclined && !flow.vault ? `<p class="fine">${esc(t('offerLater'))}</p>` : ''}
     <div class="btnrow"><button type="button" class="primary big" id="dlBtn">${esc(t('download'))}</button>
     ${lang === 'es' ? `<button type="button" id="dlEn">${esc(t('englishCopy'))}</button>` : ''}</div>
+    ${STATIC ? `<div class="btnrow"><button type="button" id="sendCopy">📤 ${esc(t('sendCopy'))}</button></div><p class="fine">${esc(t('sendCopyHint'))}</p>
+    <p class="fine usage">${esc(t('usage', usesLeft('dl'), usesLeft('send')))}</p>` : ''}
     ${STATIC ? `<p class="fine">${esc(t('otherFormats'))} <button type="button" class="linkish" id="dlWord">${esc(t('dlWord'))}</button> · <button type="button" class="linkish" id="dlPrint">${esc(t('dlPrint'))}</button></p>` : ''}
     ${STATIC && !flow.vault ? `<div class="vaultpick"><b>🔒 ${esc(t('vaultLaterH', vaultPriceText()))}</b><p class="fine">${esc(t('vaultLaterText'))}</p><button type="button" id="vaultLater">${esc(t('offerYes', vaultPriceText()))}</button></div>` : ''}
     ${lang === 'es' ? `<p class="fine">${esc(t('englishCopyNote'))}</p>` : ''}
@@ -596,12 +685,13 @@ function renderDone() {
     ${STATIC ? `<div class="likebox"><h3>${esc(t('likeH'))}</h3><div class="btnrow"><button type="button" id="shareBtn">📤 ${esc(t('shareBtn'))}</button><button type="button" id="rateBtn">⭐ ${esc(t('rateBtn'))}</button><button type="button" id="fbBtn">💬 ${esc(t('fbBtn'))}</button></div></div>` : ''}
     <div class="nav">${flow.signed ? '' : `<button type="button" id="doneEdit">${esc(t('editAnswers'))}</button>`}<button type="button" id="doneNew">${esc(t('startOver'))}</button></div>`;
   if (STATIC && window.renderSignSection) renderSignSection($('signSection'));
-  $('dlBtn').onclick = () => download(lang);
-  if ($('dlWord')) $('dlWord').onclick = () => saveFile(PrenupPdf.agreementDoc(answers, STATIC.stateRules[answers.state], lang, pdfExtras()), pdfName(lang).replace('.pdf', '.doc')).catch(() => {});
-  if ($('dlPrint')) $('dlPrint').onclick = () => printAgreement();
+  $('dlBtn').onclick = () => useOnce('dl', () => download(lang));
+  if ($('sendCopy')) $('sendCopy').onclick = () => useOnce('send', () => sendCopy(lang));
+  if ($('dlWord')) $('dlWord').onclick = () => useOnce('dl', downloadWord);
+  if ($('dlPrint')) $('dlPrint').onclick = () => useOnce('dl', printAgreement);
   if ($('vaultLater')) $('vaultLater').onclick = () => buyVaultOnly($('doneMsg'));
   wireLike();
-  if ($('dlEn')) $('dlEn').onclick = () => download('en');
+  if ($('dlEn')) $('dlEn').onclick = () => useOnce('en', () => download('en'));
   if ($('doneEdit')) $('doneEdit').onclick = () => go('q', firstQ());
   let armed = false;
   $('doneNew').onclick = () => {
