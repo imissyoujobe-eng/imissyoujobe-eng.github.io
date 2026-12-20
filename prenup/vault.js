@@ -18,7 +18,9 @@
   const all = () => tx('readonly', (s) => s.getAll());
 
   // ---- server ----
-  const headers = (token, extra) => Object.assign({ apikey: CFG().anonKey, Authorization: 'Bearer ' + (token || CFG().anonKey) }, extra || {});
+  // Works with both Supabase key types (the older "anon" key and the newer "publishable" key, which
+  // must not be sent as a Bearer token): the key goes in apikey; Authorization only carries a sign-in token.
+  const headers = (token, extra) => Object.assign({ apikey: CFG().anonKey }, token ? { Authorization: 'Bearer ' + token } : {}, extra || {});
   async function session() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) {}
