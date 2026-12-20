@@ -93,7 +93,7 @@
     const st = rules();
     const unsigned = await PrenupPdf.pdfBlob(answers, st, { lang });
     const sg = flow.signing.sigs;
-    const sigs = { a: sg.a, b: sg.b, hash: await sha256(unsigned), device: navigator.userAgent.replace(/\s*PrenupApp\s*/, '').slice(0, 160) + (NATIVE ? ' (Prenup in Minutes app)' : '') };
+    const sigs = { a: sg.a, b: sg.b, hash: await sha256(unsigned), device: navigator.userAgent.replace(/\s*PrenupApp\s*/, '').slice(0, 160) + (NATIVE ? ' (Prenuptial Agreements app)' : '') };
     flow.signed = { how: 'esign', at: sg.b.at, sigs };
     delete flow.signing; save();
     signedBlob = await PrenupPdf.pdfBlob(answers, st, { lang, sigs });

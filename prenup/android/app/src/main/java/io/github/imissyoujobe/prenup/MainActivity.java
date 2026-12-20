@@ -35,7 +35,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 
 /**
- * Prenup in Minutes: the question flow and PDF maker in a WebView.
+ * Prenuptial Agreements: the question flow and PDF maker in a WebView.
  * Every file is served from the copy built into the app (assets/www), so it works with no internet at all.
  * "Scan your ID" opens the phone's photo picker (the barcode is read in the page; the photo isn't kept).
  * The page reaches the phone through window.PrenupApp:
@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setUserAgentString(s.getUserAgentString() + " PrenupApp");
         web.addJavascriptInterface(new Bridge(), "PrenupApp");
-        // Google Play payment in the Play Store version. The side-loaded test APK ("Prenup test") isn't in Play, so it skips paying.
+        // Google Play payment in the Play Store version. The side-loaded test APK isn't in Play, so it skips paying.
         boolean testBuild = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         if (!testBuild) billing = new PlayBilling(this, (js) -> web.evaluateJavascript(js, null));
 
