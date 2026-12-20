@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.graphics.drawable.ColorDrawable;
@@ -53,6 +54,7 @@ public class MainActivity extends Activity {
     private String pendingField;
     private ValueCallback<Uri[]> pendingPhoto;
     private PermissionRequest pendingCamera;
+    private PlayBilling billing;   // null in the test APK: it pays in test mode
 
     @Override
     protected void onCreate(Bundle state) {
@@ -73,6 +75,9 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setUserAgentString(s.getUserAgentString() + " PrenupApp");
         web.addJavascriptInterface(new Bridge(), "PrenupApp");
+        // Google Play payment in the Play Store version. The side-loaded test APK ("Prenup test") isn't in Play, so it skips paying.
+        boolean testBuild = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (!testBuild) billing = new PlayBilling(this, (js) -> web.evaluateJavascript(js, null));
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -152,6 +157,26 @@ public class MainActivity extends Activity {
 
     /** Called from the page's JavaScript (on a background thread). */
     class Bridge {
+        /** "play" in the Play Store version, "test" in the side-loaded test APK. */
+        @JavascriptInterface
+        public String payMode() { return billing != null ? "play" : "test"; }
+
+        /** Prices from Google Play as JSON, e.g. {"prenup":"$19.99","postnup":"$22.99"}; "{}" until loaded. */
+        @JavascriptInterface
+        public String prices() { return billing != null ? billing.pricesJson() : "{}"; }
+
+        /** Opens the Google Play payment sheet for "prenup" or "postnup". */
+        @JavascriptInterface
+        public void buy(String type) { if (billing != null) runOnUiThread(() -> billing.buy(type)); }
+
+        /** The page saved the purchase; let Play consume it. */
+        @JavascriptInterface
+        public void finishPurchase(String token) { if (billing != null) runOnUiThread(() -> billing.finish(token)); }
+
+        /** Hand over any payment that went through but wasn't saved yet (app closed mid-way). */
+        @JavascriptInterface
+        public void checkPurchases() { if (billing != null) runOnUiThread(() -> billing.deliverUnfinished()); }
+
         @JavascriptInterface
         public void savePdf(String base64, String filename) {
             byte[] bytes;
@@ -318,6 +343,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (billing != null) billing.close();
         if (web != null) {
             web.stopLoading();
             web.destroy();

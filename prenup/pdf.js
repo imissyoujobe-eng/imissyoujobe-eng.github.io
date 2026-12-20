@@ -85,6 +85,7 @@ const T = {
     sigLine: '_____________________________________        Date: _______________',
     witness: (n) => `Witness ${n}: _____________________________   Printed name: ____________________`,
     notaryTitle: 'NOTARY ACKNOWLEDGMENT',
+    notaryOptional: (s) => `(Not required in ${s}, but strongly recommended: it confirms who signed and makes this agreement much harder to challenge later.)`,
     notaryPlace: (s) => `State of ${s}, County of ____________________`,
     notaryText: (n) => `On ____________, 20____, before me, the undersigned notary public, personally appeared ${n}, proven to me on the basis of satisfactory evidence to be the person whose name is signed on this Agreement, and acknowledged that they signed it voluntarily.`,
     notarySign: 'Notary signature: _________________________   My commission expires: __________   (Seal)',
@@ -108,7 +109,7 @@ const T = {
     postnupLawyers: (s) => `In ${s}, each spouse must have their own separate lawyer for a postnuptial agreement. Do not sign until both lawyers have reviewed it.`,
     lawyer: "Strongly consider having each person's own lawyer review it. This is the single best protection against the agreement being thrown out later.",
     notaryReq: 'Sign in front of a notary public (required in your state). Both of you bring a government photo ID. Do not sign before you are in front of the notary.',
-    notaryRec: 'Sign in front of a notary public. It is not strictly required in your state, but it makes the agreement much harder to challenge.',
+    notaryRec: 'Sign in front of a notary public. A notary is not required in your state, but we strongly recommend it: the notary confirms who signed, which makes the agreement much harder to challenge later and saves you hassle down the road. Both of you bring a government photo ID.',
     witnesses: (n) => `Have ${n} adult witnesses who are not related to you and are not named in the agreement watch you both sign, and have them sign the witness lines.`,
     initialPages: 'Each of you initials the bottom of every page, including the Schedules.',
     copies: 'Make copies. Each of you keeps a signed original in a safe place.',
@@ -173,6 +174,7 @@ const T = {
     sigLine: '_____________________________________        Fecha: _______________',
     witness: (n) => `Testigo ${n}: _____________________________   Nombre en letra de molde: __________________`,
     notaryTitle: 'RECONOCIMIENTO ANTE NOTARIO',
+    notaryOptional: (s) => `(No es obligatorio en ${s}, pero se recomienda mucho: confirma quién firmó y hace que este acuerdo sea mucho más difícil de impugnar después.)`,
     notaryPlace: (s) => `Estado de ${s}, Condado de ____________________`,
     notaryText: (n) => `El ____ de ____________ de 20____, ante mí, el notario público que suscribe, compareció personalmente ${n}, cuya identidad me fue comprobada con evidencia satisfactoria como la persona cuyo nombre aparece firmado en este Acuerdo, y reconoció que lo firmó voluntariamente.`,
     notarySign: 'Firma del notario: _________________________   Mi nombramiento vence: __________   (Sello)',
@@ -196,7 +198,7 @@ const T = {
     postnupLawyers: (s) => `En ${s}, cada cónyuge debe tener su propio abogado para un acuerdo posnupcial. No firmen hasta que ambos abogados lo hayan revisado.`,
     lawyer: 'Consideren seriamente que el abogado de cada uno lo revise. Es la mejor protección para que el acuerdo no sea anulado después.',
     notaryReq: 'Firmen ante un notario público (es obligatorio en su estado). Ambos lleven una identificación oficial con foto. No firmen antes de estar frente al notario.',
-    notaryRec: 'Firmen ante un notario público. No es estrictamente obligatorio en su estado, pero hace que el acuerdo sea mucho más difícil de impugnar.',
+    notaryRec: 'Firmen ante un notario público. En su estado no se exige notario, pero se lo recomendamos mucho: el notario confirma quién firmó, lo que hace que el acuerdo sea mucho más difícil de impugnar después y le ahorra problemas en el futuro. Ambos lleven una identificación oficial con foto.',
     witnesses: (n) => `Pidan a ${n} testigos adultos que no sean sus familiares ni aparezcan en el acuerdo que los vean firmar a ambos, y que firmen en las líneas de testigos.`,
     initialPages: 'Cada uno ponga sus iniciales al pie de cada página, incluidos los Anexos.',
     copies: 'Saquen copias. Cada uno guarde un original firmado en un lugar seguro.',
@@ -295,6 +297,7 @@ function generatePdf(a, st, { preview = false, lang = 'en' } = {}) {
   }
   for (let w = 0; w < (st.execution.witnessesRequired || 0); w++) doc.text(L.witness(w + 1)).moveDown(1);
   h(L.notaryTitle);
+  if (!(st.execution.notaryRequired || (a.agreementType === 'postnup' && st.postnupNotary))) doc.font('Times-Italic').fontSize(10).text(L.notaryOptional(S.name)).font('Times-Roman').fontSize(11.5).moveDown(0.5);
   for (const n of [a.aName, a.bName]) {
     doc.text(L.notaryPlace(S.name)).moveDown(0.3);
     doc.text(L.notaryText(n), { align: 'justify' }).moveDown(0.5);

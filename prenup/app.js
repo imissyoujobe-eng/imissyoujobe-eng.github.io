@@ -312,7 +312,29 @@ function renderId() {
 // ---------- pay ----------
 // Prenup $19.99, postnup $22.99 (James, 2026-12-19). The server charges the same prices.
 const PRICES = { prenup: 1999, postnup: 2299 };
-const priceText = () => '$' + ((PRICES[answers.agreementType] || PRICES.prenup) / 100).toFixed(2);
+// How the pay step works:
+//   play  - Android app from the Play Store: Google Play payment
+//   test  - side-loaded test APK, or the website before the Play listing is live: free, marked as a test
+//   store - website once the Play listing is live: send people to the Play Store app to pay
+//   server- Node server version (Stripe), not used for now
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=io.github.imissyoujobe.prenup';
+const PAY_MODE = NATIVE && NATIVE.payMode ? NATIVE.payMode() : STATIC ? (STATIC.config.playLive ? 'store' : 'test') : 'server';
+let playPrices = {};
+try { if (PAY_MODE === 'play') playPrices = JSON.parse(NATIVE.prices() || '{}'); } catch (e) {}
+window.onNativePrices = (p) => { playPrices = p || {}; if (flow.stage === 'pay') renderPay(); };
+const priceText = () => playPrices[answers.agreementType || 'prenup'] || '$' + ((PRICES[answers.agreementType] || PRICES.prenup) / 100).toFixed(2);
+// Google Play's answer. The purchase is saved here first, then Play is told to finish it.
+window.onNativePurchase = (type, status, orderId, token) => {
+  const err = $('payErr'), btn = $('payBtn');
+  if (status === 'ok') {
+    if (!flow.paid) { flow.paid = true; flow.justPaid = true; flow.playOrder = orderId; flow.paidType = type; save(); }
+    if (NATIVE.finishPurchase) NATIVE.finishPurchase(token);
+    if (flow.stage === 'pay') go('q', firstQ());
+    return;
+  }
+  if (btn) btn.disabled = false;
+  if (err) err.textContent = t(status === 'pending' ? 'playPending' : status === 'canceled' ? 'playCanceled' : 'playFail');
+};
 function renderPay() {
   const st = curState(), s = stName(st), post = answers.agreementType === 'postnup', p = priceText();
   const row = (l, v) => `<div class="fp-row"><span class="fp-lbl">${esc(l)}</span><span class="fp-val ${v ? '' : 'fp-empty'}">${esc(v || '')}</span></div>`;
@@ -325,13 +347,16 @@ function renderPay() {
       <div class="fp-more">${esc(t('fpMore'))}</div></div>
     <div class="bigprice">${esc(p)}</div>
     <p>${esc(t('payText', s, p, post))}</p>
-    ${STATIC || cfg.testMode ? `<div class="notice">${t('payTest')}</div>` : ''}
+    ${PAY_MODE === 'test' || (PAY_MODE === 'server' && cfg.testMode) ? `<div class="notice">${t('payTest')}</div>` : ''}
+    ${PAY_MODE === 'store' ? `<div class="notice">${esc(t('payInApp'))}</div>` : ''}
     <div class="errors" id="payErr"></div>
-    <div class="nav"><button type="button" id="payBack">${esc(t('back'))}</button><button type="button" class="primary" id="payBtn">${esc(t('payBtn', p))}</button></div>
+    <div class="nav"><button type="button" id="payBack">${esc(t('back'))}</button><button type="button" class="primary" id="payBtn">${esc(PAY_MODE === 'store' ? t('payGetApp') : t('payBtn', p))}</button></div>
     <p class="fine">${esc(t('payAfter'))}</p>`;
   $('payBack').onclick = () => window.prenupBack();
   $('payBtn').onclick = async () => {
-    if (STATIC) { flow.paid = true; flow.justPaid = true; return go('q', firstQ()); } // test version: no charge
+    if (PAY_MODE === 'test') { flow.paid = true; flow.justPaid = true; return go('q', firstQ()); } // test version: no charge
+    if (PAY_MODE === 'store') { location.href = PLAY_URL; return; }
+    if (PAY_MODE === 'play') { $('payBtn').disabled = true; $('payErr').textContent = ''; NATIVE.buy(answers.agreementType || 'prenup'); return; }
     $('payBtn').disabled = true;
     const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...answers, lang }) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
@@ -401,6 +426,8 @@ function renderDone() {
   cfg = c;
   await checkReturn();
   if ((flow.stage === 'q' || flow.stage === 'done') && !flow.paid) flow.stage = 'pay';
+  // A Google Play payment that went through while the app was closed: hand it over now.
+  if (PAY_MODE === 'play' && NATIVE.checkPurchases) NATIVE.checkPurchases();
   show();
   if (payPending && $('payErr')) $('payErr').textContent = t('payPending');
 });
