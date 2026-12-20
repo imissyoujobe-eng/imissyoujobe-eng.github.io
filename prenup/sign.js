@@ -1,0 +1,243 @@
+// Signing and the document vault, shown on the "done" page. Loaded after app.js and uses its helpers
+// (answers, flow, save, t, esc, $, saveFile, pdfName, STATIC, NATIVE, lang, curState, stName, toTop).
+//
+// E-sign in the app where the state's e-signature law covers prenups (states.json esign === 'ok').
+// Everywhere else: print, sign on paper (notary/witnesses as the state requires), then upload photos or a scan.
+// With the vault add-on, the signed copy goes to the secure vault along with a mailing address on file.
+(function () {
+  const rules = () => STATIC.stateRules[answers.state] || {};
+  const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z\u00c0-\u024f]+/g, ' ').trim();
+  // California: a party without a lawyer signs the separate counsel waiver in ink, so the whole thing goes on paper.
+  const canESign = () => rules().esign === 'ok' && !(answers.state === 'CA' && (!answers.aLawyer || !answers.bLawyer));
+  const parties = () => [['a', answers.aName], ['b', answers.bName]];
+  let pages = [];          // photos of signed pages (paper path), in order
+  let signedBlob = null;   // the final signed PDF for this session
+
+  // ---------- the section on the done page ----------
+  window.renderSignSection = function (box) {
+    const st = curState(), s = stName(st), signed = flow.signed;
+    let html = `<div class="signbox"><h3>${esc(t('signH'))}</h3>`;
+    if (signed) {
+      html += `<p class="okmsg">✓ ${esc(t(signed.how === 'esign' ? 'signedE' : 'signedPaper'))}</p>`;
+      if (signed.how === 'esign') html += `<div class="btnrow"><button type="button" class="primary" id="sgDl">${esc(t('dlSigned'))}</button></div>`;
+    } else if (canESign()) {
+      html += `<p>${esc(t('signEIntro', s))}</p>
+        <div class="btnrow"><button type="button" class="primary big" id="sgStart">✍️ ${esc(t('signEBtn'))}</button></div>
+        <p class="fine">${esc(t('signENotary'))} <button type="button" class="linkish" id="sgPaper">${esc(t('signPaperInstead'))}</button></p>`;
+    } else {
+      html += `<p>${esc(t(rules().esign === 'ron' ? 'signPaperRon' : 'signPaperOnly', s))}</p>`;
+      if (flow.vault) html += (flow.vaultInfo && flow.vaultInfo.agreed)
+        ? `<div class="btnrow"><button type="button" class="primary" id="sgUp">📷 ${esc(t('uploadBtn'))}</button></div>`
+        : `<p class="fine">${esc(t('uploadAfterInfo'))}</p>`;
+    }
+    html += '</div>';
+    if (flow.vault) html += vaultBox();
+    box.innerHTML = html;
+    const on = (id, fn) => { if ($(id)) $(id).onclick = fn; };
+    on('sgStart', () => { flow.signing = { step: 'a', sigs: {} }; save(); renderSign(); });
+    on('sgPaper', () => renderPaper());
+    on('sgUp', () => renderPaper());
+    on('sgDl', () => downloadSigned());
+    wireVault();
+  };
+
+  window.resumeSigning = () => renderSign();
+
+  // ---------- e-sign: one screen per person, on this phone ----------
+  function renderSign() {
+    const who = flow.signing.step, name = who === 'a' ? answers.aName : answers.bName;
+    $('page').innerHTML = `<div class="progress"><div style="width:${who === 'a' ? 92 : 96}%"></div></div>
+      <h2>${esc(t('signWhoH', name))}</h2>
+      <p class="muted">${esc(t(who === 'a' ? 'signWhoIntroA' : 'signWhoIntroB', name))}</p>
+      <label class="check"><input type="checkbox" id="sgConsent"> <span>${esc(t('signConsent'))}</span></label>
+      <div class="field"><label>${esc(t('signTypeName'))}</label><input type="text" id="sgName" autocomplete="off" placeholder="${esc(name)}"></div>
+      <div class="field"><label>${esc(t('signDraw'))}</label><canvas id="sgPad" class="sigpad"></canvas>
+        <button type="button" class="linkish" id="sgClear">${esc(t('signClear'))}</button></div>
+      <p class="errors" id="sgErr"></p>
+      <div class="nav"><button type="button" id="sgBack">${esc(t('back'))}</button><button type="button" class="primary" id="sgNext">${esc(t('signAdopt'))}</button></div>`;
+    const pad = makePad($('sgPad'));
+    $('sgClear').onclick = pad.clear;
+    $('sgBack').onclick = () => { if (who === 'b') { flow.signing.step = 'a'; save(); renderSign(); } else { delete flow.signing; save(); show(); } };
+    $('sgNext').onclick = async () => {
+      const err = (k) => { $('sgErr').textContent = t(k); };
+      if (!$('sgConsent').checked) return err('signNeedConsent');
+      if (norm($('sgName').value) !== norm(name)) return err('signNeedName');
+      if (pad.empty()) return err('signNeedDraw');
+      flow.signing.sigs[who] = { img: pad.png(), at: new Date().toISOString(), typed: $('sgName').value.trim() };
+      save();
+      if (who === 'a') { flow.signing.step = 'b'; save(); renderSign(); toTop(); return; }
+      await finishESign();
+    };
+    toTop();
+  }
+
+  function makePad(c) {
+    const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+    const ctx = c.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#141433';
+    let drawing = false, strokes = 0, last = null;
+    const pt = (e) => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    c.addEventListener('pointerdown', (e) => { drawing = true; last = pt(e); c.setPointerCapture(e.pointerId); e.preventDefault(); });
+    c.addEventListener('pointermove', (e) => { if (!drawing) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; strokes++; e.preventDefault(); });
+    const end = () => { drawing = false; };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+    return { clear: () => { ctx.clearRect(0, 0, c.width, c.height); strokes = 0; }, empty: () => strokes < 8, png: () => c.toDataURL('image/png') };
+  }
+
+  async function sha256(blob) {
+    try { const h = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; }
+  }
+
+  async function finishESign() {
+    $('sgNext').disabled = true; $('sgErr').textContent = t('signMaking');
+    const st = rules();
+    const unsigned = await PrenupPdf.pdfBlob(answers, st, { lang });
+    const sg = flow.signing.sigs;
+    const sigs = { a: sg.a, b: sg.b, hash: await sha256(unsigned), device: navigator.userAgent.replace(/\s*PrenupApp\s*/, '').slice(0, 160) + (NATIVE ? ' (Prenup in Minutes app)' : '') };
+    flow.signed = { how: 'esign', at: sg.b.at, sigs };
+    delete flow.signing; save();
+    signedBlob = await PrenupPdf.pdfBlob(answers, st, { lang, sigs });
+    if (flow.vault) await storeIfReady();
+    show(); toTop();
+  }
+
+  async function signedPdf() {
+    if (signedBlob) return signedBlob;
+    if (flow.signed && flow.signed.how === 'esign') signedBlob = await PrenupPdf.pdfBlob(answers, rules(), { lang, sigs: flow.signed.sigs });
+    return signedBlob;
+  }
+  async function downloadSigned() {
+    const b = await signedPdf(); if (!b) return;
+    await saveFile(b, pdfName(lang).replace('.pdf', '-signed.pdf'));
+    if ($('doneMsg') && NATIVE) $('doneMsg').textContent = t('savedNative');
+  }
+
+  // ---------- paper: photos or a scan of the signed pages ----------
+  function renderPaper() {
+    const s = stName(curState());
+    $('page').innerHTML = `<h2>${esc(t('paperH'))}</h2>
+      <ol class="steps"><li>${esc(t('paperStep1'))}</li><li>${esc(t('paperStep2', s))}</li><li>${esc(t('paperStep3'))}</li></ol>
+      ${flow.vault ? `<div class="btnrow"><button type="button" class="filebtn" id="pgCam">📷 ${esc(t('paperAddPage'))}</button>
+        <label class="linkish">${esc(t('paperPick'))}<input type="file" accept="image/*,application/pdf" multiple id="pgPick" hidden></label></div>
+      <div class="thumbs" id="pgThumbs"></div><p class="errors" id="pgErr"></p>` : `<p class="fine">${esc(t('paperNoVault'))}</p>`}
+      <div class="nav"><button type="button" id="pgBack">${esc(t('back'))}</button>${flow.vault ? `<button type="button" class="primary" id="pgDone">${esc(t('paperDone'))}</button>` : ''}</div>`;
+    $('pgBack').onclick = () => show();
+    if (!flow.vault) return toTop();
+    const add = async (files) => { for (const f of files) pages.push(f); thumbs(); };
+    $('pgCam').onclick = () => shootPages(thumbs);
+    $('pgPick').onchange = (e) => add(e.target.files);
+    $('pgDone').onclick = async () => {
+      if (!pages.length) { $('pgErr').textContent = t('paperNeedPages'); return; }
+      $('pgDone').disabled = true; $('pgErr').textContent = t('paperMaking');
+      try { signedBlob = await pagesToPdf(pages); } catch (e) { $('pgErr').textContent = t('paperFail'); $('pgDone').disabled = false; return; }
+      flow.signed = { how: 'paper', at: new Date().toISOString(), pages: pages.length }; save();
+      await storeIfReady();
+      pages = []; show(); toTop();
+    };
+    thumbs(); toTop();
+  }
+  // Live camera with a shutter: one photo per signed page; stays open for the next page until Done.
+  async function shootPages(after) {
+    const cam = $('cam'), video = $('camVideo'), shot = $('camShot'), hint = $('camHint'), done = $('camCancel');
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } }); }
+    catch (e) { if ($('pgErr')) $('pgErr').textContent = t(e && e.name === 'NotAllowedError' ? 'camDenied' : 'paperNoCam'); return; }
+    const close = () => { window.closeShootPages = null; stream.getTracks().forEach((x) => x.stop()); video.srcObject = null; cam.classList.add('hidden', ); cam.classList.remove('page'); shot.classList.add('hidden'); document.body.classList.remove('camopen'); window.removeEventListener('popstate', close); after(); };
+    video.srcObject = stream; try { await video.play(); } catch (e) {}
+    cam.classList.add('page'); cam.classList.remove('hidden'); shot.classList.remove('hidden'); document.body.classList.add('camopen');
+    hint.textContent = t('paperCamHint', pages.length + 1); done.textContent = t('paperCamDone');
+    done.onclick = close;
+    shot.onclick = () => {
+      if (!video.videoWidth) return;
+      const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0);
+      c.toBlob((b) => { if (!b) return; pages.push(new File([b], `page-${pages.length + 1}.jpg`, { type: 'image/jpeg' })); hint.textContent = t('paperCamGot', pages.length); }, 'image/jpeg', 0.9);
+    };
+    window.closeShootPages = close;
+  }
+  function thumbs() {
+    const box = $('pgThumbs'); if (!box) return;
+    box.innerHTML = pages.map((f, i) => `<div class="thumb"><span>${i + 1}</span>${/pdf$/.test(f.type) ? '<b>PDF</b>' : `<img alt="" src="${URL.createObjectURL(f)}">`}<button type="button" data-rm="${i}" aria-label="${esc(t('remove'))}">✕</button></div>`).join('');
+    box.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = () => { pages.splice(+b.dataset.rm, 1); thumbs(); }; });
+  }
+  // One PDF from the photos (each shrunk to a sharp but small JPEG page). A single uploaded PDF is kept as is.
+  async function pagesToPdf(files) {
+    if (files.length === 1 && /pdf$/.test(files[0].type)) return files[0];
+    const doc = new PDFDocument({ size: 'LETTER', margin: 0, autoFirstPage: false }), parts = [];
+    doc.on('data', (c) => parts.push(c));
+    const done = new Promise((res) => doc.on('end', () => res(new Blob(parts, { type: 'application/pdf' }))));
+    for (const f of files) {
+      if (/pdf$/.test(f.type)) continue;
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f); });
+      const k = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      doc.addPage({ size: 'LETTER', margin: 0 });
+      doc.image(c.toDataURL('image/jpeg', 0.82), 0, 0, { fit: [612, 792], align: 'center', valign: 'center' });
+    }
+    doc.end();
+    return done;
+  }
+
+  // ---------- vault ----------
+  function vaultBox() {
+    const v = flow.vaultInfo || {};
+    const stored = flow.vaultStored;
+    let html = `<div class="signbox vault"><h3>🔒 ${esc(t('vaultH'))}</h3>`;
+    if (stored) {
+      html += `<p class="okmsg">✓ ${esc(t(stored.sent ? 'vaultSent' : 'vaultWaiting'))}</p>
+        <p class="fine">${esc(t('vaultAddrOnFile', [v.mail_name, v.mail_address].filter(Boolean).join(', ')))}</p>
+        <div class="btnrow"><button type="button" id="vAddr">${esc(t('vaultChangeAddr'))}</button></div>`;
+    } else {
+      html += `<p>${esc(t('vaultIntro'))}</p>`;
+    }
+    html += `<details class="terms"><summary>${esc(t('vaultTermsH'))}</summary><ul>${t('vaultTerms').map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
+    if (!stored || flow.editAddr) {
+      html += `<div class="field"><label>${esc(t('vaultName'))}</label><input type="text" id="vName" value="${esc(v.mail_name || answers.aName || '')}"></div>
+        <div class="field"><label>${esc(t('vaultAddr'))}</label><textarea id="vAddrIn" rows="2">${esc(v.mail_address || answers.aAddress || '')}</textarea></div>
+        <div class="field"><label>${esc(t('vaultEmail'))}</label><input type="email" id="vEmail" value="${esc(v.contact_email || answers.email || '')}"></div>
+        <div class="field"><label>${esc(t('vaultPhone'))}</label><input type="tel" id="vPhone" value="${esc(v.contact_phone || '')}"></div>
+        ${stored ? '' : `<label class="check"><input type="checkbox" id="vAgree" ${v.agreed ? 'checked' : ''}> <span>${esc(t('vaultAgree'))}</span></label>`}
+        <p class="errors" id="vErr"></p>
+        <div class="btnrow"><button type="button" class="primary" id="vSave">${esc(t(stored ? 'vaultSaveAddr' : 'vaultSaveInfo'))}</button></div>`;
+    }
+    return html + '</div>';
+  }
+  function wireVault() {
+    if ($('vAddr')) $('vAddr').onclick = () => { flow.editAddr = true; save(); show(); };
+    if (!$('vSave')) return;
+    $('vSave').onclick = async () => {
+      const info = { mail_name: $('vName').value.trim(), mail_address: $('vAddrIn').value.trim(), contact_email: $('vEmail').value.trim(), contact_phone: $('vPhone').value.trim() };
+      if (!info.mail_name || info.mail_address.length < 10 || !/\d/.test(info.mail_address)) { $('vErr').textContent = t('vaultNeedAddr'); return; }
+      if ($('vAgree') && !$('vAgree').checked) { $('vErr').textContent = t('vaultNeedAgree'); return; }
+      flow.vaultInfo = { ...(flow.vaultInfo || {}), ...info, agreed: true };
+      if (flow.vaultStored) {
+        await PrenupVault.updateAddress(flow.vaultStored.id, info).catch(() => false);
+        delete flow.editAddr; save(); show(); return;
+      }
+      save();
+      if (flow.signed) await storeIfReady();
+      show();
+    };
+  }
+  // Store once both the signed copy and the vault details are ready.
+  async function storeIfReady() {
+    if (!flow.vault || flow.vaultStored || !flow.signed || !flow.vaultInfo || !flow.vaultInfo.agreed) return;
+    const blob = await signedPdf(); if (!blob) return;
+    const v = flow.vaultInfo;
+    const row = {
+      agreement_type: answers.agreementType || 'prenup', state: answers.state, county: answers.county || '',
+      party_a: answers.aName || '', party_b: answers.bName || '', how_signed: flow.signed.how,
+      mail_name: v.mail_name, mail_address: v.mail_address, contact_email: v.contact_email || null, contact_phone: v.contact_phone || null,
+      play_order_id: flow.playOrder || null,
+    };
+    try { const r = await PrenupVault.store(blob, row); flow.vaultStored = r; save(); } catch (e) { console.warn(e); }
+  }
+  // app.js drew the done page before this file loaded: draw it again with the signing section.
+  if (flow.stage === 'done' && typeof cfg !== 'undefined' && cfg) show();
+
+  // Send anything still waiting from an earlier visit.
+  if (window.PrenupVault) PrenupVault.flush().then(async (left) => {
+    if (flow.vaultStored && !flow.vaultStored.sent && left === 0) { flow.vaultStored.sent = true; save(); if (flow.stage === 'done') show(); }
+  }).catch(() => {});
+})();

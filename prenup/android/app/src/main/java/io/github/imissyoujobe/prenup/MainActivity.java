@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
                 return true;
             }
 
-            /** Serve the app's own files from the built-in copy. The app has no internet permission, so nothing else loads. */
+            /** Serve the app's own files from the built-in copy. Only the vault server is reached over the internet. */
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
@@ -120,7 +120,13 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (pendingPhoto != null) pendingPhoto.onReceiveValue(null);
                 pendingPhoto = cb;
-                Intent pick = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                // Photos, or photos and PDFs for the signed pages; several at once where the page allows it.
+                boolean pdfToo = false;
+                for (String a : params.getAcceptTypes()) if (a != null && a.contains("pdf")) pdfToo = true;
+                Intent pick = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE);
+                if (pdfToo) pick.setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "application/pdf"});
+                else pick.setType("image/*");
+                if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 try {
                     startActivityForResult(Intent.createChooser(pick, null), REQ_PHOTO);
                 } catch (ActivityNotFoundException e) {
@@ -246,7 +252,15 @@ public class MainActivity extends Activity {
         if (req == REQ_PHOTO) {
             ValueCallback<Uri[]> cb = pendingPhoto;
             pendingPhoto = null;
-            if (cb != null) cb.onReceiveValue(result == RESULT_OK && data != null && data.getData() != null ? new Uri[]{data.getData()} : null);
+            if (cb == null) return;
+            Uri[] picked = null;
+            if (result == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    picked = new Uri[data.getClipData().getItemCount()];
+                    for (int i = 0; i < picked.length; i++) picked[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) picked = new Uri[]{data.getData()};
+            }
+            cb.onReceiveValue(picked);
         } else if (req == REQ_SAVE) {
             byte[] pdf = pendingPdf;
             pendingPdf = null;
