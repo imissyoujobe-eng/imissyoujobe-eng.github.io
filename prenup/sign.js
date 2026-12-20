@@ -194,7 +194,7 @@
     html += `<details class="terms"><summary>${esc(t('vaultTermsH'))}</summary><ul>${t('vaultTerms').map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
     if (!stored || flow.editAddr) {
       const needCode = !stored && !(flow.vaultInfo && flow.vaultInfo.codeOk);
-      html += `${needCode ? `<div class="field"><label>🔑 ${esc(t('vaultCodeIn'))}</label><input type="text" id="vCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PV-XXXX-XXXX-XXXX-XXXX"><p class="fine">${esc(t('vaultCodeHint'))}</p></div>` : ''}
+      html += `${needCode ? `<div class="field"><label>🔑 ${esc(t('vaultCodeIn'))}</label><input type="text" id="vCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><p class="fine">${esc(t('vaultCodeHint'))}</p></div>` : ''}
         <div class="field"><label>${esc(t('vaultName'))}</label><input type="text" id="vName" value="${esc(v.mail_name || answers.aName || '')}"></div>
         <div class="field"><label>${esc(t('vaultAddr'))}</label><textarea id="vAddrIn" rows="2">${esc(v.mail_address || answers.aAddress || '')}</textarea></div>
         <div class="field"><label>${esc(t('vaultEmail'))}</label><input type="email" id="vEmail" value="${esc(v.contact_email || answers.email || '')}"></div>
@@ -258,7 +258,7 @@
   window.renderReturn = function () {
     $('page').innerHTML = `<h2>🔑 ${esc(t('returnH'))}</h2>
       <p>${esc(t('returnText'))}</p>
-      <div class="field"><label>${esc(t('vaultCodeIn'))}</label><input type="text" id="rCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PV-XXXX-XXXX-XXXX-XXXX"></div>
+      <div class="field"><label>${esc(t('vaultCodeIn'))}</label><input type="text" id="rCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></div>
       <p class="errors" id="rErr"></p>
       <p class="fine">${esc(t('returnLost'))}</p>
       <div class="nav"><button type="button" id="rBack">${esc(t('back'))}</button><button type="button" class="primary" id="rGo">${esc(t('next'))}</button></div>`;

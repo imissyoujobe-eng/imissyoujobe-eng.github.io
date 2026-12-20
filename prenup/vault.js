@@ -56,9 +56,10 @@
     return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('');
   }
   function newCode() {
-    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = new Uint8Array(16); crypto.getRandomValues(r);
+    // Three groups of 4 (James, 2026-12-20), e.g. JKT6-XEAD-8M7R. 32 letters/digits, no look-alikes (0/O, 1/I).
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = new Uint8Array(12); crypto.getRandomValues(r);
     const c = [...r].map((x) => A[x % A.length]).join('');
-    return 'PV-' + c.match(/.{4}/g).join('-');
+    return c.match(/.{4}/g).join('-');
   }
   const KEYQ = 'prenupVaultKeysPending';
   const keyQueue = () => { try { return JSON.parse(localStorage.getItem(KEYQ) || '[]'); } catch (e) { return []; } };

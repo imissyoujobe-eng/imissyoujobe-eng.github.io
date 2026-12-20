@@ -129,6 +129,6 @@ body.camopen{overflow:hidden}
 .offerlist li{margin:4px 0}
 .btnrow.col{flex-direction:column;align-items:stretch}
 .btnrow.col button{width:100%}
-.vaultcode{font:700 clamp(.95rem,4.6vw,1.35rem)/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;white-space:nowrap;text-align:center;padding:14px 8px;border:2px dashed var(--accent);border-radius:12px;background:var(--bg2);margin:12px 0;overflow-x:auto;user-select:all}
+.vaultcode{font:700 clamp(1.1rem,6vw,1.6rem)/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;white-space:nowrap;text-align:center;padding:14px 8px;border:2px dashed var(--accent);border-radius:12px;background:var(--bg2);margin:12px 0;overflow-x:auto;user-select:all}
 .warn{color:var(--accent)}
 .offerlead{font-size:1.15rem;font-weight:600;color:var(--accent);margin:4px 0 -4px}
