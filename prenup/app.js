@@ -396,9 +396,39 @@ function giveVaultCode(type, orderId, token) {
   PrenupVault.issueKey(flow.vaultCode, { type: kind(), orderId, token }).catch(() => {});
 }
 // Buy the vault on its own (after paying for the agreement).
-function buyVaultOnly(errBox) {
+async function buyVaultOnly(errBox, before) {
   if (PAY_MODE === 'play') { if (errBox) errBox.textContent = ''; NATIVE.buy(kind() + '_vaultonly'); return; }
-  flow.vault = true; save(); giveVaultCode(kind() + '_vaultonly', 'TEST', ''); show(); toTop(); // test version: no charge
+  // Test version: a practice payment screen, no charge.
+  if (!(await testCheckout(t('sheetVault', answers.agreementType === 'postnup'), vaultPriceText()))) { if (errBox) errBox.textContent = t('playCanceled'); return; }
+  if (before) before();
+  flow.vault = true; save(); giveVaultCode(kind() + '_vaultonly', 'TEST', ''); show(); toTop();
+}
+// Test version only: a practice payment sheet that looks and works like the real one, but charges nothing.
+// The real Google Play sheet only opens in the app installed from Google Play.
+function testCheckout(title, price) {
+  return new Promise((done) => {
+    const box = document.createElement('div');
+    box.className = 'sheetwrap';
+    box.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheetbar"></div>
+      <div class="sheettest">${esc(t('sheetTest'))}</div>
+      <div class="sheetrow"><img src="icon-192.png" alt="" class="sheeticon"><div><b>${esc(title)}</b><div class="fine">${esc(t('sheetApp'))}</div></div><div class="sheetprice">${esc(price)}</div></div>
+      <div class="sheetrow pm"><span class="pmcard">💳</span><div>${esc(t('sheetCard'))}<div class="fine">${esc(t('sheetNoCharge'))}</div></div></div>
+      <p class="fine">${esc(t('sheetFine'))}</p>
+      <button type="button" class="primary big sheetbuy">${esc(t('sheetBuy'))}</button>
+      <button type="button" class="linkish sheetcancel">${esc(t('sheetCancel'))}</button></div>`;
+    document.body.appendChild(box);
+    const end = (ok) => { box.remove(); done(ok); };
+    box.querySelector('.sheetcancel').onclick = () => end(false);
+    box.onclick = (e) => { if (e.target === box) end(false); };
+    box.querySelector('.sheetbuy').onclick = (e) => {
+      e.target.disabled = true; e.target.textContent = t('sheetWorking');
+      setTimeout(() => {
+        box.querySelector('.sheet').innerHTML = `<div class="sheetdone">✓</div><h3>${esc(t('sheetOk'))}</h3><p class="fine">${esc(t('sheetNoCharge'))}</p>`;
+        setTimeout(() => end(true), 1200);
+      }, 1100);
+    };
+  });
 }
 // Google Play's answer. The purchase is saved here first, then Play is told to finish it.
 window.onNativePurchase = (type, status, orderId, token) => {
@@ -440,7 +470,10 @@ function renderPay() {
     <p class="fine">${esc(t('payAfter'))}</p>`;
   $('payBack').onclick = () => window.prenupBack();
   $('payBtn').onclick = async () => {
-    if (PAY_MODE === 'test') { flow.paid = true; flow.justPaid = true; flow.paidAt = today(); save(); return afterPaid(); } // test version: no charge
+    if (PAY_MODE === 'test') { // test version: practice payment screen, no charge
+      if (!(await testCheckout(t('sheetPaper', answers.agreementType === 'postnup'), priceText()))) { $('payErr').textContent = t('playCanceled'); return; }
+      flow.paid = true; flow.justPaid = true; flow.paidAt = today(); save(); return afterPaid();
+    }
     if (PAY_MODE === 'store') { location.href = PLAY_URL; return; }
     if (PAY_MODE === 'play') { $('payBtn').disabled = true; $('payErr').textContent = ''; NATIVE.buy(kind()); return; }
     $('payBtn').disabled = true;
@@ -499,8 +532,7 @@ function renderVaultOffer(n) {
   $('offerYes').onclick = () => {
     seen();
     if (PAY_MODE === 'play') { $('offerYes').disabled = true; return buyVaultOnly($('offerErr')); }
-    if (first) flow.stage = 'q';
-    buyVaultOnly($('offerErr'));
+    buyVaultOnly($('offerErr'), () => { if (first) flow.stage = 'q'; });
   };
   $('offerNo').onclick = () => { seen(); flow.vaultDeclined = true; save(); next(); };
   toTop();
@@ -561,12 +593,14 @@ function renderDone() {
     <p class="errors" id="doneMsg"></p>
     <div id="signSection"></div>
     ${steps.length ? `<h3>${esc(t('nextH'))}</h3><ol class="steps">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+    ${STATIC ? `<div class="likebox"><h3>${esc(t('likeH'))}</h3><div class="btnrow"><button type="button" id="shareBtn">📤 ${esc(t('shareBtn'))}</button><button type="button" id="rateBtn">⭐ ${esc(t('rateBtn'))}</button><button type="button" id="fbBtn">💬 ${esc(t('fbBtn'))}</button></div></div>` : ''}
     <div class="nav">${flow.signed ? '' : `<button type="button" id="doneEdit">${esc(t('editAnswers'))}</button>`}<button type="button" id="doneNew">${esc(t('startOver'))}</button></div>`;
   if (STATIC && window.renderSignSection) renderSignSection($('signSection'));
   $('dlBtn').onclick = () => download(lang);
   if ($('dlWord')) $('dlWord').onclick = () => saveFile(PrenupPdf.agreementDoc(answers, STATIC.stateRules[answers.state], lang, pdfExtras()), pdfName(lang).replace('.pdf', '.doc')).catch(() => {});
   if ($('dlPrint')) $('dlPrint').onclick = () => printAgreement();
   if ($('vaultLater')) $('vaultLater').onclick = () => buyVaultOnly($('doneMsg'));
+  wireLike();
   if ($('dlEn')) $('dlEn').onclick = () => download('en');
   if ($('doneEdit')) $('doneEdit').onclick = () => go('q', firstQ());
   let armed = false;
@@ -590,6 +624,44 @@ function renderCodeEnd() {
   $('ceOk').onclick = () => { flow.codeEndOk = true; save(); show(); toTop(); };
   toTop();
 }
+// ---------- share, rate, feedback ----------
+const shareText = () => t('shareText', PLAY_URL);
+async function shareApp(msgBox) {
+  try {
+    if (NATIVE && NATIVE.share) return NATIVE.share(shareText());
+    if (navigator.share) return await navigator.share({ title: 'Prenuptial Agreements', text: shareText() });
+    await navigator.clipboard.writeText(shareText()); if (msgBox) msgBox.textContent = t('shareCopied');
+  } catch (e) { /* closed the share screen */ }
+}
+function rateApp() {
+  if (NATIVE && NATIVE.rate) return NATIVE.rate();
+  window.open(PLAY_URL, '_blank');
+}
+function renderFeedback() {
+  const back = flow.stage;
+  $('welcome').classList.add('hidden'); $('wizard').classList.add('hidden'); $('page').classList.remove('hidden');
+  $('page').innerHTML = `<h2>💬 ${esc(t('fbH'))}</h2><p>${esc(t('fbText'))}</p>
+    <div class="field"><textarea id="fbMsg" rows="5"></textarea></div>
+    <div class="field"><label>${esc(t('fbEmail'))}</label><input type="email" id="fbEmail" value="${esc(answers.email || '')}"></div>
+    <p class="errors" id="fbErr"></p>
+    <div class="nav"><button type="button" id="fbBack">${esc(t('back'))}</button><button type="button" class="primary" id="fbSend">${esc(t('fbSend'))}</button></div>`;
+  $('fbBack').onclick = () => { flow.stage = back; show(); toTop(); };
+  $('fbSend').onclick = async () => {
+    const msg = $('fbMsg').value.trim(); if (msg.length < 3) { $('fbErr').textContent = t('fbNeed'); return; }
+    $('fbSend').disabled = true;
+    if (window.PrenupVault && PrenupVault.feedback) await PrenupVault.feedback({ message: msg.slice(0, 4000), email: $('fbEmail').value.trim().slice(0, 200) || null, lang, app_version: NATIVE ? 'android' : 'web' }).catch(() => {});
+    $('page').innerHTML = `<h2>🙏 ${esc(t('fbThanks'))}</h2><div class="nav"><span></span><button type="button" class="primary" id="fbDone">${esc(t('cont'))}</button></div>`;
+    $('fbDone').onclick = () => { flow.stage = back; show(); toTop(); };
+  };
+  toTop();
+}
+function wireLike() {
+  if ($('shareBtn')) $('shareBtn').onclick = () => shareApp($('doneMsg'));
+  if ($('rateBtn')) $('rateBtn').onclick = rateApp;
+  if ($('fbBtn')) $('fbBtn').onclick = renderFeedback;
+}
+if ($('wShare')) $('wShare').onclick = () => shareApp(null);
+if ($('wFb')) $('wFb').onclick = renderFeedback;
 // Returning customer with a vault code (sign.js draws that screen).
 if ($('findBtn')) $('findBtn').onclick = () => { if (window.renderFind) { $('welcome').classList.add('hidden'); $('page').classList.remove('hidden'); renderFind(); } };
 if ($('returnBtn')) $('returnBtn').onclick = () => { if (window.renderReturn) { $('welcome').classList.add('hidden'); $('page').classList.remove('hidden'); renderReturn(); } };

@@ -136,3 +136,18 @@ body.camopen{overflow:hidden}
 .paidon{text-align:center;font-weight:600;margin:-4px 0 10px}
 .camfront{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 16px;font-weight:600;max-width:90%}
 .camfront.hidden{display:none}
+
+.sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card,#fff);color:inherit;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:10px;animation:sheetup .22s ease-out}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+.sheetbar{width:40px;height:4px;border-radius:2px;background:#bbb;align-self:center;margin-bottom:4px}
+.sheettest{align-self:flex-start;font-size:.72rem;font-weight:700;letter-spacing:.06em;color:#fff;background:#e0782c;padding:3px 8px;border-radius:6px}
+.sheetrow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line,#eee)}
+.sheeticon{width:44px;height:44px;border-radius:10px}
+.sheetprice{margin-left:auto;font-weight:700}
+.pmcard{font-size:1.6rem}
+.sheetbuy{width:100%}
+.sheetcancel{align-self:center;margin:4px 0}
+.sheetdone{font-size:3rem;color:#1a9a4b;text-align:center}
+.sheet h3{text-align:center;margin:0}
+.likebox{border-top:1px solid var(--line,#eee);margin-top:16px;padding-top:8px}
