@@ -106,6 +106,7 @@
     if (!detector && !reader) { stop(); onError('noreader'); return stop; }
     const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
     let turn = 0;
+    const started = Date.now();
     const tick = async () => {
       if (stopped) return;
       try {
@@ -126,8 +127,10 @@
               text = reader.decode(new ZX.BinaryBitmap(new ZX.HybridBinarizer(new ZX.HTMLCanvasElementLuminanceSource(canvas)))).getText();
             } catch (e) { /* no barcode in this frame */ }
           }
-          const parsed = text && parseAAMVA(text);
-          if (parsed) { stop(); onFound(parsed); return; }
+          // Skip the first moments of a new camera session, so a frame left over from an earlier scan is never read.
+          const parsed = text && Date.now() - started > 700 && parseAAMVA(text);
+          // onFound can return false to reject this card (for example the same ID scanned twice) and keep scanning.
+          if (parsed && onFound(parsed) !== false) { stop(); return; }
         }
       } catch (e) {}
       if (!stopped) timer = setTimeout(tick, detector ? 150 : 250);

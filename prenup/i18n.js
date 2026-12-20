@@ -40,6 +40,7 @@ window.I18N = {
     idBtnB: 'Scan the back of their ID', idFromB: 'From your partner’s ID',
     idWhy: 'Scanning is the fastest way and gets names and addresses exactly right. If you’d rather type it in, you can skip this and fill it in after you pay.',
     idSkipBtn: 'Skip, I’ll type it in later',
+    idSame: 'That’s the same ID as the other person’s. Scan the other person’s ID.', idSameCam: 'That’s the same ID as before. Hold up the other person’s ID.',
     idEdit: 'If anything is wrong, you can fix it after you pay.',
     idPartnerDone: 'Filled in from their ID.',
     // Pay
@@ -101,6 +102,7 @@ window.I18N = {
     idBtnB: 'Escanear el reverso de su identificación', idFromB: 'De la identificación de su pareja',
     idWhy: 'Escanear es lo más rápido y deja los nombres y domicilios exactos. Si prefiere escribirlo, puede saltar este paso y llenarlo después de pagar.',
     idSkipBtn: 'Saltar, lo escribo después',
+    idSame: 'Es la misma identificación de la otra persona. Escanee la identificación de la otra persona.', idSameCam: 'Es la misma identificación de antes. Muestre la identificación de la otra persona.',
     idEdit: 'Si algo está mal, puede corregirlo después de pagar.',
     idPartnerDone: 'Se llenó con su identificación.',
     payH: 'Su acuerdo ya está empezado',
