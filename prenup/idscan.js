@@ -14,7 +14,8 @@
     const re = /(?:^|\n|DL|ID)(D[A-Z]{2})([^\n]*)/g;
     let m;
     while ((m = re.exec(text))) if (!(m[1] in f)) f[m[1]] = m[2].trim();
-    if (!f.DAQ && !f.DCS && !f.DAA) return null;
+    // Take whatever decodes. Expired or voided (hole-punched) IDs are fine: we only want the name, address and birth date.
+    if (!f.DAQ && !f.DCS && !f.DAA && !f.DAC && !f.DCT && !f.DBB) return null;
 
     let first = f.DAC || f.DCT || '', middle = f.DAD || '', last = f.DCS || f.DAB || '';
     if (!last && f.DAA) { const p = f.DAA.split(/[,$]/); last = p[0]; first = p[1] || ''; middle = p[2] || ''; }
@@ -71,6 +72,12 @@
             const parsed = parseAAMVA(res.getText());
             if (parsed) return parsed;
           } catch (e) { /* not found at this size/angle; keep trying */ }
+          // A worn or punched card: try the other way of reading light and dark.
+          try {
+            const src2 = new ZX.HTMLCanvasElementLuminanceSource(canvas);
+            const parsed = parseAAMVA(reader.decode(new ZX.BinaryBitmap(new ZX.GlobalHistogramBinarizer(src2))).getText());
+            if (parsed) return parsed;
+          } catch (e) { /* keep trying */ }
         }
       }
       return null;
@@ -139,5 +146,40 @@
     return stop;
   }
 
-  globalThis.LicenseScan = { parseAAMVA, decodeImageFile, startCamera };
+  // The FRONT of an ID, read as text (when the barcode is damaged, for example a hole punched through a voided
+  // or expired license). Best effort: most U.S. IDs number their fields (1 last name, 2 first and middle names,
+  // 3 birth date, 8 address) or label them (LN, FN, DOB). Anything it misses is typed in later.
+  function parseFront(raw) {
+    const lines = String(raw || '').toUpperCase().split(/\n+/).map((l) => l.replace(/[|_~`'"“”]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const all = lines.join('\n');
+    const word = /^[A-Z][A-Z .,'-]{1,40}$/;
+    const clean = (v) => title(String(v || '').replace(/[^A-Z ,'-]/g, ' ').replace(/\s+/g, ' ').trim().replace(/,$/, ''));
+    let last = '', given = '';
+    for (const l of lines) {
+      let m;
+      if (!last && (m = l.match(/^(?:1|LN|LAST(?: NAME)?)[ .:]+([A-Z][A-Z ,'-]{1,40})$/))) last = m[1];
+      else if (!given && (m = l.match(/^(?:2|FN|FIRST(?: NAME)?)[ .:]+([A-Z][A-Z ,'-]{1,40})$/))) given = m[1];
+    }
+    if (!last && !given) {
+      // "LAST, FIRST MIDDLE" on one line
+      const m = all.match(/^([A-Z][A-Z'-]+),\s*([A-Z][A-Z '-]+)$/m); if (m) { last = m[1]; given = m[2]; }
+    }
+    const g = clean(given).split(' ').filter(Boolean);
+    const dm = all.match(/(?:DOB|BIRTH|3 DOB|\b3)[^0-9]{0,8}([01]?\d)[\/\-. ]([0-3]?\d)[\/\-. ]((?:19|20)\d\d)/);
+    const dob = dm ? `${dm[3]}-${dm[1].padStart(2, '0')}-${dm[2].padStart(2, '0')}` : '';
+    // Address: a "CITY, ST 12345" line, with the street (starts with a number) just before it.
+    let street = '', city = '', state = '', zip = '';
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].replace(/^8\s+/, '').match(/^([A-Z][A-Z .'-]+?),?\s+([A-Z]{2})\s+(\d{5})(?:-\d{4})?\b/);
+      if (m) { city = m[1]; state = m[2]; zip = m[3];
+        const prev = (lines[i - 1] || '').replace(/^8\s+/, '');
+        if (/^\d+\s+[A-Z0-9]/.test(prev)) street = prev;
+        break; }
+    }
+    const out = { first: g[0] || '', middle: g.slice(1).join(' '), last: clean(last), dob, sex: '',
+      street: title(street), city: title(city), state, zip, dl: '', dlState: state, fromFront: true };
+    return out.first || out.last ? out : null;
+  }
+
+  globalThis.LicenseScan = { parseAAMVA, parseFront, decodeImageFile, startCamera };
 })();

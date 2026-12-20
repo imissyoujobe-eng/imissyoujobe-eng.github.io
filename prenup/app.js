@@ -253,12 +253,33 @@ const fullName = (p) => [p.first, p.middle, p.last].filter(Boolean).join(' ');
 const oneLine = (p) => [p.street, p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 const fmtDob = (d) => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }); };
 async function scanInto(file, party, status) {
-  if (status) { status.className = 'licstatus'; status.textContent = t('idReading'); }
+  const say = (k, err) => { if (status) { status.className = 'licstatus' + (err ? ' err' : ''); status.textContent = t(k); } };
+  say('idReading');
   let got = null;
-  try { got = await window.LicenseScan.decodeImageFile(file); } catch (e) { if (status) { status.className = 'licstatus err'; status.textContent = t('idNoReader'); } return; }
-  if (!got) { if (status) { status.className = 'licstatus err'; status.textContent = t('idFail'); } return; }
-  if (sameAsOther(got, party)) { if (status) { status.className = 'licstatus err'; status.textContent = t('idSame'); } return; }
+  try { got = await window.LicenseScan.decodeImageFile(file); } catch (e) { got = null; }
+  // Barcode damaged (hole-punched, worn) or this is a photo of the front: read the printed text instead.
+  if (!got) { say('idFrontReading'); got = window.LicenseScan.parseFront(await readFrontText(file)); }
+  if (!got) return say('idFail', true);
+  if (sameAsOther(got, party)) return say('idSame', true);
   useId(got, party);
+}
+// Text on the front of an ID. Android app: the phone's own text reader. Website: Tesseract (in ocr/, loaded only
+// when needed). The photo never leaves the phone. Returns the text, or null.
+let ocrScript = null;
+async function readFrontText(blob) {
+  try {
+    if (NATIVE && NATIVE.readText) {
+      const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+      return await new Promise((res) => { const tm = setTimeout(() => res(null), 30000); window.onNativeText = (x) => { clearTimeout(tm); res(x); }; NATIVE.readText(b64); });
+    }
+    if (!STATIC || IN_CLAUDE) return null;
+    if (!window.Tesseract) {
+      ocrScript = ocrScript || new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'ocr/tesseract.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      await ocrScript;
+    }
+    const w = await Tesseract.createWorker('eng', 1, { workerPath: 'ocr/worker.min.js', corePath: 'ocr/', langPath: 'ocr/', gzip: true });
+    try { return (await w.recognize(blob)).data.text; } finally { w.terminate(); }
+  } catch (e) { console.warn(e); return null; }
 }
 // Live camera: full-screen view of the back camera with a guide box; closes itself when the barcode reads.
 let stopCam = null;
@@ -270,7 +291,27 @@ async function openCamera(party, status) {
   $('camCancel').textContent = t('camCancel');
   $('cam').classList.remove('hidden'); document.body.classList.add('camopen');
   $('camCancel').onclick = closeCamera;
-  const stop = await window.LicenseScan.startCamera($('camVideo'), (got) => {
+  // Barcode won't read (hole-punched or worn)? After a few seconds offer to read the front of the ID instead.
+  let front = false;
+  const fb = $('camFront'), shot = $('camShot');
+  fb.textContent = t('camFrontBtn'); fb.classList.add('hidden'); shot.classList.add('hidden');
+  const offer = setTimeout(() => { if (!$('cam').classList.contains('hidden')) fb.classList.remove('hidden'); }, 6000);
+  fb.onclick = () => { front = true; fb.classList.add('hidden'); shot.classList.remove('hidden'); $('camHint').textContent = t('camFrontHint'); };
+  shot.onclick = () => {
+    const v = $('camVideo'); if (!v.videoWidth) return;
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    c.toBlob(async (b) => {
+      closeCamera(); if (!b) return;
+      if (status) { status.className = 'licstatus'; status.textContent = t('idFrontReading'); }
+      const got = window.LicenseScan.parseFront(await readFrontText(b));
+      if (!got) { if (status) { status.className = 'licstatus err'; status.textContent = t('idFail'); } return; }
+      if (sameAsOther(got, party)) { if (status) { status.className = 'licstatus err'; status.textContent = t('idSame'); } return; }
+      useId(got, party);
+    }, 'image/jpeg', 0.92);
+  };
+  const cleanup = () => { clearTimeout(offer); fb.classList.add('hidden'); shot.classList.add('hidden'); };
+  const stop0 = await window.LicenseScan.startCamera($('camVideo'), (got) => {
+    if (front) return false; // reading the front now: ignore barcodes
     // Same card as the other person's? Keep the camera open and ask for the other ID.
     if (sameAsOther(got, party)) { $('camHint').textContent = t('idSameCam'); return false; }
     closeCamera(); useId(got, party);
@@ -278,6 +319,7 @@ async function openCamera(party, status) {
     closeCamera();
     if (status) { status.className = 'licstatus err'; status.textContent = t(why === 'denied' ? 'camDenied' : 'camNone'); }
   });
+  const stop = () => { cleanup(); stop0(); };
   // Closed (cancel, back, error or a scan) while the camera was starting: turn it off now.
   if ($('cam').classList.contains('hidden')) stop(); else stopCam = stop;
 }
@@ -290,7 +332,7 @@ function sameAsOther(got, party) {
 function useId(got, party) {
   // Only the name and address go into the agreement. Birth date and the last 4 of the ID number are only shown.
   const name = fullName(got), addr = oneLine(got);
-  const shown = { name, addr, dob: got.dob, dl: got.dl ? '••••' + String(got.dl).slice(-4) : '' };
+  const shown = { name, addr, dob: got.dob, dl: got.dl ? '••••' + String(got.dl).slice(-4) : '', front: !!got.fromFront };
   if (party === 'a') { answers.aName = name; answers.aAddress = addr; flow.idShown = shown; flow.idKeyA = idKey(got); }
   else { answers.bName = name; answers.bAddress = addr; answers.__bScanned = true; flow.idShownB = shown; flow.idKeyB = idKey(got); }
   save();
@@ -308,7 +350,7 @@ function renderId() {
     <p class="licstatus" id="idStatus"></p>
     ${p ? `<div class="idcard"><div class="muted">${esc(t(B ? 'idFromB' : 'idFrom'))}</div><div class="big">${esc(p.name)}</div>
       <table>${[[t('idDob'), fmtDob(p.dob)], [t('idAddr'), p.addr], [t('idNum'), p.dl]].filter((r) => r[1]).map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>
-      <p class="fine">${esc(t('idEdit'))}</p></div>` : `<p class="fine">${esc(t('idWhy'))}</p>`}
+      ${p.front ? `<p class="fine"><b>${esc(t('idFrontCheck'))}</b></p>` : ''}<p class="fine">${esc(t('idEdit'))}</p></div>` : `<p class="fine">${esc(t('idWhy'))}</p>`}
     <div class="nav"><button type="button" id="idBack">${esc(t('back'))}</button>${p
       ? `<button type="button" class="primary" id="idNext">${esc(t('cont'))}</button>`
       : `<button type="button" class="skipbtn" id="idNext">${esc(t('idSkipBtn'))}</button>`}</div>`;

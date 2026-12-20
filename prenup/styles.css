@@ -134,3 +134,5 @@ body.camopen{overflow:hidden}
 .offerlead{font-size:1.15rem;font-weight:600;color:var(--accent);margin:4px 0 -4px}
 .field .hint{margin:2px 0 6px}
 .paidon{text-align:center;font-weight:600;margin:-4px 0 10px}
+.camfront{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 16px;font-weight:600;max-width:90%}
+.camfront.hidden{display:none}
