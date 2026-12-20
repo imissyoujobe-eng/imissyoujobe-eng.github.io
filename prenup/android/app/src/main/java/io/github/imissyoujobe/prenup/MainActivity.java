@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private byte[] pendingPdf;
+    private String pendingMime = "application/pdf";
     private String pendingField;
     private ValueCallback<Uri[]> pendingPhoto;
     private PermissionRequest pendingCamera;
@@ -184,26 +185,44 @@ public class MainActivity extends Activity {
         public void checkPurchases() { if (billing != null) runOnUiThread(() -> billing.deliverUnfinished()); }
 
         @JavascriptInterface
-        public void savePdf(String base64, String filename) {
+        public void savePdf(String base64, String filename) { saveFile(base64, filename, "application/pdf"); }
+
+        /** Save any file (PDF, Word document, vault code) with the system "Save to" screen. */
+        @JavascriptInterface
+        public void saveFile(String base64, String filename, String mime) {
             byte[] bytes;
             try {
                 bytes = Base64.decode(base64, Base64.DEFAULT);
             } catch (IllegalArgumentException e) {
                 return;
             }
-            final byte[] pdf = bytes;
+            final byte[] data = bytes;
             final String name = filename == null || filename.isEmpty() ? "agreement.pdf" : filename;
+            final String type = mime == null || mime.isEmpty() ? "application/octet-stream" : mime;
             runOnUiThread(() -> {
-                pendingPdf = pdf;
+                pendingPdf = data;
+                pendingMime = type;
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("application/pdf")
+                        .setType(type)
                         .putExtra(Intent.EXTRA_TITLE, name);
                 try {
                     startActivityForResult(i, REQ_SAVE);
                 } catch (ActivityNotFoundException e) {
                     toast("This phone has no way to save files.");
                 }
+            });
+        }
+
+        /** Print a PDF with the phone's print screen (printer, or "Save as PDF"). */
+        @JavascriptInterface
+        public void printPdf(String base64, String jobName) {
+            final byte[] pdf;
+            try { pdf = Base64.decode(base64, Base64.DEFAULT); } catch (IllegalArgumentException e) { return; }
+            runOnUiThread(() -> {
+                android.print.PrintManager pm = (android.print.PrintManager) getSystemService(PRINT_SERVICE);
+                if (pm == null) { toast("This phone can't print."); return; }
+                pm.print(jobName == null || jobName.isEmpty() ? "Agreement" : jobName, new PdfPrintAdapter(pdf), null);
             });
         }
 
@@ -268,8 +287,8 @@ public class MainActivity extends Activity {
             Uri dest = data.getData();
             try (OutputStream out = getContentResolver().openOutputStream(dest)) {
                 out.write(pdf);
-                toast("PDF saved");
-                Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(dest, "application/pdf")
+                toast("Saved");
+                Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(dest, pendingMime)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try { startActivity(view); } catch (ActivityNotFoundException ignored) { }
             } catch (IOException | NullPointerException e) {

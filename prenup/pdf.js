@@ -400,6 +400,27 @@ function generatePdf(a, st, { preview = false, lang = 'en', sigs = null } = {}) 
   return doc;
 }
 
+// The same agreement as a Word document (.doc: HTML that Word, Google Docs and Pages open and edit).
+function agreementDoc(a, st, lang = 'en') {
+  const L = T[lang] || T.en, S = stateText(st, lang), pre = a.agreementType !== 'postnup';
+  const e = (x) => String(x == null ? '' : x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\n/g, '<br>');
+  const p = (x, st2) => `<p${st2 ? ` style="${st2}"` : ''}>${e(x)}</p>`;
+  let h = `<html><head><meta charset="utf-8"><title>${e(L.title(pre))}</title><style>body{font-family:'Times New Roman',serif;font-size:12pt}h1,h2{text-align:center}p{text-align:justify}</style></head><body>`;
+  h += `<h1>${e(L.title(pre))}</h1>` + p(L.place(S.name, countyLabel(a.county, a.state, lang)), 'text-align:center') + p(L.opening(pre, a));
+  buildClauses(a, st, lang).forEach(([t, body], i) => { h += `<h3>${e(`${i + 1}. ${t}`)}</h3>` + p(body); });
+  h += `<br style="page-break-before:always"><h2>${e(L.signatures)}</h2>` + p(L.signIntro);
+  for (const n of [a.aName, a.bName]) h += '<br><br>' + p(L.sigLine) + p(n);
+  for (let w = 0; w < (st.execution.witnessesRequired || 0); w++) h += '<br>' + p(L.witness(w + 1));
+  h += `<h3>${e(L.notaryTitle)}</h3>`;
+  for (const n of [a.aName, a.bName]) h += p(L.notaryPlace(S.name)) + p(L.notaryText(n)) + p(L.notarySign) + '<br>';
+  for (const [lbl, name, inc, assets, debts] of [['A', a.aName, a.aIncome, a.aAssets, a.aDebts], ['B', a.bName, a.bIncome, a.bAssets, a.bDebts]]) {
+    h += `<br style="page-break-before:always"><h2>${e(L.schedule(lbl, name))}</h2><h3>${e(L.yearly)}</h3>` + p(money(inc)) + `<h3>${e(L.assets)}</h3>` + p(assets || L.none) + `<h3>${e(L.debtsH)}</h3>` + p(debts || L.none);
+  }
+  const ins = instructions(a, st, lang);
+  h += `<br style="page-break-before:always"><h2>${e(L.howTo(S.name))}</h2><ol>${ins.steps.concat(ins.filing).map((x) => `<li>${e(x)}</li>`).join('')}</ol>` + p(L.disclaimer(st.verified), 'font-size:9pt;color:#555');
+  return new Blob(['\ufeff' + h + '</body></html>'], { type: 'application/msword' });
+}
+
 // Browser helper: resolves to a PDF Blob.
 function pdfBlob(a, st, opts) {
   return new Promise((resolve, reject) => {
@@ -411,6 +432,6 @@ function pdfBlob(a, st, opts) {
 }
 
 if (typeof module !== 'undefined') module.exports = { generatePdf, buildClauses, instructions };
-else window.PrenupPdf = { generatePdf, pdfBlob, instructions };
+else window.PrenupPdf = { generatePdf, pdfBlob, instructions, agreementDoc };
 
 })();

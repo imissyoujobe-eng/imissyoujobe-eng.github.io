@@ -22,9 +22,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Google Play payment for one agreement. Four one-time products, set up in Play Console:
- *   prenup_agreement  ($19.99)          postnup_agreement ($22.99)
- *   prenup_agreement_vault ($39.98)     postnup_agreement_vault ($45.98)   (with the secure document vault)
+ * Google Play payment. Four one-time products, set up in Play Console:
+ *   prenup_agreement  ($19.99)          postnup_agreement ($22.99)         (the paperwork)
+ *   prenup_vault_addon ($19.99)         postnup_vault_addon ($22.99)       (secure document vault, a separate
+ *                                                                           purchase offered after the paperwork)
  * A purchase is "consumed" only after the page has saved it (finish(token)), so a couple can buy another
  * agreement later and a payment is never lost if the app closes mid-way.
  * Results go to the page through window.onNativePurchase(type, status, orderId, token) and
@@ -32,8 +33,8 @@ import java.util.Map;
  */
 class PlayBilling {
     static final String PRENUP = "prenup_agreement", POSTNUP = "postnup_agreement";
-    static final String PRENUP_VAULT = "prenup_agreement_vault", POSTNUP_VAULT = "postnup_agreement_vault";
-    static final String[] ALL = {PRENUP, POSTNUP, PRENUP_VAULT, POSTNUP_VAULT};
+    static final String PRENUP_ADDON = "prenup_vault_addon", POSTNUP_ADDON = "postnup_vault_addon";
+    static final String[] ALL = {PRENUP, POSTNUP, PRENUP_ADDON, POSTNUP_ADDON};
 
     interface Js { void run(String script); }
 
@@ -63,15 +64,15 @@ class PlayBilling {
         });
     }
 
-    /** Page name -> Play product: "prenup", "postnup", "prenup_vault", "postnup_vault". */
+    /** Page name -> Play product: "prenup", "postnup", "prenup_vaultonly", "postnup_vaultonly". */
     static String productFor(String type) {
-        if ("postnup_vault".equals(type)) return POSTNUP_VAULT;
-        if ("prenup_vault".equals(type)) return PRENUP_VAULT;
+        if ("postnup_vaultonly".equals(type)) return POSTNUP_ADDON;
+        if ("prenup_vaultonly".equals(type)) return PRENUP_ADDON;
         return "postnup".equals(type) ? POSTNUP : PRENUP;
     }
     static String typeFor(String product) {
-        if (POSTNUP_VAULT.equals(product)) return "postnup_vault";
-        if (PRENUP_VAULT.equals(product)) return "prenup_vault";
+        if (POSTNUP_ADDON.equals(product)) return "postnup_vaultonly";
+        if (PRENUP_ADDON.equals(product)) return "prenup_vaultonly";
         return POSTNUP.equals(product) ? "postnup" : "prenup";
     }
 

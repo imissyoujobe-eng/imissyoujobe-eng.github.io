@@ -72,11 +72,14 @@ function show() {
   const s = flow.stage;
   $('welcome').classList.toggle('hidden', s !== 'welcome');
   $('wizard').classList.toggle('hidden', s !== 'start' && s !== 'q');
-  $('page').classList.toggle('hidden', !['id', 'pay', 'done'].includes(s));
+  $('page').classList.toggle('hidden', !['id', 'pay', 'offer', 'done', 'return'].includes(s));
+  if (flow.vaultCodeNew && s !== 'welcome') return renderVaultCode();
   if (s === 'start' || s === 'q') render();
   if (s === 'id') renderId();
   if (s === 'pay') renderPay();
+  if (s === 'offer') renderVaultOffer(1);
   if (s === 'done') renderDone();
+  if (s === 'return' && window.renderReturnForm) renderReturnForm();
 }
 const go = (stage, step) => { flow.stage = stage; if (step != null) flow.step = step; save(); show(); toTop(); };
 
@@ -233,6 +236,8 @@ window.prenupBack = () => {
   if (s === 'start') { if (flow.startStep > 0) { flow.startStep--; go('start'); } else go('welcome'); }
   else if (s === 'id') { if (flow.idParty === 'b') { flow.idParty = 'a'; go('id'); } else { flow.startStep = firstQ() - 1; go('start'); } }
   else if (s === 'pay') { flow.idParty = 'b'; go('id'); }
+  else if (s === 'offer') { $('offerNo').click(); }
+  else if (s === 'return') { const b = $('pgBack'); if (b) b.click(); else go('welcome'); }
   else if (s === 'q') { if (secIndex() > firstQ()) go('q', secIndex() - 1); else { flow.startStep = firstQ() - 1; go('start'); } }
   else if (s === 'done') { const b = $('sgBack') || $('pgBack'); if (b) b.click(); else if (flow.signed) return false; else go('q', questions().length - 1); }
   return true;
@@ -324,19 +329,41 @@ const PAY_MODE = NATIVE && NATIVE.payMode ? NATIVE.payMode() : STATIC ? (STATIC.
 let playPrices = {};
 try { if (PAY_MODE === 'play') playPrices = JSON.parse(NATIVE.prices() || '{}'); } catch (e) {}
 window.onNativePrices = (p) => { playPrices = p || {}; if (flow.stage === 'pay') renderPay(); };
-// The secure document vault add-on costs the same again (James, 2026-12-20): prenup +$19.99, postnup +$22.99.
+// The pay page only sells the paperwork. The secure document vault is a separate purchase offered right AFTER
+// that payment, and once more before the paperwork is handed over (James, 2026-12-20): prenup +$19.99, postnup +$22.99.
 const kind = () => (answers.agreementType === 'postnup' ? 'postnup' : 'prenup');
-const productKey = () => kind() + (flow.vaultChoice ? '_vault' : '');
 const money = (c) => '$' + (c / 100).toFixed(2);
-const vaultPriceText = () => money(PRICES[kind()]);
-const priceText = () => playPrices[productKey()] || money(PRICES[kind()] * (flow.vaultChoice ? 2 : 1));
+const vaultPriceText = () => playPrices[kind() + '_vaultonly'] || money(PRICES[kind()]);
+const priceText = () => playPrices[kind()] || money(PRICES[kind()]);
+// After the paperwork payment: the first vault offer, then the questions.
+const afterPaid = () => go(STATIC && !flow.vault && !flow.vaultOffer1Seen ? 'offer' : 'q', firstQ());
+// Each vault purchase gets a vault code. The customer needs it to upload their signed paperwork (James, 2026-12-20).
+function giveVaultCode(type, orderId, token) {
+  if (flow.vaultCode || !window.PrenupVault) return;
+  flow.vaultCode = PrenupVault.newCode(); flow.vaultCodeNew = true; save();
+  PrenupVault.issueKey(flow.vaultCode, { type: kind(), orderId, token }).catch(() => {});
+}
+// Buy the vault on its own (after paying for the agreement).
+function buyVaultOnly(errBox) {
+  if (PAY_MODE === 'play') { if (errBox) errBox.textContent = ''; NATIVE.buy(kind() + '_vaultonly'); return; }
+  flow.vault = true; save(); giveVaultCode(kind() + '_vaultonly', 'TEST', ''); show(); toTop(); // test version: no charge
+}
 // Google Play's answer. The purchase is saved here first, then Play is told to finish it.
 window.onNativePurchase = (type, status, orderId, token) => {
-  const err = $('payErr'), btn = $('payBtn');
+  const err = $('payErr') || $('offerErr') || $('doneMsg'), btn = $('payBtn') || $('offerYes');
   if (status === 'ok') {
-    if (!flow.paid) { flow.paid = true; flow.justPaid = true; flow.playOrder = orderId; flow.paidType = type; flow.vault = /_vault$/.test(type); save(); }
+    if (/_vaultonly$/.test(type)) {
+      // The vault on its own, bought later (offer before the paperwork, or any time on the done page)
+      if (!flow.vault) { flow.vault = true; flow.vaultOrder = orderId; save(); giveVaultCode(type, orderId, token); }
+      if (NATIVE.finishPurchase) NATIVE.finishPurchase(token);
+      if (flow.stage === 'done' || flow.stage === 'offer') { show(); toTop(); }
+      return;
+    }
+    if (!flow.paid) {
+      flow.paid = true; flow.justPaid = true; flow.playOrder = orderId; flow.paidType = type; save();
+    }
     if (NATIVE.finishPurchase) NATIVE.finishPurchase(token);
-    if (flow.stage === 'pay') go('q', firstQ());
+    if (flow.stage === 'pay') afterPaid();
     return;
   }
   if (btn) btn.disabled = false;
@@ -352,8 +379,6 @@ function renderPay() {
       <div class="fp-title">${esc(t('fpTitle', answers.agreementType === 'postnup'))}</div><div class="fp-sub">${esc(t('fpPlace', s, county))}</div>
       ${row(t('fpA'), answers.aName)}${row(t('fpAddr'), answers.aAddress)}${row(t('fpB'), answers.bName)}${row(t('fpAddr'), answers.bAddress)}
       <div class="fp-more">${esc(t('fpMore'))}</div></div>
-    <label class="check vaultpick"><input type="checkbox" id="vaultPick" ${flow.vaultChoice ? 'checked' : ''}>
-      <span><b>🔒 ${esc(t('vaultAddH', vaultPriceText()))}</b><br><span class="fine">${esc(t('vaultAddText'))}</span></span></label>
     <div class="bigprice">${esc(p)}</div>
     <p>${esc(t('payText', s, p, post))}</p>
     ${PAY_MODE === 'test' || (PAY_MODE === 'server' && cfg.testMode) ? `<div class="notice">${t('payTest')}</div>` : ''}
@@ -362,11 +387,10 @@ function renderPay() {
     <div class="nav"><button type="button" id="payBack">${esc(t('back'))}</button><button type="button" class="primary" id="payBtn">${esc(PAY_MODE === 'store' ? t('payGetApp') : t('payBtn', p))}</button></div>
     <p class="fine">${esc(t('payAfter'))}</p>`;
   $('payBack').onclick = () => window.prenupBack();
-  $('vaultPick').onchange = (e) => { flow.vaultChoice = e.target.checked; save(); renderPay(); };
   $('payBtn').onclick = async () => {
-    if (PAY_MODE === 'test') { flow.paid = true; flow.justPaid = true; flow.vault = !!flow.vaultChoice; return go('q', firstQ()); } // test version: no charge
+    if (PAY_MODE === 'test') { flow.paid = true; flow.justPaid = true; save(); return afterPaid(); } // test version: no charge
     if (PAY_MODE === 'store') { location.href = PLAY_URL; return; }
-    if (PAY_MODE === 'play') { $('payBtn').disabled = true; $('payErr').textContent = ''; NATIVE.buy(productKey()); return; }
+    if (PAY_MODE === 'play') { $('payBtn').disabled = true; $('payErr').textContent = ''; NATIVE.buy(kind()); return; }
     $('payBtn').disabled = true;
     const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...answers, lang }) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
@@ -394,12 +418,68 @@ const pdfName = (l) => answers.agreementType === 'postnup'
 async function saveFile(blob, filename) {
   if (NATIVE) {
     const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-    NATIVE.savePdf(b64, filename);
+    if (NATIVE.saveFile) NATIVE.saveFile(b64, filename, blob.type || 'application/pdf'); else NATIVE.savePdf(b64, filename);
     return;
   }
   const dl = IN_CLAUDE ? await claude.use('downloads').catch(() => null) : null;
   if (dl) return dl.save({ filename, data: blob });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+}
+// The vault offer (James, 2026-12-20). n=1: right after the paperwork payment. n=2: once more before the
+// paperwork is handed over, if they said no the first time. Saying no is always fine.
+function renderVaultOffer(n) {
+  const p = vaultPriceText(), first = n === 1;
+  if (flow.vault) return first ? go('q', firstQ()) : renderDone();
+  const next = () => (first ? go('q', firstQ()) : (show(), toTop()));
+  $('page').innerHTML = `<div class="progress"><div style="width:${first ? 30 : 96}%"></div></div>
+    ${first ? `<p class="okmsg">✓ ${esc(t('paidOk'))}</p>` : ''}
+    <h2>🔒 ${esc(t(first ? 'offer1H' : 'offerH'))}</h2>
+    <p>${esc(t(first ? 'offer1Text' : 'offerText', p))}</p>
+    <ul class="offerlist">${t('offerPoints').map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="bigprice">+${esc(p)}</div>
+    <p class="fine">${esc(t('offerSeparate'))}</p>
+    <p class="errors" id="offerErr"></p>
+    <div class="btnrow col"><button type="button" class="primary big" id="offerYes">${esc(t('offerYes', p))}</button>
+    <button type="button" class="skipbtn" id="offerNo">${esc(t(first ? 'offer1No' : 'offerNo'))}</button></div>
+    <details class="terms"><summary>${esc(t('vaultTermsH'))}</summary><ul>${t('vaultTerms').map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
+  const seen = () => { if (first) flow.vaultOffer1Seen = true; else flow.vaultOfferSeen = true; save(); };
+  $('offerYes').onclick = () => {
+    seen();
+    if (PAY_MODE === 'play') { $('offerYes').disabled = true; return buyVaultOnly($('offerErr')); }
+    if (first) flow.stage = 'q';
+    buyVaultOnly($('offerErr'));
+  };
+  $('offerNo').onclick = () => { seen(); flow.vaultDeclined = true; save(); next(); };
+  toTop();
+}
+// The vault code, shown once right after the vault is bought. They need it to upload their signed paperwork.
+function renderVaultCode() {
+  $('wizard').classList.add('hidden'); $('page').classList.remove('hidden');
+  const c = flow.vaultCode;
+  $('page').innerHTML = `<h2>🔑 ${esc(t('codeH'))}</h2>
+    <p>${esc(t('codeText'))}</p>
+    <div class="vaultcode" id="codeBox">${esc(c)}</div>
+    <p class="warn"><b>${esc(t('codeWarn'))}</b></p>
+    <div class="btnrow"><button type="button" id="codeCopy">${esc(t('codeCopy'))}</button><button type="button" id="codeSave">${esc(t('codeSave'))}</button></div>
+    <p class="fine" id="codeMsg"></p>
+    <label class="check"><input type="checkbox" id="codeOk"> <span>${esc(t('codeAck'))}</span></label>
+    <div class="nav"><span></span><button type="button" class="primary" id="codeNext" disabled>${esc(t('next'))}</button></div>`;
+  $('codeOk').onchange = (e) => { $('codeNext').disabled = !e.target.checked; };
+  $('codeCopy').onclick = async () => { try { await navigator.clipboard.writeText(c); $('codeMsg').textContent = t('codeCopied'); } catch (e) { $('codeMsg').textContent = t('codeCopyFail'); } };
+  $('codeSave').onclick = () => saveFile(new Blob([t('codeFile', c)], { type: 'text/plain' }), 'vault-code.txt').then(() => { $('codeMsg').textContent = t('codeSaved'); }).catch(() => {});
+  $('codeNext').onclick = () => { flow.vaultCodeNew = false; save(); show(); toTop(); };
+  toTop();
+}
+async function printAgreement() {
+  $('doneMsg').textContent = '';
+  try {
+    const blob = await PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { lang });
+    if (NATIVE && NATIVE.printPdf) {
+      const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+      return NATIVE.printPdf(b64, pdfName(lang));
+    }
+    const w = window.open(URL.createObjectURL(blob)); if (!w) await saveFile(blob, pdfName(lang));
+  } catch (e) { $('doneMsg').textContent = t('notSaved'); }
 }
 async function download(l) {
   $('doneMsg').textContent = '';
@@ -412,12 +492,16 @@ async function download(l) {
 }
 function renderDone() {
   if (flow.signing && window.resumeSigning) return resumeSigning();
+  if (STATIC && !flow.vault && !flow.vaultOfferSeen) return renderVaultOffer(2);
   const st = curState(), s = stName(st);
   const steps = STATIC && window.PrenupPdf && PrenupPdf.instructions ? PrenupPdf.instructions(answers, STATIC.stateRules[answers.state], lang).steps : [];
   $('page').innerHTML = `<div class="progress"><div style="width:100%"></div></div>
     <h2>${esc(t('doneH'))}</h2><p>${esc(t('doneIntro', s))}</p>
+    ${flow.vaultDeclined && !flow.vault ? `<p class="fine">${esc(t('offerLater'))}</p>` : ''}
     <div class="btnrow"><button type="button" class="primary big" id="dlBtn">${esc(t('download'))}</button>
     ${lang === 'es' ? `<button type="button" id="dlEn">${esc(t('englishCopy'))}</button>` : ''}</div>
+    ${STATIC ? `<p class="fine">${esc(t('otherFormats'))} <button type="button" class="linkish" id="dlWord">${esc(t('dlWord'))}</button> · <button type="button" class="linkish" id="dlPrint">${esc(t('dlPrint'))}</button></p>` : ''}
+    ${STATIC && !flow.vault ? `<div class="vaultpick"><b>🔒 ${esc(t('vaultLaterH', vaultPriceText()))}</b><p class="fine">${esc(t('vaultLaterText'))}</p><button type="button" id="vaultLater">${esc(t('offerYes', vaultPriceText()))}</button></div>` : ''}
     ${lang === 'es' ? `<p class="fine">${esc(t('englishCopyNote'))}</p>` : ''}
     <p class="errors" id="doneMsg"></p>
     <div id="signSection"></div>
@@ -425,6 +509,9 @@ function renderDone() {
     <div class="nav">${flow.signed ? '' : `<button type="button" id="doneEdit">${esc(t('editAnswers'))}</button>`}<button type="button" id="doneNew">${esc(t('startOver'))}</button></div>`;
   if (STATIC && window.renderSignSection) renderSignSection($('signSection'));
   $('dlBtn').onclick = () => download(lang);
+  if ($('dlWord')) $('dlWord').onclick = () => saveFile(PrenupPdf.agreementDoc(answers, STATIC.stateRules[answers.state], lang), pdfName(lang).replace('.pdf', '.doc')).catch(() => {});
+  if ($('dlPrint')) $('dlPrint').onclick = () => printAgreement();
+  if ($('vaultLater')) $('vaultLater').onclick = () => buyVaultOnly($('doneMsg'));
   if ($('dlEn')) $('dlEn').onclick = () => download('en');
   if ($('doneEdit')) $('doneEdit').onclick = () => go('q', firstQ());
   let armed = false;
@@ -434,11 +521,14 @@ function renderDone() {
   };
 }
 
+// Returning customer with a vault code (sign.js draws that screen).
+if ($('returnBtn')) $('returnBtn').onclick = () => { if (window.renderReturn) { $('welcome').classList.add('hidden'); $('page').classList.remove('hidden'); renderReturn(); } };
+
 // ---------- start ----------
 (STATIC ? Promise.resolve(STATIC.config) : fetch('/api/config').then((r) => r.json())).then(async (c) => {
   cfg = c;
   await checkReturn();
-  if ((flow.stage === 'q' || flow.stage === 'done') && !flow.paid) flow.stage = 'pay';
+  if (['q', 'offer', 'done'].includes(flow.stage) && !flow.paid) flow.stage = 'pay';
   // A Google Play payment that went through while the app was closed: hand it over now.
   if (PAY_MODE === 'play' && NATIVE.checkPurchases) NATIVE.checkPurchases();
   show();

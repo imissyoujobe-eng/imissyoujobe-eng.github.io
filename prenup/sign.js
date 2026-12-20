@@ -26,7 +26,7 @@
         <p class="fine">${esc(t('signENotary'))} <button type="button" class="linkish" id="sgPaper">${esc(t('signPaperInstead'))}</button></p>`;
     } else {
       html += `<p>${esc(t(rules().esign === 'ron' ? 'signPaperRon' : 'signPaperOnly', s))}</p>`;
-      if (flow.vault) html += (flow.vaultInfo && flow.vaultInfo.agreed)
+      if (flow.vault) html += (flow.vaultInfo && flow.vaultInfo.agreed && flow.vaultInfo.codeOk)
         ? `<div class="btnrow"><button type="button" class="primary" id="sgUp">📷 ${esc(t('uploadBtn'))}</button></div>`
         : `<p class="fine">${esc(t('uploadAfterInfo'))}</p>`;
     }
@@ -193,7 +193,9 @@
     }
     html += `<details class="terms"><summary>${esc(t('vaultTermsH'))}</summary><ul>${t('vaultTerms').map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
     if (!stored || flow.editAddr) {
-      html += `<div class="field"><label>${esc(t('vaultName'))}</label><input type="text" id="vName" value="${esc(v.mail_name || answers.aName || '')}"></div>
+      const needCode = !stored && !(flow.vaultInfo && flow.vaultInfo.codeOk);
+      html += `${needCode ? `<div class="field"><label>🔑 ${esc(t('vaultCodeIn'))}</label><input type="text" id="vCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PV-XXXX-XXXX-XXXX-XXXX"><p class="fine">${esc(t('vaultCodeHint'))}</p></div>` : ''}
+        <div class="field"><label>${esc(t('vaultName'))}</label><input type="text" id="vName" value="${esc(v.mail_name || answers.aName || '')}"></div>
         <div class="field"><label>${esc(t('vaultAddr'))}</label><textarea id="vAddrIn" rows="2">${esc(v.mail_address || answers.aAddress || '')}</textarea></div>
         <div class="field"><label>${esc(t('vaultEmail'))}</label><input type="email" id="vEmail" value="${esc(v.contact_email || answers.email || '')}"></div>
         <div class="field"><label>${esc(t('vaultPhone'))}</label><input type="tel" id="vPhone" value="${esc(v.contact_phone || '')}"></div>
@@ -210,6 +212,14 @@
       const info = { mail_name: $('vName').value.trim(), mail_address: $('vAddrIn').value.trim(), contact_email: $('vEmail').value.trim(), contact_phone: $('vPhone').value.trim() };
       if (!info.mail_name || info.mail_address.length < 10 || !/\d/.test(info.mail_address)) { $('vErr').textContent = t('vaultNeedAddr'); return; }
       if ($('vAgree') && !$('vAgree').checked) { $('vErr').textContent = t('vaultNeedAgree'); return; }
+      if ($('vCode')) {
+        $('vSave').disabled = true; $('vErr').textContent = '';
+        const ok = await checkCode($('vCode').value);
+        $('vSave').disabled = false;
+        if (ok !== true) { $('vErr').textContent = t(ok === false ? 'vaultBadCode' : 'vaultNoCheck'); return; }
+        flow.vaultCode = $('vCode').value.trim().toUpperCase();
+        info.codeOk = true;
+      }
       flow.vaultInfo = { ...(flow.vaultInfo || {}), ...info, agreed: true };
       if (flow.vaultStored) {
         await PrenupVault.updateAddress(flow.vaultStored.id, info).catch(() => false);
@@ -231,8 +241,70 @@
       mail_name: v.mail_name, mail_address: v.mail_address, contact_email: v.contact_email || null, contact_phone: v.contact_phone || null,
       play_order_id: flow.playOrder || null,
     };
-    try { const r = await PrenupVault.store(blob, row); flow.vaultStored = r; save(); } catch (e) { console.warn(e); }
+    try { const r = await PrenupVault.store(blob, row, flow.vaultCode); flow.vaultStored = r; save(); } catch (e) { console.warn(e); }
   }
+
+  // ---------- vault code ----------
+  // A code is good if it's the one bought on this phone, or the vault server says it's a real one.
+  // true / false, or null when it can't be checked right now (offline, or the vault server isn't set up yet).
+  async function checkCode(typed) {
+    const c = PrenupVault.normCode(typed);
+    if (c.length < 10) return false;
+    if (flow.vaultCode && c === PrenupVault.normCode(flow.vaultCode)) return true;
+    return PrenupVault.redeem(typed);
+  }
+
+  // ---------- returning customer: vault code, then upload the signed paperwork ----------
+  window.renderReturn = function () {
+    $('page').innerHTML = `<h2>🔑 ${esc(t('returnH'))}</h2>
+      <p>${esc(t('returnText'))}</p>
+      <div class="field"><label>${esc(t('vaultCodeIn'))}</label><input type="text" id="rCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PV-XXXX-XXXX-XXXX-XXXX"></div>
+      <p class="errors" id="rErr"></p>
+      <p class="fine">${esc(t('returnLost'))}</p>
+      <div class="nav"><button type="button" id="rBack">${esc(t('back'))}</button><button type="button" class="primary" id="rGo">${esc(t('next'))}</button></div>`;
+    $('rBack').onclick = () => { show(); toTop(); };
+    $('rGo').onclick = async () => {
+      $('rGo').disabled = true; $('rErr').textContent = '';
+      const code = $('rCode').value.trim().toUpperCase(), ok = await checkCode(code);
+      $('rGo').disabled = false;
+      if (ok !== true) { $('rErr').textContent = t(ok === false ? 'vaultBadCode' : 'vaultNoCheck'); return; }
+      answers = {}; pages = []; signedBlob = null;
+      flow = { stage: 'return', step: 1, paid: false, returning: true, vault: true, vaultCode: code, vaultInfo: { codeOk: true } };
+      save(); show(); toTop();
+    };
+    toTop();
+  };
+  window.renderReturnForm = function () {
+    if (flow.vaultStored) {
+      $('page').innerHTML = `<h2>🔒 ${esc(t('vaultH'))}</h2><div id="rVault"></div>
+        <div class="nav"><span></span><button type="button" class="primary" id="rHome">${esc(t('returnHome'))}</button></div>`;
+      $('rVault').innerHTML = vaultBox(); wireVault();
+      $('rHome').onclick = () => { answers = {}; flow = { stage: 'welcome', step: 1, paid: false }; save(); show(); toTop(); };
+      return toTop();
+    }
+    const ready = flow.vaultInfo && flow.vaultInfo.agreed;
+    const radio = (v) => `<label class="radio"><input type="radio" name="rType" value="${v}" ${answers.agreementType === v ? 'checked' : ''}> ${esc(t(v === 'postnup' ? 'retPostnup' : 'retPrenup'))}</label>`;
+    $('page').innerHTML = `<h2>${esc(t('returnFormH'))}</h2><p class="muted">${esc(t('returnFormText'))}</p>
+      <div class="field"><label>${esc(t('retType'))}</label>${radio('prenup')}${radio('postnup')}</div>
+      <div class="field"><label>${esc(t('retState'))}</label><select id="rState"><option value="">${esc(t('chooseState'))}</option>${cfg.states.filter((x) => x.available).map((x) => `<option value="${x.code}" ${answers.state === x.code ? 'selected' : ''}>${esc(stName(x))}</option>`).join('')}</select></div>
+      <div class="field"><label>${esc(t('fpA'))}</label><input type="text" id="rA" value="${esc(answers.aName || '')}"></div>
+      <div class="field"><label>${esc(t('fpB'))}</label><input type="text" id="rB" value="${esc(answers.bName || '')}"></div>
+      <div id="rVault"></div>
+      ${ready ? `<div class="btnrow"><button type="button" class="primary big" id="rUp">📷 ${esc(t('uploadBtn'))}</button></div>` : ''}
+      <div class="nav"><button type="button" id="rBack">${esc(t('back'))}</button><span></span></div>`;
+    $('rVault').innerHTML = vaultBox(); wireVault();
+    const keep = () => {
+      const tp = document.querySelector('input[name="rType"]:checked');
+      answers.agreementType = tp ? tp.value : ''; answers.state = $('rState').value;
+      answers.aName = $('rA').value.trim(); answers.bName = $('rB').value.trim(); save();
+      return answers.agreementType && answers.state && answers.aName && answers.bName;
+    };
+    const saveBtn = $('vSave'), orig = saveBtn && saveBtn.onclick;
+    if (saveBtn) saveBtn.onclick = () => { if (!keep()) { $('vErr').textContent = t('returnNeedInfo'); return; } return orig(); };
+    if ($('rUp')) $('rUp').onclick = () => { if (!keep()) { $('vErr') ? ($('vErr').textContent = t('returnNeedInfo')) : null; return; } renderPaper(); };
+    $('rBack').onclick = () => { answers = {}; flow = { stage: 'welcome', step: 1, paid: false }; save(); show(); toTop(); };
+    toTop();
+  };
   // app.js drew the done page before this file loaded: draw it again with the signing section.
   if (flow.stage === 'done' && typeof cfg !== 'undefined' && cfg) show();
 

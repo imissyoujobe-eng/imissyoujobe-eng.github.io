@@ -49,15 +49,55 @@
     await put(item);
   }
 
+  // ---- vault codes: proof of a vault purchase. Only a hash of the code is sent; the customer keeps the code. ----
+  const normCode = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  async function codeHash(code) {
+    const b = new TextEncoder().encode('prenup-vault:' + normCode(code));
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  function newCode() {
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = new Uint8Array(16); crypto.getRandomValues(r);
+    const c = [...r].map((x) => A[x % A.length]).join('');
+    return 'PV-' + c.match(/.{4}/g).join('-');
+  }
+  const KEYQ = 'prenupVaultKeysPending';
+  const keyQueue = () => { try { return JSON.parse(localStorage.getItem(KEYQ) || '[]'); } catch (e) { return []; } };
+  async function rpc(fn, args) {
+    const s = await session();
+    const r = await fetch(`${CFG().url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: headers(s.access_token, { 'Content-Type': 'application/json' }), body: JSON.stringify(args) });
+    if (!r.ok) throw new Error(fn + ' ' + r.status);
+    return r.json().catch(() => null);
+  }
+  // Record a code for a purchase (queued until the server is reachable).
+  async function issueKey(code, meta) {
+    const item = { code_hash: await codeHash(code), agreement_type: meta.type || 'prenup', play_order_id: meta.orderId || null, purchase_token: meta.token || null };
+    localStorage.setItem(KEYQ, JSON.stringify(keyQueue().concat([item])));
+    await flushKeys();
+  }
+  async function flushKeys() {
+    if (!ready() || !navigator.onLine) return;
+    const left = [];
+    for (const k of keyQueue()) { try { await rpc('issue_vault_key', { p_code_hash: k.code_hash, p_agreement_type: k.agreement_type, p_play_order_id: k.play_order_id, p_purchase_token: k.purchase_token }); } catch (e) { left.push(k); } }
+    localStorage.setItem(KEYQ, JSON.stringify(left));
+  }
+  // Check a code a customer typed in. true / false, or null when the vault server can't be reached to check.
+  async function redeem(code) {
+    if (!ready() || !navigator.onLine) return null;
+    await flushKeys();
+    try { return !!(await rpc('redeem_vault_key', { p_code_hash: await codeHash(code) })); } catch (e) { return null; }
+  }
+
   // Send everything still waiting. Returns how many are still waiting.
   async function flush() {
     if (!ready() || !navigator.onLine) return (await all()).filter((i) => !i.sent).length;
+    await flushKeys();
     for (const item of (await all()).filter((i) => !i.sent)) { try { await send(item); } catch (e) { console.warn(e); } }
     return (await all()).filter((i) => !i.sent).length;
   }
 
   // Store a signed agreement. row: the vault_items fields (type, state, names, address...).
-  async function store(pdfBlob, row) {
+  async function store(pdfBlob, row, code) {
+    if (code) row = { ...row, key_hash: await codeHash(code) };
     const id = (crypto.randomUUID && crypto.randomUUID()) || 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
     await put({ id, pdf: pdfBlob, row, savedAt: new Date().toISOString() });
     const waiting = await flush();
@@ -78,5 +118,5 @@
   }
 
   window.addEventListener('online', () => { flush().catch(() => {}); });
-  window.PrenupVault = { ready, store, flush, all, updateAddress, TERMS_VERSION };
+  window.PrenupVault = { ready, store, flush, all, updateAddress, newCode, normCode, issueKey, redeem, TERMS_VERSION };
 })();
