@@ -433,10 +433,11 @@ function renderVaultOffer(n) {
   const next = () => (first ? go('q', firstQ()) : (show(), toTop()));
   $('page').innerHTML = `<div class="progress"><div style="width:${first ? 30 : 96}%"></div></div>
     ${first ? `<p class="okmsg">✓ ${esc(t('paidOk'))}</p>` : ''}
+    ${first ? `<p class="offerlead">${esc(t('offer1Lead'))}</p>` : ''}
     <h2>🔒 ${esc(t(first ? 'offer1H' : 'offerH'))}</h2>
     <p>${esc(t(first ? 'offer1Text' : 'offerText', p))}</p>
     <ul class="offerlist">${t('offerPoints').map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    <div class="bigprice">+${esc(p)}</div>
+    <div class="bigprice">${esc(p)}</div>
     <p class="fine">${esc(t('offerSeparate'))}</p>
     <p class="errors" id="offerErr"></p>
     <div class="btnrow col"><button type="button" class="primary big" id="offerYes">${esc(t('offerYes', p))}</button>
