@@ -85,6 +85,14 @@ const T = {
     sigLine: '_____________________________________        Date: _______________',
     witness: (n) => `Witness ${n}: _____________________________   Printed name: ____________________`,
     notaryTitle: 'NOTARY ACKNOWLEDGMENT',
+    esignedOn: (d) => `Signed electronically on ${d}`,
+    esignNoNotary: 'This Agreement was signed electronically, so it has no notary acknowledgment. If you also want it notarized (recommended), print it and both sign it again in front of a notary.',
+    auditTitle: 'ELECTRONIC SIGNATURE RECORD',
+    auditIntro: 'Both Parties agreed to sign this Agreement electronically and that their electronic signatures have the same effect as handwritten signatures.',
+    auditParty: (n, when, how) => `${n}: agreed to sign electronically and signed on ${when}. ${how}`,
+    auditHow: 'Signed by drawing on the screen after typing their full legal name.',
+    auditDevice: (d) => `Device: ${d}`,
+    auditHash: (h) => `Fingerprint (SHA-256) of the unsigned Agreement: ${h}`,
     notaryOptional: (s) => `(Not required in ${s}, but strongly recommended: it confirms who signed and makes this agreement much harder to challenge later.)`,
     notaryPlace: (s) => `State of ${s}, County of ____________________`,
     notaryText: (n) => `On ____________, 20____, before me, the undersigned notary public, personally appeared ${n}, proven to me on the basis of satisfactory evidence to be the person whose name is signed on this Agreement, and acknowledged that they signed it voluntarily.`,
@@ -174,6 +182,14 @@ const T = {
     sigLine: '_____________________________________        Fecha: _______________',
     witness: (n) => `Testigo ${n}: _____________________________   Nombre en letra de molde: __________________`,
     notaryTitle: 'RECONOCIMIENTO ANTE NOTARIO',
+    esignedOn: (d) => `Firmado electrónicamente el ${d}`,
+    esignNoNotary: 'Este Acuerdo se firmó electrónicamente, por eso no tiene reconocimiento ante notario. Si también quiere notarizarlo (recomendado), imprímalo y fírmenlo de nuevo ante un notario.',
+    auditTitle: 'REGISTRO DE FIRMA ELECTRÓNICA',
+    auditIntro: 'Ambas Partes aceptaron firmar este Acuerdo electrónicamente y que sus firmas electrónicas tienen el mismo efecto que una firma a mano.',
+    auditParty: (n, when, how) => `${n}: aceptó firmar electrónicamente y firmó el ${when}. ${how}`,
+    auditHow: 'Firmó dibujando en la pantalla después de escribir su nombre legal completo.',
+    auditDevice: (d) => `Dispositivo: ${d}`,
+    auditHash: (h) => `Huella digital (SHA-256) del Acuerdo sin firmar: ${h}`,
     notaryOptional: (s) => `(No es obligatorio en ${s}, pero se recomienda mucho: confirma quién firmó y hace que este acuerdo sea mucho más difícil de impugnar después.)`,
     notaryPlace: (s) => `Estado de ${s}, Condado de ____________________`,
     notaryText: (n) => `El ____ de ____________ de 20____, ante mí, el notario público que suscribe, compareció personalmente ${n}, cuya identidad me fue comprobada con evidencia satisfactoria como la persona cuyo nombre aparece firmado en este Acuerdo, y reconoció que lo firmó voluntariamente.`,
@@ -275,7 +291,8 @@ function instructions(a, st, lang = 'en') {
   return { steps, filing };
 }
 
-function generatePdf(a, st, { preview = false, lang = 'en' } = {}) {
+function generatePdf(a, st, { preview = false, lang = 'en', sigs = null } = {}) {
+  // sigs (e-signed in the app): { a: {img, at}, b: {img, at}, device, hash }. img is a PNG data URL, at an ISO time.
   const L = T[lang] || T.en, S = stateText(st, lang);
   const doc = new PDFDocument({ size: 'LETTER', margins: { top: 72, bottom: 72, left: 72, right: 72 }, bufferPages: true, lang: lang === 'es' ? 'es-US' : 'en-US' });
   const pre = a.agreementType !== 'postnup';
@@ -291,17 +308,29 @@ function generatePdf(a, st, { preview = false, lang = 'en' } = {}) {
   doc.addPage();
   doc.font('Times-Bold').fontSize(13).text(L.signatures, { align: 'center' }).moveDown(1).font('Times-Roman').fontSize(11.5);
   doc.text(L.signIntro).moveDown(1.5);
-  for (const n of [a.aName, a.bName]) {
-    doc.text(L.sigLine);
+  const when = (iso) => new Date(iso).toLocaleString(lang === 'es' ? 'es-US' : 'en-US', { dateStyle: 'long', timeStyle: 'short' });
+  // A signature: the drawn image on the line when e-signed, otherwise a blank line to sign in ink.
+  const sign = (n, sg) => {
+    if (sg && sg.img) {
+      doc.image(sg.img, doc.x, doc.y, { fit: [220, 55] }).moveDown(0.2);
+      doc.y += 50;
+      doc.text('_____________________________________').font('Times-Italic').fontSize(10).text(L.esignedOn(when(sg.at))).font('Times-Roman').fontSize(11.5);
+    } else doc.text(L.sigLine);
     doc.text(n).moveDown(1.5);
-  }
+  };
+  sign(a.aName, sigs && sigs.a);
+  sign(a.bName, sigs && sigs.b);
   for (let w = 0; w < (st.execution.witnessesRequired || 0); w++) doc.text(L.witness(w + 1)).moveDown(1);
-  h(L.notaryTitle);
-  if (!(st.execution.notaryRequired || (a.agreementType === 'postnup' && st.postnupNotary))) doc.font('Times-Italic').fontSize(10).text(L.notaryOptional(S.name)).font('Times-Roman').fontSize(11.5).moveDown(0.5);
-  for (const n of [a.aName, a.bName]) {
-    doc.text(L.notaryPlace(S.name)).moveDown(0.3);
-    doc.text(L.notaryText(n), { align: 'justify' }).moveDown(0.5);
-    doc.text(L.notarySign).moveDown(1.2);
+  if (sigs) {
+    doc.font('Times-Italic').fontSize(10).text(L.esignNoNotary).font('Times-Roman').fontSize(11.5);
+  } else {
+    h(L.notaryTitle);
+    if (!(st.execution.notaryRequired || (a.agreementType === 'postnup' && st.postnupNotary))) doc.font('Times-Italic').fontSize(10).text(L.notaryOptional(S.name)).font('Times-Roman').fontSize(11.5).moveDown(0.5);
+    for (const n of [a.aName, a.bName]) {
+      doc.text(L.notaryPlace(S.name)).moveDown(0.3);
+      doc.text(L.notaryText(n), { align: 'justify' }).moveDown(0.5);
+      doc.text(L.notarySign).moveDown(1.2);
+    }
   }
 
   // Notice and waiver of counsel for any party without a lawyer, where the state calls for one
@@ -314,7 +343,7 @@ function generatePdf(a, st, { preview = false, lang = 'en' } = {}) {
       doc.text(L.waiverText(n, S.name), { align: 'justify' }).moveDown(0.8);
       doc.text(L.waiverPrepared).moveDown(0.3);
       doc.text(L.waiverLang).moveDown(1.5);
-      doc.text(L.sigLine).text(n);
+      sign(n, sigs && (n === a.aName ? sigs.a : sigs.b));
     }
   }
 
@@ -358,6 +387,14 @@ function generatePdf(a, st, { preview = false, lang = 'en' } = {}) {
         .text(L.preview, 0, 360, { align: 'center', width: 612 }).restore();
     }
     doc.fillColor('black', 1);
+  }
+  if (sigs) {
+    doc.addPage();
+    doc.font('Times-Bold').fontSize(13).text(L.auditTitle, { align: 'center' }).moveDown(1).font('Times-Roman').fontSize(11);
+    doc.text(L.auditIntro, { align: 'justify' }).moveDown(0.8);
+    for (const [n, sg] of [[a.aName, sigs.a], [a.bName, sigs.b]]) doc.text(L.auditParty(n, when(sg.at) + ' (' + sg.at + ')', L.auditHow)).moveDown(0.6);
+    if (sigs.device) doc.text(L.auditDevice(sigs.device)).moveDown(0.6);
+    if (sigs.hash) doc.text(L.auditHash(sigs.hash));
   }
   doc.end();
   return doc;

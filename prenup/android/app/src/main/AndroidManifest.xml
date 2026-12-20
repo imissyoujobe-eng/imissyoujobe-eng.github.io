@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only permission: the camera, to scan the barcode on the back of an ID. Everything runs on the phone.
+<!-- Camera: scan the barcode on the back of an ID and photograph signed pages.
+     Internet: only to send the signed agreement to the secure document vault (the app itself runs on the phone).
      Saving uses the system "Save to" screen and talk-to-text uses the phone's own voice typing screen. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Lets the app find the phone's voice typing screen on Android 11+. -->
