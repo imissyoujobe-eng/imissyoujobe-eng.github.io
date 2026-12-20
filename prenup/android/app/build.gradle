@@ -13,7 +13,7 @@ android {
         targetSdk 36
         // Test builds use the GitHub run number so every new APK installs over the last one.
         versionCode Math.max(5, (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int)
-        versionName '1.6.0'
+        versionName '1.7.0'
         resValue 'string', 'app_name', 'Prenuptial Agreements'
     }
 
@@ -82,5 +82,7 @@ dependencies {
     implementation 'com.android.billingclient:billing:9.2.1'
     // Lines up the Kotlin libraries Play Billing pulls in (avoids duplicate kotlin-stdlib-jdk8 classes)
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    // Reads the front of an ID when the barcode is damaged (on-device, Latin text model bundled in the app)
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
 }
 tasks.named('preBuild') { dependsOn 'copySite' }

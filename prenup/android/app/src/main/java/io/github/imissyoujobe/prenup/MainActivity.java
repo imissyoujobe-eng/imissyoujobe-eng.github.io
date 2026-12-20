@@ -6,6 +6,8 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Insets;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
@@ -26,6 +28,10 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
+
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 import org.json.JSONObject;
 
@@ -184,6 +190,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void checkPurchases() { if (billing != null) runOnUiThread(() -> billing.deliverUnfinished()); }
 
+        /** Reads the printed text on the front of an ID (when its barcode is damaged, e.g. hole-punched).
+         *  On-device text recognition; the photo stays on the phone. Answer: window.onNativeText(text or null). */
+        @JavascriptInterface
+        public void readText(String base64) {
+            try {
+                byte[] d = Base64.decode(base64, Base64.DEFAULT);
+                Bitmap bm = BitmapFactory.decodeByteArray(d, 0, d.length);
+                if (bm == null) { sendText(null); return; }
+                TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                        .process(InputImage.fromBitmap(bm, 0))
+                        .addOnSuccessListener(r -> sendText(r.getText()))
+                        .addOnFailureListener(e -> sendText(null));
+            } catch (Exception e) {
+                sendText(null);
+            }
+        }
+
         @JavascriptInterface
         public void savePdf(String base64, String filename) { saveFile(base64, filename, "application/pdf"); }
 
@@ -339,6 +362,11 @@ public class MainActivity extends Activity {
             startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE));
         } catch (ActivityNotFoundException ignored) {
         }
+    }
+
+    private void sendText(String text) {
+        String js = "window.onNativeText && window.onNativeText(" + (text == null ? "null" : JSONObject.quote(text)) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
     /** Back steps back through the questions (prenupBack in app.js), then leaves the app. */
