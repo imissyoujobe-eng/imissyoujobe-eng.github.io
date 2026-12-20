@@ -106,3 +106,22 @@ body.camopen{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* "Skip, I'll type it in later" on the ID pages: available, but quieter than scanning. */
 .skipbtn{background:transparent;border:1px dashed var(--line,#ccc);color:var(--muted,#666);font-weight:500}
+/* Signing and vault */
+.signbox{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;background:var(--bg2)}
+.signbox h3{margin:0 0 8px}
+.signbox.vault{border-style:dashed}
+.okmsg{font-weight:600;color:var(--accent)}
+.sigpad{display:block;width:100%;height:170px;background:#fff;border:2px dashed var(--line);border-radius:10px;touch-action:none}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.check input{margin-top:4px;flex:none;width:20px;height:20px}
+.vaultpick{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg2)}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.thumb{position:relative;width:84px;height:110px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb span{position:absolute;left:4px;top:2px;font-weight:700;color:#d8401f;text-shadow:0 0 3px #fff}
+.thumb button{position:absolute;right:2px;top:2px;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:50%;width:24px;height:24px;padding:0;line-height:24px}
+.terms{margin:8px 0}.terms summary{cursor:pointer;color:var(--accent)}.terms ul{margin:6px 0 0 18px;font-size:.9rem}
+/* Photographing signed pages: page-shaped frame and a shutter button */
+.cam.page .camframe{width:min(78vw,60vh*.77);aspect-ratio:8.5/11}
+.camshot{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.camshot.hidden{display:none}

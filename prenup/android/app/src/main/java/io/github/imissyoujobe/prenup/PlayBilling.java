@@ -22,8 +22,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Google Play payment for one agreement. Two one-time products, set up in Play Console:
- *   prenup_agreement  ($19.99)   postnup_agreement ($22.99)
+ * Google Play payment for one agreement. Four one-time products, set up in Play Console:
+ *   prenup_agreement  ($19.99)          postnup_agreement ($22.99)
+ *   prenup_agreement_vault ($39.98)     postnup_agreement_vault ($45.98)   (with the secure document vault)
  * A purchase is "consumed" only after the page has saved it (finish(token)), so a couple can buy another
  * agreement later and a payment is never lost if the app closes mid-way.
  * Results go to the page through window.onNativePurchase(type, status, orderId, token) and
@@ -31,6 +32,8 @@ import java.util.Map;
  */
 class PlayBilling {
     static final String PRENUP = "prenup_agreement", POSTNUP = "postnup_agreement";
+    static final String PRENUP_VAULT = "prenup_agreement_vault", POSTNUP_VAULT = "postnup_agreement_vault";
+    static final String[] ALL = {PRENUP, POSTNUP, PRENUP_VAULT, POSTNUP_VAULT};
 
     interface Js { void run(String script); }
 
@@ -60,12 +63,21 @@ class PlayBilling {
         });
     }
 
-    static String productFor(String type) { return "postnup".equals(type) ? POSTNUP : PRENUP; }
-    static String typeFor(String product) { return POSTNUP.equals(product) ? "postnup" : "prenup"; }
+    /** Page name -> Play product: "prenup", "postnup", "prenup_vault", "postnup_vault". */
+    static String productFor(String type) {
+        if ("postnup_vault".equals(type)) return POSTNUP_VAULT;
+        if ("prenup_vault".equals(type)) return PRENUP_VAULT;
+        return "postnup".equals(type) ? POSTNUP : PRENUP;
+    }
+    static String typeFor(String product) {
+        if (POSTNUP_VAULT.equals(product)) return "postnup_vault";
+        if (PRENUP_VAULT.equals(product)) return "prenup_vault";
+        return POSTNUP.equals(product) ? "postnup" : "prenup";
+    }
 
     private void loadProducts() {
         List<QueryProductDetailsParams.Product> list = new ArrayList<>();
-        for (String id : new String[]{PRENUP, POSTNUP}) {
+        for (String id : ALL) {
             list.add(QueryProductDetailsParams.Product.newBuilder()
                     .setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
         }
