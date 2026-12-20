@@ -133,3 +133,4 @@ body.camopen{overflow:hidden}
 .warn{color:var(--accent)}
 .offerlead{font-size:1.15rem;font-weight:600;color:var(--accent);margin:4px 0 -4px}
 .field .hint{margin:2px 0 6px}
+.paidon{text-align:center;font-weight:600;margin:-4px 0 10px}

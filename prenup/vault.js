@@ -66,7 +66,7 @@
   async function rpc(fn, args) {
     const s = await session();
     const r = await fetch(`${CFG().url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: headers(s.access_token, { 'Content-Type': 'application/json' }), body: JSON.stringify(args) });
-    if (!r.ok) throw new Error(fn + ' ' + r.status);
+    if (!r.ok) { const body = await r.text().catch(() => ''); const e = new Error(fn + ' ' + r.status + ' ' + body); if (/locked/.test(body)) e.locked = true; throw e; }
     return r.json().catch(() => null);
   }
   // Record a code for a purchase (queued until the server is reachable).
@@ -86,6 +86,39 @@
     if (!ready() || !navigator.onLine) return null;
     await flushKeys();
     try { return !!(await rpc('redeem_vault_key', { p_code_hash: await codeHash(code) })); } catch (e) { return null; }
+  }
+
+  // ---- getting documents back: both full names, both birth dates and the payment date (James, 2026-12-20) ----
+  // Either spouse can do it alone. Only a hash of these details is stored and sent. The vault copy is never removed.
+  const normName = (n) => String(n || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z]+/g, ' ').trim();
+  async function lookupHash(d) {
+    const people = [[normName(d.aName), d.aDob], [normName(d.bName), d.bDob]].map((p) => p.join('/')).sort();
+    const b = new TextEncoder().encode('prenup-lookup:' + people.join('|') + '|' + d.paidOn);
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  // [{id, file_path, agreement_type, party_a, party_b, created_at}], or 'locked' (too many tries), or null (can't reach the vault).
+  // d.who: 'a' or 'b', the person getting their copy now. d.divorced: divorce date (YYYY-MM-DD) or ''.
+  async function whoHash(name, dob) {
+    const b = new TextEncoder().encode('prenup-person:' + normName(name) + '/' + dob);
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  async function find(d) {
+    if (!ready() || !navigator.onLine) return null;
+    const who = d.who === 'b' ? await whoHash(d.bName, d.bDob) : await whoHash(d.aName, d.aDob);
+    try { return (await rpc('vault_find', { p_lookup_hash: await lookupHash(d), p_who_hash: who, p_divorce_date: d.divorced || null })) || []; }
+    catch (e) { return /locked|429|P0001/.test(String(e.message)) || e.locked ? 'locked' : null; }
+  }
+  async function download(filePath) {
+    const s = await session();
+    const r = await fetch(`${CFG().url}/storage/v1/object/authenticated/${filePath}`, { headers: headers(s.access_token) });
+    if (!r.ok) throw new Error('vault download ' + r.status);
+    return r.blob();
+  }
+  // Both copies picked up: the vault copy is deleted (James, 2026-12-20).
+  async function remove(filePath) {
+    const s = await session();
+    const r = await fetch(`${CFG().url}/storage/v1/object/${filePath}`, { method: 'DELETE', headers: headers(s.access_token) });
+    return r.ok;
   }
 
   // Send everything still waiting. Returns how many are still waiting.
@@ -119,5 +152,5 @@
   }
 
   window.addEventListener('online', () => { flush().catch(() => {}); });
-  window.PrenupVault = { ready, store, flush, all, updateAddress, newCode, normCode, issueKey, redeem, TERMS_VERSION };
+  window.PrenupVault = { lookupHash, find, download, remove, ready, store, flush, all, updateAddress, newCode, normCode, issueKey, redeem, TERMS_VERSION };
 })();

@@ -91,19 +91,19 @@
   async function finishESign() {
     $('sgNext').disabled = true; $('sgErr').textContent = t('signMaking');
     const st = rules();
-    const unsigned = await PrenupPdf.pdfBlob(answers, st, { lang });
+    const unsigned = await PrenupPdf.pdfBlob(answers, st, { lang, ...pdfExtras() });
     const sg = flow.signing.sigs;
     const sigs = { a: sg.a, b: sg.b, hash: await sha256(unsigned), device: navigator.userAgent.replace(/\s*PrenupApp\s*/, '').slice(0, 160) + (NATIVE ? ' (Prenuptial Agreements app)' : '') };
     flow.signed = { how: 'esign', at: sg.b.at, sigs };
     delete flow.signing; save();
-    signedBlob = await PrenupPdf.pdfBlob(answers, st, { lang, sigs });
+    signedBlob = await PrenupPdf.pdfBlob(answers, st, { lang, sigs, ...pdfExtras() });
     if (flow.vault) await storeIfReady();
     show(); toTop();
   }
 
   async function signedPdf() {
     if (signedBlob) return signedBlob;
-    if (flow.signed && flow.signed.how === 'esign') signedBlob = await PrenupPdf.pdfBlob(answers, rules(), { lang, sigs: flow.signed.sigs });
+    if (flow.signed && flow.signed.how === 'esign') signedBlob = await PrenupPdf.pdfBlob(answers, rules(), { lang, sigs: flow.signed.sigs, ...pdfExtras() });
     return signedBlob;
   }
   async function downloadSigned() {
@@ -186,6 +186,7 @@
     let html = `<div class="signbox vault"><h3>🔒 ${esc(t('vaultH'))}</h3>`;
     if (stored) {
       html += `<p class="okmsg">✓ ${esc(t(stored.sent ? 'vaultSent' : 'vaultWaiting'))}</p>
+        <p class="fine">${esc(t('vaultGetBackSaved', fmtDay(v.paidOn || flow.paidAt)))}</p>
         <p class="fine">${esc(t('vaultAddrOnFile', [v.mail_name, v.mail_address].filter(Boolean).join(', ')))}</p>
         <div class="btnrow"><button type="button" id="vAddr">${esc(t('vaultChangeAddr'))}</button></div>`;
     } else {
@@ -197,9 +198,14 @@
       html += `${needCode ? `<div class="field"><label>🔑 ${esc(t('vaultCodeIn'))}</label><input type="text" id="vCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><p class="fine">${esc(t('vaultCodeHint'))}</p></div>` : ''}
         <div class="field"><label>${esc(t('vaultName'))}</label><input type="text" id="vName" value="${esc(v.mail_name || answers.aName || '')}"></div>
         <div class="field"><label>${esc(t('vaultAddr'))}</label><textarea id="vAddrIn" rows="2">${esc(v.mail_address || answers.aAddress || '')}</textarea></div>
+        ${stored ? '' : `<div class="field"><label>${esc(t('vaultDobA', answers.aName))}</label><input type="date" id="vDobA" value="${esc(v.aDob || (flow.idShown && flow.idShown.dob) || '')}"></div>
+        <div class="field"><label>${esc(t('vaultDobB', answers.bName))}</label><input type="date" id="vDobB" value="${esc(v.bDob || (flow.idShownB && flow.idShownB.dob) || '')}"></div>
+        ${flow.paidAt ? '' : `<div class="field"><label>${esc(t('vaultPaidOn'))}</label><input type="date" id="vPaid" value="${esc(v.paidOn || '')}"></div>`}
+        <p class="fine">${esc(t('vaultGetBackHow'))}</p>`}
         <div class="field"><label>${esc(t('vaultEmail'))}</label><input type="email" id="vEmail" value="${esc(v.contact_email || answers.email || '')}"></div>
         <div class="field"><label>${esc(t('vaultPhone'))}</label><input type="tel" id="vPhone" value="${esc(v.contact_phone || '')}"></div>
-        ${stored ? '' : `<label class="check"><input type="checkbox" id="vAgree" ${v.agreed ? 'checked' : ''}> <span>${esc(t('vaultAgree'))}</span></label>`}
+        ${stored ? '' : `<label class="check"><input type="checkbox" id="vEither" ${v.either ? 'checked' : ''}> <span>${esc(t('vaultEither'))}</span></label>
+        <label class="check"><input type="checkbox" id="vAgree" ${v.agreed ? 'checked' : ''}> <span>${esc(t('vaultAgree'))}</span></label>`}
         <p class="errors" id="vErr"></p>
         <div class="btnrow"><button type="button" class="primary" id="vSave">${esc(t(stored ? 'vaultSaveAddr' : 'vaultSaveInfo'))}</button></div>`;
     }
@@ -211,6 +217,14 @@
     $('vSave').onclick = async () => {
       const info = { mail_name: $('vName').value.trim(), mail_address: $('vAddrIn').value.trim(), contact_email: $('vEmail').value.trim(), contact_phone: $('vPhone').value.trim() };
       if (!info.mail_name || info.mail_address.length < 10 || !/\d/.test(info.mail_address)) { $('vErr').textContent = t('vaultNeedAddr'); return; }
+      if ($('vDobA')) {
+        const okDate = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x);
+        info.aDob = $('vDobA').value; info.bDob = $('vDobB').value; info.paidOn = flow.paidAt || ($('vPaid') && $('vPaid').value) || '';
+        if (!okDate(info.aDob) || !okDate(info.bDob)) { $('vErr').textContent = t('vaultNeedDob'); return; }
+        if (!okDate(info.paidOn)) { $('vErr').textContent = t('vaultNeedPaid'); return; }
+        if (!$('vEither').checked) { $('vErr').textContent = t('vaultNeedEither'); return; }
+        info.either = true;
+      }
       if ($('vAgree') && !$('vAgree').checked) { $('vErr').textContent = t('vaultNeedAgree'); return; }
       if ($('vCode')) {
         $('vSave').disabled = true; $('vErr').textContent = '';
@@ -240,6 +254,8 @@
       party_a: answers.aName || '', party_b: answers.bName || '', how_signed: flow.signed.how,
       mail_name: v.mail_name, mail_address: v.mail_address, contact_email: v.contact_email || null, contact_phone: v.contact_phone || null,
       play_order_id: flow.playOrder || null,
+      purchase_date: v.paidOn || flow.paidAt || null,
+      lookup_hash: v.aDob && v.bDob && (v.paidOn || flow.paidAt) ? await PrenupVault.lookupHash({ aName: answers.aName, aDob: v.aDob, bName: answers.bName, bDob: v.bDob, paidOn: v.paidOn || flow.paidAt }) : null,
     };
     try { const r = await PrenupVault.store(blob, row, flow.vaultCode); flow.vaultStored = r; save(); } catch (e) { console.warn(e); }
   }
@@ -271,6 +287,40 @@
       answers = {}; pages = []; signedBlob = null;
       flow = { stage: 'return', step: 1, paid: false, returning: true, vault: true, vaultCode: code, vaultInfo: { codeOk: true } };
       save(); show(); toTop();
+    };
+    toTop();
+  };
+  // ---------- getting documents back (either spouse, on any phone) ----------
+  window.renderFind = function () {
+    const f = (id, label, type) => `<div class="field"><label>${esc(label)}</label><input type="${type}" id="${id}" autocomplete="off"></div>`;
+    $('page').innerHTML = `<h2>🔒 ${esc(t('findH'))}</h2><p>${esc(t('findText'))}</p>
+      ${f('fA', t('findNameA'), 'text')}${f('fDobA', t('findDob'), 'date')}${f('fB', t('findNameB'), 'text')}${f('fDobB', t('findDob'), 'date')}${f('fPaid', t('vaultPaidOn'), 'date')}
+      <div class="field"><label>${esc(t('findWho'))}</label><label class="radio"><input type="radio" name="fWho" value="a" checked> ${esc(t('findWhoA'))}</label><label class="radio"><input type="radio" name="fWho" value="b"> ${esc(t('findWhoB'))}</label></div>
+      ${f('fDiv', t('findDivorce'), 'date')}<p class="fine">${esc(t('findDivorceHint'))}</p>
+      <p class="errors" id="fErr"></p><div id="fList"></div>
+      <div class="nav"><button type="button" id="fBack">${esc(t('back'))}</button><button type="button" class="primary" id="fGo">${esc(t('findGo'))}</button></div>`;
+    $('fBack').onclick = () => { show(); toTop(); };
+    $('fGo').onclick = async () => {
+      const d = { aName: $('fA').value, aDob: $('fDobA').value, bName: $('fB').value, bDob: $('fDobB').value, paidOn: $('fPaid').value,
+        who: (document.querySelector('input[name="fWho"]:checked') || {}).value || 'a', divorced: $('fDiv').value };
+      if (!d.aName.trim() || !d.bName.trim() || !d.aDob || !d.bDob || !d.paidOn) { $('fErr').textContent = t('findNeedAll'); return; }
+      $('fGo').disabled = true; $('fErr').textContent = ''; $('fList').innerHTML = '';
+      const r = await PrenupVault.find(d);
+      $('fGo').disabled = false;
+      if (r === 'locked') { $('fErr').textContent = t('findLocked'); return; }
+      if (r === null) { $('fErr').textContent = t('vaultNoCheck'); return; }
+      if (!r.length) { $('fErr').textContent = t('findNone'); return; }
+      const ok = r.filter((x) => !x.result || x.result === 'ok');
+      if (!ok.length) { $('fErr').textContent = t(r.some((x) => x.result === 'released') ? 'findReleased' : 'findAlready'); return; }
+      $('fList').innerHTML = `<p class="okmsg">✓ ${esc(t('findFound'))}</p>` + ok.map((x, i) => `<div class="btnrow"><button type="button" class="primary" data-dl="${i}">${esc(t('findDl', x.agreement_type === 'postnup', String(x.created_at || '').slice(0, 10)))}</button></div>`).join('');
+      $('fList').querySelectorAll('[data-dl]').forEach((b) => { b.onclick = async () => {
+        const x = ok[+b.dataset.dl];
+        try {
+          await saveFile(await PrenupVault.download(x.file_path), (x.agreement_type === 'postnup' ? 'postnuptial' : 'prenuptial') + '-agreement-signed.pdf');
+          PrenupVault.remove(x.file_path).catch(() => {}); // only works once both copies are picked up
+        }
+        catch (e) { $('fErr').textContent = t('notSaved'); }
+      }; });
     };
     toTop();
   };

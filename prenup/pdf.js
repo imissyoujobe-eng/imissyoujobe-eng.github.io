@@ -118,7 +118,9 @@ const T = {
     postnupLawyers: (s) => `In ${s}, each spouse must have their own separate lawyer for a postnuptial agreement. Do not sign until both lawyers have reviewed it.`,
     lawyer: "Strongly consider having each person's own lawyer review it. This is the single best protection against the agreement being thrown out later.",
     notaryReq: 'Sign in front of a notary public (required in your state). Both of you bring a government photo ID. Do not sign before you are in front of the notary.',
-    notaryVault: 'If you choose not to have a notary stamp, we strongly recommend our secure document vault, with a signed note from both of you. On the day you sign, each of you writes and signs a short note declaring that you took part in this agreement that day, signed it of your own free will, and that it reflects your wishes (for example: "I, [name], signed this agreement on [date] of my own free will, and it reflects my wishes."). Upload the notes with your signed agreement. We hold them from that day on, which gives you a dated record that helps show the agreement was signed when and how you say it was, to better protect your rights.',
+    notaryVault: (has, price) => has
+      ? 'You have our secure document vault, so use it: on the day you sign, each of you writes and signs a short note declaring that you took part in this agreement that day, signed it of your own free will, and that it reflects your wishes (for example: "I, [full name], signed this agreement on [date] of my own free will, and it reflects my wishes."). Upload the notes with your signed agreement using your vault code. We hold them, exactly as uploaded, from that day on. That gives you a dated record that helps show the agreement was signed when and how you say it was.'
+      : `Life happens and things get lost. If you choose not to have a notary stamp, we strongly recommend our secure document vault, for a simple one-time fee${price ? ' of ' + price : ''}. On the day you sign, each of you writes and signs a short note declaring that you took part in this agreement that day, signed it of your own free will, and that it reflects your wishes (for example: "I, [full name], signed this agreement on [date] of my own free will, and it reflects my wishes."). Upload the notes with your signed agreement. We hold them, exactly as uploaded, from that day on, so you have a dated record that helps show the agreement was signed when and how you say it was. It could save you a lot of money, trouble and headaches down the road. You can add the vault any time in the app.`,
     notaryRec: 'Sign in front of a notary public. A notary is not required in your state, but we recommend it: the notary confirms who signed, which makes the agreement much harder to challenge later and saves you hassle down the road. Both of you bring a government photo ID.',
     witnesses: (n) => `Have ${n} adult witnesses who are not related to you and are not named in the agreement watch you both sign, and have them sign the witness lines.`,
     initialPages: 'Each of you initials the bottom of every page, including the Schedules.',
@@ -217,7 +219,9 @@ const T = {
     postnupLawyers: (s) => `En ${s}, cada cónyuge debe tener su propio abogado para un acuerdo posnupcial. No firmen hasta que ambos abogados lo hayan revisado.`,
     lawyer: 'Consideren seriamente que el abogado de cada uno lo revise. Es la mejor protección para que el acuerdo no sea anulado después.',
     notaryReq: 'Firmen ante un notario público (es obligatorio en su estado). Ambos lleven una identificación oficial con foto. No firmen antes de estar frente al notario.',
-    notaryVault: 'Si deciden no usar el sello de un notario, les recomendamos mucho nuestra bóveda segura de documentos, con una nota firmada por los dos. El día que firmen, cada uno escribe y firma una nota breve declarando que participó ese día en este acuerdo, que lo firmó por su propia voluntad y que refleja sus deseos (por ejemplo: "Yo, [nombre], firmé este acuerdo el [fecha] por mi propia voluntad, y refleja mis deseos."). Suban las notas junto con su acuerdo firmado. Nosotros las guardamos desde ese día, lo que les da un registro con fecha que ayuda a demostrar que el acuerdo se firmó cuándo y cómo ustedes dicen, para proteger mejor sus derechos.',
+    notaryVault: (has, price) => has
+      ? 'Ustedes tienen nuestra bóveda segura de documentos, así que úsenla: el día que firmen, cada uno escribe y firma una nota breve declarando que participó ese día en este acuerdo, que lo firmó por su propia voluntad y que refleja sus deseos (por ejemplo: "Yo, [nombre completo], firmé este acuerdo el [fecha] por mi propia voluntad, y refleja mis deseos."). Suban las notas junto con su acuerdo firmado usando su código de bóveda. Las guardamos, tal como las suben, desde ese día. Eso les da un registro con fecha que ayuda a demostrar que el acuerdo se firmó cuándo y cómo ustedes dicen.'
+      : `La vida pasa y las cosas se pierden. Si deciden no usar el sello de un notario, les recomendamos mucho nuestra bóveda segura de documentos, por un pago único${price ? ' de ' + price : ''}. El día que firmen, cada uno escribe y firma una nota breve declarando que participó ese día en este acuerdo, que lo firmó por su propia voluntad y que refleja sus deseos (por ejemplo: "Yo, [nombre completo], firmé este acuerdo el [fecha] por mi propia voluntad, y refleja mis deseos."). Suban las notas junto con su acuerdo firmado. Las guardamos, tal como las suben, desde ese día, así tienen un registro con fecha que ayuda a demostrar que el acuerdo se firmó cuándo y cómo ustedes dicen. Les puede ahorrar mucho dinero, problemas y dolores de cabeza más adelante. Pueden agregar la bóveda cuando quieran en la app.`,
     notaryRec: 'Firmen ante un notario público. En su estado no se exige notario, pero se lo recomendamos: el notario confirma quién firmó, lo que hace que el acuerdo sea mucho más difícil de impugnar después y le ahorra problemas en el futuro. Ambos lleven una identificación oficial con foto.',
     witnesses: (n) => `Pidan a ${n} testigos adultos que no sean sus familiares ni aparezcan en el acuerdo que los vean firmar a ambos, y que firmen en las líneas de testigos.`,
     initialPages: 'Cada uno ponga sus iniciales al pie de cada página, incluidos los Anexos.',
@@ -271,7 +275,7 @@ function buildClauses(a, st, lang = 'en') {
   return c;
 }
 
-function instructions(a, st, lang = 'en') {
+function instructions(a, st, lang = 'en', opts = {}) {
   const L = T[lang] || T.en, S = stateText(st, lang);
   const ex = st.execution;
   const post = a.agreementType === 'postnup';
@@ -285,7 +289,7 @@ function instructions(a, st, lang = 'en') {
     wait,
     (post && st.postnupNeedsLawyers) ? L.postnupLawyers(S.name) : L.lawyer,
     notary ? L.notaryReq : L.notaryRec,
-    notary ? null : L.notaryVault,
+    notary ? null : L.notaryVault(!!opts.vault, opts.vaultPrice),
     ex.witnessesRequired ? L.witnesses(ex.witnessesRequired) : null,
     L.initialPages,
     L.copies
@@ -299,7 +303,7 @@ function instructions(a, st, lang = 'en') {
   return { steps, filing };
 }
 
-function generatePdf(a, st, { preview = false, lang = 'en', sigs = null } = {}) {
+function generatePdf(a, st, { preview = false, lang = 'en', sigs = null, vault = false, vaultPrice = '' } = {}) {
   // sigs (e-signed in the app): { a: {img, at}, b: {img, at}, device, hash }. img is a PNG data URL, at an ISO time.
   const L = T[lang] || T.en, S = stateText(st, lang);
   const doc = new PDFDocument({ size: 'LETTER', margins: { top: 72, bottom: 72, left: 72, right: 72 }, bufferPages: true, lang: lang === 'es' ? 'es-US' : 'en-US' });
@@ -366,7 +370,7 @@ function generatePdf(a, st, { preview = false, lang = 'en', sigs = null } = {}) 
   }
 
   // Instructions
-  const ins = instructions(a, st, lang);
+  const ins = instructions(a, st, lang, { vault, vaultPrice });
   doc.addPage();
   doc.font('Helvetica-Bold').fontSize(14).text(L.howTo(S.name)).moveDown(0.3);
   doc.font('Helvetica').fontSize(9).fillColor('#666').text(L.keep).fillColor('black').moveDown(0.8);
@@ -409,7 +413,7 @@ function generatePdf(a, st, { preview = false, lang = 'en', sigs = null } = {}) 
 }
 
 // The same agreement as a Word document (.doc: HTML that Word, Google Docs and Pages open and edit).
-function agreementDoc(a, st, lang = 'en') {
+function agreementDoc(a, st, lang = 'en', opts = {}) {
   const L = T[lang] || T.en, S = stateText(st, lang), pre = a.agreementType !== 'postnup';
   const e = (x) => String(x == null ? '' : x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\n/g, '<br>');
   const p = (x, st2) => `<p${st2 ? ` style="${st2}"` : ''}>${e(x)}</p>`;
@@ -424,7 +428,7 @@ function agreementDoc(a, st, lang = 'en') {
   for (const [lbl, name, inc, assets, debts] of [['A', a.aName, a.aIncome, a.aAssets, a.aDebts], ['B', a.bName, a.bIncome, a.bAssets, a.bDebts]]) {
     h += `<br style="page-break-before:always"><h2>${e(L.schedule(lbl, name))}</h2><h3>${e(L.yearly)}</h3>` + p(money(inc)) + `<h3>${e(L.assets)}</h3>` + p(assets || L.none) + `<h3>${e(L.debtsH)}</h3>` + p(debts || L.none);
   }
-  const ins = instructions(a, st, lang);
+  const ins = instructions(a, st, lang, opts);
   h += `<br style="page-break-before:always"><h2>${e(L.howTo(S.name))}</h2><ol>${ins.steps.concat(ins.filing).map((x) => `<li>${e(x)}</li>`).join('')}</ol>` + p(L.disclaimer(st.verified), 'font-size:9pt;color:#555');
   return new Blob(['\ufeff' + h + '</body></html>'], { type: 'application/msword' });
 }

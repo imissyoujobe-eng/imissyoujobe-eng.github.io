@@ -339,6 +339,11 @@ window.onNativePrices = (p) => { playPrices = p || {}; if (flow.stage === 'pay')
 const kind = () => (answers.agreementType === 'postnup' ? 'postnup' : 'prenup');
 const money = (c) => '$' + (c / 100).toFixed(2);
 const vaultPriceText = () => playPrices[kind() + '_vaultonly'] || money(PRICES[kind()]);
+// The vault price and whether they have it, for the signing steps in the app, PDF and Word copy.
+const pdfExtras = () => ({ vault: !!flow.vault, vaultPrice: vaultPriceText() });
+// The day they paid for the paperwork (YYYY-MM-DD, phone's own date). Part of how they get vault documents back.
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const fmtDay = (d) => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }); };
 const priceText = () => playPrices[kind()] || money(PRICES[kind()]);
 // After the paperwork payment: the first vault offer, then the questions.
 const afterPaid = () => go(STATIC && !flow.vault && !flow.vaultOffer1Seen ? 'offer' : 'q', firstQ());
@@ -365,7 +370,7 @@ window.onNativePurchase = (type, status, orderId, token) => {
       return;
     }
     if (!flow.paid) {
-      flow.paid = true; flow.justPaid = true; flow.playOrder = orderId; flow.paidType = type; save();
+      flow.paid = true; flow.justPaid = true; flow.paidAt = today(); flow.playOrder = orderId; flow.paidType = type; save();
     }
     if (NATIVE.finishPurchase) NATIVE.finishPurchase(token);
     if (flow.stage === 'pay') afterPaid();
@@ -393,7 +398,7 @@ function renderPay() {
     <p class="fine">${esc(t('payAfter'))}</p>`;
   $('payBack').onclick = () => window.prenupBack();
   $('payBtn').onclick = async () => {
-    if (PAY_MODE === 'test') { flow.paid = true; flow.justPaid = true; save(); return afterPaid(); } // test version: no charge
+    if (PAY_MODE === 'test') { flow.paid = true; flow.justPaid = true; flow.paidAt = today(); save(); return afterPaid(); } // test version: no charge
     if (PAY_MODE === 'store') { location.href = PLAY_URL; return; }
     if (PAY_MODE === 'play') { $('payBtn').disabled = true; $('payErr').textContent = ''; NATIVE.buy(kind()); return; }
     $('payBtn').disabled = true;
@@ -412,7 +417,7 @@ async function checkReturn() {
   history.replaceState(null, '', location.pathname);
   const r = await fetch('/api/order/' + encodeURIComponent(id)).catch(() => null);
   const o = r && r.ok ? await r.json() : null;
-  if (o && o.paid) { flow.paid = true; flow.justPaid = true; flow.orderId = id; flow.stage = 'q'; flow.step = firstQ(); save(); }
+  if (o && o.paid) { flow.paid = true; flow.justPaid = true; flow.paidAt = flow.paidAt || today(); flow.orderId = id; flow.stage = 'q'; flow.step = firstQ(); save(); }
   else if (o) { flow.stage = 'pay'; payPending = true; save(); }
 }
 
@@ -465,6 +470,7 @@ function renderVaultCode() {
   $('page').innerHTML = `<h2>🔑 ${esc(t('codeH'))}</h2>
     <p>${esc(t('codeText'))}</p>
     <div class="vaultcode" id="codeBox">${esc(c)}</div>
+    ${flow.paidAt ? `<p class="paidon">${esc(t('codePaidOn', fmtDay(flow.paidAt)))}</p>` : ''}
     <p class="warn"><b>${esc(t('codeWarn'))}</b></p>
     <div class="btnrow"><button type="button" id="codeCopy">${esc(t('codeCopy'))}</button><button type="button" id="codeSave">${esc(t('codeSave'))}</button></div>
     <p class="fine" id="codeMsg"></p>
@@ -472,14 +478,14 @@ function renderVaultCode() {
     <div class="nav"><span></span><button type="button" class="primary" id="codeNext" disabled>${esc(t('next'))}</button></div>`;
   $('codeOk').onchange = (e) => { $('codeNext').disabled = !e.target.checked; };
   $('codeCopy').onclick = async () => { try { await navigator.clipboard.writeText(c); $('codeMsg').textContent = t('codeCopied'); } catch (e) { $('codeMsg').textContent = t('codeCopyFail'); } };
-  $('codeSave').onclick = () => saveFile(new Blob([t('codeFile', c)], { type: 'text/plain' }), 'vault-code.txt').then(() => { $('codeMsg').textContent = t('codeSaved'); }).catch(() => {});
+  $('codeSave').onclick = () => saveFile(new Blob([t('codeFile', c, fmtDay(flow.paidAt))], { type: 'text/plain' }), 'vault-code.txt').then(() => { $('codeMsg').textContent = t('codeSaved'); }).catch(() => {});
   $('codeNext').onclick = () => { flow.vaultCodeNew = false; save(); show(); toTop(); };
   toTop();
 }
 async function printAgreement() {
   $('doneMsg').textContent = '';
   try {
-    const blob = await PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { lang });
+    const blob = await PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { lang, ...pdfExtras() });
     if (NATIVE && NATIVE.printPdf) {
       const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
       return NATIVE.printPdf(b64, pdfName(lang));
@@ -491,7 +497,7 @@ async function download(l) {
   $('doneMsg').textContent = '';
   if (!STATIC) { location.href = `/api/download/${encodeURIComponent(flow.orderId || '')}?lang=${l}`; return; }
   try {
-    const blob = await PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { lang: l });
+    const blob = await PrenupPdf.pdfBlob(answers, STATIC.stateRules[answers.state], { lang: l, ...pdfExtras() });
     await saveFile(blob, pdfName(l));
     if (NATIVE) $('doneMsg').textContent = t('savedNative');
   } catch (e) { $('doneMsg').textContent = t('notSaved'); }
@@ -499,8 +505,9 @@ async function download(l) {
 function renderDone() {
   if (flow.signing && window.resumeSigning) return resumeSigning();
   if (STATIC && !flow.vault && !flow.vaultOfferSeen) return renderVaultOffer(2);
+  if (STATIC && flow.vault && flow.vaultCode && !flow.codeEndOk) return renderCodeEnd();
   const st = curState(), s = stName(st);
-  const steps = STATIC && window.PrenupPdf && PrenupPdf.instructions ? PrenupPdf.instructions(answers, STATIC.stateRules[answers.state], lang).steps : [];
+  const steps = STATIC && window.PrenupPdf && PrenupPdf.instructions ? PrenupPdf.instructions(answers, STATIC.stateRules[answers.state], lang, pdfExtras()).steps : [];
   $('page').innerHTML = `<div class="progress"><div style="width:100%"></div></div>
     <h2>${esc(t('doneH'))}</h2><p>${esc(t('doneIntro', s))}</p>
     ${flow.vaultDeclined && !flow.vault ? `<p class="fine">${esc(t('offerLater'))}</p>` : ''}
@@ -515,7 +522,7 @@ function renderDone() {
     <div class="nav">${flow.signed ? '' : `<button type="button" id="doneEdit">${esc(t('editAnswers'))}</button>`}<button type="button" id="doneNew">${esc(t('startOver'))}</button></div>`;
   if (STATIC && window.renderSignSection) renderSignSection($('signSection'));
   $('dlBtn').onclick = () => download(lang);
-  if ($('dlWord')) $('dlWord').onclick = () => saveFile(PrenupPdf.agreementDoc(answers, STATIC.stateRules[answers.state], lang), pdfName(lang).replace('.pdf', '.doc')).catch(() => {});
+  if ($('dlWord')) $('dlWord').onclick = () => saveFile(PrenupPdf.agreementDoc(answers, STATIC.stateRules[answers.state], lang, pdfExtras()), pdfName(lang).replace('.pdf', '.doc')).catch(() => {});
   if ($('dlPrint')) $('dlPrint').onclick = () => printAgreement();
   if ($('vaultLater')) $('vaultLater').onclick = () => buyVaultOnly($('doneMsg'));
   if ($('dlEn')) $('dlEn').onclick = () => download('en');
@@ -527,7 +534,22 @@ function renderDone() {
   };
 }
 
+// The vault code and payment date once more at the very end, with a button they must tap (James, 2026-12-20).
+function renderCodeEnd() {
+  const c = flow.vaultCode;
+  $('page').innerHTML = `<div class="progress"><div style="width:98%"></div></div>
+    <h2>🔑 ${esc(t('codeEndH'))}</h2><p>${esc(t('codeEndText'))}</p>
+    <div class="vaultcode">${esc(c)}</div>
+    ${flow.paidAt ? `<p class="paidon">${esc(t('codePaidOn', fmtDay(flow.paidAt)))}</p>` : ''}
+    <div class="btnrow"><button type="button" id="ceSave">${esc(t('codeSave'))}</button></div><p class="fine" id="ceMsg"></p>
+    <p class="warn"><b>${esc(t('codeCertify'))}</b></p>
+    <div class="btnrow col"><button type="button" class="primary big" id="ceOk">${esc(t('codeCertifyBtn'))}</button></div>`;
+  $('ceSave').onclick = () => saveFile(new Blob([t('codeFile', c, fmtDay(flow.paidAt))], { type: 'text/plain' }), 'vault-code.txt').then(() => { $('ceMsg').textContent = t('codeSaved'); }).catch(() => {});
+  $('ceOk').onclick = () => { flow.codeEndOk = true; save(); show(); toTop(); };
+  toTop();
+}
 // Returning customer with a vault code (sign.js draws that screen).
+if ($('findBtn')) $('findBtn').onclick = () => { if (window.renderFind) { $('welcome').classList.add('hidden'); $('page').classList.remove('hidden'); renderFind(); } };
 if ($('returnBtn')) $('returnBtn').onclick = () => { if (window.renderReturn) { $('welcome').classList.add('hidden'); $('page').classList.remove('hidden'); renderReturn(); } };
 
 // ---------- start ----------
