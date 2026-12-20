@@ -199,6 +199,44 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** "Send a copy to your partner": shares a file (the agreement PDF) through the phone's share screen. */
+        @JavascriptInterface
+        public void shareFile(String base64, String filename, String mime, String text) {
+            final byte[] data;
+            try { data = Base64.decode(base64, Base64.DEFAULT); } catch (IllegalArgumentException e) { return; }
+            String safe = (filename == null ? "agreement.pdf" : filename).replaceAll("[^A-Za-z0-9._ -]", "_");
+            if (safe.isEmpty() || safe.startsWith(".")) safe = "agreement.pdf";
+            final String name = safe;
+            runOnUiThread(() -> {
+                try {
+                    java.io.File f = new java.io.File(ShareProvider.dir(MainActivity.this), name);
+                    try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) { out.write(data); }
+                    Uri uri = ShareProvider.uriFor(MainActivity.this, name);
+                    Intent i = new Intent(Intent.ACTION_SEND)
+                            .setType(mime == null || mime.isEmpty() ? "application/pdf" : mime)
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+                    i.setClipData(android.content.ClipData.newRawUri(name, uri));
+                    // Told back only when they pick an app to send it with (not when they back out).
+                    if (shareReceiver == null) {
+                        shareReceiver = new android.content.BroadcastReceiver() {
+                            @Override public void onReceive(android.content.Context c, Intent in) { tellPage("onNativeShared", true); }
+                        };
+                        android.content.IntentFilter filter = new android.content.IntentFilter(SHARED_ACTION);
+                        if (Build.VERSION.SDK_INT >= 33) registerReceiver(shareReceiver, filter, android.content.Context.RECEIVER_NOT_EXPORTED);
+                        else registerReceiver(shareReceiver, filter);
+                    }
+                    android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(MainActivity.this, 7,
+                            new Intent(SHARED_ACTION).setPackage(getPackageName()),
+                            android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_MUTABLE);
+                    startActivity(Intent.createChooser(i, null, pi.getIntentSender()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                } catch (IOException | ActivityNotFoundException e) {
+                    toast("This phone couldn't open the share screen.");
+                }
+            });
+        }
+
         /** "Rate this app": the app's Google Play page. */
         @JavascriptInterface
         public void rate() {
@@ -264,7 +302,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 android.print.PrintManager pm = (android.print.PrintManager) getSystemService(PRINT_SERVICE);
                 if (pm == null) { toast("This phone can't print."); return; }
-                pm.print(jobName == null || jobName.isEmpty() ? "Agreement" : jobName, new PdfPrintAdapter(pdf), null);
+                final android.print.PrintJob[] job = new android.print.PrintJob[1];
+                job[0] = pm.print(jobName == null || jobName.isEmpty() ? "Agreement" : jobName, new PdfPrintAdapter(pdf, () -> {
+                    // The print screen closed: it counts only if they printed (or saved), not if they backed out.
+                    android.print.PrintJob j = job[0];
+                    boolean ok = j != null && !j.isCancelled() && !j.isFailed();
+                    tellPage("onNativePrinted", ok);
+                }), null);
             });
         }
 
@@ -325,15 +369,17 @@ public class MainActivity extends Activity {
         } else if (req == REQ_SAVE) {
             byte[] pdf = pendingPdf;
             pendingPdf = null;
-            if (result != RESULT_OK || data == null || data.getData() == null || pdf == null) return;
+            if (result != RESULT_OK || data == null || data.getData() == null || pdf == null) { tellPage("onNativeSaved", false); return; }
             Uri dest = data.getData();
             try (OutputStream out = getContentResolver().openOutputStream(dest)) {
                 out.write(pdf);
+                tellPage("onNativeSaved", true);
                 toast("Saved");
                 Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(dest, pendingMime)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try { startActivity(view); } catch (ActivityNotFoundException ignored) { }
             } catch (IOException | NullPointerException e) {
+                tellPage("onNativeSaved", false);
                 toast("The PDF couldn't be saved there. Try another folder.");
             }
         } else if (req == REQ_SPEECH) {
@@ -383,6 +429,15 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Tells the page how a save, print or share went: window.<fn>(true|false). */
+    private void tellPage(String fn, boolean ok) {
+        String js = "window." + fn + " && window." + fn + "(" + ok + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    private android.content.BroadcastReceiver shareReceiver;
+    static final String SHARED_ACTION = "io.github.imissyoujobe.prenup.SHARED";
+
     private void sendText(String text) {
         String js = "window.onNativeText && window.onNativeText(" + (text == null ? "null" : JSONObject.quote(text)) + ")";
         runOnUiThread(() -> web.evaluateJavascript(js, null));
@@ -424,6 +479,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (billing != null) billing.close();
+        if (shareReceiver != null) { try { unregisterReceiver(shareReceiver); } catch (IllegalArgumentException ignored) { } }
         if (web != null) {
             web.stopLoading();
             web.destroy();

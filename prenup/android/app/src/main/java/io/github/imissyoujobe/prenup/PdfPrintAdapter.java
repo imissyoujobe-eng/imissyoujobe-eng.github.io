@@ -14,8 +14,13 @@ import java.io.IOException;
 /** Hands a ready-made PDF to Android's print screen. */
 class PdfPrintAdapter extends PrintDocumentAdapter {
     private final byte[] pdf;
+    private final Runnable onDone;
 
-    PdfPrintAdapter(byte[] pdf) { this.pdf = pdf; }
+    PdfPrintAdapter(byte[] pdf) { this(pdf, null); }
+    PdfPrintAdapter(byte[] pdf, Runnable onDone) { this.pdf = pdf; this.onDone = onDone; }
+
+    @Override
+    public void onFinish() { if (onDone != null) onDone.run(); }
 
     @Override
     public void onLayout(PrintAttributes oldAttr, PrintAttributes newAttr, CancellationSignal cancel, LayoutResultCallback cb, Bundle extras) {
