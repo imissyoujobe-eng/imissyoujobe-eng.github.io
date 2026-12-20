@@ -113,9 +113,14 @@ function fieldHtml(f) {
   } else {
     input = `<div class="voicewrap"><input type="${f.type}" name="${f.id}" value="${esc(v)}">${micBtn(f)}</div>`;
   }
-  return `<div class="field" data-id="${f.id}"><label>${esc(f.label)}${req}</label>${input}${noteFor(f)}</div>`;
+  return `<div class="field" data-id="${f.id}"><label>${esc(f.label)}${req}</label>${hintFor(f)}${input}${noteFor(f)}</div>`;
 }
 // State-specific heads-up shown under a question.
+// Extra help under some questions (James, 2026-12-20). Last 4 digits only: full account numbers don't belong in the PDF.
+function hintFor(f) {
+  const k = /Assets$/.test(f.id) ? 'hintAssets' : /Debts$/.test(f.id) ? 'hintDebts' : '';
+  return k ? `<p class="fine hint">${esc(t(k))}</p>` : '';
+}
 function noteFor(f) {
   const st = curState();
   if (!st) return '';
@@ -378,7 +383,7 @@ function renderPay() {
     <div class="fp" aria-label="${esc(t('fpTag'))}"><div class="fp-tag">${esc(t('fpTag'))}</div>
       <div class="fp-title">${esc(t('fpTitle', answers.agreementType === 'postnup'))}</div><div class="fp-sub">${esc(t('fpPlace', s, county))}</div>
       ${row(t('fpA'), answers.aName)}${row(t('fpAddr'), answers.aAddress)}${row(t('fpB'), answers.bName)}${row(t('fpAddr'), answers.bAddress)}
-      <div class="fp-more">${esc(t('fpMore'))}</div></div>
+</div>
     <div class="bigprice">${esc(p)}</div>
     <p>${esc(t('payText', s, p, post))}</p>
     ${PAY_MODE === 'test' || (PAY_MODE === 'server' && cfg.testMode) ? `<div class="notice">${t('payTest')}</div>` : ''}
@@ -433,10 +438,11 @@ function renderVaultOffer(n) {
   const next = () => (first ? go('q', firstQ()) : (show(), toTop()));
   $('page').innerHTML = `<div class="progress"><div style="width:${first ? 30 : 96}%"></div></div>
     ${first ? `<p class="okmsg">✓ ${esc(t('paidOk'))}</p>` : ''}
+    ${first ? `<p class="offerlead">${esc(t('offer1Lead'))}</p>` : ''}
     <h2>🔒 ${esc(t(first ? 'offer1H' : 'offerH'))}</h2>
     <p>${esc(t(first ? 'offer1Text' : 'offerText', p))}</p>
     <ul class="offerlist">${t('offerPoints').map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    <div class="bigprice">+${esc(p)}</div>
+    <div class="bigprice">${esc(p)}</div>
     <p class="fine">${esc(t('offerSeparate'))}</p>
     <p class="errors" id="offerErr"></p>
     <div class="btnrow col"><button type="button" class="primary big" id="offerYes">${esc(t('offerYes', p))}</button>
