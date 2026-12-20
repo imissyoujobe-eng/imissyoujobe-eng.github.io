@@ -378,7 +378,7 @@ function renderPay() {
     <div class="fp" aria-label="${esc(t('fpTag'))}"><div class="fp-tag">${esc(t('fpTag'))}</div>
       <div class="fp-title">${esc(t('fpTitle', answers.agreementType === 'postnup'))}</div><div class="fp-sub">${esc(t('fpPlace', s, county))}</div>
       ${row(t('fpA'), answers.aName)}${row(t('fpAddr'), answers.aAddress)}${row(t('fpB'), answers.bName)}${row(t('fpAddr'), answers.bAddress)}
-      <div class="fp-more">${esc(t('fpMore'))}</div></div>
+</div>
     <div class="bigprice">${esc(p)}</div>
     <p>${esc(t('payText', s, p, post))}</p>
     ${PAY_MODE === 'test' || (PAY_MODE === 'server' && cfg.testMode) ? `<div class="notice">${t('payTest')}</div>` : ''}
