@@ -121,6 +121,21 @@
     return r.ok;
   }
 
+  // Feedback from the app (James, 2026-12-20). Kept on this phone until the vault server is set up.
+  async function feedback(row) {
+    const q = (() => { try { return JSON.parse(localStorage.getItem('prenupFeedback') || '[]'); } catch (e) { return []; } })();
+    q.push({ ...row, at: new Date().toISOString() });
+    localStorage.setItem('prenupFeedback', JSON.stringify(q.slice(-20)));
+    if (!ready() || !navigator.onLine) return false;
+    const s = await session(), left = [];
+    for (const f of q) {
+      const r = await fetch(`${CFG().url}/rest/v1/feedback`, { method: 'POST', headers: headers(s.access_token, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(f) }).catch(() => null);
+      if (!r || !r.ok) left.push(f);
+    }
+    localStorage.setItem('prenupFeedback', JSON.stringify(left));
+    return !left.length;
+  }
+
   // Send everything still waiting. Returns how many are still waiting.
   async function flush() {
     if (!ready() || !navigator.onLine) return (await all()).filter((i) => !i.sent).length;
@@ -152,5 +167,5 @@
   }
 
   window.addEventListener('online', () => { flush().catch(() => {}); });
-  window.PrenupVault = { lookupHash, find, download, remove, ready, store, flush, all, updateAddress, newCode, normCode, issueKey, redeem, TERMS_VERSION };
+  window.PrenupVault = { feedback, lookupHash, find, download, remove, ready, store, flush, all, updateAddress, newCode, normCode, issueKey, redeem, TERMS_VERSION };
 })();

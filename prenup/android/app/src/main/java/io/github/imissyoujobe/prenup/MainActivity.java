@@ -190,6 +190,25 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void checkPurchases() { if (billing != null) runOnUiThread(() -> billing.deliverUnfinished()); }
 
+        /** "Share with a friend": the phone's share screen (texts, email, social apps). */
+        @JavascriptInterface
+        public void share(String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                try { startActivity(Intent.createChooser(i, null)); } catch (ActivityNotFoundException ignored) { }
+            });
+        }
+
+        /** "Rate this app": the app's Google Play page. */
+        @JavascriptInterface
+        public void rate() {
+            runOnUiThread(() -> {
+                String id = "io.github.imissyoujobe.prenup";
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + id))); }
+                catch (ActivityNotFoundException e) { openOutside(Uri.parse("https://play.google.com/store/apps/details?id=" + id)); }
+            });
+        }
+
         /** Reads the printed text on the front of an ID (when its barcode is damaged, e.g. hole-punched).
          *  On-device text recognition; the photo stays on the phone. Answer: window.onNativeText(text or null). */
         @JavascriptInterface
