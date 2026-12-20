@@ -223,9 +223,9 @@ public class MainActivity extends Activity {
                         shareReceiver = new android.content.BroadcastReceiver() {
                             @Override public void onReceive(android.content.Context c, Intent in) { tellPage("onNativeShared", true); }
                         };
-                        android.content.IntentFilter f = new android.content.IntentFilter(SHARED_ACTION);
-                        if (Build.VERSION.SDK_INT >= 33) registerReceiver(shareReceiver, f, android.content.Context.RECEIVER_NOT_EXPORTED);
-                        else registerReceiver(shareReceiver, f);
+                        android.content.IntentFilter filter = new android.content.IntentFilter(SHARED_ACTION);
+                        if (Build.VERSION.SDK_INT >= 33) registerReceiver(shareReceiver, filter, android.content.Context.RECEIVER_NOT_EXPORTED);
+                        else registerReceiver(shareReceiver, filter);
                     }
                     android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(MainActivity.this, 7,
                             new Intent(SHARED_ACTION).setPackage(getPackageName()),
