@@ -41,13 +41,30 @@ jobs:
           else
             echo "HOTKEYS_TEST_KEYSTORE not set: the test APK gets a new random key"
           fi
+      # Play upload key: if PRENUP_UPLOAD_KEYSTORE (base64) and PRENUP_UPLOAD_PASSWORD are set, the AAB comes out
+      # signed and ready to upload to Google Play. Otherwise it is unsigned.
+      - name: Use the Play upload key
+        env:
+          KS: ${{ secrets.PRENUP_UPLOAD_KEYSTORE }}
+          PRENUP_UPLOAD_PASSWORD: ${{ secrets.PRENUP_UPLOAD_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$PRENUP_UPLOAD_PASSWORD" ]; then
+            printf '%s' "$KS" | tr -d ' \r\n' | base64 -d > upload.keystore
+            keytool -list -keystore upload.keystore -storepass "$PRENUP_UPLOAD_PASSWORD" -alias upload | grep -i fingerprint
+            echo "Signing the Play bundle with the upload key"
+          else
+            echo "No upload key secrets: the Play bundle is unsigned"
+          fi
       - name: Build
+        env:
+          PRENUP_UPLOAD_PASSWORD: ${{ secrets.PRENUP_UPLOAD_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease assembleDebug
       - name: Name the files
         run: |
-          cp app/build/outputs/bundle/release/app-release.aab Prenup-${{ github.run_number }}-unsigned.aab
+          if [ -f upload.keystore ]; then AAB=Prenup-${{ github.run_number }}-play.aab; else AAB=Prenup-${{ github.run_number }}-unsigned.aab; fi
+          cp app/build/outputs/bundle/release/app-release.aab "$AAB"
           cp app/build/outputs/apk/debug/app-debug.apk Prenup-test-${{ github.run_number }}.apk
       - name: Show which key signed the test APK
         run: |
@@ -62,7 +79,8 @@ jobs:
           prerelease: true
           body: |
             Prenup-test-N.apk: install on your phone to try it ("Prenup test", sits next to the Play version).
-            Prenup-N-unsigned.aab: sign with your upload key, then upload to Google Play.
+            Prenup-N-play.aab: signed with the upload key; upload this to Google Play (Play Console > Test and release).
+            (Prenup-N-unsigned.aab means the upload key secrets aren't set yet.)
           files: |
             prenup/android/Prenup-*.aab
             prenup/android/Prenup-test-*.apk

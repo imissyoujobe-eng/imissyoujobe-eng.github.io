@@ -13,7 +13,7 @@ android {
         targetSdk 36
         // Test builds use the GitHub run number so every new APK installs over the last one.
         versionCode Math.max(5, (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int)
-        versionName '1.3.1'
+        versionName '1.4.0'
         resValue 'string', 'app_name', 'Prenup in Minutes'
     }
 
@@ -31,9 +31,24 @@ android {
         }
     }
 
+    // Play upload key (written by the CI workflow from the PRENUP_UPLOAD_KEYSTORE secret).
+    // Without it the release bundle (AAB) is built unsigned.
+    def uploadKeystore = file("${rootDir}/upload.keystore")
+    if (uploadKeystore.exists()) {
+        signingConfigs {
+            upload {
+                storeFile uploadKeystore
+                storePassword System.getenv('PRENUP_UPLOAD_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('PRENUP_UPLOAD_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (uploadKeystore.exists()) signingConfig signingConfigs.upload
         }
         debug {
             // side-by-side test copy: installs next to the Play version
@@ -61,4 +76,11 @@ tasks.register('copySite', Copy) {
     into siteAssets.map { it.dir('www') }
 }
 android.sourceSets.main.assets.srcDir siteAssets
+
+dependencies {
+    // Google Play payments (one-time products prenup_agreement / postnup_agreement)
+    implementation 'com.android.billingclient:billing:9.2.1'
+    // Lines up the Kotlin libraries Play Billing pulls in (avoids duplicate kotlin-stdlib-jdk8 classes)
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+}
 tasks.named('preBuild') { dependsOn 'copySite' }
