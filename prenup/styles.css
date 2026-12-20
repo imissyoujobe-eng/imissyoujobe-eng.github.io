@@ -31,6 +31,7 @@ body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;c
 @keyframes flicker{0%{opacity:.5;transform:translateY(0)}50%{opacity:.9}100%{opacity:.6;transform:translateY(-10px)}}
 
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;background:var(--head);color:var(--head-ink);flex-wrap:wrap}
+.bname{display:flex;flex-direction:column;line-height:1.15}.tagline{font-size:.72rem;font-weight:600;opacity:.85;letter-spacing:.02em}
 .brand{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:10px;letter-spacing:.01em}
 .rings{width:30px;height:20px;position:relative;flex:none}
 .rings::before,.rings::after{content:'';position:absolute;top:0;width:18px;height:18px;border:3px solid var(--accent2);border-radius:50%}
