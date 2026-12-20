@@ -71,7 +71,7 @@ const T = {
       keep: `This Agreement does not change either Party's rights to inherit from the other under the law or under any will.`
     }],
     children: ['Children', `Nothing in this Agreement decides child support, custody or parenting time. Those matters are always decided based on the best interests of the child at the time.`],
-    extra: 'Other agreed terms',
+    extra: 'Additional notes and terms',
     gives: { separate: "a share of the other Party's separate property", income: "a share of the other Party's income and what is bought with it during the marriage", growth: "a share of any growth in value of the other Party's separate property", waive: 'spousal support (alimony)', limit: 'spousal support above the limit stated above', death: 'inheritance rights such as an elective share', short: 'in a short marriage, a share of property acquired during the marriage in the other Party\'s name' },
     rights: ['Rights each Party is giving up', (s, g) => g.length
       ? `In plain language: by signing, each Party may be giving up rights they would otherwise have under ${s} law, including ${g.join('; ')}. Each Party understands this.`
@@ -118,7 +118,8 @@ const T = {
     postnupLawyers: (s) => `In ${s}, each spouse must have their own separate lawyer for a postnuptial agreement. Do not sign until both lawyers have reviewed it.`,
     lawyer: "Strongly consider having each person's own lawyer review it. This is the single best protection against the agreement being thrown out later.",
     notaryReq: 'Sign in front of a notary public (required in your state). Both of you bring a government photo ID. Do not sign before you are in front of the notary.',
-    notaryRec: 'Sign in front of a notary public. A notary is not required in your state, but we strongly recommend it: the notary confirms who signed, which makes the agreement much harder to challenge later and saves you hassle down the road. Both of you bring a government photo ID.',
+    notaryVault: 'If you choose not to have a notary stamp, we strongly recommend our secure document vault, with a signed note from both of you. On the day you sign, each of you writes and signs a short note declaring that you took part in this agreement that day, signed it of your own free will, and that it reflects your wishes (for example: "I, [name], signed this agreement on [date] of my own free will, and it reflects my wishes."). Upload the notes with your signed agreement. We hold them from that day on, which gives you a dated record that helps show the agreement was signed when and how you say it was, to better protect your rights.',
+    notaryRec: 'Sign in front of a notary public. A notary is not required in your state, but we recommend it: the notary confirms who signed, which makes the agreement much harder to challenge later and saves you hassle down the road. Both of you bring a government photo ID.',
     witnesses: (n) => `Have ${n} adult witnesses who are not related to you and are not named in the agreement watch you both sign, and have them sign the witness lines.`,
     initialPages: 'Each of you initials the bottom of every page, including the Schedules.',
     copies: 'Make copies. Each of you keeps a signed original in a safe place.',
@@ -169,7 +170,7 @@ const T = {
       keep: `Este Acuerdo no cambia los derechos de ninguna de las Partes a heredar de la otra según la ley o según cualquier testamento.`
     }],
     children: ['Hijos', `Nada en este Acuerdo decide la manutención, la custodia ni el tiempo de crianza de los hijos. Esos asuntos siempre se deciden según el interés superior del niño en ese momento.`],
-    extra: 'Otros términos acordados',
+    extra: 'Notas y términos adicionales',
     gives: { separate: 'una parte de los bienes propios de la otra Parte', income: 'una parte de los ingresos de la otra Parte y de lo que se compre con ellos durante el matrimonio', growth: 'una parte de cualquier aumento de valor de los bienes propios de la otra Parte', waive: 'la pensión conyugal (alimentos)', limit: 'la pensión conyugal por encima del límite indicado', death: 'derechos de herencia, como la porción legítima (elective share)', short: 'en un matrimonio corto, una parte de los bienes adquiridos durante el matrimonio a nombre de la otra Parte' },
     rights: ['Derechos a los que renuncia cada Parte', (s, g) => g.length
       ? `En palabras sencillas: al firmar, cada Parte puede estar renunciando a derechos que de otro modo tendría según la ley de ${s}, incluidos: ${g.join('; ')}. Cada Parte lo entiende.`
@@ -216,7 +217,8 @@ const T = {
     postnupLawyers: (s) => `En ${s}, cada cónyuge debe tener su propio abogado para un acuerdo posnupcial. No firmen hasta que ambos abogados lo hayan revisado.`,
     lawyer: 'Consideren seriamente que el abogado de cada uno lo revise. Es la mejor protección para que el acuerdo no sea anulado después.',
     notaryReq: 'Firmen ante un notario público (es obligatorio en su estado). Ambos lleven una identificación oficial con foto. No firmen antes de estar frente al notario.',
-    notaryRec: 'Firmen ante un notario público. En su estado no se exige notario, pero se lo recomendamos mucho: el notario confirma quién firmó, lo que hace que el acuerdo sea mucho más difícil de impugnar después y le ahorra problemas en el futuro. Ambos lleven una identificación oficial con foto.',
+    notaryVault: 'Si deciden no usar el sello de un notario, les recomendamos mucho nuestra bóveda segura de documentos, con una nota firmada por los dos. El día que firmen, cada uno escribe y firma una nota breve declarando que participó ese día en este acuerdo, que lo firmó por su propia voluntad y que refleja sus deseos (por ejemplo: "Yo, [nombre], firmé este acuerdo el [fecha] por mi propia voluntad, y refleja mis deseos."). Suban las notas junto con su acuerdo firmado. Nosotros las guardamos desde ese día, lo que les da un registro con fecha que ayuda a demostrar que el acuerdo se firmó cuándo y cómo ustedes dicen, para proteger mejor sus derechos.',
+    notaryRec: 'Firmen ante un notario público. En su estado no se exige notario, pero se lo recomendamos: el notario confirma quién firmó, lo que hace que el acuerdo sea mucho más difícil de impugnar después y le ahorra problemas en el futuro. Ambos lleven una identificación oficial con foto.',
     witnesses: (n) => `Pidan a ${n} testigos adultos que no sean sus familiares ni aparezcan en el acuerdo que los vean firmar a ambos, y que firmen en las líneas de testigos.`,
     initialPages: 'Cada uno ponga sus iniciales al pie de cada página, incluidos los Anexos.',
     copies: 'Saquen copias. Cada uno guarde un original firmado en un lugar seguro.',
@@ -283,6 +285,7 @@ function instructions(a, st, lang = 'en') {
     wait,
     (post && st.postnupNeedsLawyers) ? L.postnupLawyers(S.name) : L.lawyer,
     notary ? L.notaryReq : L.notaryRec,
+    notary ? null : L.notaryVault,
     ex.witnessesRequired ? L.witnesses(ex.witnessesRequired) : null,
     L.initialPages,
     L.copies
