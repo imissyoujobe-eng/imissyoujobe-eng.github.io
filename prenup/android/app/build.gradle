@@ -14,7 +14,7 @@ android {
         // Test builds use the GitHub run number so every new APK installs over the last one.
         versionCode Math.max(5, (System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int)
         versionName '1.6.0'
-        resValue 'string', 'app_name', 'Prenup in Minutes'
+        resValue 'string', 'app_name', 'Prenuptial Agreements'
     }
 
     // Fixed test key (written by the CI workflow from the HOTKEYS_TEST_KEYSTORE secret).
@@ -54,7 +54,7 @@ android {
             // side-by-side test copy: installs next to the Play version
             applicationIdSuffix '.preview'
             versionNameSuffix '-preview'
-            resValue 'string', 'app_name', 'Prenup test'
+            resValue 'string', 'app_name', 'Prenuptial Agreements'
             if (testKeystore.exists()) signingConfig signingConfigs.fixedTest
         }
     }

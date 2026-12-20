@@ -1,7 +1,7 @@
-# Builds the Prenup in Minutes Android app whenever anything in prenup/ changes.
+# Builds the Prenuptial Agreements Android app whenever anything in prenup/ changes.
 # Download the results from the Releases page (or the run's Artifacts):
 #   prenup-aab  -> app-release.aab (unsigned; sign it with your upload key, then upload to Play)
-#   prenup-apk  -> app-debug.apk   ("Prenup test", installs next to the Play version for testing)
+#   prenup-apk  -> app-debug.apk   (test build, installs next to the Play version)
 name: Prenup Android build
 
 on:
@@ -78,7 +78,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           prerelease: true
           body: |
-            Prenup-test-N.apk: install on your phone to try it ("Prenup test", sits next to the Play version).
+            Prenup-test-N.apk: install on your phone to try it (named "Prenuptial Agreements", sits next to the Play version).
             Prenup-N-play.aab: signed with the upload key; upload this to Google Play (Play Console > Test and release).
             (Prenup-N-unsigned.aab means the upload key secrets aren't set yet.)
           files: |

@@ -1,4 +1,4 @@
-// Prenup in Minutes: the whole flow on one page.
+// Prenuptial Agreements: the whole flow on one page.
 // Order (James, 2026-12-19, same as Divorce Me!): quick walkthrough -> state and county -> scan ID ->
 // pay $19.99 -> the rest of the questions -> PDF with signing, notary and filing instructions.
 const $ = (id) => document.getElementById(id);

@@ -1,4 +1,4 @@
-# Prenup in Minutes
+# Prenuptial Agreements
 
 Same order as Divorce Me!: quick walkthrough, state and county, ID scan (fills in name and address), pay, then the rest of the questions in English or Spanish (type or talk). It builds a printable prenuptial or postnuptial agreement for the user's state, with signing and filing instructions. This folder is the test version: the PDF is made on the phone and no payment is taken.
 
