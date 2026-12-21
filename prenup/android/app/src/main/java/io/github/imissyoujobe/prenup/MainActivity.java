@@ -448,7 +448,26 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("(window.prenupBack && window.prenupBack()) ? 'y' : 'n'", r -> {
             if (r != null && r.contains("y")) return;
             if (web.canGoBack()) web.goBack();
-            else finish();
+            else confirmExit();
+        });
+    }
+
+    /** Back on the first screen: ask before closing the app (James, 2026-12-21). Text comes from the page's language. */
+    private void confirmExit() {
+        web.evaluateJavascript("window.prenupExitText ? JSON.stringify(window.prenupExitText()) : ''", r -> {
+            String title = "Exit Prenuptials Now!?", msg = "Do you really want to exit the app? Your answers stay saved on this phone.", yes = "Exit", no = "Stay";
+            try {
+                // r is a JSON string literal holding our JSON object
+                String inner = new org.json.JSONTokener(r).nextValue().toString();
+                JSONObject o = new JSONObject(inner);
+                title = o.optString("title", title); msg = o.optString("text", msg); yes = o.optString("yes", yes); no = o.optString("no", no);
+            } catch (Exception ignored) { }
+            if (isFinishing()) return;
+            new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setTitle(title).setMessage(msg)
+                    .setPositiveButton(yes, (d, w) -> finish())
+                    .setNegativeButton(no, (d, w) -> d.dismiss())
+                    .show();
         });
     }
 
