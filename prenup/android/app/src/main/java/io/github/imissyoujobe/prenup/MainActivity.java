@@ -41,7 +41,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 
 /**
- * Prenuptial Agreements: the question flow and PDF maker in a WebView.
+ * Prenuptials Now!: the question flow and PDF maker in a WebView.
  * Every file is served from the copy built into the app (assets/www), so it works with no internet at all.
  * "Scan your ID" opens the phone's photo picker (the barcode is read in the page; the photo isn't kept).
  * The page reaches the phone through window.PrenupApp:

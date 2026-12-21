@@ -1,4 +1,4 @@
-// Prenuptial Agreements: the whole flow on one page.
+// Prenuptials Now!: the whole flow on one page.
 // Order (James, 2026-12-19, same as Divorce Me!): quick walkthrough -> state and county -> scan ID ->
 // pay $19.99 -> the rest of the questions -> PDF with signing, notary and filing instructions.
 const $ = (id) => document.getElementById(id);
@@ -719,7 +719,7 @@ const shareText = () => t('shareText', PLAY_URL);
 async function shareApp(msgBox) {
   try {
     if (NATIVE && NATIVE.share) return NATIVE.share(shareText());
-    if (navigator.share) return await navigator.share({ title: 'Prenuptial Agreements', text: shareText() });
+    if (navigator.share) return await navigator.share({ title: 'Prenuptials Now!', text: shareText() });
     await navigator.clipboard.writeText(shareText()); if (msgBox) msgBox.textContent = t('shareCopied');
   } catch (e) { /* closed the share screen */ }
 }
