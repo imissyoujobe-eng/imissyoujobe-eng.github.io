@@ -152,3 +152,5 @@ body.camopen{overflow:hidden}
 .sheetdone{font-size:3rem;color:#1a9a4b;text-align:center}
 .sheet h3{text-align:center;margin:0}
 .likebox{border-top:1px solid var(--line,#eee);margin-top:16px;padding-top:8px}
+
+.catch{margin:0 0 6px;font-weight:800;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;color:var(--accent,#e8553d)}
