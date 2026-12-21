@@ -77,10 +77,36 @@
     localStorage.setItem(KEYQ, JSON.stringify(keyQueue().concat([item])));
     await flushKeys();
   }
+  // Edge Function verify-vault-purchase (vault/functions): checks the purchase with Google Play.
+  async function verifyPurchase(k) {
+    const s = await session();
+    let r;
+    try {
+      r = await fetch(`${CFG().url}/functions/v1/verify-vault-purchase`, { method: 'POST', headers: headers(s.access_token, { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ code_hash: k.code_hash, agreement_type: k.agreement_type, purchase_token: k.purchase_token, order_id: k.play_order_id }) });
+    } catch (e) { return 'retry'; }
+    if (r.ok) return 'done';
+    if (r.status === 404) return 'fallback';                      // function not deployed yet
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 500 && j.error === 'not set up') return 'fallback';
+    if (r.status === 402 || r.status === 409 || r.status === 400) return 'refused';
+    return 'retry';
+  }
   async function flushKeys() {
     if (!ready() || !navigator.onLine) return;
     const left = [];
-    for (const k of keyQueue()) { try { await rpc('issue_vault_key', { p_code_hash: k.code_hash, p_agreement_type: k.agreement_type, p_play_order_id: k.play_order_id, p_purchase_token: k.purchase_token }); } catch (e) { left.push(k); } }
+    for (const k of keyQueue()) {
+      try {
+        // A real Google Play purchase: ask the server to check it with Google Play and save the code as verified.
+        if (k.purchase_token && k.purchase_token !== 'TEST') {
+          const v = await verifyPurchase(k);
+          if (v === 'done' || v === 'refused') continue;   // refused: Google says it isn't a paid vault purchase
+          if (v === 'retry') { left.push(k); continue; }
+          // 'fallback': the check isn't set up on the server yet, so save the code the plain way
+        }
+        await rpc('issue_vault_key', { p_code_hash: k.code_hash, p_agreement_type: k.agreement_type, p_play_order_id: k.play_order_id, p_purchase_token: k.purchase_token });
+      } catch (e) { left.push(k); }
+    }
     localStorage.setItem(KEYQ, JSON.stringify(left));
   }
   // Check a code a customer typed in. true / false, or null when the vault server can't be reached to check.
@@ -138,6 +164,20 @@
     return !left.length;
   }
 
+  // "Delete my data": a request the owner handles by hand (the vault copy belongs to both spouses).
+  // Names and birth dates are never sent, only the vault's lookup hash (when all details are given).
+  async function deletionRequest(row) {
+    if (!ready() || !navigator.onLine) return false;
+    const s = await session();
+    const r = await fetch(`${CFG().url}/rest/v1/deletion_requests`, { method: 'POST', headers: headers(s.access_token, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(row) }).catch(() => null);
+    return !!(r && r.ok);
+  }
+  // Erase everything this app keeps on this phone (answers, vault queue, sign-in).
+  async function eraseLocal() {
+    try { Object.keys(localStorage).filter((k) => /^prenup/i.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    await new Promise((res) => { try { const r = indexedDB.deleteDatabase('prenup-vault'); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch (e) { res(); } });
+  }
+
   // Send everything still waiting. Returns how many are still waiting.
   async function flush() {
     if (!ready() || !navigator.onLine) return (await all()).filter((i) => !i.sent).length;
@@ -169,5 +209,5 @@
   }
 
   window.addEventListener('online', () => { flush().catch(() => {}); });
-  window.PrenupVault = { feedback, lookupHash, find, download, remove, ready, store, flush, all, updateAddress, newCode, normCode, issueKey, redeem, TERMS_VERSION };
+  window.PrenupVault = { feedback, deletionRequest, eraseLocal, lookupHash, find, download, remove, ready, store, flush, all, updateAddress, newCode, normCode, issueKey, redeem, TERMS_VERSION };
 })();
