@@ -208,7 +208,8 @@
         <div class="field"><label>${esc(t('vaultEmail'))}</label><input type="email" id="vEmail" value="${esc(v.contact_email || answers.email || '')}"></div>
         <div class="field"><label>${esc(t('vaultPhone'))}</label><input type="tel" id="vPhone" value="${esc(v.contact_phone || '')}"></div>
         ${stored ? '' : `<label class="check"><input type="checkbox" id="vEither" ${v.either ? 'checked' : ''}> <span>${esc(t('vaultEither'))}</span></label>
-        <label class="check"><input type="checkbox" id="vAgree" ${v.agreed ? 'checked' : ''}> <span>${esc(t('vaultAgree'))}</span></label>`}
+        <label class="check"><input type="checkbox" id="vAgree" ${v.agreed ? 'checked' : ''}> <span>${esc(t('vaultAgree'))}</span></label>
+        <p class="fine">${legalLinks()}</p>`}
         <p class="errors" id="vErr"></p>
         <div class="btnrow"><button type="button" class="primary" id="vSave">${esc(t(stored ? 'vaultSaveAddr' : 'vaultSaveInfo'))}</button></div>`;
     }

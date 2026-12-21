@@ -734,7 +734,8 @@ function renderFeedback() {
     <div class="field"><textarea id="fbMsg" rows="5"></textarea></div>
     <div class="field"><label>${esc(t('fbEmail'))}</label><input type="email" id="fbEmail" value="${esc(answers.email || '')}"></div>
     <p class="errors" id="fbErr"></p>
-    <div class="nav"><button type="button" id="fbBack">${esc(t('back'))}</button><button type="button" class="primary" id="fbSend">${esc(t('fbSend'))}</button></div>`;
+    <div class="nav"><button type="button" id="fbBack">${esc(t('back'))}</button><button type="button" class="primary" id="fbSend">${esc(t('fbSend'))}</button></div>
+    <p class="fine">${legalLinks()}</p>`;
   $('fbBack').onclick = () => { flow.stage = back; show(); toTop(); };
   $('fbSend').onclick = async () => {
     const msg = $('fbMsg').value.trim(); if (msg.length < 3) { $('fbErr').textContent = t('fbNeed'); return; }
@@ -745,6 +746,69 @@ function renderFeedback() {
   };
   toTop();
 }
+// ---------- privacy policy, terms, "Delete my data" ----------
+const PRIVACY_URL = 'https://claude.ai/artifact/XXExim7DELwNXZbRKPgc5p';
+const TERMS_URL = 'https://claude.ai/artifact/1t8NW3cdRWLVrkoNmpXvzF';
+const SUPPORT_EMAIL = 'mcguirepixelart@gmail.com';
+const legalLinks = () => `<a href="${PRIVACY_URL}" target="_blank" rel="noopener">${esc(t('privacyLink'))}</a> · <a href="${TERMS_URL}" target="_blank" rel="noopener">${esc(t('termsLink'))}</a>`;
+function wireLegal() {
+  document.querySelectorAll('a.privacyLink').forEach((a) => { a.href = PRIVACY_URL; });
+  document.querySelectorAll('a.termsLink').forEach((a) => { a.href = TERMS_URL; });
+}
+function renderDelete() {
+  const back = flow.stage;
+  $('welcome').classList.add('hidden'); $('wizard').classList.add('hidden'); $('page').classList.remove('hidden');
+  $('page').innerHTML = `<h2>🗑️ ${esc(t('delH'))}</h2><p>${esc(t('delIntro'))}</p>
+    <h3>${esc(t('delPhoneH'))}</h3><p class="fine">${esc(t('delPhoneText'))}</p>
+    <div class="btnrow"><button type="button" id="delPhone">${esc(t('delPhoneBtn'))}</button></div>
+    <p class="errors" id="delPhoneMsg"></p>
+    <h3>${esc(t('delServerH'))}</h3><p class="fine">${esc(t('delServerText'))}</p>
+    <div class="field"><label>${esc(t('delEmail'))}</label><input type="email" id="delEmail" value="${esc(answers.email || '')}" autocomplete="email"></div>
+    <details class="terms"><summary>${esc(t('delVaultH'))}</summary>
+      <p class="fine">${esc(t('delVaultText'))}</p>
+      <div class="field"><label>${esc(t('findNameA'))}</label><input type="text" id="delA" value="${esc(answers.aName || '')}"></div>
+      <div class="field"><label>${esc(t('findDob'))}</label><input type="date" id="delDobA"></div>
+      <div class="field"><label>${esc(t('findNameB'))}</label><input type="text" id="delB" value="${esc(answers.bName || '')}"></div>
+      <div class="field"><label>${esc(t('findDob'))}</label><input type="date" id="delDobB"></div>
+      <div class="field"><label>${esc(t('vaultPaidOn'))}</label><input type="date" id="delPaid" value="${esc(flow.paidAt || '')}"></div>
+    </details>
+    <div class="field"><label>${esc(t('delMsg'))}</label><textarea id="delNote" rows="3"></textarea></div>
+    <p class="errors" id="delErr"></p>
+    <div class="nav"><button type="button" id="delBack">${esc(t('back'))}</button><button type="button" class="primary" id="delSend">${esc(t('delSend'))}</button></div>
+    <p class="fine">${esc(t('delOrEmail', SUPPORT_EMAIL))}</p>
+    <p class="fine">${legalLinks()}</p>`;
+  $('delBack').onclick = () => { flow.stage = back; show(); toTop(); };
+  let armed = false;
+  $('delPhone').onclick = async () => {
+    if (!armed) { armed = true; $('delPhone').textContent = t('delPhoneSure'); $('delPhoneMsg').textContent = t('delPhoneWarn'); return; }
+    if (window.PrenupVault && PrenupVault.eraseLocal) await PrenupVault.eraseLocal();
+    try { Object.keys(localStorage).filter((k) => /^prenup/i.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    answers = {}; flow = { stage: 'welcome', step: 1, paid: false };
+    $('page').innerHTML = `<h2>✓ ${esc(t('delPhoneDone'))}</h2><div class="nav"><span></span><button type="button" class="primary" id="delOk">${esc(t('cont'))}</button></div>`;
+    $('delOk').onclick = () => { location.hash = ''; location.reload(); };
+  };
+  $('delSend').onclick = async () => {
+    const email = $('delEmail').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('delErr').textContent = t('delNeedEmail'); return; }
+    const d = { aName: $('delA').value.trim(), aDob: $('delDobA').value, bName: $('delB').value.trim(), bDob: $('delDobB').value, paidOn: $('delPaid').value };
+    const full = d.aName && d.aDob && d.bName && d.bDob && d.paidOn;
+    $('delSend').disabled = true; $('delErr').textContent = '';
+    let ok = false;
+    try {
+      ok = window.PrenupVault && PrenupVault.deletionRequest && await PrenupVault.deletionRequest({
+        email: email.slice(0, 200), lookup_hash: full ? await PrenupVault.lookupHash(d) : null,
+        message: $('delNote').value.trim().slice(0, 2000) || null, lang });
+    } catch (e) { ok = false; }
+    $('delSend').disabled = false;
+    if (!ok) { $('delErr').textContent = t('delFail', SUPPORT_EMAIL); return; }
+    $('page').innerHTML = `<h2>✓ ${esc(t('delSentH'))}</h2><p>${esc(t('delSentText'))}</p><div class="nav"><span></span><button type="button" class="primary" id="delOk">${esc(t('cont'))}</button></div>`;
+    $('delOk').onclick = () => { flow.stage = back; show(); toTop(); };
+  };
+  toTop();
+}
+if ($('wDel')) $('wDel').onclick = renderDelete;
+wireLegal();
+window.addEventListener('hashchange', () => { if (location.hash === '#delete') renderDelete(); });
 function wireLike() {
   if ($('shareBtn')) $('shareBtn').onclick = () => shareApp($('doneMsg'));
   if ($('rateBtn')) $('rateBtn').onclick = rateApp;
@@ -765,6 +829,7 @@ if ($('returnBtn')) $('returnBtn').onclick = () => { if (window.renderReturn) { 
   if (PAY_MODE === 'play' && NATIVE.checkPurchases) NATIVE.checkPurchases();
   show();
   if (payPending && $('payErr')) $('payErr').textContent = t('payPending');
+  if (location.hash === '#delete') renderDelete();   // web link for data deletion requests
 });
 show();
 
