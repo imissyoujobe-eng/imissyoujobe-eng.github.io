@@ -203,7 +203,7 @@
         <div class="field"><label>${esc(t('vaultAddr'))}</label><textarea id="vAddrIn" rows="2">${esc(v.mail_address || answers.aAddress || '')}</textarea></div>
         ${stored ? '' : `<div class="field"><label>${esc(t('vaultDobA', answers.aName))}</label><input type="date" id="vDobA" value="${esc(v.aDob || (flow.idShown && flow.idShown.dob) || '')}"></div>
         <div class="field"><label>${esc(t('vaultDobB', answers.bName))}</label><input type="date" id="vDobB" value="${esc(v.bDob || (flow.idShownB && flow.idShownB.dob) || '')}"></div>
-        ${flow.paidAt ? '' : `<div class="field"><label>${esc(t('vaultPaidOn'))}</label><input type="date" id="vPaid" value="${esc(v.paidOn || '')}"></div>`}
+        ${flow.paidAt ? `<p class="paidon">📅 ${esc(t('vaultDateNote', fmtDay(flow.paidAt)))}</p>` : `<div class="field"><label>${esc(t('vaultPaidOn'))}</label><input type="date" id="vPaid" value="${esc(v.paidOn || '')}"></div>`}
         <p class="fine">${esc(t('vaultGetBackHow'))}</p>`}
         <div class="field"><label>${esc(t('vaultEmail'))}</label><input type="email" id="vEmail" value="${esc(v.contact_email || answers.email || '')}"></div>
         <div class="field"><label>${esc(t('vaultPhone'))}</label><input type="tel" id="vPhone" value="${esc(v.contact_phone || '')}"></div>

@@ -234,6 +234,8 @@ $('next').onclick = async () => {
 };
 
 // Phone back button (Android app) and the Back buttons. Returns false when there's nowhere to go.
+// Text for the Android app's "exit?" question when Back is pressed on the first screen.
+window.prenupExitText = () => ({ title: t('exitH'), text: t('exitText'), yes: t('exitYes'), no: t('exitNo') });
 window.prenupBack = () => {
   if (stopCam || !$('cam').classList.contains('hidden')) { closeCamera(); return true; }
   const s = flow.stage;
