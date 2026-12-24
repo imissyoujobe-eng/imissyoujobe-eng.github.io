@@ -41,6 +41,7 @@ cipher /w:C:\ | Wipe free space so deleted files can't be recovered |  | 3
 certutil -hashfile file SHA256 | Checksum a file (MD5, SHA1 and SHA256 work too) |  | 2
 type nul > empty.txt | Create an empty file |  | 2
 echo text >> file.txt | Append a line to a file |  | 1
+cipher /e C:\Secret | Encrypt a folder with EFS (only your account can open it) | cipher /d C:\Secret | 2
 ## cmddisk | CMD: disks & drives | cli | w | c | Disk tools for an admin Command Prompt. Careful: diskpart clean and format erase data.
 diskpart | Open the disk partitioning tool (then type the commands below) |  | 2
 list disk | diskpart: show all disks |  | 2
@@ -151,6 +152,15 @@ waitfor MySignal /t 60 | Wait for a signal from another script or PC (waitfor /s
 wecutil es | Event collector: list event-forwarding subscriptions | | 3
 winrm quickconfig | Turn on WinRM so the PC accepts PowerShell remoting | | 3
 winrs -r:PC01 ipconfig | Run a command on another PC over WinRM | | 3
+wmic os get caption,version,buildnumber | Windows name, version and build number | 2
+wmic computersystem get manufacturer,model | PC maker and model | 2
+sc query type= service state= running | Only the services that are running right now | 2
+net start "Print Spooler" | Start a service by its display name (net stop stops it) | net stop "Print Spooler" | 2
+runas /user:Administrator cmd | Run a program as a different user | runas /user:DOMAIN\helpdesk "mmc compmgmt.msc" | 2
+qprocess * | Processes for every signed-in user (Remote Desktop servers) | 3
+wt | Open Windows Terminal | wt -p "Command Prompt" | 1
+mmc | Empty management console to add snap-ins | 3
+echo %PATH% | Show the folders Windows searches for programs | 1
 ## cmdusers | CMD: users, shares & permissions | cli | w | c | Local accounts, groups and network shares with the net command. Run as administrator.
 net user | List local accounts |  | 1
 net user jdoe * | Set a user's password (asks for it, hidden) |  | 2
@@ -174,6 +184,7 @@ whoami /all | Your user, groups and privileges |  | 2
 whoami /priv | Your privileges and whether they are enabled |  | 3
 lusrmgr.msc | Local Users and Groups window (Pro and higher) |  | 2
 netplwiz | User Accounts window, including automatic sign-in |  | 2
+net use * /delete | Disconnect every mapped drive and share at once | net use * /delete /y | 2
 ## cmdnet2 | CMD: network repair & firewall | cli | w | c | Fix connections and manage the firewall from CMD. Run as administrator.
 ipconfig /flushdns | Clear the DNS cache |  | 1
 ipconfig /displaydns | Show the DNS cache |  | 3
