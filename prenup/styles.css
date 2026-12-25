@@ -158,4 +158,5 @@ body.camopen{overflow:hidden}
 
 /* Welcome screen: "Share with a friend" and "Send feedback" as an even pair, bigger and bolder (James, 2026-12-22) */
 .minorbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.minorbtns button{width:100%;padding:14px 8px;font-size:1.08rem;font-weight:800;line-height:1.25;text-align:center;border:2px solid var(--accent);color:var(--accent);background:var(--soft);border-radius:14px}
+.vaultbtns{display:grid;gap:10px;margin-top:16px}
+.minorbtns button,.vaultbtns button{width:100%;padding:14px 8px;font-size:1.08rem;font-weight:800;line-height:1.25;text-align:center;border:2px solid var(--accent);color:var(--accent);background:var(--soft);border-radius:14px}
