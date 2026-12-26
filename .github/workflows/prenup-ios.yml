@@ -15,12 +15,17 @@ permissions:
   contents: read
 
 concurrency:
-  group: prenup-ios-${{ github.ref }}
+  group: prenup-iphone-check-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    runs-on: macos-26
+    # Two Xcode versions: the older one, and the newest, which Codemagic uses for the real build.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, xcode-27]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -58,5 +63,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-screenshots
+          name: iphone-screenshots-${{ matrix.runner }}
           path: ${{ runner.temp }}/shots
