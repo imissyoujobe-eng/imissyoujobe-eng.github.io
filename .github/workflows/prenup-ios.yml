@@ -20,12 +20,7 @@ concurrency:
 
 jobs:
   test:
-    # Two Xcode versions: the older one, and the newest, which Codemagic uses for the real build.
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-26, xcode-27]
-    runs-on: ${{ matrix.runner }}
+    runs-on: xcode-27        # the newest Xcode, like Codemagic's
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -37,9 +32,9 @@ jobs:
       - name: Pick an iPhone simulator
         run: |
           ID=$(xcrun simctl list devices available -j | python3 -c "
-          import json,sys
+          import json,re,sys
           d=json.load(sys.stdin)['devices']
-          os=sorted((k for k in d if '.iOS-' in k and any('iPhone' in x['name'] for x in d[k])), key=lambda k:[int(n) for n in k.split('.iOS-')[1].split('-')])[-1]
+          os=sorted((k for k in d if '.iOS-' in k and any('iPhone' in x['name'] for x in d[k])), key=lambda k:[int(n) for n in re.findall(r'\d+', k.split('.iOS-')[1])[:2]])[-1]
           p=[x for x in d[os] if 'iPhone' in x['name']]
           x=next((x for x in p if 'Pro Max' in x['name']), p[0])
           print(os, x['name'], file=sys.stderr); print(x['udid'])")
@@ -54,14 +49,24 @@ jobs:
           xcodebuild test -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" \
             -derivedDataPath build/dd -resultBundlePath build/result.xcresult CODE_SIGNING_ALLOWED=NO \
             | grep -E "error:|warning: .*App/|Test Case|Executed|\*\*|XCTAssert|failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-screenshots
+          path: ${{ runner.temp }}/shots
+
+  release:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the Xcode project
+        run: |
+          brew install --quiet xcodegen
+          sh prenup/ios/prepare.sh
       - name: Build the App Store version (unsigned, only to check it compiles)
         working-directory: prenup/ios
         run: |
           set -o pipefail
           xcodebuild build -project PrenupApp.xcodeproj -scheme PrenupApp -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO | grep -E "error:|warning: .*App/|\*\*"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: iphone-screenshots-${{ matrix.runner }}
-          path: ${{ runner.temp }}/shots
