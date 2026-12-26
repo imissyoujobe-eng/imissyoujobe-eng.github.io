@@ -1,0 +1,62 @@
+# Checks the Prenuptials Now! iPhone app: builds it and runs it in the iPhone simulator, including a pretend
+# Apple purchase. Screenshots are in the run's Artifacts. The real build that goes to TestFlight is made by
+# Codemagic (codemagic.yaml), because it holds the Apple signing files.
+name: Prenup iPhone check
+
+on:
+  push:
+    paths:
+      - 'prenup/**'
+      - '!prenup/android/**'
+      - '.github/workflows/prenup-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prenup-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the Xcode project
+        run: |
+          brew install --quiet xcodegen
+          sh prenup/ios/prepare.sh
+          xcodebuild -version
+      - name: Pick an iPhone simulator
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          os=sorted((k for k in d if '.iOS-' in k and any('iPhone' in x['name'] for x in d[k])), key=lambda k:[int(n) for n in k.split('.iOS-')[1].split('-')])[-1]
+          p=[x for x in d[os] if 'iPhone' in x['name']]
+          x=next((x for x in p if 'Pro Max' in x['name']), p[0])
+          print(os, x['name'], file=sys.stderr); print(x['udid'])")
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$ID" -b
+      - name: Build and test
+        working-directory: prenup/ios
+        env:
+          TEST_RUNNER_SHOTS_DIR: ${{ runner.temp }}/shots
+        run: |
+          set -o pipefail
+          xcodebuild test -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" \
+            -derivedDataPath build/dd -resultBundlePath build/result.xcresult CODE_SIGNING_ALLOWED=NO \
+            | grep -E "error:|warning: .*App/|Test Case|Executed|\*\*|XCTAssert|failed"
+      - name: Build the App Store version (unsigned, only to check it compiles)
+        working-directory: prenup/ios
+        run: |
+          set -o pipefail
+          xcodebuild build -project PrenupApp.xcodeproj -scheme PrenupApp -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO | grep -E "error:|warning: .*App/|\*\*"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-screenshots
+          path: ${{ runner.temp }}/shots

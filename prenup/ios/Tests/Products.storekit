@@ -1,0 +1,72 @@
+{
+  "identifier": "7E1C0A52",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "10000000",
+      "localizations": [
+        {
+          "description": "Prenup paperwork",
+          "displayName": "Prenup paperwork",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "prenup_agreement",
+      "referenceName": "Prenup paperwork",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "22.99",
+      "familyShareable": false,
+      "internalID": "10000001",
+      "localizations": [
+        {
+          "description": "Postnup paperwork",
+          "displayName": "Postnup paperwork",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "postnup_agreement",
+      "referenceName": "Postnup paperwork",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "10000002",
+      "localizations": [
+        {
+          "description": "Prenup document vault",
+          "displayName": "Prenup document vault",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "prenup_vault_addon",
+      "referenceName": "Prenup document vault",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "22.99",
+      "familyShareable": false,
+      "internalID": "10000003",
+      "localizations": [
+        {
+          "description": "Postnup document vault",
+          "displayName": "Postnup document vault",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "postnup_vault_addon",
+      "referenceName": "Postnup document vault",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {},
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

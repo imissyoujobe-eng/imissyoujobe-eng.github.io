@@ -1,0 +1,5 @@
+www/
+*.xcodeproj
+build/
+DerivedData/
+App/Info.plist

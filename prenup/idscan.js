@@ -47,6 +47,10 @@
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error('That file is not a photo we can open.')); i.src = url; });
+      // iPhone app: Apple's reader first (fast, any angle); the slower tries below are the backup.
+      if (globalThis.PrenupApp && PrenupApp.platform === 'ios') {
+        try { const codes = await new BarcodeDetector({ formats: ['pdf417'] }).detect(img), p = codes.length && parseAAMVA(codes[0].rawValue); if (p) return p; } catch (e) {}
+      }
       const hints = new Map();
       hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [ZX.BarcodeFormat.PDF_417]);
       hints.set(ZX.DecodeHintType.TRY_HARDER, true);
