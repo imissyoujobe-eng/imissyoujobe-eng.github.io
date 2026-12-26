@@ -20,8 +20,16 @@ concurrency:
 
 jobs:
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:                # side by side, so one slow part doesn't hold up the other
+          - part: payment
+            only: -only-testing:PrenupTests/PrenupTests/testBuysPaperworkThenVault
+          - part: app
+            only: -skip-testing:PrenupTests/PrenupTests/testBuysPaperworkThenVault
     runs-on: xcode-27        # the newest Xcode, like Codemagic's
-    timeout-minutes: 45
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: Make the Xcode project
@@ -48,11 +56,12 @@ jobs:
           set -o pipefail
           xcodebuild test -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" \
             -derivedDataPath build/dd -resultBundlePath build/result.xcresult CODE_SIGNING_ALLOWED=NO \
-            | grep -E "error:|warning: .*App/|Test Case|Executed|\*\*|XCTAssert|failed"
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 60 ${{ matrix.only }} \
+            | grep --line-buffered -E "error:|warning: .*App/|Test Case|Executed|\*\*|XCTAssert|failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-screenshots
+          name: iphone-screenshots-${{ matrix.part }}
           path: ${{ runner.temp }}/shots
 
   release:
