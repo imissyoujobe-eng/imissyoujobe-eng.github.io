@@ -48,16 +48,32 @@ jobs:
           print(os, x['name'], file=sys.stderr); print(x['udid'])")
           echo "SIM=$ID" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$ID" -b
-      - name: Build and test
+      - name: Build
+        working-directory: prenup/ios
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" \
+            -derivedDataPath build/dd | grep --line-buffered -E "error:|warning: .*App/|\*\*"
+      - name: Test
         working-directory: prenup/ios
         env:
           TEST_RUNNER_SHOTS_DIR: ${{ runner.temp }}/shots
         run: |
-          set -o pipefail
-          xcodebuild test -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" \
-            -derivedDataPath build/dd -resultBundlePath build/result.xcresult CODE_SIGNING_ALLOWED=NO \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 60 ${{ matrix.only }} \
-            | grep --line-buffered -E "error:|warning: .*App/|Test Case|Executed|\*\*|XCTAssert|failed"
+          mkdir -p "$RUNNER_TEMP/shots"
+          xcodebuild test-without-building -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" \
+            -derivedDataPath build/dd -parallel-testing-enabled NO ${{ matrix.only }} > "$RUNNER_TEMP/shots/log.txt" 2>&1 &
+          PID=$!
+          # If it stalls, keep a picture and a trace of what it was doing, then stop.
+          for i in $(seq 1 48); do kill -0 $PID 2>/dev/null || break; sleep 5; done
+          if kill -0 $PID 2>/dev/null; then
+            echo "Stalled after 4 minutes"
+            xcrun simctl io "$SIM" screenshot "$RUNNER_TEMP/shots/stalled.png" || true
+            APP=$(pgrep -f 'PrenupApp.app/PrenupApp' | head -1)
+            [ -n "$APP" ] && sample "$APP" 2 -file "$RUNNER_TEMP/shots/stalled.txt" >/dev/null 2>&1 || echo "The app isn't running"
+            kill -9 $PID; STALLED=1
+          fi
+          grep -E "error:|Test Case|Executed|\*\*|failed" "$RUNNER_TEMP/shots/log.txt" || tail -40 "$RUNNER_TEMP/shots/log.txt"
+          [ -z "$STALLED" ] && wait $PID
       - uses: actions/upload-artifact@v4
         if: always()
         with:
