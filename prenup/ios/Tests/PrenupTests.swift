@@ -12,10 +12,8 @@ final class PrenupTests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         let window = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first }.first)
-        window.rootViewController?.dismiss(animated: false)
-        app = WebViewController()
-        window.rootViewController = app
-        app.loadViewIfNeeded()
+        app = try XCTUnwrap(window.rootViewController as? WebViewController)
+        app.dismiss(animated: false)
         try await until("the page loads") { try await self.bool("return typeof cfg !== 'undefined' && !!cfg && !!window.PrenupVault") }
         try await reset(lang: "en")
     }
@@ -25,7 +23,13 @@ final class PrenupTests: XCTestCase {
     @discardableResult
     private func js(_ code: String, _ args: [String: Any] = [:]) async throws -> Any? {
         try await withCheckedThrowingContinuation { c in
+            var answered = false                         // all on the main thread
+            DispatchQueue.main.asyncAfter(deadline: .now() + 25) {
+                if !answered { answered = true; c.resume(throwing: NSError(domain: "The page didn't answer: " + code.prefix(120), code: 1)) }
+            }
             app.web.callAsyncJavaScript(code, arguments: args, in: nil, in: .page) { r in
+                guard !answered else { return }
+                answered = true
                 switch r {
                 case .success(let v): c.resume(returning: v is NSNull ? nil : v)
                 case .failure(let e): c.resume(throwing: e)

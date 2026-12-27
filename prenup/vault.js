@@ -177,7 +177,7 @@
   // Erase everything this app keeps on this phone (answers, vault queue, sign-in).
   async function eraseLocal() {
     try { Object.keys(localStorage).filter((k) => /^prenup/i.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
-    await new Promise((res) => { try { const r = indexedDB.deleteDatabase('prenup-vault'); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch (e) { res(); } });
+    await new Promise((res) => { try { const r = indexedDB.deleteDatabase('prenup-vault'); r.onsuccess = r.onerror = r.onblocked = () => res(); setTimeout(res, 3000); } catch (e) { res(); } });
   }
 
   // Send everything still waiting. Returns how many are still waiting.
