@@ -25,7 +25,7 @@ jobs:
       matrix:
         include:                # side by side, so one slow part doesn't hold up the other
           - part: payment
-            ios: 27.0           # Apple's pretend App Store is unreliable from the command line on some versions
+            ios: '27.0'           # Apple's pretend App Store is unreliable from the command line on some versions
             only: -only-testing:PrenupTests/PrenupTests/testBuysPaperworkThenVault
           - part: app
             ios: ''
@@ -78,7 +78,7 @@ jobs:
             kill -9 $PID; STALLED=1
           fi
           if [ -n "$STALLED" ]; then tail -60 "$RUNNER_TEMP/shots/log.txt"; head -60 "$RUNNER_TEMP/shots/stalled.txt"; fi
-          grep -E "PAY:|error:|Test Case|Executed|\*\*|failed" "$RUNNER_TEMP/shots/log.txt" || tail -40 "$RUNNER_TEMP/shots/log.txt"
+          grep -E "PAY:|SCAN:|error:|Test Case|Executed|\*\*|failed" "$RUNNER_TEMP/shots/log.txt" || tail -40 "$RUNNER_TEMP/shots/log.txt"
           [ -z "$STALLED" ] && wait $PID
       - uses: actions/upload-artifact@v4
         if: always()

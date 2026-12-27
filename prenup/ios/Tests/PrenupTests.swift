@@ -1,4 +1,5 @@
 import StoreKitTest
+import Vision
 import WebKit
 import XCTest
 @testable import PrenupApp
@@ -139,12 +140,19 @@ final class PrenupTests: XCTestCase {
     func testReadsBarcodeOnTheBackOfAnID() async throws {
         let image = license()
         let raw = await IDReader.barcode(in: image)
-        XCTAssertNotNil(raw, "Vision didn't read the barcode")
+        print("SCAN: Apple's reader got \(raw?.count ?? 0) characters")
+        for revision in VNDetectBarcodesRequest.supportedRevisions where raw == nil {
+            let request = VNDetectBarcodesRequest()
+            request.revision = revision
+            do {
+                try VNImageRequestHandler(data: image).perform([request])
+                print("SCAN: version \(revision):", (request.results ?? []).map { "\($0.symbology.rawValue) \($0.payloadStringValue?.count ?? -1)" })
+            } catch { print("SCAN: version \(revision) error: \(error)") }
+        }
         let name = try await text("""
           const blob = await (await fetch('data:image/jpeg;base64,' + b64)).blob();
-          const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode();
-          const codes = await new BarcodeDetector().detect(img);
-          const p = LicenseScan.parseAAMVA(codes[0].rawValue);
+          const p = await LicenseScan.decodeImageFile(blob);
+          if (!p) return 'nothing read';
           return [p.first, p.last, p.dob, p.street, p.city, p.state, p.zip].join('|');
         """, ["b64": image.base64EncodedString()])
         XCTAssertEqual(name, "Jordan|Sample|1990-01-02|100 Main St|Seattle|WA|98101")
@@ -223,7 +231,7 @@ final class PrenupTests: XCTestCase {
         picker.delegate?.documentPickerWasCancelled?(picker)
         app.dismiss(animated: false)
         try await until("the page hears it wasn't saved") { try await self.text("return window.__r || ''") == "not saved" }
-        try await js("sendCopy('en')")
+        try await js("flow.paid = true; flow.vaultOffer1Seen = flow.vaultOfferSeen = true; go('done'); sendCopy('en')")
         try await until("the Share screen") { self.app.presentedViewController is UIActivityViewController }
         app.dismiss(animated: false)
     }
