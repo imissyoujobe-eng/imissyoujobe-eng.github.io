@@ -25,11 +25,13 @@ jobs:
       matrix:
         include:                # side by side, so one slow part doesn't hold up the other
           - part: payment
+            ios: 27.0           # Apple's pretend App Store is unreliable from the command line on some versions
             only: -only-testing:PrenupTests/PrenupTests/testBuysPaperworkThenVault
           - part: app
+            ios: ''
             only: -skip-testing:PrenupTests/PrenupTests/testBuysPaperworkThenVault
     runs-on: xcode-27        # the newest Xcode, like Codemagic's
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Make the Xcode project
@@ -44,11 +46,12 @@ jobs:
           d=json.load(sys.stdin)['devices']
           p=[([int(n) for n in re.findall(r'\d+', k.split('.iOS-')[1])[:2]], 'Pro Max' in x['name'], x['name'], x['udid'])
              for k in d if '.iOS-' in k for x in d[k] if 'iPhone' in x['name']]
+          want='${{ matrix.ios }}'
+          p=[x for x in p if '.'.join(map(str,x[0]))==want] or p
           for x in sorted(p): print(x, file=sys.stderr)
           best=[x for x in p if x[1]] or p
           x=sorted(best)[-1]; print('Using', x, file=sys.stderr); print(x[3])")
           echo "SIM=$ID" >> "$GITHUB_ENV"
-          xcrun simctl bootstatus "$ID" -b
       - name: Build
         working-directory: prenup/ios
         run: |
@@ -61,19 +64,21 @@ jobs:
           TEST_RUNNER_SHOTS_DIR: ${{ runner.temp }}/shots
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
+          xcrun simctl bootstatus "$SIM" -b >/dev/null
           xcodebuild test-without-building -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" \
             -derivedDataPath build/dd -parallel-testing-enabled NO ${{ matrix.only }} > "$RUNNER_TEMP/shots/log.txt" 2>&1 &
           PID=$!
           # If it stalls, keep a picture and a trace of what it was doing, then stop.
-          for i in $(seq 1 48); do kill -0 $PID 2>/dev/null || break; sleep 5; done
+          for i in $(seq 1 96); do kill -0 $PID 2>/dev/null || break; sleep 5; done
           if kill -0 $PID 2>/dev/null; then
-            echo "Stalled after 4 minutes"
+            echo "Stalled after 8 minutes"
             xcrun simctl io "$SIM" screenshot "$RUNNER_TEMP/shots/stalled.png" || true
             APP=$(pgrep -f 'PrenupApp.app/PrenupApp' | head -1)
             [ -n "$APP" ] && sample "$APP" 2 -file "$RUNNER_TEMP/shots/stalled.txt" >/dev/null 2>&1 || echo "The app isn't running"
             kill -9 $PID; STALLED=1
           fi
-          grep -E "error:|Test Case|Executed|\*\*|failed" "$RUNNER_TEMP/shots/log.txt" || tail -40 "$RUNNER_TEMP/shots/log.txt"
+          if [ -n "$STALLED" ]; then tail -60 "$RUNNER_TEMP/shots/log.txt"; head -60 "$RUNNER_TEMP/shots/stalled.txt"; fi
+          grep -E "PAY:|error:|Test Case|Executed|\*\*|failed" "$RUNNER_TEMP/shots/log.txt" || tail -40 "$RUNNER_TEMP/shots/log.txt"
           [ -z "$STALLED" ] && wait $PID
       - uses: actions/upload-artifact@v4
         if: always()

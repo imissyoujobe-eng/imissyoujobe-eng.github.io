@@ -100,6 +100,20 @@ final class PrenupTests: XCTestCase {
 
     // MARK: tests
 
+    /// The page fills the screen between the clock and the bottom bar, and never sits under the notch.
+    func testFitsTheScreen() async throws {
+        app.view.layoutIfNeeded()
+        let safe = app.view.safeAreaLayoutGuide.layoutFrame
+        XCTAssertGreaterThan(safe.minY, 20)
+        XCTAssertEqual(app.web.frame, CGRect(x: 0, y: safe.minY, width: app.view.bounds.width, height: safe.height))
+        for stage in ["welcome", "start", "id", "pay"] {
+            try await fill()
+            try await js("go(s)", ["s": stage])
+            let spill = try await js("return document.documentElement.scrollWidth - innerWidth") as? Int
+            XCTAssertEqual(spill, 0, "\(stage) is wider than the screen")
+        }
+    }
+
     func testPageHasWhatItNeeds() async throws {
         let secure = try await bool("return isSecureContext && !!crypto.subtle && !!navigator.mediaDevices && !!navigator.mediaDevices.getUserMedia")
         XCTAssertTrue(secure, "camera and encryption need a secure page")
@@ -161,6 +175,10 @@ final class PrenupTests: XCTestCase {
         session.disableDialogs = true
         session.clearTransactions()
         try await fill()
+        do {
+            let found = try await Product.products(for: Array(Store.productFor.values))
+            print("PAY: Apple's test store has \(found.map(\.id).sorted())")
+        } catch { print("PAY: Apple's test store failed: \(error)") }
         await app.store.load()
         try await js("go('pay')")
         try await until("Apple's price shows") { try await self.text("return playPrices.prenup || ''") == "$19.99" }
