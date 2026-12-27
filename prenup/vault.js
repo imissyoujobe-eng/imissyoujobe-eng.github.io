@@ -77,12 +77,14 @@
     localStorage.setItem(KEYQ, JSON.stringify(keyQueue().concat([item])));
     await flushKeys();
   }
-  // Edge Function verify-vault-purchase (vault/functions): checks the purchase with Google Play.
+  // Edge Functions verify-vault-purchase and verify-vault-purchase-apple (vault/functions): check the purchase
+  // with Google Play or with Apple (iPhone purchases have a token that starts with "apple:").
   async function verifyPurchase(k) {
     const s = await session();
+    const fn = /^apple:/.test(k.purchase_token) ? 'verify-vault-purchase-apple' : 'verify-vault-purchase';
     let r;
     try {
-      r = await fetch(`${CFG().url}/functions/v1/verify-vault-purchase`, { method: 'POST', headers: headers(s.access_token, { 'Content-Type': 'application/json' }),
+      r = await fetch(`${CFG().url}/functions/v1/${fn}`, { method: 'POST', headers: headers(s.access_token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ code_hash: k.code_hash, agreement_type: k.agreement_type, purchase_token: k.purchase_token, order_id: k.play_order_id }) });
     } catch (e) { return 'retry'; }
     if (r.ok) return 'done';
@@ -97,10 +99,10 @@
     const left = [];
     for (const k of keyQueue()) {
       try {
-        // A real Google Play purchase: ask the server to check it with Google Play and save the code as verified.
+        // A real purchase: ask the server to check it with the store and save the code as verified.
         if (k.purchase_token && k.purchase_token !== 'TEST') {
           const v = await verifyPurchase(k);
-          if (v === 'done' || v === 'refused') continue;   // refused: Google says it isn't a paid vault purchase
+          if (v === 'done' || v === 'refused') continue;   // refused: the store says it isn't a paid vault purchase
           if (v === 'retry') { left.push(k); continue; }
           // 'fallback': the check isn't set up on the server yet, so save the code the plain way
         }
@@ -175,7 +177,7 @@
   // Erase everything this app keeps on this phone (answers, vault queue, sign-in).
   async function eraseLocal() {
     try { Object.keys(localStorage).filter((k) => /^prenup/i.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
-    await new Promise((res) => { try { const r = indexedDB.deleteDatabase('prenup-vault'); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch (e) { res(); } });
+    await new Promise((res) => { try { const r = indexedDB.deleteDatabase('prenup-vault'); r.onsuccess = r.onerror = r.onblocked = () => res(); setTimeout(res, 3000); } catch (e) { res(); } });
   }
 
   // Send everything still waiting. Returns how many are still waiting.

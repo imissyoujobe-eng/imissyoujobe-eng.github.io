@@ -47,6 +47,10 @@
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error('That file is not a photo we can open.')); i.src = url; });
+      // iPhone app: Apple's reader first (fast, any angle); the slower tries below are the backup.
+      if (globalThis.PrenupApp && PrenupApp.platform === 'ios') {
+        try { const codes = await new BarcodeDetector({ formats: ['pdf417'] }).detect(img), p = codes.length && parseAAMVA(codes[0].rawValue); if (p) return p; } catch (e) {}
+      }
       const hints = new Map();
       hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [ZX.BarcodeFormat.PDF_417]);
       hints.set(ZX.DecodeHintType.TRY_HARDER, true);
@@ -104,7 +108,10 @@
     try { if ('BarcodeDetector' in globalThis && (await BarcodeDetector.getSupportedFormats()).includes('pdf417')) detector = new BarcodeDetector({ formats: ['pdf417'] }); } catch (e) {}
     const ZX = globalThis.ZXing;
     let reader = null;
-    if (!detector && ZX) {
+    // iPhone app: Apple's reader does the work, and ZXing looks at every third frame as a backup.
+    const both = !!(detector && globalThis.PrenupApp && PrenupApp.platform === 'ios');
+    let frame = 0;
+    if ((!detector || both) && ZX) {
       const hints = new Map();
       hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [ZX.BarcodeFormat.PDF_417]);
       hints.set(ZX.DecodeHintType.TRY_HARDER, true);
@@ -122,7 +129,8 @@
           if (detector) {
             const codes = await detector.detect(video);
             if (codes.length) text = codes[0].rawValue;
-          } else {
+          }
+          if (!text && reader && (!detector || frame++ % 3 === 2)) {
             const s = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
             const w = Math.round(video.videoWidth * s), h = Math.round(video.videoHeight * s);
             // Alternate upright and sideways frames so the card can be held either way.

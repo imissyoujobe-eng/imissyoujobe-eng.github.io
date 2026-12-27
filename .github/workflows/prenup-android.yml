@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - 'prenup/**'
+      - '!prenup/ios/**'
       - '.github/workflows/prenup-android.yml'
   workflow_dispatch:
 

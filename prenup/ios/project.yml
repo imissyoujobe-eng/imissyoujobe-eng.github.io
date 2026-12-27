@@ -1,0 +1,70 @@
+# Xcode project recipe (XcodeGen). prepare.sh turns it into PrenupApp.xcodeproj.
+name: PrenupApp
+options:
+  bundleIdPrefix: squeezeproductions
+  deploymentTarget: { iOS: "16.0" }
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # The number App Store Connect gives the app (App Information > Apple ID). Empty until the app exists there.
+    APP_STORE_ID: ""
+targets:
+  PrenupApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: www
+        type: folder          # the web app, bundled as is, so it works offline
+        buildPhase: resources
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Prenuptials Now!
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, es]
+        AppStoreID: $(APP_STORE_ID)
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: { UIColorName: Brand }
+        UIRequiredDeviceCapabilities: [arm64]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        NSCameraUsageDescription: Prenuptials Now! uses the camera to read your ID and fill in names and addresses, and to photograph your signed pages. ID pictures are read on your phone and are never saved or uploaded.
+        NSPhotoLibraryUsageDescription: Choose a photo of an ID to fill in a name and address, or photos of your signed pages.
+        NSMicrophoneUsageDescription: Prenuptials Now! uses the microphone only while you are speaking an answer.
+        NSSpeechRecognitionUsageDescription: Your speech is turned into text so you can talk instead of typing your answers.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: squeezeproductions.prenuptialsnow
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+  PrenupTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: PrenupApp }]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: squeezeproductions.prenuptialsnow.tests
+schemes:
+  PrenupApp:
+    build:
+      targets: { PrenupApp: all, PrenupTests: [test] }
+    run: { config: Debug }
+    test:
+      config: Debug
+      targets: [PrenupTests]
+    archive: { config: Release }

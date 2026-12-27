@@ -592,3 +592,21 @@ window.I18N = {
     startOverConfirm: 'Toque otra vez para borrar sus respuestas y empezar de nuevo.'
   }
 };
+
+// iPhone app: Apple's names instead of Google Play's (Apple rejects apps that mention other app stores).
+if (window.PrenupApp && window.PrenupApp.platform === 'ios') {
+  Object.assign(I18N.en, {
+    playPending: 'Your payment is waiting for approval with Apple. We’ll continue as soon as it goes through.',
+    playFail: 'App Store payment isn’t available right now. Check your connection and try again.',
+    payInApp: 'Payment is done in our iPhone app.', payGetApp: 'Get the app on the App Store',
+    sheetNoCharge: 'Practice payment. You won’t be charged. In the App Store version, Apple’s own payment screen opens here.',
+    camDenied: 'The camera is blocked. Allow it in Settings > Apps > Prenuptials Now!, or upload a photo instead.'
+  });
+  Object.assign(I18N.es, {
+    playPending: 'Su pago está pendiente de aprobación con Apple. Seguiremos en cuanto se confirme.',
+    playFail: 'El pago de la App Store no está disponible ahora. Revise su conexión e intente de nuevo.',
+    payInApp: 'El pago se hace en nuestra app para iPhone.', payGetApp: 'Descargar la app en la App Store',
+    sheetNoCharge: 'Pago de práctica. No se le cobrará. En la versión de la App Store, aquí se abre la pantalla de pago de Apple.',
+    camDenied: 'La cámara está bloqueada. Permítala en Configuración > Apps > Prenuptials Now!, o suba una foto.'
+  });
+}

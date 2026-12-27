@@ -6,7 +6,8 @@ let cfg;
 // STATIC is set by the browser-only build (GitHub site, Android app, Claude test link): PDFs are made on
 // the device and payment is a test step. Without it the server takes payment through Stripe.
 const STATIC = window.STATIC_CONFIG || null;
-const NATIVE = window.PrenupApp || null; // the Android app's bridge
+const NATIVE = window.PrenupApp || null; // the Android or iPhone app's bridge
+const IOS = !!(NATIVE && NATIVE.platform === 'ios');
 const IN_CLAUDE = !!(STATIC && window.claude && !NATIVE);
 
 // ---------- saved progress ----------
@@ -369,11 +370,13 @@ function renderId() {
 // Prenup $19.99, postnup $22.99 (James, 2026-12-19). The server charges the same prices.
 const PRICES = { prenup: 1999, postnup: 2299 };
 // How the pay step works:
-//   play  - Android app from the Play Store: Google Play payment
+//   play  - Android app from the Play Store: Google Play payment. iPhone app: Apple in-app purchase
 //   test  - side-loaded test APK, or the website before the Play listing is live: free, marked as a test
 //   store - website once the Play listing is live: send people to the Play Store app to pay
 //   server- Node server version (Stripe), not used for now
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=io.github.imissyoujobe.prenup';
+// Where "Share" and "Rate" point. iPhone: the App Store page once it exists, the website until then.
+const STORE_URL = IOS ? NATIVE.storeUrl || 'https://imissyoujobe-eng.github.io/prenup/' : PLAY_URL;
 const PAY_MODE = NATIVE && NATIVE.payMode ? NATIVE.payMode() : STATIC ? (STATIC.config.playLive ? 'store' : 'test') : 'server';
 let playPrices = {};
 try { if (PAY_MODE === 'play') playPrices = JSON.parse(NATIVE.prices() || '{}'); } catch (e) {}
@@ -432,7 +435,15 @@ function testCheckout(title, price) {
     };
   });
 }
-// Google Play's answer. The purchase is saved here first, then Play is told to finish it.
+// iPhone test copies (TestFlight) before the App Store products exist: the practice payment, no charge.
+// The app only calls this in test copies, never in the version from the App Store.
+window.prenupPracticePay = async (type) => {
+  const post = /^postnup/.test(type), vault = /_vaultonly$/.test(type);
+  const title = t(vault ? 'sheetVault' : flow.buyingCopy ? 'sheetCopy' : 'sheetPaper', post);
+  const ok = await testCheckout(title, money(PRICES[post ? 'postnup' : 'prenup']));
+  window.onNativePurchase(type, ok ? 'ok' : 'canceled', ok ? 'TEST' : '', ok ? 'TEST' : '');
+};
+// The store's answer (Google Play or Apple). The purchase is saved here first, then the store is told to finish it.
 window.onNativePurchase = (type, status, orderId, token) => {
   const err = $('payErr') || $('offerErr') || $('doneMsg'), btn = $('payBtn') || $('offerYes');
   if (status === 'ok') {
@@ -717,7 +728,7 @@ function renderCodeEnd() {
   toTop();
 }
 // ---------- share, rate, feedback ----------
-const shareText = () => t('shareText', PLAY_URL);
+const shareText = () => t('shareText', STORE_URL);
 async function shareApp(msgBox) {
   try {
     if (NATIVE && NATIVE.share) return NATIVE.share(shareText());
@@ -727,7 +738,7 @@ async function shareApp(msgBox) {
 }
 function rateApp() {
   if (NATIVE && NATIVE.rate) return NATIVE.rate();
-  window.open(PLAY_URL, '_blank');
+  window.open(STORE_URL, '_blank');
 }
 function renderFeedback() {
   const back = flow.stage;
@@ -742,7 +753,7 @@ function renderFeedback() {
   $('fbSend').onclick = async () => {
     const msg = $('fbMsg').value.trim(); if (msg.length < 3) { $('fbErr').textContent = t('fbNeed'); return; }
     $('fbSend').disabled = true;
-    if (window.PrenupVault && PrenupVault.feedback) await PrenupVault.feedback({ message: msg.slice(0, 4000), email: $('fbEmail').value.trim().slice(0, 200) || null, lang, app_version: NATIVE ? 'android' : 'web' }).catch(() => {});
+    if (window.PrenupVault && PrenupVault.feedback) await PrenupVault.feedback({ message: msg.slice(0, 4000), email: $('fbEmail').value.trim().slice(0, 200) || null, lang, app_version: IOS ? 'ios' : NATIVE ? 'android' : 'web' }).catch(() => {});
     $('page').innerHTML = `<h2>🙏 ${esc(t('fbThanks'))}</h2><div class="nav"><span></span><button type="button" class="primary" id="fbDone">${esc(t('cont'))}</button></div>`;
     $('fbDone').onclick = () => { flow.stage = back; show(); toTop(); };
   };

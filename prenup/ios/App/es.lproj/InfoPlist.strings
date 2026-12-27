@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Prenuptials Now!";
+"NSCameraUsageDescription" = "Prenuptials Now! usa la cámara para leer su identificación y llenar nombres y direcciones, y para fotografiar las páginas firmadas. Las fotos de la identificación se leen en su teléfono y nunca se guardan ni se envían.";
+"NSPhotoLibraryUsageDescription" = "Elija una foto de una identificación para llenar un nombre y una dirección, o fotos de las páginas firmadas.";
+"NSMicrophoneUsageDescription" = "Prenuptials Now! usa el micrófono solo mientras usted dice una respuesta.";
+"NSSpeechRecognitionUsageDescription" = "Su voz se convierte en texto para que pueda hablar en lugar de escribir sus respuestas.";

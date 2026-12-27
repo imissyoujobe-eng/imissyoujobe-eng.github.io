@@ -1,0 +1,39 @@
+# Codemagic cloud build for the Prenuptials Now! iPhone app (same setup as Divorce Me!): builds on Codemagic's
+# Macs and uploads to App Store Connect, where the build shows up in TestFlight. No Mac needed.
+# It never sends anything to App Store review. First-time steps: prenup/ios/README.md
+workflows:
+  prenup-ios-testflight:
+    name: Prenuptials Now! to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Divorce Me Key          # the same Apple key Divorce Me! uses in Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: squeezeproductions.prenuptialsnow
+      xcode: latest
+    triggering:
+      events: []                                 # builds start only when you press Start new build
+    scripts:
+      - name: Make the Xcode project
+        script: |
+          brew install xcodegen
+          sh prenup/ios/prepare.sh
+      - name: Set the build number
+        script: |
+          cd prenup/ios
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"[0-9]*\"/CURRENT_PROJECT_VERSION: \"$BUILD_NUMBER\"/" project.yml
+          xcodegen generate
+          echo "Build number $BUILD_NUMBER"
+      - name: Use the App Store signing files
+        script: xcode-project use-profiles --project prenup/ios/PrenupApp.xcodeproj
+      - name: Build the app file (.ipa)
+        script: xcode-project build-ipa --project prenup/ios/PrenupApp.xcodeproj --scheme PrenupApp
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false              # upload only: your own testers get it, no Apple review
