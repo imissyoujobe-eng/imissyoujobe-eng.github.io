@@ -6,10 +6,15 @@ enum IDReader {
     /// The PDF417 barcode on the back of a license, as raw text. Nil when there isn't one in the picture.
     static func barcode(in image: Data) async -> String? {
         await run {
-            let request = VNDetectBarcodesRequest()
-            request.symbologies = [.pdf417]
-            try VNImageRequestHandler(data: image).perform([request])
-            return request.results?.compactMap(\.payloadStringValue).first
+            // The newest reader first, then the older one, which sometimes reads a barcode the new one misses.
+            for revision in [VNDetectBarcodesRequest.currentRevision, VNDetectBarcodesRequestRevision2] {
+                let request = VNDetectBarcodesRequest()
+                request.revision = revision
+                request.symbologies = [.pdf417]
+                try? VNImageRequestHandler(data: image).perform([request])
+                if let text = request.results?.compactMap(\.payloadStringValue).first { return text }
+            }
+            return nil
         }
     }
 

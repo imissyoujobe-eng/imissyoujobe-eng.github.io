@@ -5,7 +5,8 @@ reading (Apple Vision), voice typing, payment (Apple in-app purchase), saving, p
 
 - Bundle ID: `squeezeproductions.prenuptialsnow` (can't be changed once the app is on App Store Connect)
 - `prepare.sh` copies the web app in and makes the Xcode project from `project.yml` (XcodeGen).
-- Every push runs the app in Apple's iPhone simulator (workflow `Prenup iPhone check`), including a pretend purchase.
+- Every push runs the app in Apple's iPhone simulator (workflow `Prenup iPhone check`). The Apple purchase itself is skipped
+  there when Apple's test store has no products (a known Apple bug), so check a purchase in TestFlight.
 - `codemagic.yaml` at the top of the repo makes the signed build and uploads it to TestFlight. It only runs when
   someone presses Start new build, and it never sends the app to App Store review.
 

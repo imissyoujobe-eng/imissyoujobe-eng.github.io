@@ -1,5 +1,4 @@
 import StoreKitTest
-import Vision
 import WebKit
 import XCTest
 @testable import PrenupApp
@@ -140,15 +139,7 @@ final class PrenupTests: XCTestCase {
     func testReadsBarcodeOnTheBackOfAnID() async throws {
         let image = license()
         let raw = await IDReader.barcode(in: image)
-        print("SCAN: Apple's reader got \(raw?.count ?? 0) characters")
-        for revision in VNDetectBarcodesRequest.supportedRevisions where raw == nil {
-            let request = VNDetectBarcodesRequest()
-            request.revision = revision
-            do {
-                try VNImageRequestHandler(data: image).perform([request])
-                print("SCAN: version \(revision):", (request.results ?? []).map { "\($0.symbology.rawValue) \($0.payloadStringValue?.count ?? -1)" })
-            } catch { print("SCAN: version \(revision) error: \(error)") }
-        }
+        XCTAssertNotNil(raw, "Apple's reader didn't read the barcode")
         let name = try await text("""
           const blob = await (await fetch('data:image/jpeg;base64,' + b64)).blob();
           const p = await LicenseScan.decodeImageFile(blob);
@@ -183,10 +174,10 @@ final class PrenupTests: XCTestCase {
         session.disableDialogs = true
         session.clearTransactions()
         try await fill()
-        do {
-            let found = try await Product.products(for: Array(Store.productFor.values))
-            print("PAY: Apple's test store has \(found.map(\.id).sorted())")
-        } catch { print("PAY: Apple's test store failed: \(error)") }
+        // Known Apple bug: from the command line the simulator's test store often has no products
+        // (developer.apple.com/forums/thread/826971). Then this can only be checked with a TestFlight purchase.
+        let found = (try? await Product.products(for: Array(Store.productFor.values))) ?? []
+        try XCTSkipIf(found.isEmpty, "Apple's test store has no products here, so the Apple purchase itself was NOT tested")
         await app.store.load()
         try await js("go('pay')")
         try await until("Apple's price shows") { try await self.text("return playPrices.prenup || ''") == "$19.99" }
@@ -212,9 +203,22 @@ final class PrenupTests: XCTestCase {
         XCTAssertTrue(locked)
     }
 
+    /// A paid purchase arriving from Apple's side unlocks the paperwork once, and keeps Apple's number for the vault.
+    func testPurchaseFromAppleUnlocks() async throws {
+        try await fill()
+        try await js("go('pay')")
+        app.store.onPurchase("prenup", .ok, "55", "apple:55")
+        try await until("the paperwork is paid") { try await self.bool("return flow.paid === true && flow.stage === 'offer'") }
+        app.store.onPurchase("prenup_vaultonly", .ok, "56", "apple:56")
+        try await until("the vault is bought") { try await self.bool("return flow.vault === true && !!flow.vaultCode") }
+        let token = try await text("return JSON.parse(localStorage.getItem('prenupVaultKeysPending') || '[]').map((k) => k.purchase_token).join()")
+        XCTAssertEqual(token, "apple:56")
+    }
+
+    /// Pay button -> iPhone -> no products set up yet -> practice payment (test copies only).
     func testPracticePaymentInTestCopies() async throws {
         try await fill()
-        try await js("go('pay'); window.prenupPracticePay('prenup')")
+        try await js("go('pay'); $('payBtn').click()")
         try await until("the practice sheet") { try await self.bool("return !!document.querySelector('.sheetbuy')") }
         try await picture("practice-payment")
         try await js("document.querySelector('.sheetbuy').click()")
