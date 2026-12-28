@@ -232,6 +232,43 @@ Clear the scrollback (Mac Terminal) | Cmd+K
 New tab (Mac Terminal) | Cmd+T
 Move the cursor by clicking (Mac Terminal) | Option+Click | 2
 
+## tmuxkeys | tmux: terminal tabs and splits | cli | *lm | k | Press Ctrl+B, let go, then press the second key. These are the default keys; capital letters need Shift.
+New window (tab) | Ctrl+B then c
+Next or previous window | Ctrl+B then n / Ctrl+B then p
+Go to a window by number | Ctrl+B then 0-9
+Last window you used | Ctrl+B then l | 2
+Rename the window | Ctrl+B then ,
+Close the window (asks first) | Ctrl+B then & | 2
+Split into left and right panes | Ctrl+B then %
+Split into top and bottom panes | Ctrl+B then "
+Move to the pane in that direction | Ctrl+B then Up / Ctrl+B then Down / Ctrl+B then Left / Ctrl+B then Right
+Go to the next pane | Ctrl+B then o
+Zoom a pane to full size and back | Ctrl+B then z
+Close the pane | Ctrl+B then x
+Show pane numbers | Ctrl+B then q | 2
+Resize the pane a little | Ctrl+B then Ctrl+Left / Ctrl+B then Ctrl+Right | 2
+Swap the pane with the previous or next one | Ctrl+B then { / Ctrl+B then } | 3
+Cycle through the pane layouts | Ctrl+B then Space | 2
+Detach (leave it running in the background) | Ctrl+B then d
+Pick a session from a list | Ctrl+B then s | 2
+Pick a window from a list | Ctrl+B then w | 2
+Rename the session | Ctrl+B then $ | 2
+Scroll back (copy mode; q leaves) | Ctrl+B then [ | 2
+Paste what you copied in tmux | Ctrl+B then ] | 2
+Find a window by its text | Ctrl+B then f | 3
+Type a tmux command | Ctrl+B then : | 3
+Show every tmux key | Ctrl+B then ?
+
+## tmuxcmd | tmux commands | cli | lm | c | Start tmux sessions, leave them running, and come back to them later.
+tmux new -s work | Start a new session named work | | 1
+tmux ls | List running sessions | | 1
+tmux attach | Go back to the last session | | 1
+tmux attach -t work | Go back to the session named work | | 1
+tmux attach -d -t work | Attach here and disconnect other screens | | 2
+tmux new -A -s work | Attach to work, or create it if it does not exist | | 2
+tmux kill-session -t work | Close one session and everything in it | | 2
+tmux list-keys -N | List the main keys with a short note on each | | 2
+
 ## bash | Linux & Mac terminal commands | cli | lm | c | Core commands for Bash and Zsh. They work on Linux and macOS (and WSL on Windows).
 pwd | Show the current folder
 ls -lah | List all files with sizes and permissions

@@ -1,0 +1,26 @@
+@@ tmuxcmd | tmux new -s work
+w: Starts tmux with a session called work. Everything you run inside it keeps going even if the window closes or the SSH connection drops.
+y: Use it before a long job on a server, or to keep a set of terminals together.
+t: Press Ctrl+B then d to leave it running, and tmux attach -t work to come back.
+@@ tmuxcmd | tmux ls
+w: Lists the sessions that are running, with how many windows each one has and whether a screen is attached.
+y: Use it when you log back in and want to see what you left running.
+@@ tmuxcmd | tmux attach
+w: Puts you back in the session you used most recently.
+y: The quickest way back in after a dropped connection.
+@@ tmuxcmd | tmux attach -t work
+w: Puts you back in the session named work. -t means target.
+y: Use it when more than one session is running.
+@@ tmuxcmd | tmux attach -d -t work
+w: Attaches to work here and detaches any other terminal that was showing it.
+y: Useful when the session looks tiny because a smaller screen is still attached somewhere else.
+@@ tmuxcmd | tmux new -A -s work
+w: Attaches to work if it exists, and creates it if it does not.
+y: One command that always works, so it is a good one to put in an alias.
+@@ tmuxcmd | tmux kill-session -t work
+w: Ends the session named work and stops the programs running in it.
+y: Use it to clean up a session you no longer need.
+t: Save your work first. This does not ask for confirmation.
+@@ tmuxcmd | tmux list-keys -N
+w: Prints the main tmux keys with a short description of each.
+y: A quick reminder without leaving the terminal. Inside tmux, Ctrl+B then ? shows the same kind of list.

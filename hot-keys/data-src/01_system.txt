@@ -144,6 +144,19 @@ Show the menu bar in older apps | Alt / F10 | 2
 Run a program as administrator from Start search | Ctrl+Shift+Enter | 3
 Show hidden ribbon or toolbar key tips | Alt | 2
 Open Start and type to search instantly | Win then type
+Switch input language or keyboard layout | Win+Space
+Switch input language backward | Win+Shift+Space | 2
+Snap the window to the top half (Windows 11) | Win+Alt+Up | 2
+Snap the window to the bottom half (Windows 11) | Win+Alt+Down | 2
+Open Microsoft Copilot | Win+C
+Open Recall (Copilot+ PCs) | Win+J | 2
+Open Quick Assist (give or get remote help) | Win+Ctrl+Q | 2
+Turn HDR on or off | Win+Alt+B | 2
+Show or hide the date and time on the desktop | Win+Alt+D | 2
+Open the jump list of a taskbar app | Win+Alt+1-9 | 2
+Switch to the last active window of a taskbar app | Win+Ctrl+1-9 | 3
+Lock the screen rotation (tablets) | Win+O | 2
+Find devices on the network | Win+Ctrl+F | 3
 
 ## explorer | File Explorer | sys | w | k | Windows File Explorer.
 New Explorer window | Ctrl+N
@@ -242,6 +255,13 @@ Show the character viewer | Ctrl+Cmd+Space
 Show definition of a selected word | Ctrl+Cmd+D | 3
 Tile window to the left or right half (macOS 15+) | Fn+Ctrl+Left / Fn+Ctrl+Right | 2
 Fill the screen with a window (macOS 15+) | Fn+Ctrl+F | 2
+Tile window to the top or bottom half (macOS 15+) | Fn+Ctrl+Up / Fn+Ctrl+Down | 2
+Center the window (macOS 15+) | Fn+Ctrl+C | 2
+Return the window to its previous size (macOS 15+) | Fn+Ctrl+R | 2
+Put two windows side by side (macOS 15+) | Fn+Ctrl+Shift+Left / Fn+Ctrl+Shift+Right | 2
+Stack two windows top and bottom (macOS 15+) | Fn+Ctrl+Shift+Up / Fn+Ctrl+Shift+Down | 2
+One window on the left, two in quarters (macOS 15+) | Fn+Ctrl+Option+Shift+Left | 3
+One window on the right, two in quarters (macOS 15+) | Fn+Ctrl+Option+Shift+Right | 3
 
 ## finder | Finder | sys | m | k | Mac Finder file browser.
 New Finder window | Cmd+N

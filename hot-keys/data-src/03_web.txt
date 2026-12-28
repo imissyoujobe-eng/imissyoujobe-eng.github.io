@@ -152,6 +152,28 @@ Go to starred | G then S | 2
 Go to sent | G then T | 2
 Go to drafts | G then D | 2
 Show all shortcuts | ?
+Snooze the conversation | B
+Go to all mail | G then A
+Go to Tasks | G then K | 2
+Go to a label | G then L | 2
+Next or previous page | G then N / G then P | 2
+Add the conversation to Tasks | Shift+T | 2
+Compose in a new tab | D | 2
+Reply in a new window | Shift+R | 2
+Reply all in a new window | Shift+A | 2
+Forward in a new window | Shift+F | 2
+Expand the whole conversation | ; | 2
+Collapse the whole conversation | : | 2
+Next or previous message in a conversation | N / P
+Select all conversations | * then A
+Deselect all conversations | * then N
+Select unread conversations | * then U | 2
+Select starred conversations | * then S | 2
+Mark as not important | Minus | 2
+Open the More actions menu | . | 2
+Add Cc recipients | Ctrl+Shift+C / Cmd+Shift+C
+Add Bcc recipients | Ctrl+Shift+B / Cmd+Shift+B
+Remove formatting | Ctrl+\ / Cmd+\ | 2
 
 ## netflix | Video players (Netflix, Prime, most players) | web | a | k | Common keys in browser video players.
 Play or pause | Space / Enter

@@ -69,7 +69,16 @@ for x in errs: print('ERR',x)
 ids=[e['id'] for e in ents]; assert len(ids)==len(set(ids)),'dup ids'
 [x.pop('_r') for x in secs]
 out={'cats':[{'id':a,'t':b} for a,b in CATS],'secs':secs,'e':ents}
+# Spanish: data-src/es/es.txt, lines 'English => Español' ({n} {x} {q} mark patterns). Untranslated text stays in English.
+ES={}
+for raw in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'es','es.txt'),encoding='utf-8'):
+    line=raw.rstrip('\n')
+    if not line.strip() or line.startswith('//'): continue
+    a,b=line.split(' => ',1)
+    if a in ES: print('ERR es: repeated',a)
+    ES[a]=b.strip()
+out['es']=ES
 json.dump(out,open(sys.argv[1],'w'),separators=(',',':'),ensure_ascii=False)
-print(len(secs),'sections',len(ents),'entries')
+print(len(secs),'sections',len(ents),'entries,',sum(e['d'] in ES for e in ents),'with Spanish names')
 from collections import Counter
 print(Counter(e['s'] for e in ents).most_common())

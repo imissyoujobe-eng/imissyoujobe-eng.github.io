@@ -309,6 +309,28 @@ Bold, italic, strikethrough | Ctrl+B / Ctrl+I / Ctrl+Shift+X | Cmd+B / Cmd+I / C
 Format as code | Ctrl+Shift+C | Cmd+Shift+C | 2
 Show all shortcuts | Ctrl+/ | Cmd+/
 New line without sending | Shift+Enter | Shift+Return
+Start, join or leave a huddle | Ctrl+Shift+H | Cmd+Shift+H
+Mute or unmute in a huddle | Ctrl+Shift+Space | Cmd+Shift+Space
+Threads view | Ctrl+Shift+T | Cmd+Shift+T
+Activity view | Ctrl+Shift+M | Cmd+Shift+M
+Jump to the latest unread message | Ctrl+J | Cmd+J
+Browse channels | Ctrl+Shift+L | Cmd+Shift+L
+Channel or conversation details | Ctrl+Shift+I | Cmd+Shift+I | 2
+Search inside the current conversation | Ctrl+F | Cmd+F
+Back or forward in your history | Alt+Left / Alt+Right | Cmd+[ / Cmd+] | 2
+Mark a message as unread | Alt+Click | Option+Click
+New canvas | Ctrl+Shift+N | Cmd+Shift+N | 2
+Upload a file (desktop app) | Ctrl+O | Cmd+O
+View downloaded files | Ctrl+Shift+J | Cmd+Shift+J | 2
+Switch to a workspace by number | Ctrl+1-9 | Cmd+1-9 | 2
+Quote text | Ctrl+Shift+9 | Cmd+Shift+9
+Code block | Ctrl+Alt+Shift+C | Cmd+Option+Shift+C | 2
+Bulleted list | Ctrl+Shift+8 | Cmd+Shift+8
+Numbered list | Ctrl+Shift+7 | Cmd+Shift+7
+Reply in a thread (message selected) | T | T | 2
+React with an emoji (message selected) | R | R | 2
+Save a message for later (message selected) | A | A | 2
+Pin or unpin (message selected) | P | P | 2
 
 ## discord | Discord | office | wm>l | k | Discord desktop app. Press Ctrl+/ (Cmd+/) inside Discord for the full list.
 Quick switcher (find any server, channel or DM) | Ctrl+K | Cmd+K
@@ -347,6 +369,22 @@ Superscript | Ctrl+. | Cmd+. | 2
 Subscript | Ctrl+, | Cmd+, | 2
 Copy formatting | Ctrl+Alt+C | Cmd+Option+C | 2
 Paste formatting | Ctrl+Alt+V | Cmd+Option+V | 2
+Find and replace | Ctrl+H | Cmd+Shift+H
+Insert a page break | Ctrl+Enter | Cmd+Return
+Align left | Ctrl+Shift+L | Cmd+Shift+L
+Align right | Ctrl+Shift+R | Cmd+Shift+R
+Justify | Ctrl+Shift+J | Cmd+Shift+J | 2
+Bigger or smaller font | Ctrl+Shift+. / Ctrl+Shift+, | Cmd+Shift+. / Cmd+Shift+,
+Indent the paragraph | Ctrl+] | Cmd+]
+Move the paragraph up or down | Ctrl+Shift+Up / Ctrl+Shift+Down | Ctrl+Shift+Up / Ctrl+Shift+Down | 2
+Checklist | Ctrl+Shift+9 | Cmd+Shift+9
+Insert a footnote | Ctrl+Alt+F | Cmd+Option+F | 2
+Open the comment history | Ctrl+Alt+Shift+A | Cmd+Option+Shift+A | 2
+Open the dictionary | Ctrl+Shift+Y | Cmd+Shift+Y | 2
+Next misspelling | Ctrl+' | Cmd+' | 2
+Repeat the last action | Ctrl+Y | Cmd+Y
+Hide the menus (compact mode) | Ctrl+Shift+F | Ctrl+Shift+F | 2
+Add alt text to an image | Ctrl+Alt+Y | Cmd+Option+Y | 3
 
 ## gsheets | Google Sheets | office | wm>l | k | Google Sheets in any browser.
 Show all shortcuts | Ctrl+/ | Cmd+/
@@ -366,6 +404,32 @@ Format as percent | Ctrl+Shift+5 | Cmd+Shift+5 | 2
 Strikethrough | Alt+Shift+5 | Cmd+Shift+X
 Jump to the edge of the data | Ctrl+Arrow | Cmd+Arrow
 Next or previous sheet | Ctrl+Shift+PgDn / Ctrl+Shift+PgUp | Cmd+Shift+Fn+Down / Cmd+Shift+Fn+Up | 2
+Fill the whole selected range | Ctrl+Enter | Cmd+Return | 2
+Find and replace | Ctrl+H | Cmd+Shift+H
+Insert rows or columns (select them first) | Ctrl+Alt+= | Cmd+Option+=
+Delete rows or columns (select them first) | Ctrl+Alt+- | Cmd+Option+-
+Hide the row | Ctrl+Alt+9 | Cmd+Option+9 | 2
+Unhide the row | Ctrl+Shift+9 | Cmd+Shift+9 | 2
+Hide the column | Ctrl+Alt+0 | Cmd+Option+0 | 2
+Group rows or columns | Alt+Shift+Right | Option+Shift+Right | 2
+Ungroup rows or columns | Alt+Shift+Left | Option+Shift+Left | 2
+Add a new sheet | Shift+F11 | Shift+Fn+F11
+Add or edit a note | Shift+F2 | Shift+F2 | 2
+List all sheets | Alt+Shift+K | Option+Shift+K | 2
+Go to the start of the sheet | Ctrl+Home | Cmd+Fn+Left
+Go to the end of the sheet | Ctrl+End | Cmd+Fn+Right
+Scroll back to the active cell | Ctrl+Backspace | Cmd+Backspace | 2
+Clear formatting | Ctrl+\ | Cmd+\
+Center align | Ctrl+Shift+E | Cmd+Shift+E
+Format as a number with decimals | Ctrl+Shift+1 | Ctrl+Shift+1
+Format as a date | Ctrl+Shift+3 | Ctrl+Shift+3
+Format as a time | Ctrl+Shift+2 | Ctrl+Shift+2
+Insert the date and time together | Ctrl+Alt+Shift+; | Cmd+Option+Shift+; | 2
+Insert an array formula | Ctrl+Shift+Enter | Cmd+Shift+Return | 3
+Add an outside border | Alt+Shift+7 | Option+Shift+7 | 2
+Remove borders | Alt+Shift+6 | Option+Shift+6 | 2
+Open the link in the cell | Alt+Enter | Option+Return
+Search the menus | Alt+/ | Option+/
 
 ## onenote | OneNote | office | wm | k | OneNote for Windows and Mac.
 New page | Ctrl+N | Cmd+N

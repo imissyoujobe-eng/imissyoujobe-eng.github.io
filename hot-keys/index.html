@@ -28,7 +28,7 @@ button{cursor:pointer}
 code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
 
 header{background:var(--cob);color:var(--cobink);padding:18px max(4vw,16px) 0}
-.top{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 22px;align-items:center}
+.top{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr) auto;gap:14px 22px;align-items:center}
 .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .theme{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-height:36px;padding:0 12px;font-weight:600;font-size:14px;white-space:nowrap}
 .brand h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.02em}
@@ -290,7 +290,7 @@ footer{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 <body>
 <header>
  <div class="top">
-  <div class="brand"><h1>Hot Keys</h1><button class="theme" id="theme" aria-label="Change theme">◐ Auto</button><button class="theme help" id="help" aria-label="Help: take the tour">? Help</button><button class="theme" id="aboutbtn" aria-label="About Hot Keys">About</button><p id="tag">Shortcuts, commands and tricks for every computer</p></div>
+  <div class="brand"><h1>Hot Keys</h1><button class="theme" id="theme" aria-label="Change theme">◐ Auto</button><button class="theme" id="lang" lang="es" data-notr aria-label="Cambiar a español">Español</button><button class="theme help" id="help" aria-label="Help: take the tour">? Help</button><button class="theme" id="aboutbtn" aria-label="About Hot Keys">About</button><p id="tag">Shortcuts, commands and tricks for every computer</p></div>
   <div class="sbox"><input id="q" type="search" placeholder="Search anything: screenshot, undo, vlan, ipconfig…" aria-label="Search all shortcuts and commands" autocomplete="off"><kbd>/</kbd></div>
   <div class="seg" role="group" aria-label="Platform" id="plat">
    <button data-p="all" aria-pressed="true">All</button><button data-p="w" aria-pressed="false">Windows</button><button data-p="m" aria-pressed="false">Mac</button><button data-p="l" aria-pressed="false">Linux</button>
@@ -345,6 +345,47 @@ const LV=['','Beginner','Intermediate','Pro'];
 const store={get(k,d){try{const v=localStorage.getItem('hk.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hk.'+k,JSON.stringify(v))}catch(e){}}};
 let D,SEC={},CAT={},byId={};
 const st={course:null,open:null,done:store.get('done',{}),plat:store.get('plat','all'),view:'browse',sec:'compare',lv:0,q:'',limit:120,fav:new Set(store.get('fav',[])),quiz:{scope:'sec',n:0,right:0,streak:0,best:store.get('best',0),cur:null,done:false}};
+
+/* ---------- Spanish ----------
+   The page is always built in English. When Español is on, an observer swaps each piece of text (and its label or
+   placeholder) for the translation in data.json, and keeps the English so it can switch back. Keys, commands and
+   anything without a translation stay as they are. */
+let LANG=store.get('lang',/^es/i.test(navigator.language||'')?'es':'en'),ES={},ESP=[];
+function T(s){
+ if(LANG!=='es'||!s)return s;
+ const k=s.trim();if(!k)return s;
+ let r=ES[k];
+ if(r==null&&k.includes(' · '))r=k.split(' · ').map(T).join(' · ');
+ if(r==null)for(const [re,kinds,out] of ESP){const m=k.match(re);if(m){let i=0;r=out.replace(/\{[nxq]\}/g,()=>{const v=m[++i];return kinds[i-1]==='x'?T(v):v});break}}
+ return r==null?s:s.replace(k,()=>r);
+}
+const NOTR='code,pre,kbd,script,style,textarea,[data-notr],.mono';
+const TATTR=['placeholder','aria-label','title','label'];
+function trText(n){
+ if(n._es!==n.data){if(!n.parentElement||n.parentElement.closest(NOTR))return;n._en=n.data}
+ const t=T(n._en);n._es=t;if(n.data!==t)n.data=t;
+}
+function trEl(el){
+ if(el.closest(NOTR)&&!el.matches('textarea'))return;
+ const m=el._tr||(el._tr={});
+ for(const a of TATTR){const v=el.getAttribute(a);if(v==null)continue;const o=m[a];const en=o&&o[1]===v?o[0]:v;const t=T(en);m[a]=[en,t];if(t!==v)el.setAttribute(a,t)}
+}
+function tr(n){
+ if(n.nodeType===3){trText(n);return}
+ if(n.nodeType!==1)return;
+ trEl(n);
+ const w=document.createTreeWalker(n,5);while(w.nextNode())w.currentNode.nodeType===3?trText(w.currentNode):trEl(w.currentNode);
+}
+new MutationObserver(ms=>{if(LANG==='es')for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(tr);else if(m.type==='attributes')trEl(m.target);else trText(m.target)}})
+ .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TATTR});
+function setLang(l){
+ LANG=l;store.set('lang',l);document.documentElement.lang=l;
+ const b=$('#lang');b.textContent=l==='es'?'English':'Español';b.lang=l==='es'?'en':'es';b.setAttribute('aria-label',l==='es'?'Switch to English':'Cambiar a español');
+ tr(document.body);
+}
+$('#lang').addEventListener('click',()=>{setLang(LANG==='es'?'en':'es');render()});
+/* lower case, no accents, so "pestana" finds "pestaña" */
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
 /* ---------- key rendering ---------- */
 const MAP={Win:'⊞ Win',Cmd:'⌘ Cmd',Option:'⌥ Option',Left:'←',Right:'→',Up:'↑',Down:'↓',Plus:'+',Minus:'−',Enter:'Enter ↵',Return:'Return ↵',Backspace:'⌫ Backspace',Tab:'Tab ⇥'};
@@ -443,13 +484,13 @@ function emptyPlat(s){
  return '<div class="empty"><h3>Not on '+PL[st.plat]+'</h3><p>'+esc(s.t)+' has no '+PL[st.plat]+' entries. Switch the platform to All to see them anyway.</p><button class="btn" data-p2="all">Show all platforms</button></div>';
 }
 function hay(e){
- if(!e._h){const s=SEC[e.s];e._h=[e.d,e.x,e.ex,e.body,s.t,CAT[s.c],...(e.k?Object.values(e.k):[])].filter(Boolean).join(' ').toLowerCase()}
+ if(!e._h){const s=SEC[e.s];e._h=fold([e.d,ES[e.d],e.x,e.ex,e.body,s.t,ES[s.t],CAT[s.c],...(e.k?Object.values(e.k):[])].filter(Boolean).join(' '));}
  return e._h;
 }
 function vSearch(){
- const terms=st.q.toLowerCase().split(/\s+/).filter(Boolean);
+ const fq=fold(st.q),terms=fq.split(/\s+/).filter(Boolean);
  let res=D.e.filter(e=>vis(e)&&lvOk(e)&&terms.every(t=>hay(e).includes(t)));
- const score=e=>(e.d.toLowerCase().includes(st.q.toLowerCase())?0:1)+(e.lv-1)*.1;
+ const score=e=>(fold(e.d+' '+(ES[e.d]||'')).includes(fq)?0:1)+(e.lv-1)*.1;
  res.sort((a,b)=>score(a)-score(b));
  const total=res.length;res=res.slice(0,st.limit);
  const groups={};res.forEach(e=>(groups[e.s]=groups[e.s]||[]).push(e));
@@ -484,9 +525,9 @@ function vCheat(){
 }
 function sheetText(list){
  return list.map(e=>{
-  if(e.k){const k=e.k.a||(st.plat!=='all'?e.k[st.plat]:['w','m','l'].filter(p=>e.k[p]).map(p=>PL[p]+': '+e.k[p]).join('  |  '));return e.d+' — '+k}
-  if(e.x!=null)return e.x+'  —  '+e.d;
-  return e.d+': '+e.body.replace(/\n/g,'; ');
+  if(e.k){const k=e.k.a||(st.plat!=='all'?e.k[st.plat]:['w','m','l'].filter(p=>e.k[p]).map(p=>PL[p]+': '+e.k[p]).join('  |  '));return T(e.d)+' — '+k}
+  if(e.x!=null)return e.x+'  —  '+T(e.d);
+  return T(e.d)+': '+e.body.replace(/\n/g,'; ');
  }).join('\n');
 }
 
@@ -610,10 +651,10 @@ const HKURL='https://imissyoujobe-eng.github.io/hot-keys/';
 /* a plain-text version of one entry, good for sending to a friend or saving to a notes/drive app */
 function entryText(e){
  const s=SEC[e.s];let t;
- if(e.k){const k=e.k.a||['w','m','l'].filter(p=>e.k[p]).map(p=>PL[p]+': '+e.k[p]).join('\n');t=e.d+'\n'+k}
- else if(e.x!=null){t=e.d+'\n\n'+e.x+(e.ex?'\n\nExample: '+e.ex:'')}
- else{t=e.d+'\n\n'+e.body}
- return t+'\n\n('+s.t+' · via Hot Keys)\n'+HKURL;
+ if(e.k){const k=e.k.a||['w','m','l'].filter(p=>e.k[p]).map(p=>PL[p]+': '+e.k[p]).join('\n');t=T(e.d)+'\n'+k}
+ else if(e.x!=null){t=T(e.d)+'\n\n'+e.x+(e.ex?'\n\nExample: '+e.ex:'')}
+ else{t=T(e.d)+'\n\n'+e.body}
+ return t+'\n\n('+T(s.t)+' · via Hot Keys)\n'+HKURL;
 }
 /* open the native share sheet (Android app bridge, then Web Share API), falling back to copy on desktop */
 function shareText(text,title){
@@ -622,7 +663,7 @@ function shareText(text,title){
  if(navigator.share){navigator.share({title:title,text:text}).catch(()=>{});return}
  copy(text);toast('Copied — paste it to share');
 }
-function shareEntry(e){shareText(entryText(e),e.d)}
+function shareEntry(e){shareText(entryText(e),T(e.d))}
 function answer(i){
  const q=st.quiz,c=q.cur;if(!c||c.pick!=null)return;
  c.pick=i;q.n++;if(c.opts[i]===ans(c.e)){q.right++;if(q.scope==='lesson'&&q.from&&q.right===q.ids.length){markLearned(q.from[0],q.from[1],true);setTimeout(()=>toast('Nice! Lesson marked as learned ✓'),50)}q.streak++;if(q.streak>q.best){q.best=q.streak;store.set('best',q.best)}}else q.streak=0;
@@ -693,8 +734,8 @@ document.addEventListener('click',ev=>{
  if(d.fav){st.fav.has(d.fav)?st.fav.delete(d.fav):st.fav.add(d.fav);store.set('fav',[...st.fav]);const y=scrollY;render();scrollTo(0,y);return}
  if(d.copy){copy(byId[d.copy].x);return}
  if(d.share){shareEntry(byId[d.share]);return}
- if(d.copysheet!=null){copy(SEC[st.sec].t+'\n\n'+sheetText(secEntries(st.sec).filter(lvOk)));return}
- if(d.sharesheet!=null){shareText(SEC[st.sec].t+'\n\n'+sheetText(secEntries(st.sec).filter(lvOk))+'\n\n'+HKURL,SEC[st.sec].t+' · Hot Keys');return}
+ if(d.copysheet!=null){copy(T(SEC[st.sec].t)+'\n\n'+sheetText(secEntries(st.sec).filter(lvOk)));return}
+ if(d.sharesheet!=null){shareText(T(SEC[st.sec].t)+'\n\n'+sheetText(secEntries(st.sec).filter(lvOk))+'\n\n'+HKURL,SEC[st.sec].t+' · Hot Keys');return}
  if(d.copyfav!=null){copy('My Hot Keys favorites\n\n'+sheetText(D.e.filter(e=>st.fav.has(e.id))));return}
  if(d.sharefav!=null){shareText('My Hot Keys favorites\n\n'+sheetText(D.e.filter(e=>st.fav.has(e.id)))+'\n\n'+HKURL,'My Hot Keys favorites');return}
  if(d.more!=null){st.limit+=200;const y=scrollY;render();scrollTo(0,y);return}
@@ -770,11 +811,35 @@ const TOUR=[
  {el:'main .card .share',t:'⤴ Share',b:()=>'<p>Every card has a <b>Share</b> button. Send a shortcut to a friend, drop it into your notes, or save it to Drive, right from the share sheet.</p>'},
  {el:'main .xpbtn',t:'💡 Explain',b:()=>'<p>Not sure what a command does? Tap <b>Explain</b> for the full story:</p><ul><li>what it does</li><li>what you will see when you run it</li><li>when and why to use it</li><li>an example you can copy</li></ul>'},
  {el:()=>tFirst('main .chip[data-lv]'),t:'Filter by level',b:()=>'<p>Show only <b>Beginner</b>, <b>Intermediate</b> or <b>Pro</b> items, or all of them. Handy when a section is long.</p>'},
+ {el:'#lang',t:'English or Spanish',b:()=>'<p>Tap to read the menus and the most used shortcuts in <b>Spanish</b>. Tap again to go back to English.</p>'},
  {el:'#theme',t:'Themes',b:()=>'<p>Tap to switch between <b>Auto</b> (follows your device), <b>Light</b>, <b>Dark</b> and the fiery <b>Hot</b> mode 🔥.</p>'},
  {el:()=>tFirst('#suggesttop')||tFirst('#fbopen'),t:'Suggest a shortcut',b:()=>'<p>Hot Keys is <b>free</b> and community-built. Missing an app, a shortcut or a command, or found a mistake? Suggest it and we\'ll add it.</p>'},
  {el:()=>tFirst('#shareapp')||tFirst('#aboutbtn'),t:'📣 Spread the word',b:()=>'<p>Like Hot Keys? <b>Share it with a friend</b> from the footer or the About box — it\'s the best way to help it grow.</p>'},
  {el:'#aboutbtn',t:'About & free',b:()=>'<p>Tap <b>About</b> any time for what Hot Keys is, the free + community promise, and the suggestion link.</p>'},
  {el:'#help',t:"You're all set",b:()=>'<p>Tap <b>? Help</b> whenever you want this tour again. Have fun, and may your fingers never touch the mouse. ⌨️</p>'}
+];
+const TOURES=[
+ ['Te damos la bienvenida a Hot Keys',()=>'<p>'+D.e.length.toLocaleString()+' atajos de teclado, comandos y trucos para Windows, Mac, Linux y '+D.secs.length+' apps y herramientas, todo en un solo lugar y sin conexión.</p><p>Los menús y los atajos más usados están en español; el resto sigue en inglés por ahora.</p>'],
+ ['Busca lo que sea','<p>Escribe lo que quieres hacer, como <i>captura</i>, <i>deshacer</i>, <i>ipconfig</i> o <i>nueva pestaña</i>.</p>'],
+ ['Elige tu computadora','<p>Elige <b>Windows</b>, <b>Mac</b> o <b>Linux</b> para ver solo tus teclas, o <b>Todos</b> para compararlas.</p>'],
+ ['Ve a una app o tema','<p>Cada app y herramienta tiene su propia sección. Usa esta lista para ir directo a una.</p>'],
+ ['Explorar','<p>La vista principal: todos los atajos y comandos de la sección que elegiste.</p>'],
+ ['Cursos','<p>Aprende una sección paso a paso, con lecciones cortas y una prueba para cada una.</p>'],
+ ['Hoja de atajos','<p>Una lista compacta de la sección. Cópiala como texto o imprímela en una computadora.</p>'],
+ ['Prueba','<p>Elige las teclas o el comando correcto entre cuatro respuestas e intenta superar tu mejor racha.</p>'],
+ ['Favoritos','<p>Aquí se guarda todo lo que marcas con estrella: tu propia hoja de atajos.</p>'],
+ ['Cómo leer una tarjeta','<p>Cada tarjeta muestra qué hace y luego las teclas o el comando. Los puntos indican el nivel: <b>Principiante</b>, <b>Intermedio</b> o <b>Avanzado</b>.</p>'],
+ ['Marca tus favoritos','<p>Toca la estrella para guardar una tarjeta en Favoritos. Tócala otra vez para quitarla.</p>'],
+ ['Copia los comandos','<p>Los comandos tienen un botón <b>Copiar</b> para pegarlos directo en la terminal.</p>'],
+ ['⤴ Compartir','<p>Cada tarjeta tiene un botón <b>Compartir</b> para enviar el atajo a un amigo o guardarlo en tus notas.</p>'],
+ ['💡 Explicar','<p>¿No sabes qué hace un comando? Toca <b>Explicar</b> para ver qué hace, cuándo usarlo y un ejemplo. Las explicaciones están en inglés por ahora.</p>'],
+ ['Filtra por nivel','<p>Muestra solo lo de un nivel, o todo. Útil cuando una sección es larga.</p>'],
+ ['Español o inglés','<p>Toca aquí para cambiar entre español e inglés cuando quieras.</p>'],
+ ['Temas','<p>Cambia entre <b>Auto</b>, <b>Claro</b>, <b>Oscuro</b> y el ardiente modo <b>Hot</b> 🔥.</p>'],
+ ['Sugiere un atajo','<p>Hot Keys es <b>gratis</b> y crece con la comunidad. ¿Falta algo o hay un error? Sugiérelo y lo agregaremos.</p>'],
+ ['📣 Corre la voz','<p>¿Te gusta Hot Keys? <b>Compártela con un amigo</b> desde el pie de página o desde Acerca de.</p>'],
+ ['Acerca de','<p>Toca <b>Acerca de</b> para saber qué es Hot Keys y encontrar el enlace de sugerencias.</p>'],
+ ['¡Listo!','<p>Toca <b>? Ayuda</b> cuando quieras repetir el recorrido. ¡Que te diviertas! ⌨️</p>']
 ];
 let tourI=0,tourPrev=null;
 function tourTarget(s){const t=typeof s.el==='function'?s.el():s.el?tFirst(s.el):null;return tVis(t)?t:null}
@@ -794,7 +859,7 @@ function tourShow(i){
  tourI=Math.max(0,Math.min(TOUR.length-1,i));const s=TOUR[tourI];
  if(s.prep)s.prep();
  $('#tourn').textContent=(tourI+1)+' of '+TOUR.length;
- $('#tourh').textContent=s.t;$('#tourb').innerHTML=s.b();
+ const x=LANG==='es'&&TOURES[tourI];$('#tourh').textContent=x?x[0]:s.t;$('#tourb').innerHTML=x?(typeof x[1]==='function'?x[1]():x[1]):s.b();
  $('#tourd').innerHTML=TOUR.map((_,j)=>'<i class="'+(j===tourI?'on':'')+'"></i>').join('');
  $('#tourback').style.visibility=tourI?'visible':'hidden';
  $('#tournext').textContent=tourI===TOUR.length-1?'Done':'Next';
@@ -833,10 +898,11 @@ document.addEventListener('keydown',ev=>{
 
 /* ---------- boot ---------- */
 function start(data){
- D=data;D.secs.sort((a,b)=>a.t.localeCompare(b.t,'en',{sensitivity:'base'}));/* list apps/programs A–Z (within each category in the nav + picker) */D.secs.forEach(s=>SEC[s.id]=s);D.cats.forEach(c=>CAT[c.id]=c.t);D.e.forEach(e=>byId[e.id]=e);
+ D=data;ES=data.es||{};ESP=Object.keys(ES).filter(k=>/\{[nxq]\}/.test(k)).map(k=>[new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{([nxq])\}/g,(_,c)=>c==='n'?'([\\d,.]+)':'(.+)')+'$'),(k.match(/\{[nxq]\}/g)||[]).map(x=>x[1]),ES[k]]);D.secs.sort((a,b)=>a.t.localeCompare(b.t,'en',{sensitivity:'base'}));/* list apps/programs A–Z (within each category in the nav + picker) */D.secs.forEach(s=>SEC[s.id]=s);D.cats.forEach(c=>CAT[c.id]=c.t);D.e.forEach(e=>byId[e.id]=e);
  $('#tag').textContent=D.e.length.toLocaleString()+' shortcuts, commands and tricks across '+D.secs.length+' apps and tools';
  fromHash();
  if(innerWidth<=900)$('#nav').classList.add('closed');
+ if(LANG==='es')setLang('es');
  render();
  if(!store.get('toured',0))setTimeout(tourStart,500);
 }
