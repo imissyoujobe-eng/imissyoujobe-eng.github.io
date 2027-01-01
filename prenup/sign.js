@@ -8,7 +8,8 @@
   const rules = () => STATIC.stateRules[answers.state] || {};
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z\u00c0-\u024f]+/g, ' ').trim();
   // California: a party without a lawyer signs the separate counsel waiver in ink, so the whole thing goes on paper.
-  const canESign = () => rules().esign === 'ok' && !(answers.state === 'CA' && (!answers.aLawyer || !answers.bLawyer));
+  const hasBlanks = () => !!answers.state && PrenupPdf.blanks(answers, rules()).length > 0; // nobody signs on screen with parts still blank
+  const canESign = () => rules().esign === 'ok' && !hasBlanks() && !(answers.state === 'CA' && (!answers.aLawyer || !answers.bLawyer));
   const parties = () => [['a', answers.aName], ['b', answers.bName]];
   let pages = [];          // photos of signed pages (paper path), in order
   let signedBlob = null;   // the final signed PDF for this session
@@ -25,7 +26,7 @@
         <div class="btnrow"><button type="button" class="primary big" id="sgStart">✍️ ${esc(t('signEBtn'))}</button></div>
         <p class="fine">${esc(t('signENotary'))} <button type="button" class="linkish" id="sgPaper">${esc(t('signPaperInstead'))}</button></p>`;
     } else {
-      html += `<p>${esc(t(rules().esign === 'ron' ? 'signPaperRon' : 'signPaperOnly', s))}</p>`;
+      html += `<p>${esc(t(rules().esign === 'ok' && hasBlanks() ? 'signBlank' : rules().esign === 'ron' ? 'signPaperRon' : 'signPaperOnly', s))}</p>`;
       if (flow.vault) html += (flow.vaultInfo && flow.vaultInfo.agreed && flow.vaultInfo.codeOk)
         ? `<div class="btnrow"><button type="button" class="primary" id="sgUp">📷 ${esc(t('uploadBtn'))}</button></div>`
         : `<p class="fine">${esc(t('uploadAfterInfo'))}</p>`;
@@ -183,6 +184,8 @@
   }
 
   // ---------- vault ----------
+  // Names skipped in the questions are needed here: they are how either spouse gets the documents back.
+  const askNames = () => !flow.returning && (!String(answers.aName || '').trim() || !String(answers.bName || '').trim());
   function vaultBox() {
     const v = flow.vaultInfo || {};
     const stored = flow.vaultStored;
@@ -201,6 +204,8 @@
       html += `${needCode ? `<div class="field"><label>🔑 ${esc(t('vaultCodeIn'))}</label><input type="text" id="vCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><p class="fine">${esc(t('vaultCodeHint'))}</p></div>` : ''}
         <div class="field"><label>${esc(t('vaultName'))}</label><input type="text" id="vName" value="${esc(v.mail_name || answers.aName || '')}"></div>
         <div class="field"><label>${esc(t('vaultAddr'))}</label><textarea id="vAddrIn" rows="2">${esc(v.mail_address || answers.aAddress || '')}</textarea></div>
+        ${stored || !askNames() ? '' : `<div class="field"><label>${esc(t('findNameA'))}</label><input type="text" id="vNameA" value="${esc(answers.aName || '')}"></div>
+        <div class="field"><label>${esc(t('findNameB'))}</label><input type="text" id="vNameB" value="${esc(answers.bName || '')}"></div>`}
         ${stored ? '' : `<div class="field"><label>${esc(t('vaultDobA', answers.aName))}</label><input type="date" id="vDobA" value="${esc(v.aDob || (flow.idShown && flow.idShown.dob) || '')}"></div>
         <div class="field"><label>${esc(t('vaultDobB', answers.bName))}</label><input type="date" id="vDobB" value="${esc(v.bDob || (flow.idShownB && flow.idShownB.dob) || '')}"></div>
         ${flow.paidAt ? `<p class="paidon">📅 ${esc(t('vaultDateNote', fmtDay(flow.paidAt)))}</p>` : `<div class="field"><label>${esc(t('vaultPaidOn'))}</label><input type="date" id="vPaid" value="${esc(v.paidOn || '')}"></div>`}
@@ -221,6 +226,8 @@
     $('vSave').onclick = async () => {
       const info = { mail_name: $('vName').value.trim(), mail_address: $('vAddrIn').value.trim(), contact_email: $('vEmail').value.trim(), contact_phone: $('vPhone').value.trim() };
       if (!info.mail_name || info.mail_address.length < 10 || !/\d/.test(info.mail_address)) { $('vErr').textContent = t('vaultNeedAddr'); return; }
+      const nA = $('vNameA') && $('vNameA').value.trim(), nB = $('vNameB') && $('vNameB').value.trim();
+      if ($('vNameA') && (!nA || !nB)) { $('vErr').textContent = t('vaultNeedNames'); return; }
       if ($('vDobA')) {
         const okDate = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x);
         info.aDob = $('vDobA').value; info.bDob = $('vDobB').value; info.paidOn = flow.paidAt || ($('vPaid') && $('vPaid').value) || '';
@@ -238,6 +245,7 @@
         flow.vaultCode = $('vCode').value.trim().toUpperCase();
         info.codeOk = true;
       }
+      if ($('vNameA')) { answers.aName = nA; answers.bName = nB; }
       flow.vaultInfo = { ...(flow.vaultInfo || {}), ...info, agreed: true };
       if (flow.vaultStored) {
         await PrenupVault.updateAddress(flow.vaultStored.id, info).catch(() => false);

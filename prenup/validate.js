@@ -26,7 +26,8 @@ function validateStart(a, STATES, lang = 'en') {
   const st = STATES[a.state];
   if (!st) return [M.pick];
   if (st.available === false) return [(lang === 'es' && st.es && st.es.unavailableMessage) || st.unavailableMessage || M.na(st.name)];
-  if (!String(a.county || '').trim()) return [lang === 'es' ? 'Elija su condado' : 'Pick your county'];
+  const skip = a.__skipped || {};
+  if (!String(a.county || '').trim() && !skip.county) return [lang === 'es' ? 'Elija su condado' : 'Pick your county'];
   if (a.agreementType !== 'prenup' && a.agreementType !== 'postnup') return [lang === 'es' ? 'Elija prenupcial o posnupcial' : 'Pick prenup or postnup'];
   for (const k of ['county', 'aName', 'aAddress', 'bName', 'bAddress']) if (a[k] != null && String(a[k]).length > 300) return [M.long(k)];
   return [];
@@ -45,12 +46,13 @@ function localizeQuestions(Q, E) {
 function validateAnswers(a, STATES, QUESTIONS, lang = 'en') {
   const M = MSG[lang] || MSG.en;
   const errs = [];
+  const skip = (a && a.__skipped) || {}; // skipped on purpose: printed blank, to fill in by hand
   if (!a || typeof a !== 'object') return [M.missing];
   if (!STATES[a.state]) errs.push(M.pick);
   else if (STATES[a.state].available === false) { const x = STATES[a.state]; errs.push((lang === 'es' && x.es && x.es.unavailableMessage) || (lang !== 'es' && x.unavailableMessage) || M.na(lang === 'es' && x.es ? x.es.name : x.name)); }
   for (const sec of QUESTIONS) for (const f of sec.fields) {
     const shown = !f.showIf || Object.entries(f.showIf).every(([k, v]) => a[k] === v);
-    if (f.required && shown && !String(a[f.id] ?? '').trim()) errs.push(M.required(f.label));
+    if (f.required && shown && !skip[f.id] && !String(a[f.id] ?? '').trim()) errs.push(M.required(f.label));
     if (a[f.id] != null && String(a[f.id]).length > 5000) errs.push(M.long(f.label));
   }
   if (a.shortMarriage === 'custom' && String(a.shortMarriageYears ?? '').trim() && !(/^\d{1,2}$/.test(String(a.shortMarriageYears).trim()) && +a.shortMarriageYears >= 1 && +a.shortMarriageYears <= 50)) errs.push(M.years);
@@ -59,7 +61,7 @@ function validateAnswers(a, STATES, QUESTIONS, lang = 'en') {
     const name = lang === 'es' && st.es ? st.es.name : st.name;
     if (st.supportWaiver === 'blocked' && a.support && a.support !== 'law') errs.push(M.blocked(name));
     if (st.supportWaiver === 'counsel' && a.support && a.support !== 'law' && !(a.aLawyer && a.bLawyer)) errs.push(M.counsel(name));
-    if (a.agreementType === 'postnup' && st.postnupNeedsLawyers && !(a.aLawyer && a.bLawyer)) errs.push(M.postnup(name));
+    if (a.agreementType === 'postnup' && st.postnupNeedsLawyers && !((a.aLawyer || skip.aLawyer) && (a.bLawyer || skip.bLawyer))) errs.push(M.postnup(name));
   }
   return errs;
 }

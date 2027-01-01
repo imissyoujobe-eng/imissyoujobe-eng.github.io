@@ -132,6 +132,17 @@ const T = {
     languageNote: null,
     disclaimer: (verified) => 'This document was prepared from your answers by a self-help document service. We are not a law firm and do not give legal advice. Laws change and vary by state and county; a court may refuse to enforce an agreement that was signed under pressure, without full disclosure, or that is very unfair. Having a licensed attorney in your state review the agreement is strongly recommended.' + (verified ? '' : ' State-specific rules for this state are pending legal review.'),
     page: (i, n) => `Page ${i} of ${n}`,
+    partyA: 'Party A', partyB: 'Party B',
+    pick: 'Check one box. Both Parties initial here: ________  ________',
+    fillNone: '(Write "none" if this does not apply.)',
+    printedName: 'Printed name: ______________________________',
+    countyBlank: 'County: ____________________',
+    shortNo: 'We do not want a short-marriage rule.',
+    advisedPick: (n, only) => `${n} (check what applies): [   ] was advised by this lawyer: ______________________________.${only ? '' : ' [   ] chose to sign without a lawyer, and does so knowingly.'}`,
+    counselPick: 'In this state, giving up or limiting support only holds up if each Party has their own lawyer.',
+    rightsMaybe: (g) => `Depending on the boxes checked above, each Party may also be giving up: ${g.join('; ')}.`,
+    waiverOnly: 'Sign this page only if you do not have your own lawyer.',
+    fillBlanks: 'Some parts were left blank. Before anyone signs, sit down together and fill in every blank line by hand in ink. Where there are choices, check one box and both initial next to it. Write "none" on lines you do not need. Do not sign while anything is still blank.',
     preview: 'PREVIEW'
   },
   es: {
@@ -233,42 +244,97 @@ const T = {
     languageNote: 'Los tribunales de EE. UU. trabajan en inglés. Guarden también la copia en inglés de este acuerdo, con las mismas respuestas, y consideren firmar ambas versiones. Si algún día un tribunal necesita la versión en español, puede pedir una traducción certificada.',
     disclaimer: (verified) => 'Este documento se preparó a partir de sus respuestas por un servicio de documentos de autoayuda. No somos un bufete de abogados y no damos asesoría legal. Las leyes cambian y varían según el estado y el condado; un tribunal puede negarse a hacer cumplir un acuerdo firmado bajo presión, sin divulgación completa o que sea muy injusto. Se recomienda mucho que un abogado con licencia en su estado revise el acuerdo.' + (verified ? '' : ' Las reglas específicas de este estado están pendientes de revisión legal.'),
     page: (i, n) => `Página ${i} de ${n}`,
+    partyA: 'Parte A', partyB: 'Parte B',
+    pick: 'Marquen una casilla. Ambas Partes ponen sus iniciales aquí: ________  ________',
+    fillNone: '(Escriban "ninguno" si no aplica.)',
+    printedName: 'Nombre en letra de molde: ______________________________',
+    countyBlank: 'Condado: ____________________',
+    shortNo: 'No queremos una regla de matrimonio corto.',
+    advisedPick: (n, only) => `${n} (marque lo que corresponda): [   ] recibió asesoría de este abogado: ______________________________.${only ? '' : ' [   ] decidió firmar sin abogado, y lo hace con conocimiento.'}`,
+    counselPick: 'En este estado, renunciar a la pensión o limitarla solo es válido si cada Parte tiene su propio abogado.',
+    rightsMaybe: (g) => `Según las casillas marcadas arriba, cada Parte también puede estar renunciando a: ${g.join('; ')}.`,
+    waiverOnly: 'Firme esta página solo si no tiene su propio abogado.',
+    fillBlanks: 'Algunas partes quedaron en blanco. Antes de que alguien firme, siéntense juntos y llenen a mano, con tinta, cada línea en blanco. Donde haya opciones, marquen una casilla y ambos pongan sus iniciales al lado. Escriban "ninguno" en las líneas que no necesiten. No firmen mientras quede algo en blanco.',
     preview: 'VISTA PREVIA'
   }
 };
 
+// ---------- parts left blank ("Skip this and fill it out after you print it", James 2027-01-01) ----------
+// Skipped questions print as blank lines or boxes to check by hand, never as an answer nobody gave.
+const LINE = '_'.repeat(76);
+const lines = (n) => Array(n).fill(LINE).join('\n');
+const empty = (a, k) => !String(a[k] == null ? '' : a[k]).trim();
+// Optional questions count as blank only when their page was skipped. Left empty with Next, they mean "none".
+const skipped = (a, k) => empty(a, k) && !!(a.__skipped && a.__skipped[k]);
+function blanks(a, st) {
+  const need = ['county', 'marriageDate', 'aName', 'aAddress', 'aIncome', 'aAssets', 'bName', 'bAddress', 'bIncome', 'bAssets',
+    'premaritalProperty', 'maritalIncome', 'appreciation', 'debts', 'death'];
+  if (st.supportWaiver !== 'blocked') need.push('support');
+  if (a.support === 'limit') need.push('supportDetails');
+  if (a.shortMarriage === 'custom') need.push('shortMarriageYears');
+  return need.filter((k) => empty(a, k))
+    .concat(['aDebts', 'bDebts', 'business', 'home', 'shortMarriage', 'aLawyer', 'bLawyer', 'extra'].filter((k) => skipped(a, k)));
+}
+// How each person is named in the text: their name, or "Party A" / "Party B" until it is written in.
+const nameA = (a, L) => (empty(a, 'aName') ? L.partyA : a.aName);
+const nameB = (a, L) => (empty(a, 'bName') ? L.partyB : a.bName);
+const withBlanks = (a, L) => ({
+  aName: empty(a, 'aName') ? `______________________________ ("${L.partyA}")` : a.aName,
+  bName: empty(a, 'bName') ? `______________________________ ("${L.partyB}")` : a.bName,
+  aAddress: empty(a, 'aAddress') ? '_'.repeat(50) : a.aAddress,
+  bAddress: empty(a, 'bAddress') ? '_'.repeat(50) : a.bAddress
+});
+const placeText = (a, L, S, lang) => L.place(S.name, countyLabel(a.county, a.state, lang) || L.countyBlank);
+
 function buildClauses(a, st, lang = 'en') {
   const L = T[lang] || T.en, S = stateText(st, lang);
   const pre = a.agreementType !== 'postnup';
-  const A = a.aName, B = a.bName;
+  const A = nameA(a, L), B = nameB(a, L);
+  const choose = (...opts) => [L.pick].concat(opts.map((o) => '[   ]  ' + o)).join('\n');
   const c = [];
   c.push([L.purpose[0], L.purpose[1](pre, A, B, fmtDate(a.marriageDate, lang))]);
   c.push([L.disclosure[0], L.disclosure[1](A, B)]);
-  c.push([L.separate[0], (L.separate[1][a.premaritalProperty] || L.separate[1].separate)(pre)]);
-  c.push([L.growth[0], L.growth[1][a.appreciation] || L.growth[1].owner]);
-  c.push([L.income[0], (L.income[1][a.maritalIncome] || L.income[1].state)(S.name, st.communityProperty)]);
+  const sep = L.separate[1], grow = L.growth[1], inc = L.income[1], debt = L.debts[1], sup = L.support[1], dth = L.death[1];
+  c.push([L.separate[0], sep[a.premaritalProperty] ? sep[a.premaritalProperty](pre) : choose(sep.separate(pre), sep.shared(pre))]);
+  c.push([L.growth[0], grow[a.appreciation] || choose(grow.owner, grow.shared)]);
+  const incText = (k) => inc[k](S.name, st.communityProperty);
+  c.push([L.income[0], inc[a.maritalIncome] ? incText(a.maritalIncome) : choose(incText('state'), incText('separate'), incText('shared'))]);
   if (a.business) c.push([L.business[0], L.business[1](a.business)]);
+  else if (skipped(a, 'business')) c.push([L.business[0], `${L.business[1]('')}\n${lines(2)}\n${L.fillNone}`]);
   if (a.home) c.push([L.home, a.home]);
+  else if (skipped(a, 'home')) c.push([L.home, `${lines(3)}\n${L.fillNone}`]);
   const smYears = a.shortMarriage === 'custom' ? parseInt(a.shortMarriageYears, 10) : parseInt(a.shortMarriage, 10);
+  const smBlank = a.shortMarriage === 'custom' && empty(a, 'shortMarriageYears'), smSkipped = skipped(a, 'shortMarriage');
   if (smYears > 0) c.push([L.shortMarriage[0], L.shortMarriage[1](smYears, pre)]);
-  c.push([L.debts[0], L.debts[1][a.debts] || L.debts[1].own]);
-  c.push([L.support[0], (L.support[1][a.support] || L.support[1].law)(S.name, a.supportDetails)]);
-  c.push([L.death[0], L.death[1][a.death] || L.death[1].keep]);
+  else if (smBlank) c.push([L.shortMarriage[0], L.shortMarriage[1]('______', pre)]);
+  else if (smSkipped) c.push([L.shortMarriage[0], choose(L.shortNo, L.shortMarriage[1]('______', pre))]);
+  c.push([L.debts[0], debt[a.debts] || choose(debt.own, debt.shared)]);
+  const limitText = empty(a, 'supportDetails') ? '\n' + lines(2) : a.supportDetails;
+  const supText = (k) => sup[k](S.name, limitText);
+  const supAsk = !sup[a.support] && st.supportWaiver !== 'blocked'; // where a waiver isn't allowed there is nothing to choose
+  c.push([L.support[0], sup[a.support] ? supText(a.support) : supAsk
+    ? choose(supText('law'), supText('waive'), supText('limit')) + (st.supportWaiver === 'counsel' ? '\n' + L.counselPick : '')
+    : supText('law')]);
+  c.push([L.death[0], dth[a.death] || choose(dth.keep, dth.waive)]);
   c.push(L.children);
   if (a.extra) c.push([L.extra, a.extra]);
+  else if (skipped(a, 'extra')) c.push([L.extra, `${lines(4)}\n${L.fillNone}`]);
 
-  const g = [];
-  if (a.premaritalProperty === 'separate') g.push(L.gives.separate);
-  if (a.maritalIncome === 'separate') g.push(L.gives.income);
-  if (a.appreciation === 'owner') g.push(L.gives.growth);
+  const g = [], maybe = [];
+  if (a.premaritalProperty === 'separate') g.push(L.gives.separate); else if (!sep[a.premaritalProperty]) maybe.push(L.gives.separate);
+  if (a.maritalIncome === 'separate') g.push(L.gives.income); else if (!inc[a.maritalIncome]) maybe.push(L.gives.income);
+  if (a.appreciation === 'owner') g.push(L.gives.growth); else if (!grow[a.appreciation]) maybe.push(L.gives.growth);
   if (a.support === 'waive') g.push(L.gives.waive);
   if (a.support === 'limit') g.push(L.gives.limit);
-  if (a.death === 'waive') g.push(L.gives.death);
-  if (smYears > 0) g.push(L.gives.short);
-  c.push([L.rights[0], L.rights[1](S.name, g)]);
+  if (supAsk) maybe.push(L.gives.waive);
+  if (a.death === 'waive') g.push(L.gives.death); else if (!dth[a.death]) maybe.push(L.gives.death);
+  if (smYears > 0 || smBlank) g.push(L.gives.short); else if (smSkipped) maybe.push(L.gives.short);
+  c.push([L.rights[0], (g.length || !maybe.length ? L.rights[1](S.name, g) + (maybe.length ? ' ' : '') : '') + (maybe.length ? L.rightsMaybe(maybe) : '')]);
 
-  const counsel = [a.aLawyer && L.advisedBy(A, a.aLawyer), a.bLawyer && L.advisedBy(B, a.bLawyer)].filter(Boolean).join(' ');
-  c.push([L.advice[0], L.advice[1](counsel)]);
+  const needLawyer = !pre && st.postnupNeedsLawyers;
+  const one = (k, n) => (a[k] ? L.advisedBy(n, a[k]) : skipped(a, k) ? L.advisedPick(n, needLawyer) : '');
+  const counsel = [one('aLawyer', A), one('bLawyer', B)].filter(Boolean).join(skipped(a, 'aLawyer') || skipped(a, 'bLawyer') ? '\n' : ' ');
+  c.push([L.advice[0], L.advice[1](/\[   \]/.test(counsel) ? `\n${counsel}\n` : counsel).replace(/\n /g, '\n')]);
   c.push([L.law[0], L.law[1](S.name, st.statute)]);
   c.push(L.severability);
   c.push([L.entire[0], L.entire[1](st.execution.notaryRequired)]);
@@ -285,6 +351,7 @@ function instructions(a, st, lang = 'en', opts = {}) {
   else if (ex.waitingPeriodDays) wait = L.waitSigning(ex.waitingPeriodDays);
   else wait = post ? L.waitPost : L.waitPre;
   const steps = [
+    blanks(a, st).length ? L.fillBlanks : null,
     L.read,
     wait,
     (post && st.postnupNeedsLawyers) ? L.postnupLawyers(S.name) : L.lawyer,
@@ -303,18 +370,25 @@ function instructions(a, st, lang = 'en', opts = {}) {
   return { steps, filing };
 }
 
+// Schedule A and B rows: [letter, name, income, assets, debts], with blank lines for what was skipped.
+const schedules = (a, L) => [['A', 'a', nameA(a, L)], ['B', 'b', nameB(a, L)]].map(([lbl, k, name]) => [lbl, name,
+  empty(a, k + 'Income') ? '$ ____________________' : money(a[k + 'Income']),
+  a[k + 'Assets'] || lines(8),
+  a[k + 'Debts'] || (skipped(a, k + 'Debts') ? `${lines(5)}\n${L.fillNone}` : L.none)]);
+
 function generatePdf(a, st, { preview = false, lang = 'en', sigs = null, vault = false, vaultPrice = '' } = {}) {
   // sigs (e-signed in the app): { a: {img, at}, b: {img, at}, device, hash }. img is a PNG data URL, at an ISO time.
   const L = T[lang] || T.en, S = stateText(st, lang);
   const doc = new PDFDocument({ size: 'LETTER', margins: { top: 72, bottom: 72, left: 72, right: 72 }, bufferPages: true, lang: lang === 'es' ? 'es-US' : 'en-US' });
   const pre = a.agreementType !== 'postnup';
+  const A = nameA(a, L), B = nameB(a, L);
   const h = (t) => doc.moveDown(0.6).font('Times-Bold').fontSize(12).text(t).moveDown(0.2).font('Times-Roman').fontSize(11.5);
 
   doc.font('Times-Bold').fontSize(16).text(L.title(pre), { align: 'center' });
-  doc.font('Times-Roman').fontSize(11).text(L.place(S.name, countyLabel(a.county, a.state, lang)), { align: 'center' }).moveDown(1);
-  doc.fontSize(11.5).text(L.opening(pre, a), { align: 'justify' });
+  doc.font('Times-Roman').fontSize(11).text(placeText(a, L, S, lang), { align: 'center' }).moveDown(1);
+  doc.fontSize(11.5).text(L.opening(pre, withBlanks(a, L)), { align: empty(a, 'aName') || empty(a, 'bName') || empty(a, 'aAddress') || empty(a, 'bAddress') ? 'left' : 'justify' });
 
-  buildClauses(a, st, lang).forEach(([t, body], i) => { h(`${i + 1}. ${t}`); doc.text(body, { align: 'justify' }); });
+  buildClauses(a, st, lang).forEach(([t, body], i) => { h(`${i + 1}. ${t}`); doc.text(body, { align: /___/.test(body) ? 'left' : 'justify' }); });
 
   // Signatures
   doc.addPage();
@@ -328,7 +402,7 @@ function generatePdf(a, st, { preview = false, lang = 'en', sigs = null, vault =
       doc.y += 50;
       doc.text('_____________________________________').font('Times-Italic').fontSize(10).text(L.esignedOn(when(sg.at))).font('Times-Roman').fontSize(11.5);
     } else doc.text(L.sigLine);
-    doc.text(n).moveDown(1.5);
+    doc.text(n || L.printedName).moveDown(1.5);
   };
   sign(a.aName, sigs && sigs.a);
   sign(a.bName, sigs && sigs.b);
@@ -340,19 +414,19 @@ function generatePdf(a, st, { preview = false, lang = 'en', sigs = null, vault =
     if (!(st.execution.notaryRequired || (a.agreementType === 'postnup' && st.postnupNotary))) doc.font('Times-Italic').fontSize(10).text(L.notaryOptional(S.name)).font('Times-Roman').fontSize(11.5).moveDown(0.5);
     for (const n of [a.aName, a.bName]) {
       doc.text(L.notaryPlace(S.name)).moveDown(0.3);
-      doc.text(L.notaryText(n), { align: 'justify' }).moveDown(0.5);
+      doc.text(L.notaryText(n || '_'.repeat(30)), { align: 'justify' }).moveDown(0.5);
       doc.text(L.notarySign).moveDown(1.2);
     }
   }
 
   // Notice and waiver of counsel for any party without a lawyer, where the state calls for one
   if (st.noLawyerWaiverForm) {
-    for (const [n, lawyer] of [[a.aName, a.aLawyer], [a.bName, a.bLawyer]]) {
+    for (const [n, lawyer, k] of [[a.aName, a.aLawyer, 'aLawyer'], [a.bName, a.bLawyer, 'bLawyer']]) {
       if (lawyer) continue;
       doc.addPage();
       doc.font('Times-Bold').fontSize(13).text(L.waiverTitle, { align: 'center' }).moveDown(1).font('Times-Roman').fontSize(11.5);
-      doc.font('Times-Bold').text(L.waiverImportant).font('Times-Roman').moveDown(0.4);
-      doc.text(L.waiverText(n, S.name), { align: 'justify' }).moveDown(0.8);
+      doc.font('Times-Bold').text(L.waiverImportant + (skipped(a, k) ? ' ' + L.waiverOnly : '')).font('Times-Roman').moveDown(0.4);
+      doc.text(L.waiverText(n || '_'.repeat(30), S.name), { align: 'justify' }).moveDown(0.8);
       doc.text(L.waiverPrepared).moveDown(0.3);
       doc.text(L.waiverLang).moveDown(1.5);
       sign(n, sigs && (n === a.aName ? sigs.a : sigs.b));
@@ -360,13 +434,13 @@ function generatePdf(a, st, { preview = false, lang = 'en', sigs = null, vault =
   }
 
   // Schedules
-  for (const [lbl, name, inc, assets, debts] of [['A', a.aName, a.aIncome, a.aAssets, a.aDebts], ['B', a.bName, a.bIncome, a.bAssets, a.bDebts]]) {
+  for (const [lbl, name, inc, assets, debts] of schedules(a, L)) {
     doc.addPage();
     doc.font('Times-Bold').fontSize(13).text(L.schedule(lbl, name), { align: 'center' }).moveDown(1);
-    h(L.yearly); doc.text(money(inc));
-    h(L.assets); doc.text(assets || L.none);
-    h(L.debtsH); doc.text(debts || L.none);
-    doc.moveDown(2).text(`${L.initials}: ${a.aName.split(' ')[0]} ______   ${a.bName.split(' ')[0]} ______`);
+    h(L.yearly); doc.text(inc);
+    h(L.assets); doc.text(assets);
+    h(L.debtsH); doc.text(debts);
+    doc.moveDown(2).text(`${L.initials}: ${a.aName ? a.aName.split(' ')[0] : A} ______   ${a.bName ? a.bName.split(' ')[0] : B} ______`);
   }
 
   // Instructions
@@ -418,15 +492,15 @@ function agreementDoc(a, st, lang = 'en', opts = {}) {
   const e = (x) => String(x == null ? '' : x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\n/g, '<br>');
   const p = (x, st2) => `<p${st2 ? ` style="${st2}"` : ''}>${e(x)}</p>`;
   let h = `<html><head><meta charset="utf-8"><title>${e(L.title(pre))}</title><style>body{font-family:'Times New Roman',serif;font-size:12pt}h1,h2{text-align:center}p{text-align:justify}</style></head><body>`;
-  h += `<h1>${e(L.title(pre))}</h1>` + p(L.place(S.name, countyLabel(a.county, a.state, lang)), 'text-align:center') + p(L.opening(pre, a));
+  h += `<h1>${e(L.title(pre))}</h1>` + p(placeText(a, L, S, lang), 'text-align:center') + p(L.opening(pre, withBlanks(a, L)));
   buildClauses(a, st, lang).forEach(([t, body], i) => { h += `<h3>${e(`${i + 1}. ${t}`)}</h3>` + p(body); });
   h += `<br style="page-break-before:always"><h2>${e(L.signatures)}</h2>` + p(L.signIntro);
-  for (const n of [a.aName, a.bName]) h += '<br><br>' + p(L.sigLine) + p(n);
+  for (const n of [a.aName, a.bName]) h += '<br><br>' + p(L.sigLine) + p(n || L.printedName);
   for (let w = 0; w < (st.execution.witnessesRequired || 0); w++) h += '<br>' + p(L.witness(w + 1));
   h += `<h3>${e(L.notaryTitle)}</h3>`;
-  for (const n of [a.aName, a.bName]) h += p(L.notaryPlace(S.name)) + p(L.notaryText(n)) + p(L.notarySign) + '<br>';
-  for (const [lbl, name, inc, assets, debts] of [['A', a.aName, a.aIncome, a.aAssets, a.aDebts], ['B', a.bName, a.bIncome, a.bAssets, a.bDebts]]) {
-    h += `<br style="page-break-before:always"><h2>${e(L.schedule(lbl, name))}</h2><h3>${e(L.yearly)}</h3>` + p(money(inc)) + `<h3>${e(L.assets)}</h3>` + p(assets || L.none) + `<h3>${e(L.debtsH)}</h3>` + p(debts || L.none);
+  for (const n of [a.aName, a.bName]) h += p(L.notaryPlace(S.name)) + p(L.notaryText(n || '_'.repeat(30))) + p(L.notarySign) + '<br>';
+  for (const [lbl, name, inc, assets, debts] of schedules(a, L)) {
+    h += `<br style="page-break-before:always"><h2>${e(L.schedule(lbl, name))}</h2><h3>${e(L.yearly)}</h3>` + p(inc) + `<h3>${e(L.assets)}</h3>` + p(assets) + `<h3>${e(L.debtsH)}</h3>` + p(debts);
   }
   const ins = instructions(a, st, lang, opts);
   h += `<br style="page-break-before:always"><h2>${e(L.howTo(S.name))}</h2><ol>${ins.steps.concat(ins.filing).map((x) => `<li>${e(x)}</li>`).join('')}</ol>` + p(L.disclaimer(st.verified), 'font-size:9pt;color:#555');
@@ -443,7 +517,7 @@ function pdfBlob(a, st, opts) {
   });
 }
 
-if (typeof module !== 'undefined') module.exports = { generatePdf, buildClauses, instructions };
-else window.PrenupPdf = { generatePdf, pdfBlob, instructions, agreementDoc };
+if (typeof module !== 'undefined') module.exports = { generatePdf, buildClauses, instructions, blanks };
+else window.PrenupPdf = { generatePdf, pdfBlob, instructions, agreementDoc, blanks };
 
 })();

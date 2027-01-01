@@ -106,8 +106,11 @@ textarea{min-height:90px;resize:vertical}
 .camcancel{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#fff;color:#111;font-weight:700;padding:12px 28px;border-radius:999px;border:0}
 body.camopen{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* "Skip, I'll type it in later" on the ID pages: available, but quieter than scanning. */
+/* "Skip this and fill it out after you print it": on every step, easy to see, full width under Back and Next. */
 .skipbtn{background:transparent;border:1px dashed var(--line,#ccc);color:var(--muted,#666);font-weight:500}
+.skipstep{display:block;width:100%;margin-top:12px;border:2px solid var(--accent);color:inherit;font-weight:700}
+.skipstep.hidden{display:none}
+#skipTop{margin:0 0 18px}
 /* Signing and vault */
 .signbox{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;background:var(--bg2)}
 .signbox h3{margin:0 0 8px}

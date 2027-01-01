@@ -240,6 +240,26 @@ final class PrenupTests: XCTestCase {
         app.dismiss(animated: false)
     }
 
+    /// Every step has a skip button. Skipping them all still makes the agreement, with blanks to fill in by hand.
+    func testSkipsEveryStep() async throws {
+        try await js("Object.assign(answers, { state: 'WA', agreementType: 'prenup' }); save(); go('start')")
+        try await picture("skip-state")
+        try await js("$('skip').click()")
+        let noCounty = try await bool("return flow.stage === 'start' && flow.startStep === 1 && !answers.county")
+        XCTAssertTrue(noCounty)
+        try await js("go('id'); $('idNext').click(); $('idNext').click()")
+        let atPay = try await text("return flow.stage")
+        XCTAssertEqual(atPay, "pay")
+        try await js("flow.paid = true; flow.vaultOffer1Seen = flow.vaultOfferSeen = true; go('q', firstQ() + 1)")
+        try await picture("skip-question")
+        try await js("go('q', firstQ()); for (let i = 0; i < 20 && flow.stage === 'q'; i++) $('skip').click()")
+        let ready = try await bool("return flow.stage === 'done' && !!$('blankNote') && !$('sgStart')")
+        XCTAssertTrue(ready, "skipping everything should reach the finished agreement, with signing on paper")
+        let size = try await js("const b = await PrenupPdf.pdfBlob(answers, STATIC.stateRules.WA, { lang: 'en', ...pdfExtras() }); return b.size") as? Int
+        XCTAssertGreaterThan(size ?? 0, 5000)
+        try await picture("skip-done")
+    }
+
     func testBackGoesBack() async throws {
         try await js("go('id')")
         app.call("prenupBack")
