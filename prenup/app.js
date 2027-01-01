@@ -148,6 +148,11 @@ function render() {
   $('bar').style.width = `${flow.stage === 'start' ? 4 + i * 5 : 30 + ((i - firstQ()) / Math.max(1, qs.length - 1 - firstQ())) * 70}%`;
   $('next').textContent = flow.stage === 'q' && i === qs.length - 1 ? t('finish') : t('next');
   $('errors').textContent = '';
+  // Every step can be skipped (James, 2027-01-01) except the state and prenup/postnup: they decide which form prints and its price.
+  const st = curState();
+  $('skip').classList.toggle('hidden', flow.stage === 'start' && !(i === 0 && st && st.available));
+  // Long pages get the same button at the top too, so nobody has to scroll to find it.
+  $('skipTop').classList.toggle('hidden', flow.stage !== 'q' || sec.fields.filter(visible).length < 3);
 }
 
 $('form').addEventListener('input', (e) => {
@@ -206,13 +211,28 @@ function checkStep() {
   const st = curState();
   if (st && !st.available && sec.fields.some((f) => f.id === 'state')) { $('errors').textContent = (lang === 'es' ? st.unavailableMessageEs : st.unavailableMessage) || t('notInState', stName(st)); return false; }
   const missing = sec.fields.filter((f) => f.required && visible(f) && !String(answers[f.id] ?? '').trim());
-  $('errors').textContent = missing.length ? t('pleaseAnswer') + missing.map((f) => f.label).join('; ') : '';
+  $('errors').textContent = missing.length ? t('pleaseAnswer') + missing.map((f) => f.label).join('; ') + ($('skip').classList.contains('hidden') ? '' : ' ' + t('orSkip')) : '';
   return !missing.length;
 }
 
 $('back').onclick = () => window.prenupBack();
-$('next').onclick = async () => {
+// Next: this page is answered. Anything optional left empty means "none".
+$('next').onclick = () => {
   if (!checkStep()) return;
+  if (answers.__skipped) { for (const f of questions()[secIndex()].fields) delete answers.__skipped[f.id]; save(); }
+  return advance();
+};
+// Skip: keep what was typed; whatever is empty on this page prints as blank lines or boxes to fill in by hand.
+$('skip').onclick = $('skipTop').onclick = () => {
+  const yrs = String(answers.shortMarriageYears ?? '').trim();
+  const sec = questions()[secIndex()];
+  if (sec.fields.some((f) => f.id === 'shortMarriageYears') && yrs && !(/^\d{1,2}$/.test(yrs) && +yrs >= 1 && +yrs <= 50)) answers.shortMarriageYears = '';
+  answers.__skipped = answers.__skipped || {};
+  for (const f of sec.fields) if (f.type !== 'license' && !String(answers[f.id] ?? '').trim()) answers.__skipped[f.id] = 1;
+  save();
+  return advance();
+};
+async function advance() {
   if (flow.stage === 'start') {
     if ((flow.startStep || 0) < firstQ() - 1) { flow.startStep = (flow.startStep || 0) + 1; return go('start'); }
     return go(flow.paid ? 'q' : 'id', flow.paid ? firstQ() : null);
@@ -232,7 +252,7 @@ $('next').onclick = async () => {
     if (!r || !r.ok) { $('errors').textContent = (d.errors || [t('notSaved')]).join(' '); return; }
   }
   go('done');
-};
+}
 
 // Phone back button (Android app) and the Back buttons. Returns false when there's nowhere to go.
 // Text for the Android app's "exit?" question when Back is pressed on the first screen.
@@ -355,8 +375,8 @@ function renderId() {
       <table>${[[t('idDob'), fmtDob(p.dob)], [t('idAddr'), p.addr], [t('idNum'), p.dl]].filter((r) => r[1]).map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>
       ${p.front ? `<p class="fine"><b>${esc(t('idFrontCheck'))}</b></p>` : ''}<p class="fine">${esc(t('idEdit'))}</p></div>` : `<p class="fine">${esc(t('idWhy'))}</p>`}
     <div class="nav"><button type="button" id="idBack">${esc(t('back'))}</button>${p
-      ? `<button type="button" class="primary" id="idNext">${esc(t('cont'))}</button>`
-      : `<button type="button" class="skipbtn" id="idNext">${esc(t('idSkipBtn'))}</button>`}</div>`;
+      ? `<button type="button" class="primary" id="idNext">${esc(t('cont'))}</button>` : '<span></span>'}</div>
+    ${p ? '' : `<button type="button" class="skipbtn skipstep" id="idNext">${esc(t('skipBtn'))}</button>`}`;
   $('idFile').onchange = (e) => e.target.files[0] && scanInto(e.target.files[0], party, $('idStatus'));
   $('idCam').onclick = () => openCamera(party, $('idStatus'));
   $('idBack').onclick = () => window.prenupBack();
@@ -682,9 +702,11 @@ function renderDone() {
   if (STATIC && !flow.vault && !flow.vaultOfferSeen) return renderVaultOffer(2);
   if (STATIC && flow.vault && flow.vaultCode && !flow.codeEndOk) return renderCodeEnd();
   const st = curState(), s = stName(st);
+  const blank = STATIC && window.PrenupPdf && !flow.signed ? PrenupPdf.blanks(answers, STATIC.stateRules[answers.state]) : [];
   const steps = STATIC && window.PrenupPdf && PrenupPdf.instructions ? PrenupPdf.instructions(answers, STATIC.stateRules[answers.state], lang, pdfExtras()).steps : [];
   $('page').innerHTML = `<div class="progress"><div style="width:100%"></div></div>
     <h2>${esc(t('doneH'))}</h2><p>${esc(t('doneIntro', s))}</p>
+    ${blank.length ? `<div class="notice" id="blankNote">${esc(t('blankNote'))} <button type="button" class="linkish" id="blankGo">${esc(t('blankGo'))}</button></div>` : ''}
     <div class="btnrow"><button type="button" class="primary big" id="dlBtn">${esc(t('download'))}</button>
     ${lang === 'es' ? `<button type="button" id="dlEn">${esc(t('englishCopy'))}</button>` : ''}</div>
     ${STATIC ? `<div class="btnrow"><button type="button" id="sendCopy">📤 ${esc(t('sendCopy'))}</button></div><p class="fine">${esc(t('sendCopyHint'))}</p>
@@ -705,6 +727,11 @@ function renderDone() {
   if ($('vaultLater')) $('vaultLater').onclick = () => buyVaultOnly($('doneMsg'));
   wireLike();
   if ($('dlEn')) $('dlEn').onclick = () => useOnce('en', () => download('en'));
+  // Back to the first page that still has something blank (the county is on the very first page).
+  if ($('blankGo')) $('blankGo').onclick = () => {
+    const i = cfg.questions.findIndex((sec) => sec.fields.some((f) => blank.includes(f.id)));
+    if (i >= firstQ()) go('q', i); else { flow.startStep = Math.max(0, i); go('start'); }
+  };
   if ($('doneEdit')) $('doneEdit').onclick = () => go('q', firstQ());
   let armed = false;
   $('doneNew').onclick = () => {
