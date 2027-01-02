@@ -604,6 +604,27 @@ window.I18N = {
 // iPhone app: Apple's names instead of Google Play's (Apple rejects apps that mention other app stores).
 if (window.PrenupApp && window.PrenupApp.platform === 'ios') {
   Object.assign(I18N.en, {
+    // The vault opens with the purchase, so there is no code to type on iPhone. The number is only a backup for
+    // customers who lose this phone: it works on the website.
+    offerPoints: [I18N.en.offerPoints[0], 'Upload your signed paperwork right here in the app.', I18N.en.offerPoints[2]],
+    codeH: 'Your vault is ready',
+    codeText: 'You can upload your signed paperwork in this app any time. There is nothing to type in. This is your backup number, in case you lose or change this phone before you upload. It works on our website, imissyoujobe-eng.github.io/prenup.',
+    codeWarn: 'Keep this number and the date safe. To get your documents back later, either of you can use both full names, both birth dates and the date you filled this out.',
+    codeCopy: 'Copy number', codeSave: 'Save number as a file',
+    codeCopyFail: 'Couldn’t copy. Write the number down or take a screenshot.',
+    codeAck: 'I wrote down or saved my backup number and the date.',
+    codeFile: (c, d) => `Prenuptials Now!: secure document vault\r\n\r\nYour backup number: ${c}\r\n${d ? 'Date you filled this out: ' + d + '\r\n' : ''}\r\nYou can upload in the iPhone app without this number. If you lose or change your phone before you upload, use it at imissyoujobe-eng.github.io/prenup.\r\nTo get your documents back: both full names, both birth dates and the date you filled this out.\r\n`,
+    codePaidOn: (d) => `The date you filled this out: ${d}. Write this date down with your number. You’ll need it to get your documents back.`,
+    codeEndH: 'One last thing: your backup number',
+    codeEndText: 'Here is your vault backup number and the date you filled this out again, just in case. Write them down and keep them somewhere safe.',
+    codeCertify: 'By tapping this button, you certify that you have written down your backup number and the date. To get your documents back, either of you can use both full names, both birth dates and the date you filled this out.',
+    codeCertifyBtn: 'I have written them down',
+    vaultPaidOn: 'Date you filled this out in the app (the day you paid). It’s on your vault note.',
+    vaultDateNote: (d) => `The date you filled this out: ${d}. Write it down: you’ll need both names, both birth dates and this date to get your documents back.`,
+    findText: I18N.en.findText.replace('vault code note', 'vault note'),
+    delPhoneText: I18N.en.delPhoneText.replace('vault code', 'vault backup number'),
+    delSentText: I18N.en.delSentText.replace('vault code', 'vault backup number'),
+    delOrEmail: (e) => `You can also email ${e} with the subject "Delete my data". Please don’t send your ID or your vault backup number.`,
     playPending: 'Your payment is waiting for approval with Apple. We’ll continue as soon as it goes through.',
     playFail: 'App Store payment isn’t available right now. Check your connection and try again.',
     payInApp: 'Payment is done in our iPhone app.', payGetApp: 'Get the app on the App Store',
@@ -611,6 +632,25 @@ if (window.PrenupApp && window.PrenupApp.platform === 'ios') {
     camDenied: 'The camera is blocked. Allow it in Settings > Apps > Prenuptials Now!, or upload a photo instead.'
   });
   Object.assign(I18N.es, {
+    offerPoints: [I18N.es.offerPoints[0], 'Suba sus papeles firmados aquí mismo en la app.', I18N.es.offerPoints[2]],
+    codeH: 'Su bóveda está lista',
+    codeText: 'Puede subir sus papeles firmados en esta app cuando quiera. No tiene que escribir nada. Este es su número de respaldo, por si pierde o cambia este teléfono antes de subirlos. Funciona en nuestro sitio web, imissyoujobe-eng.github.io/prenup.',
+    codeWarn: 'Guarde bien este número y la fecha. Para recuperar sus documentos después, cualquiera de los dos puede usar los dos nombres completos, las dos fechas de nacimiento y la fecha en que llenó esto.',
+    codeCopy: 'Copiar número', codeSave: 'Guardar número como archivo',
+    codeCopyFail: 'No se pudo copiar. Escriba el número o tome una captura de pantalla.',
+    codeAck: 'Ya anoté o guardé mi número de respaldo y la fecha.',
+    codeFile: (c, d) => `Prenuptials Now!: bóveda segura de documentos\r\n\r\nSu número de respaldo: ${c}\r\n${d ? 'Fecha en que llenó esto: ' + d + '\r\n' : ''}\r\nEn la app para iPhone puede subir sus documentos sin este número. Si pierde o cambia su teléfono antes de subirlos, úselo en imissyoujobe-eng.github.io/prenup.\r\nPara recuperar sus documentos: los dos nombres completos, las dos fechas de nacimiento y la fecha en que llenó esto.\r\n`,
+    codePaidOn: (d) => `La fecha en que llenó esto: ${d}. Anote esta fecha con su número. La necesitará para recuperar sus documentos.`,
+    codeEndH: 'Una última cosa: su número de respaldo',
+    codeEndText: 'Aquí está otra vez su número de respaldo y la fecha en que llenó esto, por si acaso. Anótelos y guárdelos en un lugar seguro.',
+    codeCertify: 'Al tocar este botón, usted certifica que anotó su número de respaldo y la fecha. Para recuperar sus documentos, cualquiera de los dos puede usar los dos nombres completos, las dos fechas de nacimiento y la fecha en que llenó esto.',
+    codeCertifyBtn: 'Ya los anoté',
+    vaultPaidOn: 'Fecha en que llenó esto en la app (el día que pagó). Está en su nota de la bóveda.',
+    vaultDateNote: (d) => `La fecha en que llenó esto: ${d}. Anótela: necesitará los dos nombres, las dos fechas de nacimiento y esta fecha para recuperar sus documentos.`,
+    findText: I18N.es.findText.replace('nota del código de bóveda', 'nota de la bóveda'),
+    delPhoneText: I18N.es.delPhoneText.replace('código de la bóveda', 'número de respaldo de la bóveda'),
+    delSentText: I18N.es.delSentText.replace('código de la bóveda', 'número de respaldo'),
+    delOrEmail: (e) => `También puede escribir a ${e} con el asunto "Borrar mis datos". Por favor no envíe su identificación ni su número de respaldo.`,
     playPending: 'Su pago está pendiente de aprobación con Apple. Seguiremos en cuanto se confirme.',
     playFail: 'El pago de la App Store no está disponible ahora. Revise su conexión e intente de nuevo.',
     payInApp: 'El pago se hace en nuestra app para iPhone.', payGetApp: 'Descargar la app en la App Store',

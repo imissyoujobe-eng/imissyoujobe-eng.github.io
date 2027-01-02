@@ -90,7 +90,9 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if (inApp(u)) return false;
+                // The privacy policy and terms open in the browser, so the app stays where it was.
+                String page = u.getLastPathSegment();
+                if (inApp(u) && !"privacy.html".equals(page) && !"terms.html".equals(page)) return false;
                 openOutside(u);
                 return true;
             }

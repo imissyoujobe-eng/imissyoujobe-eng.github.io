@@ -356,7 +356,7 @@ function instructions(a, st, lang = 'en', opts = {}) {
     wait,
     (post && st.postnupNeedsLawyers) ? L.postnupLawyers(S.name) : L.lawyer,
     notary ? L.notaryReq : L.notaryRec,
-    notary ? null : L.notaryVault(!!opts.vault, opts.vaultPrice),
+    notary ? null : L.notaryVault(!!opts.vault, opts.vaultPrice).replace(opts.noCode ? / using your vault code| usando su código de bóveda/ : '', ''),
     ex.witnessesRequired ? L.witnesses(ex.witnessesRequired) : null,
     L.initialPages,
     L.copies
@@ -376,7 +376,7 @@ const schedules = (a, L) => [['A', 'a', nameA(a, L)], ['B', 'b', nameB(a, L)]].m
   a[k + 'Assets'] || lines(8),
   a[k + 'Debts'] || (skipped(a, k + 'Debts') ? `${lines(5)}\n${L.fillNone}` : L.none)]);
 
-function generatePdf(a, st, { preview = false, lang = 'en', sigs = null, vault = false, vaultPrice = '' } = {}) {
+function generatePdf(a, st, { preview = false, lang = 'en', sigs = null, vault = false, vaultPrice = '', noCode = false } = {}) {
   // sigs (e-signed in the app): { a: {img, at}, b: {img, at}, device, hash }. img is a PNG data URL, at an ISO time.
   const L = T[lang] || T.en, S = stateText(st, lang);
   const doc = new PDFDocument({ size: 'LETTER', margins: { top: 72, bottom: 72, left: 72, right: 72 }, bufferPages: true, lang: lang === 'es' ? 'es-US' : 'en-US' });
@@ -444,7 +444,7 @@ function generatePdf(a, st, { preview = false, lang = 'en', sigs = null, vault =
   }
 
   // Instructions
-  const ins = instructions(a, st, lang, { vault, vaultPrice });
+  const ins = instructions(a, st, lang, { vault, vaultPrice, noCode });
   doc.addPage();
   doc.font('Helvetica-Bold').fontSize(14).text(L.howTo(S.name)).moveDown(0.3);
   doc.font('Helvetica').fontSize(9).fillColor('#666').text(L.keep).fillColor('black').moveDown(0.8);
