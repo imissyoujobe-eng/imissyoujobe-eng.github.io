@@ -407,7 +407,7 @@ const kind = () => (answers.agreementType === 'postnup' ? 'postnup' : 'prenup');
 const money = (c) => '$' + (c / 100).toFixed(2);
 const vaultPriceText = () => playPrices[kind() + '_vaultonly'] || money(PRICES[kind()]);
 // The vault price and whether they have it, for the signing steps in the app, PDF and Word copy.
-const pdfExtras = () => ({ vault: !!flow.vault, vaultPrice: vaultPriceText() });
+const pdfExtras = () => ({ noCode: IOS, vault: !!flow.vault, vaultPrice: vaultPriceText() });
 // The day they paid for the paperwork (YYYY-MM-DD, phone's own date). Part of how they get vault documents back.
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const fmtDay = (d) => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }); };
@@ -858,6 +858,8 @@ if ($('wShare')) $('wShare').onclick = () => shareApp(null);
 if ($('wFb')) $('wFb').onclick = renderFeedback;
 // Returning customer with a vault code (sign.js draws that screen).
 if ($('findBtn')) $('findBtn').onclick = () => { if (window.renderFind) { $('welcome').classList.add('hidden'); $('page').classList.remove('hidden'); renderFind(); } };
+// iPhone: no screen for typing a vault code (see sign.js). Those customers upload from the finished page.
+if (IOS && $('returnBtn')) $('returnBtn').classList.add('hidden');
 if ($('returnBtn')) $('returnBtn').onclick = () => { if (window.renderReturn) { $('welcome').classList.add('hidden'); $('page').classList.remove('hidden'); renderReturn(); } };
 
 // ---------- start ----------
