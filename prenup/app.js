@@ -787,8 +787,8 @@ function renderFeedback() {
   toTop();
 }
 // ---------- privacy policy, terms, "Delete my data" ----------
-const PRIVACY_URL = 'https://claude.ai/artifact/XXExim7DELwNXZbRKPgc5p';
-const TERMS_URL = 'https://claude.ai/artifact/1t8NW3cdRWLVrkoNmpXvzF';
+const PRIVACY_URL = 'https://imissyoujobe-eng.github.io/prenup/privacy.html';
+const TERMS_URL = 'https://imissyoujobe-eng.github.io/prenup/terms.html';
 const SUPPORT_EMAIL = 'mcguirepixelart@gmail.com';
 const legalLinks = () => `<a href="${PRIVACY_URL}" target="_blank" rel="noopener">${esc(t('privacyLink'))}</a> · <a href="${TERMS_URL}" target="_blank" rel="noopener">${esc(t('termsLink'))}</a>`;
 function wireLegal() {
