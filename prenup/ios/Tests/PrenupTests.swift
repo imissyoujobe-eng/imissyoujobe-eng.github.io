@@ -104,13 +104,18 @@ final class PrenupTests: XCTestCase {
     func testFitsTheScreen() async throws {
         app.view.layoutIfNeeded()
         let safe = app.view.safeAreaLayoutGuide.layoutFrame
-        XCTAssertGreaterThan(safe.minY, 20)
-        XCTAssertEqual(app.web.frame, CGRect(x: 0, y: safe.minY, width: app.view.bounds.width, height: safe.height))
+        // The clock and camera are at the top, or at the side on iPhone Duo's outer screen.
+        let all = app.view.bounds
+        print("FIT: screen \(all.size) safe \(safe) page \(app.web.frame)")
+        XCTAssertGreaterThan(max(safe.minY, safe.minX, all.maxX - safe.maxX), 20)
+        XCTAssertEqual(app.web.frame, safe)
         for stage in ["welcome", "start", "id", "pay"] {
             try await fill()
             try await js("go(s)", ["s": stage])
             let spill = try await js("return document.documentElement.scrollWidth - innerWidth") as? Int
             XCTAssertEqual(spill, 0, "\(stage) is wider than the screen")
+            let sizes = try await text("const r = (q) => { const b = [...document.querySelectorAll(q)].find((x) => x.offsetParent); if (!b) return '-'; const c = b.getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom].map(Math.round).join(' '); }; return `page ${innerWidth}x${innerHeight} header ${r('header')} card ${r('.card,#welcome,#page')} button ${r('button.primary,.btn.primary,#startBtn,#payBtn')}`")
+            print("FIT: \(stage) \(sizes)")
         }
     }
 
