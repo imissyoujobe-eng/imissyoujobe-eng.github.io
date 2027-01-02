@@ -50,7 +50,8 @@ final class WebViewController: UIViewController {
         let safe = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             web.topAnchor.constraint(equalTo: safe.topAnchor), web.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
-            web.leadingAnchor.constraint(equalTo: view.leadingAnchor), web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            // iPhone Duo has its camera and clock at the side of the outer screen, so the sides count too.
+            web.leadingAnchor.constraint(equalTo: safe.leadingAnchor), web.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
             bottomStrip.topAnchor.constraint(equalTo: safe.bottomAnchor), bottomStrip.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             bottomStrip.leadingAnchor.constraint(equalTo: view.leadingAnchor), bottomStrip.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
