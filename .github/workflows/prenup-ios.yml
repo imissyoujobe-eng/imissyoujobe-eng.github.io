@@ -54,7 +54,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/shots"
           xcrun simctl bootstatus "$SIM" -b >/dev/null
           xcodebuild test-without-building -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" \
-            -derivedDataPath build/dd -parallel-testing-enabled NO > "$RUNNER_TEMP/shots/log.txt" 2>&1 &
+            -derivedDataPath build/dd -parallel-testing-enabled NO -collect-test-diagnostics never > "$RUNNER_TEMP/shots/log.txt" 2>&1 &
           PID=$!
           # If it stalls, keep a picture and a trace of what it was doing, then stop.
           for i in $(seq 1 96); do kill -0 $PID 2>/dev/null || break; sleep 5; done

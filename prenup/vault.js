@@ -11,9 +11,11 @@
   const db = () => new Promise((res, rej) => {
     const r = indexedDB.open('prenup-vault', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('items', { keyPath: 'id' });
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    // Close when asked and after each use: an open connection holds up "Erase everything on this phone" and,
+    // behind it, every later use of the vault until the app restarts.
+    r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); res(r.result); }; r.onerror = () => rej(r.error);
   });
-  const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction('items', mode); const out = fn(t.objectStore('items')); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); }); };
+  const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction('items', mode); const out = fn(t.objectStore('items')); t.oncomplete = () => { d.close(); res(out && out.result !== undefined ? out.result : out); }; t.onerror = t.onabort = () => { d.close(); rej(t.error); }; }); };
   const put = (item) => tx('readwrite', (s) => s.put(item));
   const all = () => tx('readonly', (s) => s.getAll());
 
