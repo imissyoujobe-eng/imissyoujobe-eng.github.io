@@ -43,7 +43,7 @@ jobs:
           bash "$H" screenshot "$S/real-welcome.png" || true
           BAD=0
           TEST_RUNNER_SHOTS_DIR="$S" perl -e 'alarm 480; exec @ARGV' xcodebuild test-without-building -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" -derivedDataPath build/dd -parallel-testing-enabled NO > "$S/log.txt" 2>&1 || BAD=1
-          grep -E "error:|skipped|Executed|\*\*" "$S/log.txt" || tail -20 "$S/log.txt"; bash "$H" posture || true
+          grep -E "FIT:|PrenupTests.swift|Test Case|Restarting|unexpectedly|Executed|\*\*" "$S/log.txt" || tail -20 "$S/log.txt"; bash "$H" posture || true
           if [ "$POSE" = "close portrait" ]; then   # open it while the app is running: does the page follow?
             xcrun simctl launch --terminate-running-process "$SIM" "$ID"; sleep 6
             bash "$H" --wait open || true; sleep 4; bash "$H" screenshot "$S/opened-while-running.png" || true
