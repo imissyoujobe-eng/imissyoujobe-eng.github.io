@@ -1,0 +1,55 @@
+# One-time check of the app on an iPhone Duo simulator, closed and open. Runs next to the normal checks;
+# this branch is not for merging. James approved this run on 2027-01-02.
+name: Prenup iPhone Duo check
+on: { push: { branches: [duo-check] } }
+permissions: { contents: read }
+jobs:
+  duo:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { pose: ["close portrait", "open portrait", "open landscape-left"] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4   # opens and closes the simulated phone; pinned to the version that was read through
+        with: { repository: artemnovichkov/hinge, ref: 8dd901d7042e2235d94ec0476f027571147d4c10, path: hinge-tool, persist-credentials: false }
+      - name: Project
+        run: |
+          brew install --quiet xcodegen
+          sh prenup/ios/prepare.sh
+          xcodebuild -version
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          p=sorted((k,x['udid']) for k in d for x in d[k] if 'Duo' in x['name']); print(p,file=sys.stderr); print(p[-1][1])")
+          echo "SIM=$ID" >> "$GITHUB_ENV"; echo "HINGE_DEVICE=$ID" >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: prenup/ios
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" -derivedDataPath build/dd | grep --line-buffered -E "error:|\*\*"
+      - name: Run in this pose
+        working-directory: prenup/ios
+        env: { POSE: "${{ matrix.pose }}" }
+        run: |
+          H="$GITHUB_WORKSPACE/hinge-tool/skills/hinge/scripts/hinge"; S="$RUNNER_TEMP/shots"; mkdir -p "$S"
+          xcrun simctl boot "$SIM" || true; xcrun simctl bootstatus "$SIM" -b >/dev/null
+          APP=$(find build/dd/Build/Products -name PrenupApp.app -maxdepth 3 | head -1); xcrun simctl install "$SIM" "$APP"
+          ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          set -- $POSE
+          bash "$H" orient "$2" || true; bash "$H" --wait "$1" || true; sleep 8; bash "$H" posture || true
+          xcrun simctl launch --terminate-running-process "$SIM" "$ID"; sleep 8
+          bash "$H" screenshot "$S/real-welcome.png" || true
+          BAD=0
+          TEST_RUNNER_SHOTS_DIR="$S" perl -e 'alarm 480; exec @ARGV' xcodebuild test-without-building -project PrenupApp.xcodeproj -scheme PrenupApp -destination "id=$SIM" -derivedDataPath build/dd -parallel-testing-enabled NO > "$S/log.txt" 2>&1 || BAD=1
+          grep -E "error:|skipped|Executed|\*\*" "$S/log.txt" || tail -20 "$S/log.txt"; bash "$H" posture || true
+          if [ "$POSE" = "close portrait" ]; then   # open it while the app is running: does the page follow?
+            xcrun simctl launch --terminate-running-process "$SIM" "$ID"; sleep 6
+            bash "$H" --wait open || true; sleep 4; bash "$H" screenshot "$S/opened-while-running.png" || true
+            bash "$H" --wait half || true; sleep 4; bash "$H" screenshot "$S/half-open.png" || true
+          fi
+          exit $BAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "duo-${{ matrix.pose }}", path: "${{ runner.temp }}/shots" }
