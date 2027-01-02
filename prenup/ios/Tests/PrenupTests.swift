@@ -240,6 +240,32 @@ final class PrenupTests: XCTestCase {
         app.dismiss(animated: false)
     }
 
+    /// Apple doesn't allow typing a code to unlock something: buying the vault opens it, with no code box anywhere.
+    func testVaultOpensWithoutACode() async throws {
+        let hidden = try await bool("return $('returnBtn').classList.contains('hidden')")
+        XCTAssertTrue(hidden)
+        try await fill()
+        try await js("flow.paid = true; flow.paidAt = '2027-01-01'; go('offer')")
+        app.store.onPurchase("prenup_vaultonly", .ok, "56", "apple:56")
+        try await until("the vault is bought") { try await self.bool("return flow.vault === true && !!flow.vaultCode") }
+        try await picture("vault-ready")
+        try await js("$('codeOk').click(); $('codeNext').click(); flow.codeEndOk = true; go('done')")
+        let noBox = try await bool("return !!$('vSave') && !$('vCode')")
+        XCTAssertTrue(noBox, "the vault form must not ask for a code")
+        try await js("$('vDobA').value = '1990-01-02'; $('vDobB').value = '1991-03-04'; $('vEither').checked = true; $('vAgree').checked = true; $('vSave').click()")
+        try await until("the vault details are saved") { try await self.bool("return !!(flow.vaultInfo && flow.vaultInfo.agreed && flow.vaultInfo.codeOk)") }
+        let found = try await text("""
+          const bad = [];
+          for (const l of ['en', 'es']) for (const [k, v] of Object.entries(I18N[l])) {
+            if (['returnLink', 'returnText', 'vaultCodeIn', 'vaultCodeHint', 'vaultBadCode'].includes(k)) continue; // only on screens iPhone never shows
+            let s = v; if (typeof v === 'function') { try { s = v('x', 'y', 'z'); } catch (e) { s = ''; } }
+            if (/vault code|código de (la )?bóveda/i.test(JSON.stringify(s))) bad.push(l + '.' + k);
+          }
+          return bad.join(', ');
+        """)
+        XCTAssertEqual(found, "")
+    }
+
     /// Every step has a skip button. Skipping them all still makes the agreement, with blanks to fill in by hand.
     func testSkipsEveryStep() async throws {
         try await js("Object.assign(answers, { state: 'WA', agreementType: 'prenup' }); save(); go('start')")

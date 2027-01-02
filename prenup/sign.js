@@ -200,7 +200,8 @@
     }
     html += `<details class="terms"><summary>${esc(t('vaultTermsH'))}</summary><ul>${t('vaultTerms').map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
     if (!stored || flow.editAddr) {
-      const needCode = !stored && !(flow.vaultInfo && flow.vaultInfo.codeOk);
+      // iPhone: buying the vault opens it. Apple doesn't allow typing a code to unlock something (guideline 3.1.1).
+      const needCode = !IOS && !stored && !(flow.vaultInfo && flow.vaultInfo.codeOk);
       html += `${needCode ? `<div class="field"><label>🔑 ${esc(t('vaultCodeIn'))}</label><input type="text" id="vCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><p class="fine">${esc(t('vaultCodeHint'))}</p></div>` : ''}
         <div class="field"><label>${esc(t('vaultName'))}</label><input type="text" id="vName" value="${esc(v.mail_name || answers.aName || '')}"></div>
         <div class="field"><label>${esc(t('vaultAddr'))}</label><textarea id="vAddrIn" rows="2">${esc(v.mail_address || answers.aAddress || '')}</textarea></div>
@@ -245,6 +246,7 @@
         flow.vaultCode = $('vCode').value.trim().toUpperCase();
         info.codeOk = true;
       }
+      if (IOS) info.codeOk = true; // bought in this app; the server still checks the purchase
       if ($('vNameA')) { answers.aName = nA; answers.bName = nB; }
       flow.vaultInfo = { ...(flow.vaultInfo || {}), ...info, agreed: true };
       if (flow.vaultStored) {
