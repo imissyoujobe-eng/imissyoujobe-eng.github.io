@@ -25,7 +25,7 @@ They need the Paid Apps agreement, tax and bank details in App Store Connect. Un
 show the practice payment (no charge). An App Store copy never does; it says payment isn't available. Send the four
 products to review together with the app.
 
-After the app exists, put its Apple ID number in `APP_STORE_ID` in `project.yml` so Share and Rate open the App Store.
+`APP_STORE_ID` in `project.yml` is the app's Apple ID number from App Store Connect, so Share and Rate open the App Store.
 
 Vault purchases are checked with Apple by the Supabase function `verify-vault-purchase-apple` (in the app source,
 `vault/functions`). Deploy it before switching on `require_play_check`, or iPhone vault codes won't be able to upload.

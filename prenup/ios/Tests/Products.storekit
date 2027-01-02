@@ -8,7 +8,7 @@
       "internalID": "10000000",
       "localizations": [
         {
-          "description": "Prenup paperwork",
+          "description": "Prenup paperwork (Xcode test store)",
           "displayName": "Prenup paperwork",
           "locale": "en_US"
         }
@@ -23,7 +23,7 @@
       "internalID": "10000001",
       "localizations": [
         {
-          "description": "Postnup paperwork",
+          "description": "Postnup paperwork (Xcode test store)",
           "displayName": "Postnup paperwork",
           "locale": "en_US"
         }
@@ -38,7 +38,7 @@
       "internalID": "10000002",
       "localizations": [
         {
-          "description": "Prenup document vault",
+          "description": "Prenup document vault (Xcode test store)",
           "displayName": "Prenup document vault",
           "locale": "en_US"
         }
@@ -53,7 +53,7 @@
       "internalID": "10000003",
       "localizations": [
         {
-          "description": "Postnup document vault",
+          "description": "Postnup document vault (Xcode test store)",
           "displayName": "Postnup document vault",
           "locale": "en_US"
         }
