@@ -23,7 +23,9 @@ final class Store {
     /// The products aren't set up yet and this is a test copy: let the page show its practice payment.
     var onPractice: (String) -> Void = { _ in }
 
-    private var products: [String: Product] = [:]
+    var products: [String: Product] = [:]
+    /// Asks Apple for the products. Tests replace it to act as if there are none.
+    var find: ([String]) async throws -> [Product] = { try await Product.products(for: $0) }
     private var updates: Task<Void, Never>?
     private var buying = false
 
@@ -42,7 +44,7 @@ final class Store {
     deinit { updates?.cancel() }
 
     func load() async {
-        guard let found = try? await Product.products(for: Array(Self.productFor.values)), !found.isEmpty else { return }
+        guard let found = try? await find(Array(Self.productFor.values)), !found.isEmpty else { return }
         for p in found { products[p.id] = p }
         sendPrices()
     }

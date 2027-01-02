@@ -179,14 +179,18 @@ final class PrenupTests: XCTestCase {
         session.disableDialogs = true
         session.clearTransactions()
         try await fill()
-        // Known Apple bug: from the command line the simulator's test store often has no products
-        // (developer.apple.com/forums/thread/826971). Then this can only be checked with a TestFlight purchase.
+        // Known Apple bug: from the command line Xcode's own test store often doesn't answer
+        // (developer.apple.com/forums/thread/826971). Then there are no products, or the real ones from App Store
+        // Connect, which need a signed-in Apple test account to buy. Those purchases are checked through TestFlight.
         let found = (try? await Product.products(for: Array(Store.productFor.values))) ?? []
         try XCTSkipIf(found.isEmpty, "Apple's test store has no products here, so the Apple purchase itself was NOT tested")
+        for p in found.sorted(by: { $0.id < $1.id }) { print("STORE: \(p.id) \(p.displayPrice) \(p.description)") }
+        let prenup = try XCTUnwrap(found.first { $0.id == Store.productFor["prenup"] })
         await app.store.load()
         try await js("go('pay')")
-        try await until("Apple's price shows") { try await self.text("return playPrices.prenup || ''") == "$19.99" }
+        try await until("Apple's price shows") { try await self.text("return document.querySelector('.bigprice')?.textContent || ''") == prenup.displayPrice }
         try await picture("5-pay")
+        try XCTSkipIf(!prenup.description.contains("Xcode"), "Apple's price shows, but the Apple purchase itself was NOT tested")
         try await js("$('payBtn').click()")
         try await until("the paperwork is paid") { try await self.bool("return flow.paid === true && flow.stage === 'offer'") }
         try await picture("6-vault-offer")
@@ -215,13 +219,17 @@ final class PrenupTests: XCTestCase {
         app.store.onPurchase("prenup", .ok, "55", "apple:55")
         try await until("the paperwork is paid") { try await self.bool("return flow.paid === true && flow.stage === 'offer'") }
         app.store.onPurchase("prenup_vaultonly", .ok, "56", "apple:56")
-        try await until("the vault is bought") { try await self.bool("return flow.vault === true && !!flow.vaultCode") }
-        let token = try await text("return JSON.parse(localStorage.getItem('prenupVaultKeysPending') || '[]').map((k) => k.purchase_token).join()")
-        XCTAssertEqual(token, "apple:56")
+        try await until("the vault is bought, with Apple's number") {
+            try await self.text("return flow.vault === true && flow.vaultCode ? JSON.parse(localStorage.getItem('prenupVaultKeysPending') || '[]').map((k) => k.purchase_token).join() : ''") == "apple:56"
+        }
     }
 
     /// Pay button -> iPhone -> no products set up yet -> practice payment (test copies only).
     func testPracticePaymentInTestCopies() async throws {
+        let (real, had) = (app.store.find, app.store.products)
+        defer { app.store.find = real; app.store.products = had }
+        app.store.find = { _ in [] }
+        app.store.products = [:]
         try await fill()
         try await js("go('pay'); $('payBtn').click()")
         try await until("the practice sheet") { try await self.bool("return !!document.querySelector('.sheetbuy')") }
