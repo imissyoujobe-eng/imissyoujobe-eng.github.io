@@ -22,6 +22,8 @@ const save = () => { store('prenupAnswers', answers); store('prenupFlow', flow);
 let lang = 'en';
 try { lang = localStorage.getItem('prenupLang') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
 if (lang !== 'es') lang = 'en';
+// A sentence with a price in it. Before the store has told the app its price, the same sentence without one.
+const tp = (k, p) => (p ? t(k, p) : t('withoutPrice', t(k, '¤')));
 const t = (k, ...args) => { const v = (I18N[lang] || I18N.en)[k] ?? I18N.en[k]; return typeof v === 'function' ? v(...args) : v; };
 const questions = () => (lang === 'es' && cfg.questionsEs ? localizeQuestions(cfg.questions, cfg.questionsEs) : cfg.questions);
 const stName = (s) => (s ? (lang === 'es' && s.nameEs) || s.name : '');
@@ -66,6 +68,7 @@ const toTop = () => window.scrollTo(0, 0);
 function show() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  showPrices();
   $('langBtn').textContent = t('switchTo');
   $('langBtn').lang = t('switchLang');
   applyTheme();
@@ -400,18 +403,38 @@ const STORE_URL = IOS ? NATIVE.storeUrl || 'https://imissyoujobe-eng.github.io/p
 const PAY_MODE = NATIVE && NATIVE.payMode ? NATIVE.payMode() : STATIC ? (STATIC.config.playLive ? 'store' : 'test') : 'server';
 let playPrices = {};
 try { if (PAY_MODE === 'play') playPrices = JSON.parse(NATIVE.prices() || '{}'); } catch (e) {}
-window.onNativePrices = (p) => { playPrices = p || {}; if (flow.stage === 'pay') renderPay(); };
+window.onNativePrices = (p) => {
+  const same = JSON.stringify(p || {}) === JSON.stringify(playPrices);
+  playPrices = p || {};
+  if (same) return;
+  showPrices();
+  if (flow.stage === 'pay') renderPay();
+  else if ($('offerYes')) renderVaultOffer(flow.stage === 'offer' ? 1 : 2);
+  else if ($('vaultLater')) { $('vaultLaterH').textContent = '🔒 ' + tp('vaultLaterH', vaultPriceText()); $('vaultLater').textContent = tp('offerYes', vaultPriceText()); }
+};
+// In the phone apps, only the store's own price is shown, never a typed-in one: a sale or a price change in
+// App Store Connect or Play Console must show the same here as on the store's payment sheet.
+const ownPrice = (type) => (PAY_MODE === 'play' ? playPrices[type] || '' : money(PRICES[type.split('_')[0]]));
+// The prices on the first screen.
+function showPrices() {
+  if (PAY_MODE !== 'play') return;
+  const a = playPrices.prenup, b = playPrices.postnup, num = (x) => parseFloat(x.replace(/[^\d.]/g, ''));
+  const price = document.querySelector('[data-i18n="price"]'), step = document.querySelector('[data-i18n="step3"]');
+  if (price) price.textContent = a && b ? t('priceFrom', num(b) < num(a) ? b : a) : t('priceNone');
+  if (step) step.textContent = a && b ? t('step3Store', a, b) : t('step3None');
+}
 // The pay page only sells the paperwork. The secure document vault is a separate purchase offered right AFTER
 // that payment, and once more before the paperwork is handed over (James, 2026-12-20): prenup +$19.99, postnup +$22.99.
 const kind = () => (answers.agreementType === 'postnup' ? 'postnup' : 'prenup');
 const money = (c) => '$' + (c / 100).toFixed(2);
-const vaultPriceText = () => playPrices[kind() + '_vaultonly'] || money(PRICES[kind()]);
-// The vault price and whether they have it, for the signing steps in the app, PDF and Word copy.
-const pdfExtras = () => ({ noCode: IOS, vault: !!flow.vault, vaultPrice: vaultPriceText() });
+const vaultPriceText = () => ownPrice(kind() + '_vaultonly');
+// The vault price and whether they have it, for the signing steps in the app, PDF and Word copy. The phone apps
+// leave the price out: on paper, a sale price would still be there after the sale.
+const pdfExtras = () => ({ noCode: IOS, vault: !!flow.vault, vaultPrice: PAY_MODE === 'play' ? '' : vaultPriceText() });
 // The day they paid for the paperwork (YYYY-MM-DD, phone's own date). Part of how they get vault documents back.
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const fmtDay = (d) => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }); };
-const priceText = () => playPrices[kind()] || money(PRICES[kind()]);
+const priceText = () => ownPrice(kind());
 // After the paperwork payment: the first vault offer, then the questions.
 const afterPaid = () => go(STATIC && !flow.vault && !flow.vaultOffer1Seen ? 'offer' : 'q', firstQ());
 // Each vault purchase gets a vault code. The customer needs it to upload their signed paperwork (James, 2026-12-20).
@@ -500,12 +523,12 @@ function renderPay() {
       <div class="fp-title">${esc(t('fpTitle', answers.agreementType === 'postnup'))}</div><div class="fp-sub">${esc(t('fpPlace', s, county))}</div>
       ${row(t('fpA'), answers.aName)}${row(t('fpAddr'), answers.aAddress)}${row(t('fpB'), answers.bName)}${row(t('fpAddr'), answers.bAddress)}
 </div>
-    <div class="bigprice">${esc(p)}</div>
+    ${p ? `<div class="bigprice">${esc(p)}</div>` : ''}
     <p>${esc(t('payText', s, p, post))}</p>
     ${PAY_MODE === 'test' || (PAY_MODE === 'server' && cfg.testMode) ? `<div class="notice">${t('payTest')}</div>` : ''}
     ${PAY_MODE === 'store' ? `<div class="notice">${esc(t('payInApp'))}</div>` : ''}
     <div class="errors" id="payErr"></div>
-    <div class="nav"><button type="button" id="payBack">${esc(t('back'))}</button><button type="button" class="primary" id="payBtn">${esc(PAY_MODE === 'store' ? t('payGetApp') : t('payBtn', p))}</button></div>
+    <div class="nav"><button type="button" id="payBack">${esc(t('back'))}</button><button type="button" class="primary" id="payBtn">${esc(PAY_MODE === 'store' ? t('payGetApp') : tp('payBtn', p))}</button></div>
     <p class="fine">${esc(t('payAfter'))}</p>`;
   $('payBack').onclick = () => window.prenupBack();
   $('payBtn').onclick = async () => {
@@ -568,12 +591,12 @@ function renderVaultOffer(n) {
     ${first ? `<p class="okmsg">✓ ${esc(t('paidOk'))}</p>` : ''}
     ${first ? `<p class="offerlead">${esc(t('offer1Lead'))}</p>` : ''}
     <h2>🔒 ${esc(t(first ? 'offer1H' : 'offerH'))}</h2>
-    <p>${esc(t(first ? 'offer1Text' : 'offerText', p))}</p>
+    <p>${esc(tp(first ? 'offer1Text' : 'offerText', p))}</p>
     <ul class="offerlist">${t('offerPoints').map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    <div class="bigprice">${esc(p)}</div>
+    ${p ? `<div class="bigprice">${esc(p)}</div>` : ''}
     <p class="fine">${esc(t('offerSeparate'))}</p>
     <p class="errors" id="offerErr"></p>
-    <div class="btnrow col"><button type="button" class="primary big" id="offerYes">${esc(t('offerYes', p))}</button>
+    <div class="btnrow col"><button type="button" class="primary big" id="offerYes">${esc(tp('offerYes', p))}</button>
     <button type="button" class="skipbtn" id="offerNo">${esc(t(first ? 'offer1No' : 'offerNo'))}</button></div>
     <details class="terms"><summary>${esc(t('vaultTermsH'))}</summary><ul>${t('vaultTerms').map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
   const seen = () => { if (first) flow.vaultOffer1Seen = true; else flow.vaultOfferSeen = true; save(); };
@@ -665,7 +688,7 @@ const usesLeft = (k) => !flow.uses || !flow.uses[k];
 async function useOnce(k, run) {
   if (!STATIC) return run();
   if (!usesLeft(k)) return buyAnotherCopy(k);
-  if (!(await onceSheet(t('onceH_' + k), t('onceText_' + k, priceText()), t('onceGo'), t('onceCancel')))) return false;
+  if (!(await onceSheet(t('onceH_' + k), tp('onceText_' + k, priceText()), t('onceGo'), t('onceCancel')))) return false;
   const ok = await run();
   if (ok) { flow.uses = { ...(flow.uses || {}), [k]: 1 }; save(); if (flow.stage === 'done') { const m = $('doneMsg') ? $('doneMsg').textContent : ''; show(); if ($('doneMsg')) $('doneMsg').textContent = m; } }
   return ok;
@@ -687,7 +710,7 @@ function onceSheet(title, text, okLabel, cancelLabel) {
 }
 async function buyAnotherCopy(k) {
   const p = priceText();
-  if (!(await onceSheet(t('usedH_' + k), t('usedText', p), t('usedBuy', p), t('onceCancel')))) return false;
+  if (!(await onceSheet(t('usedH_' + k), tp('usedText', p), tp('usedBuy', p), t('onceCancel')))) return false;
   if (PAY_MODE === 'play') { flow.buyingCopy = true; save(); NATIVE.buy(kind()); return false; }
   if (!(await testCheckout(t('sheetCopy', answers.agreementType === 'postnup'), p))) { if ($('doneMsg')) $('doneMsg').textContent = t('playCanceled'); return false; }
   gotAnotherCopy();
@@ -712,7 +735,7 @@ function renderDone() {
     ${STATIC ? `<div class="btnrow"><button type="button" id="sendCopy">📤 ${esc(t('sendCopy'))}</button></div><p class="fine">${esc(t('sendCopyHint'))}</p>
     <p class="fine usage">${esc(t('usage', usesLeft('dl'), usesLeft('send')))}</p>` : ''}
     ${STATIC ? `<p class="fine">${esc(t('otherFormats'))} <button type="button" class="linkish" id="dlWord">${esc(t('dlWord'))}</button> · <button type="button" class="linkish" id="dlPrint">${esc(t('dlPrint'))}</button></p>` : ''}
-    ${STATIC && !flow.vault ? `<div class="vaultpick"><b>🔒 ${esc(t('vaultLaterH', vaultPriceText()))}</b><p class="fine">${esc(t('vaultLaterText'))}</p><button type="button" id="vaultLater">${esc(t('offerYes', vaultPriceText()))}</button></div>` : ''}
+    ${STATIC && !flow.vault ? `<div class="vaultpick"><b id="vaultLaterH">🔒 ${esc(tp('vaultLaterH', vaultPriceText()))}</b><p class="fine">${esc(t('vaultLaterText'))}</p><button type="button" id="vaultLater">${esc(tp('offerYes', vaultPriceText()))}</button></div>` : ''}
     ${lang === 'es' ? `<p class="fine">${esc(t('englishCopyNote'))}</p>` : ''}
     <p class="errors" id="doneMsg"></p>
     <div id="signSection"></div>

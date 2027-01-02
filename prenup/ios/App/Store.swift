@@ -33,6 +33,10 @@ final class Store {
             for await result in Transaction.updates { self?.deliver(result) }
         }
         Task { await load() }
+        // A sale can start or end while the app is in the background: ask Apple for the prices again.
+        NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { await self?.load() }
+        }
     }
 
     deinit { updates?.cancel() }

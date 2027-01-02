@@ -271,6 +271,22 @@ final class PrenupTests: XCTestCase {
         XCTAssertEqual(found, "")
     }
 
+    /// The app shows Apple's price, also during a sale, and no typed-in price before Apple has answered.
+    func testShowsTheStoresPrice() async throws {
+        try await fill()
+        try await js("onNativePrices({}); go('pay')")
+        let none = try await bool("return !/\\$\\s?\\d/.test(document.querySelector('header').textContent + $('welcome').textContent + document.querySelector('#page .nav').textContent) && !document.querySelector('.bigprice')")
+        XCTAssertTrue(none, "a price shows before the store has given one")
+        try await js("onNativePrices({ prenup: '$9.99', postnup: '$12.99', prenup_vaultonly: '$8.99', postnup_vaultonly: '$11.99' })")
+        let pay = try await text("return $('page').textContent")
+        XCTAssertTrue(pay.contains("$9.99"))
+        XCTAssertFalse(pay.contains("19.99"))
+        try await js("flow.paid = true; go('offer')")
+        let offer = try await text("return $('page').textContent")
+        XCTAssertTrue(offer.contains("$8.99"))
+        XCTAssertFalse(offer.contains("19.99"))
+    }
+
     /// Every step has a skip button. Skipping them all still makes the agreement, with blanks to fill in by hand.
     func testSkipsEveryStep() async throws {
         try await js("Object.assign(answers, { state: 'WA', agreementType: 'prenup' }); save(); go('start')")
